@@ -1,0 +1,227 @@
+{
+  "wave": "counterfire-vehicles-wave1",
+  "background": "#00A0E0",
+  "ref_size": [
+    1024,
+    1024
+  ],
+  "note": "Paste each ref image into Google AI Studio with its prompt. Save the returned 1024x1024 image under out/<id>.png, then run process.py.",
+  "entries": [
+    {
+      "number": 1,
+      "id": "01_mbt_hull_intact_N",
+      "ref_file": "tools/ai_vehicle_wave1/refs/01_mbt_hull_intact_N_ref.png",
+      "output_file": "tools/ai_vehicle_wave1/out/01_mbt_hull_intact_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference (the front of the vehicle points to the top of the image), the same overall design, proportions, silhouette and colour palette as the reference. The reference is the bare hull of an M1A2-style main battle tank. Show only the bare hull: keep the hull outline, the tracks and side skirts, the engine deck grille, the hatches and the round turret ring in the same places. No turret, no gun barrel, no people, no ground shadow. Do not add, remove or change any equipment. The vehicle must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges, panel lines, bolts and worn paint that still read when shrunk to 176 pixels.",
+      "source": {
+        "sheet": "art/vehicles/mbt_vanguard/mbt_vanguard_hull.png",
+        "cell_px": [
+          352,
+          352
+        ],
+        "column": 0,
+        "row": 0,
+        "state": "intact",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 2,
+      "id": "02_mbt_hull_intact_E",
+      "ref_file": "tools/ai_vehicle_wave1/refs/02_mbt_hull_intact_E_ref.png",
+      "output_file": "tools/ai_vehicle_wave1/out/02_mbt_hull_intact_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference (the front of the vehicle points to the right of the image), the same overall design, proportions, silhouette and colour palette as the reference. The reference is the bare hull of an M1A2-style main battle tank. Show only the bare hull: keep the hull outline, the tracks and side skirts, the engine deck grille, the hatches and the round turret ring in the same places. No turret, no gun barrel, no people, no ground shadow. Do not add, remove or change any equipment. The vehicle must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges, panel lines, bolts and worn paint that still read when shrunk to 176 pixels.",
+      "source": {
+        "sheet": "art/vehicles/mbt_vanguard/mbt_vanguard_hull.png",
+        "cell_px": [
+          352,
+          352
+        ],
+        "column": 4,
+        "row": 0,
+        "state": "intact",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 3,
+      "id": "03_mbt_hull_intact_S",
+      "ref_file": "tools/ai_vehicle_wave1/refs/03_mbt_hull_intact_S_ref.png",
+      "output_file": "tools/ai_vehicle_wave1/out/03_mbt_hull_intact_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference (the front of the vehicle points to the bottom of the image), the same overall design, proportions, silhouette and colour palette as the reference. The reference is the bare hull of an M1A2-style main battle tank. Show only the bare hull: keep the hull outline, the tracks and side skirts, the engine deck grille, the hatches and the round turret ring in the same places. No turret, no gun barrel, no people, no ground shadow. Do not add, remove or change any equipment. The vehicle must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges, panel lines, bolts and worn paint that still read when shrunk to 176 pixels.",
+      "source": {
+        "sheet": "art/vehicles/mbt_vanguard/mbt_vanguard_hull.png",
+        "cell_px": [
+          352,
+          352
+        ],
+        "column": 8,
+        "row": 0,
+        "state": "intact",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 4,
+      "id": "04_mbt_hull_intact_W",
+      "ref_file": "tools/ai_vehicle_wave1/refs/04_mbt_hull_intact_W_ref.png",
+      "output_file": "tools/ai_vehicle_wave1/out/04_mbt_hull_intact_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference (the front of the vehicle points to the left of the image), the same overall design, proportions, silhouette and colour palette as the reference. The reference is the bare hull of an M1A2-style main battle tank. Show only the bare hull: keep the hull outline, the tracks and side skirts, the engine deck grille, the hatches and the round turret ring in the same places. No turret, no gun barrel, no people, no ground shadow. Do not add, remove or change any equipment. The vehicle must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges, panel lines, bolts and worn paint that still read when shrunk to 176 pixels.",
+      "source": {
+        "sheet": "art/vehicles/mbt_vanguard/mbt_vanguard_hull.png",
+        "cell_px": [
+          352,
+          352
+        ],
+        "column": 12,
+        "row": 0,
+        "state": "intact",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 5,
+      "id": "05_mbt_hull_wreck_N",
+      "ref_file": "tools/ai_vehicle_wave1/refs/05_mbt_hull_wreck_N_ref.png",
+      "output_file": "tools/ai_vehicle_wave1/out/05_mbt_hull_wreck_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference (the front of the vehicle points to the top of the image), the same overall design, proportions, silhouette and colour palette as the reference. The reference is the burnt-out wreck of an M1A2-style main battle tank hull. Show only the bare hull wreck: no turret, no gun barrel, no people. Make it a destroyed, burnt, scorched hull with dark soot, rust, heat stains, blown hatches, debris and battle damage, keeping the same hull outline, track layout, thrown track and footprint as the reference. The vehicle must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and readable damage details when shrunk to 176 pixels.",
+      "source": {
+        "sheet": "art/vehicles/mbt_vanguard/mbt_vanguard_hull.png",
+        "cell_px": [
+          352,
+          352
+        ],
+        "column": 0,
+        "row": 3,
+        "state": "wreck",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 6,
+      "id": "06_mbt_hull_wreck_E",
+      "ref_file": "tools/ai_vehicle_wave1/refs/06_mbt_hull_wreck_E_ref.png",
+      "output_file": "tools/ai_vehicle_wave1/out/06_mbt_hull_wreck_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference (the front of the vehicle points to the right of the image), the same overall design, proportions, silhouette and colour palette as the reference. The reference is the burnt-out wreck of an M1A2-style main battle tank hull. Show only the bare hull wreck: no turret, no gun barrel, no people. Make it a destroyed, burnt, scorched hull with dark soot, rust, heat stains, blown hatches, debris and battle damage, keeping the same hull outline, track layout, thrown track and footprint as the reference. The vehicle must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and readable damage details when shrunk to 176 pixels.",
+      "source": {
+        "sheet": "art/vehicles/mbt_vanguard/mbt_vanguard_hull.png",
+        "cell_px": [
+          352,
+          352
+        ],
+        "column": 4,
+        "row": 3,
+        "state": "wreck",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 7,
+      "id": "07_mbt_hull_wreck_S",
+      "ref_file": "tools/ai_vehicle_wave1/refs/07_mbt_hull_wreck_S_ref.png",
+      "output_file": "tools/ai_vehicle_wave1/out/07_mbt_hull_wreck_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference (the front of the vehicle points to the bottom of the image), the same overall design, proportions, silhouette and colour palette as the reference. The reference is the burnt-out wreck of an M1A2-style main battle tank hull. Show only the bare hull wreck: no turret, no gun barrel, no people. Make it a destroyed, burnt, scorched hull with dark soot, rust, heat stains, blown hatches, debris and battle damage, keeping the same hull outline, track layout, thrown track and footprint as the reference. The vehicle must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and readable damage details when shrunk to 176 pixels.",
+      "source": {
+        "sheet": "art/vehicles/mbt_vanguard/mbt_vanguard_hull.png",
+        "cell_px": [
+          352,
+          352
+        ],
+        "column": 8,
+        "row": 3,
+        "state": "wreck",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 8,
+      "id": "08_mbt_hull_wreck_W",
+      "ref_file": "tools/ai_vehicle_wave1/refs/08_mbt_hull_wreck_W_ref.png",
+      "output_file": "tools/ai_vehicle_wave1/out/08_mbt_hull_wreck_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference (the front of the vehicle points to the left of the image), the same overall design, proportions, silhouette and colour palette as the reference. The reference is the burnt-out wreck of an M1A2-style main battle tank hull. Show only the bare hull wreck: no turret, no gun barrel, no people. Make it a destroyed, burnt, scorched hull with dark soot, rust, heat stains, blown hatches, debris and battle damage, keeping the same hull outline, track layout, thrown track and footprint as the reference. The vehicle must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and readable damage details when shrunk to 176 pixels.",
+      "source": {
+        "sheet": "art/vehicles/mbt_vanguard/mbt_vanguard_hull.png",
+        "cell_px": [
+          352,
+          352
+        ],
+        "column": 12,
+        "row": 3,
+        "state": "wreck",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 9,
+      "id": "09_mrap_intact_N",
+      "ref_file": "tools/ai_vehicle_wave1/refs/09_mrap_intact_N_ref.png",
+      "output_file": "tools/ai_vehicle_wave1/out/09_mrap_intact_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference (the front of the vehicle points to the top of the image), the same overall design, proportions, silhouette and colour palette as the reference. The reference is a Cougar 4x4 MRAP armoured truck. Keep the bonnet, windscreen, roof hatches, gun ring, side doors, wheels and colours in the same places. Do not add, remove or change any equipment; no people, no ground shadow. The vehicle must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges, bolts, doors and worn paint that still read when shrunk to 119 pixels.",
+      "source": {
+        "sheet": "art/vehicles/mrap_cougar/mrap_cougar.png",
+        "cell_px": [
+          238,
+          238
+        ],
+        "column": 0,
+        "row": 0,
+        "state": "intact",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 10,
+      "id": "10_mrap_intact_E",
+      "ref_file": "tools/ai_vehicle_wave1/refs/10_mrap_intact_E_ref.png",
+      "output_file": "tools/ai_vehicle_wave1/out/10_mrap_intact_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference (the front of the vehicle points to the right of the image), the same overall design, proportions, silhouette and colour palette as the reference. The reference is a Cougar 4x4 MRAP armoured truck. Keep the bonnet, windscreen, roof hatches, gun ring, side doors, wheels and colours in the same places. Do not add, remove or change any equipment; no people, no ground shadow. The vehicle must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges, bolts, doors and worn paint that still read when shrunk to 119 pixels.",
+      "source": {
+        "sheet": "art/vehicles/mrap_cougar/mrap_cougar.png",
+        "cell_px": [
+          238,
+          238
+        ],
+        "column": 2,
+        "row": 0,
+        "state": "intact",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 11,
+      "id": "11_mrap_intact_S",
+      "ref_file": "tools/ai_vehicle_wave1/refs/11_mrap_intact_S_ref.png",
+      "output_file": "tools/ai_vehicle_wave1/out/11_mrap_intact_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference (the front of the vehicle points to the bottom of the image), the same overall design, proportions, silhouette and colour palette as the reference. The reference is a Cougar 4x4 MRAP armoured truck. Keep the bonnet, windscreen, roof hatches, gun ring, side doors, wheels and colours in the same places. Do not add, remove or change any equipment; no people, no ground shadow. The vehicle must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges, bolts, doors and worn paint that still read when shrunk to 119 pixels.",
+      "source": {
+        "sheet": "art/vehicles/mrap_cougar/mrap_cougar.png",
+        "cell_px": [
+          238,
+          238
+        ],
+        "column": 4,
+        "row": 0,
+        "state": "intact",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 12,
+      "id": "12_mrap_intact_W",
+      "ref_file": "tools/ai_vehicle_wave1/refs/12_mrap_intact_W_ref.png",
+      "output_file": "tools/ai_vehicle_wave1/out/12_mrap_intact_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference (the front of the vehicle points to the left of the image), the same overall design, proportions, silhouette and colour palette as the reference. The reference is a Cougar 4x4 MRAP armoured truck. Keep the bonnet, windscreen, roof hatches, gun ring, side doors, wheels and colours in the same places. Do not add, remove or change any equipment; no people, no ground shadow. The vehicle must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges, bolts, doors and worn paint that still read when shrunk to 119 pixels.",
+      "source": {
+        "sheet": "art/vehicles/mrap_cougar/mrap_cougar.png",
+        "cell_px": [
+          238,
+          238
+        ],
+        "column": 6,
+        "row": 0,
+        "state": "intact",
+        "direction": "W"
+      }
+    }
+  ]
+}
