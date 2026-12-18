@@ -1,0 +1,43 @@
+# Godot editor cache and imported resources.
+# Keep committed *.import files; they hold import settings and UIDs.
+# The imported resource cache lives in /.godot/ and is ignored.
+/.godot/
+.godot/
+
+# Build outputs and exports
+/build/
+/export/
+/exports/
+*.apk
+*.aab
+*.pck
+*.idsig
+*.xapk
+
+# QA screenshots, hosting and deploy folders, dev art library, large archives
+/shots/
+/site/
+/site_v*/
+/docs/screenshots/
+/art_library/
+*.zip
+
+# Local logs and temporary files
+*.log
+*.tmp
+*.swp
+*~
+
+# Secrets and local signing files
+.env
+.env.*
+*.keystore
+*.jks
+*.pem
+*.key
+
+# OS and editor folders
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

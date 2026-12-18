@@ -1,0 +1,370 @@
+class_name CFLoadouts
+extends RefCounted
+## Phase 8 pre-match force selection (v0.11.0).
+## Fixed slots fit the existing squad system: duel = 1 leader, skirmish = 1 squad
+## of 6, grand = 4 squads of 8 plus a US armor slot. Slot choices change roles
+## and weapons but never the head count per side. The AI always uses its normal
+## default setup. Saved loadouts are keyed by side + mode + battle size, so
+## Attack (you defend) and Defense (you attack) loadouts can differ.
+
+const SLOT_OPTION_COUNT: int = 5
+
+static func size_key(size: int) -> String:
+	var n: int = CF.normalize_battle_size(size)
+	if n >= CF.SIZE_GRAND:
+		return "grand"
+	if n == CF.SIZE_DUEL:
+		return "duel"
+	return "skirmish"
+
+static func mode_key(mode: String) -> String:
+	if mode == "attack" or mode == "defense":
+		return mode
+	return "firefight"
+
+static func side_key(side: int) -> String:
+	return "us" if side == CF.Team.US else "ins"
+
+static func loadout_key(side: int, mode: String, size: int) -> String:
+	return "%s_%s_%s" % [side_key(side), mode_key(mode), size_key(size)]
+
+static func _opt(id: String, name: String, desc: String, roles: String) -> Dictionary:
+	return {"id": id, "name": name, "desc": desc, "roles": roles}
+
+static func _us_squad_options(count: int, include_at: bool = true) -> Array:
+	var size_txt: String = "%d SOLDIERS" % count
+	var out: Array = [
+		_opt("rifle", "RIFLE SQUAD",
+			"Balanced US Army squad. Standard setup with one machine gun, a medic, an engineer and riflemen.",
+			"%s · Leader carbine · SAW gunner · Medic MP5 · Engineer carbine · Marksman M14 · Riflemen carbine" % size_txt),
+		_opt("assault", "ASSAULT SQUAD",
+			"Close-range breachers with MP5s and extra smoke. Best for buildings, alleys and short streets.",
+			"%s · Assault Leader MP5 + smoke · SAW gunner · Combat Medic MP5 · Engineer MP5 · Breacher MP5 + grenade · Assault riflemen MP5" % size_txt),
+		_opt("heavy", "HEAVY WEAPONS SQUAD",
+			"Extra SAW machine guns and ammo. Pins enemies at range and covers open streets.",
+			"%s · Leader carbine · 2-3 SAW gunners · Medic MP5 · Engineer carbine · Marksman M14 · Rifleman carbine" % size_txt),
+		_opt("recon", "RECON SQUAD",
+			"Marksmen and scouts with extra smoke. Good for spotting, flanking and long sight lines.",
+			"%s · Leader carbine + 2 smoke · Marksman M14 · Scout carbine · Medic MP5 · Engineer carbine · Rifleman M14" % size_txt),
+	]
+	if include_at:
+		out.append(_opt("at", "ANTI-ARMOR SQUAD",
+			"Adds an ATGM and a recoilless gun to stop tanks and vehicles. Lighter small-arms fire.",
+			"%s · Leader carbine · SAW gunner · Medic MP5 · Engineer carbine · Marksman M14 · ATGM gunner · Recoilless gunner · Rifleman carbine" % size_txt))
+	return out
+
+static func _ins_squad_options(count: int, include_at: bool = true) -> Array:
+	var size_txt: String = "%d SOLDIERS" % count
+	var out: Array = [
+		_opt("rifle", "RIFLE CELL",
+			"Balanced Insurgent Cell. Standard setup with a PKM gunner, RPG gunner, sapper and medic.",
+			"%s · Cell Leader AK · PKM gunner · RPG gunner · Sapper AK · Medic AK · Rifleman AK" % size_txt),
+		_opt("assault", "ASSAULT CELL",
+			"Close-range fighters with AKs and extra smoke. Good for alleys, courtyards and buildings.",
+			"%s · Assault Leader AK + smoke · PKM gunner · RPG gunner · Sapper AK + grenade · Medic AK · Assault fighters AK" % size_txt),
+		_opt("heavy", "MG CELL",
+			"Extra PKM and RPK machine guns. Pins defenders from range and holds crossing points.",
+			"%s · Leader AK · 2-3 PKM/RPK gunners · RPG gunner · Sapper AK · Medic AK · Riflemen AK" % size_txt),
+		_opt("recon", "RECON CELL",
+			"SKS marksmen and scouts with extra smoke. Good for flanking and spotting in the city.",
+			"%s · Leader AK + 2 smoke · Marksman SKS · Scout AK · RPG gunner · Medic AK · Sapper AK" % size_txt),
+	]
+	if include_at:
+		out.append(_opt("at", "RPG CELL",
+			"Carries a recoilless gun and extra RPGs to threaten tanks and vehicles.",
+			"%s · Leader AK · PKM gunner · RPG gunner · Recoilless gunner · Medic AK · Sapper AK" % size_txt))
+	return out
+
+static func _duel_options(side: int) -> Array:
+	if side == CF.Team.US:
+		return [
+			_opt("leader_rifle", "TEAM LEADER", "Balanced 1 vs 1 leader with a carbine.", "1 soldier · Leader · Carbine · 1 smoke"),
+			_opt("leader_assault", "ASSAULT LEADER", "Close-range leader with an MP5 and two smoke grenades.", "1 soldier · Leader · MP5 · 2 smoke"),
+			_opt("leader_marksman", "MARKSMAN LEADER", "Long-range leader with an M14 marksman rifle.", "1 soldier · Leader · M14 · 1 smoke"),
+			_opt("leader_heavy", "MG LEADER", "Leader with a SAW light machine gun for heavy fire.", "1 soldier · Leader · SAW · 1 smoke")
+		]
+	return [
+		_opt("leader_rifle", "CELL LEADER", "Balanced 1 vs 1 leader with an AK.", "1 soldier · Leader · AK · 1 smoke"),
+		_opt("leader_assault", "ASSAULT LEADER", "Aggressive leader with an AK and two smoke grenades.", "1 soldier · Leader · AK · 2 smoke"),
+		_opt("leader_marksman", "MARKSMAN LEADER", "Long-range leader with an SKS marksman rifle.", "1 soldier · Leader · SKS · 1 smoke"),
+		_opt("leader_heavy", "RPK LEADER", "Leader with an RPK machine gun for heavy fire.", "1 soldier · Leader · RPK · 1 smoke")
+	]
+
+static func _armor_options() -> Array:
+	return [
+		_opt("armored", "ARMORED FLEET",
+			"Full US armored column on the map: Warhorse MBT, MRAP, APC and support vehicle.",
+			"4 vehicles · Warhorse MBT · MRAP · APC · support vehicle"),
+		_opt("tank_mrap", "TANK + MRAP",
+			"Warhorse main battle tank and one MRAP. A smaller, faster column.",
+			"2 vehicles · Warhorse MBT · MRAP"),
+		_opt("tank_only", "TANK ONLY",
+			"Warhorse main battle tank only. Fewer vehicles to manage on a phone.",
+			"1 vehicle · Warhorse MBT")
+	]
+
+static func slots(side: int, mode: String, size: int) -> Array:
+	var n: int = CF.normalize_battle_size(size)
+	var team: int = CF.Team.US if side == CF.Team.US else CF.Team.INS
+	var out: Array = []
+	if n >= CF.SIZE_GRAND:
+		var us_names: Array[String] = ["ALPHA SQUAD", "BRAVO SQUAD", "CHARLIE SQUAD", "DELTA SQUAD"]
+		var ins_names: Array[String] = ["RED CELL", "CELL 2", "CELL 3", "CELL 4"]
+		for i in range(4):
+			var title: String = "SLOT %d · %s" % [i + 1, us_names[i] if team == CF.Team.US else ins_names[i]]
+			var opts: Array = _us_squad_options(8) if team == CF.Team.US else _ins_squad_options(8)
+			out.append({"id": "squad_%d" % i, "title": title, "subtitle": "8 soldiers", "options": opts})
+		if team == CF.Team.US:
+			out.append({"id": "armor", "title": "SLOT 5 · ARMOR", "subtitle": "US vehicle fleet", "options": _armor_options()})
+	elif n == CF.SIZE_DUEL:
+		var opts_d: Array = _duel_options(team)
+		out.append({"id": "leader", "title": "SLOT 1 · LEADER", "subtitle": "1 soldier", "options": opts_d})
+	else:
+		var title_s: String = "SLOT 1 · ALPHA SQUAD" if team == CF.Team.US else "SLOT 1 · RED CELL"
+		var opts_s: Array = _us_squad_options(6) if team == CF.Team.US else _ins_squad_options(6)
+		out.append({"id": "squad_0", "title": title_s, "subtitle": "6 soldiers", "options": opts_s})
+	return out
+
+static func default_choices(side: int, mode: String, size: int) -> Array:
+	var out: Array = []
+	for slot in slots(side, mode, size):
+		var sd: Dictionary = slot
+		var opts: Array = sd["options"]
+		var def_id: String = "armored" if String(sd.get("id", "")) == "armor" else ("leader_rifle" if String(sd.get("id", "")) == "leader" else "rifle")
+		var found: bool = false
+		for op in opts:
+			if String((op as Dictionary)["id"]) == def_id:
+				found = true
+				break
+		if not found:
+			def_id = String((opts[0] as Dictionary)["id"])
+		out.append(def_id)
+	return out
+
+static func validate_choices(slot_list: Array, raw: Variant, fallback: Array) -> Array:
+	var out: Array = []
+	for i in range(slot_list.size()):
+		var sd: Dictionary = slot_list[i]
+		var want: String = String((fallback[i] if i < fallback.size() else ""))
+		if raw is Array and i < (raw as Array).size():
+			var cand: String = String((raw as Array)[i])
+			for op in (sd["options"] as Array):
+				if String((op as Dictionary)["id"]) == cand:
+					want = cand
+					break
+		out.append(want)
+	return out
+
+static func saved_choices(settings: CFGameSettings, side: int, mode: String, size: int) -> Array:
+	var slot_list: Array = slots(side, mode, size)
+	var defaults: Array = default_choices(side, mode, size)
+	if settings == null:
+		return defaults
+	var key: String = loadout_key(side, mode, size)
+	if not settings.saved_loadouts.has(key):
+		return defaults
+	return validate_choices(slot_list, settings.saved_loadouts[key], defaults)
+
+static func is_saved(settings: CFGameSettings, side: int, mode: String, size: int, choices: Array) -> bool:
+	if settings == null:
+		return false
+	var key: String = loadout_key(side, mode, size)
+	if not settings.saved_loadouts.has(key):
+		return false
+	var cur: Array = validate_choices(slots(side, mode, size), choices, default_choices(side, mode, size))
+	var old: Array = validate_choices(slots(side, mode, size), settings.saved_loadouts[key], default_choices(side, mode, size))
+	return cur == old
+
+static func save(settings: CFGameSettings, side: int, mode: String, size: int, choices: Array) -> bool:
+	if settings == null:
+		return false
+	var key: String = loadout_key(side, mode, size)
+	settings.saved_loadouts[key] = validate_choices(slots(side, mode, size), choices, default_choices(side, mode, size))
+	return settings.save_to()
+
+static func reset_saved(settings: CFGameSettings, side: int, mode: String, size: int) -> void:
+	if settings != null:
+		settings.saved_loadouts.erase(loadout_key(side, mode, size))
+
+static func slot_summary(side: int, mode: String, size: int) -> String:
+	var n: int = CF.normalize_battle_size(size)
+	if n >= CF.SIZE_GRAND:
+		if side == CF.Team.US:
+			return "5 FIXED SLOTS · 32 SOLDIERS + ARMOR · AI USES NORMAL SETUP"
+		return "4 FIXED SLOTS · 32 SOLDIERS · AI USES NORMAL SETUP"
+	if n == CF.SIZE_DUEL:
+		return "1 FIXED SLOT · 1 LEADER · AI USES NORMAL SETUP"
+	return "1 FIXED SLOT · 6 SOLDIERS · AI USES NORMAL SETUP"
+
+static func mode_note(mode: String) -> String:
+	match mode:
+		"attack":
+			return "ATTACK: YOU DEFEND. Your defending loadout is saved separately from Defense."
+		"defense":
+			return "DEFENSE: YOU ATTACK. Your attacking loadout is saved separately from Attack."
+	return "FIREFIGHT: BOTH SIDES FIGHT. Your loadout is saved for this mode and side."
+
+static func _is_leader(e: Dictionary) -> bool:
+	return bool(e.get("leader", false))
+
+static func _is_medic(e: Dictionary) -> bool:
+	return bool(e.get("medic", false)) or String(e.get("role", "")).to_lower().contains("medic")
+
+static func _is_engineer(e: Dictionary) -> bool:
+	return bool(e.get("engineer", false)) or String(e.get("role", "")).to_lower().contains("engineer") or String(e.get("role", "")).to_lower().contains("sapper")
+
+static func _is_mg(e: Dictionary) -> bool:
+	var w: String = String(e.get("weapon", ""))
+	return w in ["saw", "rpk", "pkm"] or String(e.get("role", "")).to_lower().contains("machine gun")
+
+static func _is_launcher(e: Dictionary) -> bool:
+	return String(e.get("weapon", "")) in ["rpg", "atgm", "recoilless"]
+
+static func _is_ordinary(e: Dictionary) -> bool:
+	return not _is_leader(e) and not _is_medic(e) and not _is_engineer(e) and not _is_mg(e)
+
+## Modify a squad roster in place for the player's chosen slot option.
+## option_id "rifle" keeps the canonical roster exactly as the game builds it.
+static func apply_squad_option(roster: Array, option_id: String, side: int, squad_index: int = 0) -> void:
+	if option_id == "" or option_id == "rifle":
+		return
+	var us: bool = side == CF.Team.US
+	if option_id == "assault":
+		var breacher_done: bool = false
+		for e0 in roster:
+			var e: Dictionary = e0
+			if _is_leader(e):
+				e["weapon"] = "mp5" if us else "ak"
+				e["role"] = "Assault Leader"
+				e["smokes"] = 2
+			elif _is_medic(e):
+				e["weapon"] = "mp5" if us else "ak"
+			elif _is_engineer(e):
+				e["weapon"] = "mp5" if us else "ak"
+				if not breacher_done:
+					e["role"] = "Breacher"
+					e["grenades"] = 1
+					breacher_done = true
+			elif _is_mg(e) or _is_launcher(e):
+				continue
+			else:
+				e["weapon"] = "mp5" if us else "ak"
+				if not breacher_done:
+					e["role"] = "Breacher"
+					e["grenades"] = 1
+					breacher_done = true
+				else:
+					e["role"] = "Assault Rifleman" if us else "Assault Fighter"
+				if not us:
+					e["smokes"] = 1
+		return
+	if option_id == "heavy":
+		var extra: int = 0
+		for e0 in roster:
+			var e: Dictionary = e0
+			if _is_mg(e):
+				continue
+			if _is_leader(e):
+				if us:
+					e["smokes"] = 1
+				continue
+			if _is_medic(e) or _is_engineer(e) or _is_launcher(e):
+				continue
+			if _is_ordinary(e):
+				if us:
+					e["weapon"] = "saw"
+					e["role"] = "Machine Gunner" if extra == 0 else "Ammo Bearer"
+				else:
+					e["weapon"] = "pkm" if extra % 2 == 0 else "rpk"
+					e["role"] = "Machine Gunner" if extra == 0 else "Ammo Bearer"
+				extra += 1
+		return
+	if option_id == "recon":
+		var marks: int = 0
+		for e0 in roster:
+			var e: Dictionary = e0
+			if _is_leader(e):
+				e["smokes"] = 2
+				if us:
+					e["weapon"] = "carbine"
+				continue
+			if _is_medic(e) or _is_engineer(e) or _is_launcher(e):
+				if us and _is_medic(e):
+					e["weapon"] = "mp5"
+				continue
+			if _is_mg(e):
+				continue
+			if _is_ordinary(e):
+				if us:
+					e["weapon"] = "m14" if marks % 2 == 0 else "carbine"
+					e["role"] = "Marksman" if marks % 2 == 0 else "Scout"
+				else:
+					e["weapon"] = "sks" if marks % 2 == 0 else "ak"
+					e["role"] = "Marksman" if marks % 2 == 0 else "Scout"
+				marks += 1
+		return
+	if option_id == "at":
+		var picks: int = 0
+		for e0 in roster:
+			var e: Dictionary = e0
+			if not _is_ordinary(e):
+				continue
+			if picks == 0:
+				if us:
+					e["weapon"] = "atgm"
+					e["role"] = "ATGM Gunner"
+					e["actor"] = "psf_at_gunner"
+				else:
+					e["weapon"] = "recoilless"
+					e["role"] = "Recoilless Gunner"
+					e["actor"] = "ins_rpg_leader"
+			else:
+				if us:
+					e["weapon"] = "recoilless"
+					e["role"] = "Recoilless Gunner"
+					e["actor"] = "psf_at_gunner"
+				else:
+					e["weapon"] = "rpg"
+					e["role"] = "RPG Gunner"
+					e["actor"] = "ins_rpg_leader"
+			e["leader"] = false
+			e["medic"] = false
+			e["engineer"] = false
+			picks += 1
+			if picks >= 2:
+				break
+		return
+
+## Apply a duel leader choice to the single-soldier roster.
+static func apply_duel_option(roster: Array, option_id: String, side: int) -> void:
+	if roster.is_empty():
+		return
+	var e: Dictionary = roster[0]
+	var us: bool = side == CF.Team.US
+	match option_id:
+		"leader_assault":
+			e["weapon"] = "mp5" if us else "ak"
+			e["role"] = "Assault Leader"
+			e["smokes"] = 2
+			e["grenades"] = 1 if not us else 0
+		"leader_marksman":
+			e["weapon"] = "m14" if us else "sks"
+			e["role"] = "Marksman Leader"
+			e["smokes"] = 1
+		"leader_heavy":
+			e["weapon"] = "saw" if us else "rpk"
+			e["role"] = "MG Leader"
+			e["smokes"] = 1
+		_:
+			pass
+
+## Vehicle cap for the player's armor slot choice. AI keeps its normal fleet.
+static func vehicle_cap_for(option_id: String, default_cap: int) -> int:
+	match option_id:
+		"tank_only":
+			return 1
+		"tank_mrap":
+			return 2
+		"armored":
+			return default_cap
+	return default_cap

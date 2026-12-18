@@ -1,0 +1,254 @@
+{
+  "_note": "Game-side additions on top of the Counterfire art library manifest (art/manifest.json). Generated overlays and the mapping from game data to library sheets live here so the library manifest stays unchanged.",
+  "textures": {
+    "ground_base": {
+      "file": "res://art/generated/ground_base.png",
+      "optional": true
+    },
+    "vignette": {
+      "file": "res://art/generated/vignette.png",
+      "optional": true
+    },
+    "grain": {
+      "file": "res://art/generated/grain.png",
+      "optional": true
+    }
+  },
+  "actor_roster": {
+    "us_army": {
+      "leader": "usa_squad_leader",
+      "mg": "usa_auto_rifleman",
+      "dmr": "usa_team_leader",
+      "medic": "usa_combat_medic",
+      "rifleman": "usa_rifleman",
+      "rifleman2": "usa_grenadier",
+      "atgm": "psf_at_gunner",
+      "recoilless": "psf_at_gunner"
+    },
+    "insurgents": {
+      "leader": "ins_leader",
+      "mg": "ins_lmg_gunner",
+      "rpg": "ins_rpg_gunner",
+      "rifleman": "ins_rifleman",
+      "rifleman2": "ins_rifleman_2",
+      "medic": "ins_rpg_loader",
+      "atgm": "mil_at_gunner",
+      "recoilless": "ins_rpg_leader",
+      "rpg_leader": "ins_rpg_leader"
+    }
+  },
+  "generated_sheets": {
+    "interior_kit": {
+      "file": "res://art/generated/interior_kit.png",
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 4,
+      "keys": [
+        "table_wood",
+        "shelf_wood",
+        "kitchen_counter",
+        "bed",
+        "sofa",
+        "rug",
+        "crate_stack",
+        "cabinet_metal"
+      ]
+    },
+    "ground_cleared": {
+      "file": "res://art/generated/ground_cleared.png",
+      "cell_px": [
+        472,
+        316
+      ],
+      "columns": 1,
+      "keys": [
+        "ground_cleared"
+      ]
+    },
+    "phase3b_support": {
+      "file": "res://art/generated/phase3b_support.png",
+      "cell_px": [
+        128,
+        128
+      ],
+      "columns": 6,
+      "keys": [
+        "mortar_tube",
+        "recon_drone",
+        "attack_jet",
+        "smoke_cloud",
+        "shell_marker",
+        "smoke_grenade"
+      ]
+    }
+  },
+  "weapon_icons": {
+    "carbine": [
+      "weapon_icons",
+      "m4"
+    ],
+    "saw": [
+      "weapon_icons",
+      "m249"
+    ],
+    "m14": [
+      "weapon_icons_extra",
+      "sniper"
+    ],
+    "mp5": [
+      "weapon_icons",
+      "m4"
+    ],
+    "ak": [
+      "weapon_icons",
+      "akm"
+    ],
+    "rpk": [
+      "weapon_icons",
+      "pkm"
+    ],
+    "pkm": [
+      "weapon_icons",
+      "pkm"
+    ],
+    "rpg": [
+      "weapon_icons",
+      "rpg7"
+    ],
+    "sks": [
+      "weapon_icons_extra",
+      "sniper"
+    ],
+    "g3": [
+      "weapon_icons",
+      "m240b"
+    ],
+    "recoilless": [
+      "weapon_icons_av",
+      "recoilless"
+    ],
+    "atgm": [
+      "weapon_icons_av",
+      "atgm"
+    ],
+    "grenade": [
+      "weapon_icons_av",
+      "grenade"
+    ],
+    "molotov": [
+      "weapon_icons_av",
+      "molotov"
+    ],
+    "coax": [
+      "weapon_icons",
+      "m240b"
+    ],
+    "cannon": [
+      "weapon_icons_extra",
+      "mk19"
+    ],
+    "vehicle_mg": [
+      "weapon_icons_av",
+      "vehicle_mg"
+    ],
+    "hmg": [
+      "weapon_icons_av",
+      "hmg"
+    ],
+    "autocannon": [
+      "weapon_icons_av",
+      "autocannon"
+    ],
+    "rocket_pod": [
+      "weapon_icons_av",
+      "rocket_pod"
+    ]
+  },
+  "cover_props": {
+    "barrier": [
+      "concrete_barriers",
+      "intact",
+      "broken"
+    ],
+    "sandbags": [
+      "sandbags",
+      "straight",
+      "damaged"
+    ],
+    "drums": [
+      "checkpoint_extras",
+      "fuel_drums_stack",
+      "fuel_drums_stack"
+    ],
+    "crates": [
+      "checkpoint_extras",
+      "ammo_crates",
+      "ammo_crates"
+    ],
+    "dumpster": [
+      "street_furniture",
+      "dumpster",
+      "dumpster"
+    ],
+    "stall": [
+      "market_stalls",
+      "stall_red",
+      "stall_red"
+    ],
+    "low_wall": [
+      "fences",
+      "wall_low_straight",
+      "wall_low_broken"
+    ],
+    "planter": [
+      "fences",
+      "hedge_low",
+      "hedge_low"
+    ],
+    "rubble": [
+      "checkpoint_extras",
+      "rubble_roadblock",
+      "rubble_roadblock"
+    ],
+    "fence": [
+      "fences",
+      "wood_fence",
+      "wood_fence"
+    ],
+    "hedge": [
+      "fences",
+      "hedge_low",
+      "hedge_low"
+    ],
+    "container": [
+      "containers",
+      "container_blue",
+      "container_grey_damaged"
+    ],
+    "tree": [
+      "trees",
+      "tree_a",
+      "tree_b"
+    ]
+  },
+  "rank_medals": {
+    "ranks": [
+      "private",
+      "corporal",
+      "sergeant",
+      "staff_sergeant",
+      "warrant",
+      "officer"
+    ],
+    "medals": [
+      "bronze_star",
+      "silver_cross",
+      "valor_shield",
+      "distinguished_wings",
+      "lifesaver",
+      "marksman"
+    ]
+  }
+}
