@@ -31,6 +31,8 @@ BUILDINGS = [
     ("warehouse", 800, 544, "a warehouse with a corrugated metal roof, two rows of skylights, a ridge line with round vents and a small access hatch", "400x272"),
     ("school", 736, 480, "a school with a flat roof, two roof access hatches, two skylights, three round water tanks and a blue sign board", "368x240"),
     ("mosque", 672, 608, "a mosque with a flat roof, a large round dome in the centre, a small square roof structure with a round vent, a skylight and a vent", "336x304"),
+    ("clinic", 608, 480, "a clinic with a flat roof, a large round green medical cross emblem in the centre, a green sign board along the front, two air-conditioning units, a skylight and a vent", "304x240"),
+    ("police_post", 480, 416, "a police post with a flat roof, a blue sign board along the front, a ring of sandbags around a roof position, a skylight, a vent and an air-conditioning unit", "240x208"),
 ]
 
 BASE = (

@@ -162,3 +162,43 @@ Prompt:
 Prompt:
 
 > Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference, the same overall design, footprint, proportions, silhouette and colour palette as the reference. The reference is the ruined, collapsed roof of a mosque with a flat roof, a large round dome in the centre, a small square roof structure with a round vent, a skylight and a vent seen straight from above. Keep the exact same roof outline, footprint edges and wall positions. Show a destroyed roof: collapsed roof slabs, dark holes into the rooms below, broken beams, exposed floor and furniture, rubble and debris inside and just outside the footprint, scorch marks and dust, keeping the same overall silhouette and footprint as the reference. No people, no vehicles, no ground shadow. The building must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and readable damage details when shrunk to 336x304 pixels.
+
+## 17. 17_clinic_intact
+
+- Ref image: `tools/ai_building_wave2/refs/17_clinic_intact_ref.png`
+- Source cell: `art/buildings/clinic/clinic_roof_states.png` cell 608x480, column 0, row 0 (intact)
+- Save answer as: `tools/ai_building_wave2/out/17_clinic_intact.png`
+
+Prompt:
+
+> Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference, the same overall design, footprint, proportions, silhouette and colour palette as the reference. The reference is the flat roof of a clinic with a flat roof, a large round green medical cross emblem in the centre, a green sign board along the front, two air-conditioning units, a skylight and a vent seen straight from above. Keep the exact roof outline and footprint edges, the parapet, the roof surface, and every hatch, vent, air-conditioning unit, water tank, skylight, dome and awning in the same place. Do not add, remove or change any structures. No people, no vehicles, no ground shadow. The roof must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges, roof materials, stains and wear that still read when shrunk to 304x240 pixels.
+
+## 18. 18_clinic_ruined
+
+- Ref image: `tools/ai_building_wave2/refs/18_clinic_ruined_ref.png`
+- Source cell: `art/buildings/clinic/clinic_roof_states.png` cell 608x480, column 4, row 0 (ruined)
+- Save answer as: `tools/ai_building_wave2/out/18_clinic_ruined.png`
+
+Prompt:
+
+> Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference, the same overall design, footprint, proportions, silhouette and colour palette as the reference. The reference is the ruined, collapsed roof of a clinic with a flat roof, a large round green medical cross emblem in the centre, a green sign board along the front, two air-conditioning units, a skylight and a vent seen straight from above. Keep the exact same roof outline, footprint edges and wall positions. Show a destroyed roof: collapsed roof slabs, dark holes into the rooms below, broken beams, exposed floor and furniture, rubble and debris inside and just outside the footprint, scorch marks and dust, keeping the same overall silhouette and footprint as the reference. No people, no vehicles, no ground shadow. The building must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and readable damage details when shrunk to 304x240 pixels.
+
+## 19. 19_police_post_intact
+
+- Ref image: `tools/ai_building_wave2/refs/19_police_post_intact_ref.png`
+- Source cell: `art/buildings/police_post/police_post_roof_states.png` cell 480x416, column 0, row 0 (intact)
+- Save answer as: `tools/ai_building_wave2/out/19_police_post_intact.png`
+
+Prompt:
+
+> Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference, the same overall design, footprint, proportions, silhouette and colour palette as the reference. The reference is the flat roof of a police post with a flat roof, a blue sign board along the front, a ring of sandbags around a roof position, a skylight, a vent and an air-conditioning unit seen straight from above. Keep the exact roof outline and footprint edges, the parapet, the roof surface, and every hatch, vent, air-conditioning unit, water tank, skylight, dome and awning in the same place. Do not add, remove or change any structures. No people, no vehicles, no ground shadow. The roof must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges, roof materials, stains and wear that still read when shrunk to 240x208 pixels.
+
+## 20. 20_police_post_ruined
+
+- Ref image: `tools/ai_building_wave2/refs/20_police_post_ruined_ref.png`
+- Source cell: `art/buildings/police_post/police_post_roof_states.png` cell 480x416, column 4, row 0 (ruined)
+- Save answer as: `tools/ai_building_wave2/out/20_police_post_ruined.png`
+
+Prompt:
+
+> Redraw this top-down game sprite as a detailed, realistic military illustration. Keep exactly the same top-down orthographic camera, the same orientation as the reference, the same overall design, footprint, proportions, silhouette and colour palette as the reference. The reference is the ruined, collapsed roof of a police post with a flat roof, a blue sign board along the front, a ring of sandbags around a roof position, a skylight, a vent and an air-conditioning unit seen straight from above. Keep the exact same roof outline, footprint edges and wall positions. Show a destroyed roof: collapsed roof slabs, dark holes into the rooms below, broken beams, exposed floor and furniture, rubble and debris inside and just outside the footprint, scorch marks and dust, keeping the same overall silhouette and footprint as the reference. No people, no vehicles, no ground shadow. The building must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and readable damage details when shrunk to 240x208 pixels.

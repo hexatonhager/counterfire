@@ -6,7 +6,7 @@ Branch: `freebuff/ai-buildings-wave2`.
 
 ## What is here
 
-- `refs/` 16 input images, each 1024x1024 on flat `#00A0E0`: the old roof cell
+- `refs/` 20 input images, each 1024x1024 on flat `#00A0E0`: the old roof cell
   scaled up and centred, ready to paste into Google AI Studio.
 - `prompts.md` the numbered list: ref file, source sheet and cell, output file
   name and the exact prompt text.
@@ -18,7 +18,7 @@ Branch: `freebuff/ai-buildings-wave2`.
 - `out/` put the AI answers here, named `<id>.png` (jpg and webp also accepted).
 - `work/` the script writes cells, compare images and `*_v2.png` sheets here.
 
-## The 16 frames
+## The 20 frames
 
 Each building has two frames: the intact roof (sheet column 0) and the ruined
 roof (sheet column 4). Every roof-state sheet is 5 columns x 1 row; the cell
@@ -42,11 +42,15 @@ size is the sheet width / 5 by the sheet height.
 | 14 | 14_school_ruined | school_roof_states.png | 736x480 | 4 | ruined |
 | 15 | 15_mosque_intact | mosque_roof_states.png | 672x608 | 0 | intact |
 | 16 | 16_mosque_ruined | mosque_roof_states.png | 672x608 | 4 | ruined |
+| 17 | 17_clinic_intact | clinic_roof_states.png | 608x480 | 0 | intact |
+| 18 | 18_clinic_ruined | clinic_roof_states.png | 608x480 | 4 | ruined |
+| 19 | 19_police_post_intact | police_post_roof_states.png | 480x416 | 0 | intact |
+| 20 | 20_police_post_ruined | police_post_roof_states.png | 480x416 | 4 | ruined |
 
 The full building list in `art/buildings/` is 10 roof-state sheets: house_01,
 house_02, house_03, corner_shop, apartment_block, clinic, mosque, police_post,
-school, warehouse. There is no garage, shed or church art. This wave covers the
-8 most common types above; `clinic` and `police_post` are left for a later wave.
+school, warehouse. There is no garage, shed or church art. This wave covers all
+10 building types, intact and ruined.
 The game draws roofs top-down with no rotation, so the refs keep the sheet
 orientation. The other roof states (scarred, damaged, partially collapsed) are
 not in this wave.
