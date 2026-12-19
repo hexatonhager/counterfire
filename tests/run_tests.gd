@@ -4510,7 +4510,7 @@ func test_phase3c_counterplay_ai_ui_saves() -> void:
 	ws.mark_mine(CF.Team.US, int(em["id"]))
 	ue.engineer_av_mines_left = 1
 	var st: Dictionary = ws.save_state()
-	check(int(st.get("save_version", -1)) == 1 and String(st.get("game_version", "")) == "0.11.0", "save state has version 0.11.0 and save_version 1")
+	check(int(st.get("save_version", -1)) == 1 and String(st.get("game_version", "")) == "0.21.0", "save state has version 0.21.0 and save_version 1")
 	check((st.get("mines", []) as Array).size() == 3, "save state keeps placed mines")
 	var wl: SimWorld = SimWorld.new(351, false)
 	wl.ai_enabled = false
@@ -5233,7 +5233,7 @@ func test_phase5_saves_and_compat() -> void:
 	if w_eng != null:
 		w_eng.engineer_av_mines_left = 1
 	var st: Dictionary = w.save_state()
-	check(String(st.get("game_version", "")) == "0.11.0" and int(st.get("battle_size", 0)) == 32, "32 vs 32 save has version 0.11.0 and battle_size 32")
+	check(String(st.get("game_version", "")) == "0.21.0" and int(st.get("battle_size", 0)) == 32, "32 vs 32 save has version 0.21.0 and battle_size 32")
 	var wl: SimWorld = SimWorld.new(9301, true, "us_army", "insurgents", false, false, 1, CFMaps.VALLEY_ID, "defense", CF.Team.US, "", CF.SIZE_GRAND)
 	wl.ai_enabled = false
 	wl.battle_size = 6
@@ -5459,7 +5459,7 @@ func test_phase5_source_checks() -> void:
 	check(view_src.contains("world.player_side") and view_src.contains("group_units") and view_src.contains("_draw_enemy_hidden_markers") and view_src.contains("lost_") and view_src.contains("ever_"), "view uses player perspective and draws group markers and all enemy squads")
 	check(sim_src.contains("func _setup_grand_forces") and sim_src.contains("func _ai_grand_firefight") and sim_src.contains("func _ai_attack_advance_grand") and sim_src.contains("func _check_end_grand") and sim_src.contains("func spawn_map_vehicles"), "sim has 32 vs 32 setup, firefight/attack/defense AI and end rules")
 	var proj_src: String = FileAccess.open("res://project.godot", FileAccess.READ).get_as_text()
-	check(proj_src.contains("0.11.0") and proj_src.to_lower().contains("phase 8"), "project file is version 0.11.0 Phase 8")
+	check(proj_src.contains("0.21.0") and proj_src.to_lower().contains("phase 18"), "project file is version 0.21.0 Phase 18")
 
 ## Phase 7: Grand Citadel, the 8192 x 8192 (512 x 512 m) dense four-quarter city.
 func test_phase7_grand_citadel() -> void:
@@ -5743,8 +5743,8 @@ func test_phase7_grand_citadel() -> void:
 	check(ui_src.contains("v0.10.0") and ui_src.contains("PHASE 7") and ui_src.contains("GRAND CITADEL") and ui_src.contains("8192") and ui_src.contains("32 VS 32"), "UI shows v0.10.0 Phase 7 and Grand Citadel")
 	check(ui_src.contains("func map_picker_layout") and ui_src.contains("_legacy_phase6_label") and ui_src.contains("GRAND CITADEL\", \"Four connected quarters"), "UI keeps the Phase 6 label and adds the picker grid and Grand Citadel card")
 	check(main_src.contains("phase7_firefight") and main_src.contains("__cfP7") and main_src.contains("_is_huge_map") and main_src.contains("GRAND_ID"), "main controller has Phase 7 shots, live debug data and huge-map zoom limits")
-	check(proj_src.contains("0.11.0") and proj_src.to_lower().contains("phase 8") and proj_src.contains("8192 x 8192"), "project file is version 0.11.0 Phase 8 with the 8192 x 8192 map")
-	check(preset_src.contains("Counterfire-Phase8-v0.11.0.apk") and preset_src.contains("version/code=12") and preset_src.contains("version/name=\"0.11.0\""), "export presets target the v0.11.0 Phase 8 APK with versionCode 12")
+	check(proj_src.contains("0.21.0") and proj_src.to_lower().contains("phase 18") and proj_src.contains("8192 x 8192"), "project file is version 0.21.0 Phase 18 with the 8192 x 8192 map")
+	check(preset_src.contains("Counterfire-Phase18-v0.21.0.apk") and preset_src.contains("version/code=22") and preset_src.contains("version/name=\"0.21.0\""), "export presets target the v0.21.0 Phase 18 APK with versionCode 22")
 
 ## Phase 8: fixed-slot pre-match force selection, saved loadouts, unchanged AI setup.
 func test_phase8_force_selection() -> void:
@@ -5962,7 +5962,7 @@ func test_phase8_flow_all_modes() -> void:
 	var sv: Dictionary = m.world.save_state() if m.world != null else {}
 	var w_sv: SimWorld = SimWorld.new(8805, true, "us_army", "insurgents", false, false, 1, CFMaps.VALLEY_ID, "defense", CF.Team.US, "", CF.SIZE_GRAND, ["heavy", "rifle", "rifle", "rifle", "tank_only"])
 	var st_sv: Dictionary = w_sv.save_state()
-	check(String(st_sv.get("game_version", "")) == "0.11.0" and (st_sv.get("player_loadout", []) as Array).size() == 5, "save state stores version 0.11.0 and player loadout")
+	check(String(st_sv.get("game_version", "")) == "0.21.0" and (st_sv.get("player_loadout", []) as Array).size() == 5, "save state stores version 0.21.0 and player loadout")
 	var w_load: SimWorld = SimWorld.new(8806, true, "us_army", "insurgents", false, false, 1, CFMaps.VALLEY_ID, "defense", CF.Team.US, "", CF.SIZE_GRAND, [])
 	check(w_load.load_state(st_sv) and w_load.player_loadout == w_sv.player_loadout, "load_state restores player loadout")
 	var old_state: Dictionary = st_sv.duplicate(true)
@@ -6188,7 +6188,7 @@ func test_phase8_slim_hud_and_tactical_map() -> void:
 	var main_src: String = FileAccess.open("res://main.gd", FileAccess.READ).get_as_text()
 	check(ui_src.contains("custom_pick_force") and ui_src.contains("loadout_step") and ui_src.contains("loadout_save") and ui_src.contains("loadout_reset") and ui_src.contains("loadout_layout") and ui_src.contains("STEP 5 OF 5"), "menu UI wires the pre-match force picker, step 5, save and reset")
 	check(ui_src.contains("slim_picker_layout") and ui_src.contains("tactical_map_layout") and ui_src.contains("_draw_tactical_overlay") and ui_src.contains("_draw_command_menu") and ui_src.contains("func _draw_order_bar") and ui_src.contains("orders_more") and ui_src.contains("tactical_map_toggle") and ui_src.contains("tactical_map_close") and ui_src.contains("command_menu"), "slim HUD draws the persistent picker, tactical map overlay, MORE drawer and command menu")
-	check(ui_src.contains("v0.11.0") and ui_src.contains("PHASE 8") and ui_src.contains("PICK YOUR FORCE") and ui_src.contains("SLIM HUD"), "UI shows v0.11.0 Phase 8 force selection and slim HUD")
+	check(ui_src.contains("v0.21.0") and ui_src.contains("PHASE 18") and ui_src.contains("PINNED UNDER FIRE") and ui_src.contains("CAREFUL, HURRY AND AMBUSH"), "UI shows v0.21.0 Phase 18 firefight AI rules")
 	check(main_src.contains("_open_loadout") and main_src.contains("loadout_step") and main_src.contains("loadout_save") and main_src.contains("_start_existing_from_loadout") and main_src.contains("player_loadout") and main_src.contains("tactical_map_toggle") and main_src.contains("orders_more") and main_src.contains("command_menu") and main_src.contains("__cfP11Live"), "main controller wires loadouts, existing modes, tactical map, orders drawer, command menu and web live debug")
 	ui_probe.free()
 	m.free()

@@ -9181,7 +9181,7 @@ func _update_engineer_ai(_dt: float) -> void:
 # ---------------------------------------------------------------------------
 
 const SAVE_VERSION: int = 1
-const SAVE_GAME_VERSION: String = "0.11.0"
+const SAVE_GAME_VERSION: String = "0.21.0"
 
 func save_state() -> Dictionary:
 	var engs: Array = []

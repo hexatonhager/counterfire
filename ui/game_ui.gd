@@ -168,7 +168,7 @@ func _draw_menu_backdrop(w: float, h: float) -> void:
 	var foot_x: float = 50.0
 	if String(game.get("menu_page")) != "main":
 		foot_x = 228.0
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(foot_x, h - 26), "v0.11.0  ·  PHASE 8  ·  FORCE SELECTION + SLIM HUD  ·  GODOT 4.8", 13, Color(0.72, 0.69, 0.62, 0.8))
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(foot_x, h - 26), "v0.21.0  ·  PHASE 18  ·  FIREFIGHT AI RULES  ·  GODOT 4.8", 13, Color(0.72, 0.69, 0.62, 0.8))
 	# Legacy labels kept in source for earlier menu checks and old-save screenshots.
 	var _legacy_phase7_label: String = "v0.10.0  ·  PHASE 7  ·  GRAND CITADEL  ·  8192 x 8192  ·  32 VS 32"
 	var _legacy_phase6_label: String = "PHASE 6  ·  CITADEL QUARTER  ·  v0.9.0"
@@ -259,12 +259,12 @@ func _draw_menu_main(w: float, h: float, top: float) -> void:
 	_draw_big_menu_button(rs[1], "CUSTOM GAME", "Pick map, mode, side, battle size and your force loadout.", "menu_page", "custom_map")
 	_draw_big_menu_button(rs[2], "EXISTING MODES", "Classic, Combined Arms, Destruction and Fire Support. Pick force first.", "menu_page", "existing")
 	_draw_big_menu_button(rs[3], "SETTINGS", "Sound, radio, volume and help options.", "settings_open")
-	_draw_menu_side_card(w, h, "WHAT IS NEW  /  PHASE 8  ·  v0.11.0", [
-		["PICK YOUR FORCE", "Before a custom or skirmish match, choose fixed squad slots, read what each unit does, and save your loadout."],
-		["ATTACK + DEFENSE", "Loadouts are saved by side and mode. Attack defenders and Defense attackers can keep different forces. AI uses its normal setup."],
-		["PICKER OVER MAP", "The squad picker stays on the left in every mode. Tap a squad to pick it; tap the map to give orders. The tactical map is a toggle overlay and never covers the picker."],
-		["SLIM HUD", "Core orders stay on the bottom bar. Rare orders live under MORE. Support, speed, pause, building info and the field guide live under one MENU button."],
-		["STILL 32 VS 32", "Grand Citadel and all old maps, modes, Test map, AI speed and 32 units per side stay unchanged. Old saves load with default loadouts."]
+	_draw_menu_side_card(w, h, "WHAT IS NEW  /  PHASE 18  ·  v0.21.0", [
+		["PINNED UNDER FIRE", "Heavy fire pins a man: he stops moving, goes prone, fires slower and wider, and still returns weak fire. A tank burst can pin a whole squad."],
+		["TANKS CUT WALLS", "Tank machine guns now fire at buildings where the enemy was last seen, so hidden squads behind walls get suppressed. Tanks move with their infantry in Attack and Firefight."],
+		["SQUADS SEE FOR THEMSELVES", "The AI acts on what its own squad sees. A friendly spot no longer sends a squad across the map. The team spot timer stays on the HUD."],
+		["BROKEN SQUADS FALL BACK", "A broken squad runs to cover behind it instead of standing in the open. In Defence it still holds its ground."],
+		["CAREFUL, HURRY AND AMBUSH", "AI attackers move with Careful: they stop to aim and fire. Defenders keep Hurry and wait in ambush until the enemy is close before they open fire."]
 	])
 
 func _draw_menu_missions(w: float, h: float, top: float) -> void:
@@ -2570,7 +2570,7 @@ func _draw_report(w: float, h: float) -> void:
 	var bw2: float = 190.0
 	_draw_menu_button(Rect2(r.end.x - 28 - bw2, btn_y, bw2, 44), "PLAY AGAIN", true, "report_again")
 	_draw_menu_button(Rect2(r.end.x - 28 - bw2 * 2.0 - 12, btn_y, bw2, 44), "MAIN MENU", false, "report_menu")
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, btn_y + 12), "PHASE 8  ·  FORCE SELECTION + SLIM HUD  ·  v0.11.0  ·  ART LIBRARY v0.3", 13, CFTheme.COL_DIM)
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, btn_y + 12), "PHASE 18  ·  FIREFIGHT AI RULES  ·  v0.21.0  ·  ART LIBRARY v0.3", 13, CFTheme.COL_DIM)
 
 func _draw_stat_column(world: RefCounted, team: int, title: String, pos: Vector2, width: float) -> void:
 	var st: Dictionary = world.stats[team]

@@ -6,7 +6,7 @@ orders in the field, use cover, suppression, smoke, medics, vehicles and fire su
 hold objectives. The game is Android-first and also exports to the web.
 
 - **Engine:** Godot 4.8 (GL Compatibility renderer)
-- **Current version:** v0.11.0 (Phase 8: pre-match force picker, persistent in-game squad picker, slim HUD)
+- **Current version:** v0.21.0 (Phase 18: firefight AI rules)
 - **Platforms:** Android (arm64-v8a, landscape) and Web
 - **Modes:** Firefight, Attack, Defense, combined arms, missions and a Test map; 32 vs 32 battles on the 8192 x 8192 Grand Citadel map
 
@@ -58,8 +58,8 @@ Requirements:
 - A release keystore of your own. The repository has no keystore or password; `export_presets.cfg`
   leaves the keystore fields empty on purpose.
 
-The **Android** export preset builds `build/Counterfire-Phase8-v0.11.0.apk` (arm64-v8a, minSdk 24,
-targetSdk 36, versionName 0.11.0, versionCode 12). Set the keystore through Godot's Android export
+The **Android** export preset builds `build/Counterfire-Phase18-v0.21.0.apk` (arm64-v8a, minSdk 24,
+targetSdk 36, versionName 0.21.0, versionCode 22). Set the keystore through Godot's Android export
 settings, or with Godot's Android keystore environment variables:
 
 ```sh
@@ -71,7 +71,7 @@ export GODOT_ANDROID_KEYSTORE_RELEASE_USER=your-key-alias
 export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=your-keystore-password
 
 mkdir -p build
-godot --headless --path . --export-release "Android" build/Counterfire-Phase8-v0.11.0.apk
+godot --headless --path . --export-release "Android" build/Counterfire-Phase18-v0.21.0.apk
 ```
 
 For the web build, install the Web export templates and run:
