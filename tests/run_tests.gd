@@ -106,6 +106,7 @@ func _initialize() -> void:
 	test_ai_rules_pinning()
 	test_ai_rules_vehicle_controller()
 	test_ai_rules_own_sight()
+	test_ai_rules_broken_fallback()
 	print("=== RESULT: %d passed, %d failed ===" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
@@ -6477,3 +6478,87 @@ func test_ai_rules_own_sight() -> void:
 			w.drain_events()
 		check(not w._unit_seen_enemies(effs, CF.Team.INS).is_empty(), "sight: a man the squad sees himself becomes a target")
 		check(float(red["ai_last_seen_time"]) > 0.0, "sight: squad AI records the target it sees", "t=%.2f" % float(red["ai_last_seen_time"]))
+
+## Rule 4: broken squads fall back to cover behind them instead of holding in place,
+## except in Defence mode where they hold their positions.
+func test_ai_rules_broken_fallback() -> void:
+	# A. Firefight: a broken AI squad pulls back from the enemy and takes cover.
+	var w: SimWorld = SimWorld.new(741, false)
+	w.ai_enabled = true
+	w.us_ai_enabled = false
+	w.set_unit_hold_fire(CF.UNIT_ALPHA, true)
+	w.set_unit_hold_fire(CF.UNIT_RED_CELL, true)
+	var us: CFSoldier = w.soldiers[0]
+	for s in w.soldiers:
+		if s.team == CF.Team.US and s.id != us.id:
+			s.alive = false
+			s.health = 0.0
+	us.health = 5000.0
+	us.max_health = 5000.0
+	var pair: Array = _find_open_pair(w, 240.0, Rect2(80.0, 80.0, 1120.0, 560.0), 40.0)
+	check(pair.size() == 2, "fallback: found open ground")
+	if pair.size() == 2:
+		var a: Vector2 = pair[0]
+		var b: Vector2 = pair[1]
+		_place_soldier(w, us, a, (b - a).angle())
+		var red: Dictionary = w.units[CF.UNIT_RED_CELL]
+		var k: int = 0
+		for mid in red["member_ids"]:
+			var ms: CFSoldier = w.soldiers[int(mid)]
+			if ms.alive:
+				_place_soldier(w, ms, b + Vector2(0.0, float(k - 2) * 14.0), (a - b).angle())
+				ms.morale = 18.0
+				ms.base_morale = 18.0
+				k += 1
+		var start_c: Vector2 = w.unit_effective_centroid(CF.UNIT_RED_CELL)
+		var start_d: float = start_c.distance_to(a)
+		for i in range(60 * 6):
+			w.step()
+			w.drain_events()
+		var end_c: Vector2 = w.unit_effective_centroid(CF.UNIT_RED_CELL)
+		check(bool(red["ai_falling_back"]), "fallback: a broken squad falls back")
+		check(end_c.distance_to(a) > start_d + 35.0, "fallback: the broken squad pulls away from the enemy", "%.0f -> %.0f" % [start_d, end_c.distance_to(a)])
+		var in_cover: int = 0
+		for mid in red["member_ids"]:
+			var ms2: CFSoldier = w.soldiers[int(mid)]
+			if ms2.is_effective() and ms2.in_cover:
+				in_cover += 1
+		check(in_cover >= 1, "fallback: the broken squad takes cover behind it", "in_cover=%d" % in_cover)
+	# B. Defence mode: a broken defending squad holds instead of falling back.
+	var wd: SimWorld = SimWorld.new(742, false, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "defense", CF.Team.US, "")
+	wd.ai_enabled = true
+	wd.us_ai_enabled = false
+	wd.set_unit_hold_fire(CF.UNIT_ALPHA, true)
+	wd.set_unit_hold_fire(CF.UNIT_RED_CELL, true)
+	var d_red: Dictionary = wd.units[CF.UNIT_RED_CELL]
+	var dc: Vector2 = wd.unit_effective_centroid(CF.UNIT_RED_CELL)
+	check(wd.unit_effective_count(CF.UNIT_RED_CELL) > 0, "fallback: defence mode has an AI defending squad")
+	var defender: CFSoldier = wd.soldiers[int(d_red["member_ids"][0])]
+	var dus: CFSoldier = wd.soldiers[0]
+	for s in wd.soldiers:
+		if s.team == CF.Team.US and s.id != dus.id:
+			s.alive = false
+			s.health = 0.0
+	dus.health = 5000.0
+	dus.max_health = 5000.0
+	var d_spot: Vector2 = Vector2.INF
+	for d in [Vector2(0, -150), Vector2(-150, 0), Vector2(150, 0), Vector2(0, 150), Vector2(-110, -110), Vector2(110, -110), Vector2(-110, 110), Vector2(110, 110)]:
+		var cand: Vector2 = dc + d
+		if cand.x > 40.0 and cand.y > 40.0 and cand.x < wd.world_w - 40.0 and cand.y < wd.world_h - 40.0 and _is_open(wd, cand, 24.0) and wd.has_los(cand, dc, 0, 0):
+			d_spot = cand
+			break
+	if d_spot != Vector2.INF:
+		_place_soldier(wd, dus, d_spot, (dc - d_spot).angle())
+	for mid in d_red["member_ids"]:
+		var ds: CFSoldier = wd.soldiers[int(mid)]
+		if ds.is_effective():
+			ds.morale = 18.0
+			ds.base_morale = 18.0
+	var d_start: Vector2 = wd.unit_effective_centroid(CF.UNIT_RED_CELL)
+	for i in range(60 * 5):
+		wd.step()
+		wd.drain_events()
+	var d_end: Vector2 = wd.unit_effective_centroid(CF.UNIT_RED_CELL)
+	check(not bool(d_red["ai_falling_back"]), "fallback: a broken defending squad does not fall back in Defence mode")
+	check(bool(d_red["holding"]), "fallback: the defending squad holds in Defence mode")
+	check(d_end.distance_to(d_start) < 30.0, "fallback: the defending squad stays on its position", "moved=%.1f" % d_end.distance_to(d_start))

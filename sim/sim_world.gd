@@ -24,6 +24,14 @@ const PIN_ACC_MULT: float = 0.68
 const VEHICLE_NEAR_SUPPRESS: float = 3.5
 ## How long a man's own sighting of an enemy lasts for his squad's AI (seconds).
 const EYE_MEMORY: float = 1.5
+## Broken squads: at or below FALLBACK_MORALE a squad breaks and falls back to cover
+## until its average morale recovers to FALLBACK_RECOVER.
+const FALLBACK_MORALE: float = 32.0
+const FALLBACK_RECOVER: float = 46.0
+const FALLBACK_MIN_DIST: float = 70.0
+const FALLBACK_MAX_DIST: float = 330.0
+const FALLBACK_ENEMY_MIN: float = 170.0
+const FALLBACK_ORDER_GAP: float = 3.0
 ## A vehicle beats down the team's last contact point for this long (seconds).
 const SUPPRESS_FIRE_MEMORY: float = 6.0
 ## Coax rounds that hit a building suppress enemy men inside it.
@@ -724,6 +732,7 @@ func _unit_dict(id: int, team: int, kind: String, name: String, short: String, s
 		"suppress_timer": 0.0, "surrendered": false, "resupplying": false, "rally_cd": 0.0,
 		"ai_think": 0.0, "ai_mg_cd": 0.0, "ai_last_seen": Vector2.INF, "ai_last_seen_time": -99.0, "ai_order_time": -99.0,
 		"ai_probe_done": false, "ai_push_timer": 0.0, "ai_fallback": false, "ai_started": false,
+		"ai_falling_back": false,
 		"spotted_us": false, "spotted_ins": false,
 		"ever_us": false, "ever_ins": false,
 		"last_us": Vector2.ZERO, "last_ins": Vector2.ZERO,
@@ -6173,6 +6182,82 @@ func _ai_move(unit_id: int, pos: Vector2, facing: float, frontage: float) -> voi
 	issue_move_order(unit_id, pos, facing, frontage)
 	units[unit_id]["ai_order_time"] = time
 
+## A squad is broken when its average morale is very low, or when its leader is down,
+## at most half the men are still up, and morale is shaky.
+func _unit_is_broken(uid: int, avg_morale: float, n: int, leader_eff: bool) -> bool:
+	var unit: Dictionary = units[uid]
+	var recover: float = FALLBACK_RECOVER if bool(unit.get("ai_falling_back", false)) else FALLBACK_MORALE
+	if avg_morale < recover:
+		return true
+	if not leader_eff and n * 2 <= (unit["member_ids"] as Array).size() and avg_morale < recover + 10.0:
+		return true
+	return false
+
+## Broken squad cover pick: a ground-floor cover spot 70-330 px behind the squad that
+## is further from the enemy; a spot that breaks line of sight to the enemy scores best.
+func _ai_choose_fallback_target(uid: int, enemy_pos: Vector2, centroid: Vector2) -> Vector2:
+	var unit: Dictionary = units[uid]
+	var out_dir: Vector2 = centroid - enemy_pos
+	var cur_d: float = out_dir.length()
+	if cur_d < 1.0:
+		var back: Vector2 = map_ins_hold() if int(unit["team"]) == CF.Team.INS else map_us_hold()
+		out_dir = back - centroid
+		if out_dir.length() < 1.0:
+			return Vector2.INF
+	out_dir = out_dir.normalized()
+	var cands: Array = []
+	if battle_size >= CF.SIZE_GRAND:
+		var c0: Vector2i = _spot_cell(centroid - Vector2(FALLBACK_MAX_DIST, FALLBACK_MAX_DIST))
+		var c1: Vector2i = _spot_cell(centroid + Vector2(FALLBACK_MAX_DIST, FALLBACK_MAX_DIST))
+		for cy in range(c0.y, c1.y + 1):
+			for cx in range(c0.x, c1.x + 1):
+				var bucket: Variant = _spot_grid.get(Vector2i(cx, cy))
+				if bucket is Array:
+					for si in (bucket as Array):
+						cands.append(cover_spots[int(si)])
+	else:
+		cands = cover_spots
+	var scored: Array = []
+	for sp in cands:
+		var ssp: Dictionary = sp
+		if int(ssp.get("floor", 0)) != 0 or not _spot_usable(ssp):
+			continue
+		var occ: int = int(ssp["occupant"])
+		if occ != -1:
+			var os: CFSoldier = soldiers[occ]
+			if os.is_effective() and os.unit_id != uid:
+				continue
+		var p: Vector2 = ssp["pos"]
+		var d_self: float = centroid.distance_to(p)
+		if d_self < FALLBACK_MIN_DIST or d_self > FALLBACK_MAX_DIST:
+			continue
+		var d_enemy: float = p.distance_to(enemy_pos)
+		if d_enemy < FALLBACK_ENEMY_MIN or d_enemy <= cur_d + 24.0:
+			continue
+		var align: float = (p - centroid).normalized().dot(out_dir)
+		if align < 0.2:
+			continue
+		var score: float = -align * 45.0 + absf(d_self - 170.0) * 0.35
+		scored.append([score, p])
+	if scored.is_empty():
+		return Vector2.INF
+	scored.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+	var best: Vector2 = Vector2.INF
+	var best_score: float = 1.0e20
+	var tested: int = 0
+	for cv in scored:
+		if tested >= 12:
+			break
+		tested += 1
+		var p2: Vector2 = cv[1]
+		var score2: float = float(cv[0])
+		if has_los(p2, enemy_pos, 0, 0):
+			score2 += 38.0
+		if score2 < best_score:
+			best_score = score2
+			best = p2
+	return best
+
 func _ai_update_unit(uid: int) -> void:
 	var unit: Dictionary = units[uid]
 	if String(unit["kind"]) == "mortar":
@@ -6195,6 +6280,9 @@ func _ai_update_unit(uid: int) -> void:
 	var avg_morale: float = unit_morale_avg(uid)
 	if avg_morale < 34.0 and leader_eff and float(unit["rally_cd"]) <= 0.0:
 		order_rally(uid)
+	var broken: bool = _unit_is_broken(uid, avg_morale, n, leader_eff)
+	if not broken:
+		unit["ai_falling_back"] = false
 	# Enemies this squad's own men have seen. The team spot timer is not used here.
 	var targets: Array = _unit_seen_enemies(effs, team)
 	var enemy_sum: Vector2 = Vector2.ZERO
@@ -6233,6 +6321,34 @@ func _ai_update_unit(uid: int) -> void:
 		if mode == "defense" and team == ai_team():
 			_ai_defender_update(uid, targets)
 			return
+		if broken and mode != "defense":
+			# Broken squads fall back to cover behind them instead of holding in place.
+			if float(unit["ai_think"]) > 0.0:
+				return
+			unit["ai_think"] = 1.4
+			if time - float(unit["ai_order_time"]) < FALLBACK_ORDER_GAP and bool(unit["has_order"]):
+				return
+			if bool(unit["ai_falling_back"]):
+				if bool(unit["holding"]):
+					return
+				if bool(unit["has_order"]):
+					if centroid.distance_to(unit["order_pos"]) <= 46.0:
+						# Reached the fallback cover: dig in there.
+						issue_hold_order(uid)
+						unit["ai_order_time"] = time
+						return
+					if time - float(unit["ai_order_time"]) < 9.0:
+						return
+			var fb: Vector2 = _ai_choose_fallback_target(uid, enemy_c, centroid)
+			if fb != Vector2.INF:
+				_ai_move(uid, fb, (enemy_c - fb).angle(), 1.0 if n >= 4 else 0.9)
+				unit["ai_falling_back"] = true
+				return
+			if not bool(unit["holding"]):
+				issue_hold_order(uid)
+				unit["ai_order_time"] = time
+			unit["ai_falling_back"] = true
+			return
 		if float(unit["ai_think"]) > 0.0:
 			return
 		unit["ai_think"] = 1.6
@@ -6244,12 +6360,6 @@ func _ai_update_unit(uid: int) -> void:
 			if (s as CFSoldier).in_cover:
 				in_cover_n += 1
 		var desired: float = float(fac["desired_range"])
-		if avg_morale < 30.0 and dist_c > 130.0:
-			# Broken squads stop bounding forward and try to hold what cover they have.
-			if not bool(unit["holding"]):
-				issue_hold_order(uid)
-				unit["ai_order_time"] = time
-			return
 		if dist_c > desired + 60.0 or (in_cover_n * 2 < n and dist_c > 125.0):
 			var adv: Vector2 = _ai_choose_advance_target(uid, enemy_c, centroid)
 			if adv != Vector2.INF:
