@@ -1,0 +1,731 @@
+{
+  "wave": "counterfire-actors-wave13",
+  "background": "#00A0E0",
+  "ref_size": [
+    1024,
+    1024
+  ],
+  "note": "Paste each ref image into Google AI Studio with its prompt. Save the returned 1024x1024 image under out/<id>.png, then run process.py.",
+  "entries": [
+    {
+      "number": 1,
+      "id": "01_usa_auto_rifleman_fire2_N",
+      "ref_file": "tools/ai_actor_wave13/refs/01_usa_auto_rifleman_fire2_N_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/01_usa_auto_rifleman_fire2_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the long machine gun raised and aimed forward, its bipod legs spread, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 0,
+        "state": "stand fire2",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 2,
+      "id": "02_usa_auto_rifleman_fire2_NE",
+      "ref_file": "tools/ai_actor_wave13/refs/02_usa_auto_rifleman_fire2_NE_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/02_usa_auto_rifleman_fire2_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the long machine gun raised and aimed forward, its bipod legs spread, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 1,
+        "state": "stand fire2",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 3,
+      "id": "03_usa_auto_rifleman_fire2_E",
+      "ref_file": "tools/ai_actor_wave13/refs/03_usa_auto_rifleman_fire2_E_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/03_usa_auto_rifleman_fire2_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the long machine gun raised and aimed forward, its bipod legs spread, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 2,
+        "state": "stand fire2",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 4,
+      "id": "04_usa_auto_rifleman_fire2_SE",
+      "ref_file": "tools/ai_actor_wave13/refs/04_usa_auto_rifleman_fire2_SE_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/04_usa_auto_rifleman_fire2_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the long machine gun raised and aimed forward, its bipod legs spread, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 3,
+        "state": "stand fire2",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 5,
+      "id": "05_usa_auto_rifleman_fire2_S",
+      "ref_file": "tools/ai_actor_wave13/refs/05_usa_auto_rifleman_fire2_S_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/05_usa_auto_rifleman_fire2_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the long machine gun raised and aimed forward, its bipod legs spread, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 4,
+        "state": "stand fire2",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 6,
+      "id": "06_usa_auto_rifleman_fire2_SW",
+      "ref_file": "tools/ai_actor_wave13/refs/06_usa_auto_rifleman_fire2_SW_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/06_usa_auto_rifleman_fire2_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the long machine gun raised and aimed forward, its bipod legs spread, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 5,
+        "state": "stand fire2",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 7,
+      "id": "07_usa_auto_rifleman_fire2_W",
+      "ref_file": "tools/ai_actor_wave13/refs/07_usa_auto_rifleman_fire2_W_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/07_usa_auto_rifleman_fire2_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the long machine gun raised and aimed forward, its bipod legs spread, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 6,
+        "state": "stand fire2",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 8,
+      "id": "08_usa_auto_rifleman_fire2_NW",
+      "ref_file": "tools/ai_actor_wave13/refs/08_usa_auto_rifleman_fire2_NW_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/08_usa_auto_rifleman_fire2_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the long machine gun raised and aimed forward, its bipod legs spread, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 7,
+        "state": "stand fire2",
+        "direction": "NW"
+      }
+    },
+    {
+      "number": 9,
+      "id": "09_usa_combat_medic_fire2_N",
+      "ref_file": "tools/ai_actor_wave13/refs/09_usa_combat_medic_fire2_N_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/09_usa_combat_medic_fire2_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 0,
+        "state": "stand fire2",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 10,
+      "id": "10_usa_combat_medic_fire2_NE",
+      "ref_file": "tools/ai_actor_wave13/refs/10_usa_combat_medic_fire2_NE_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/10_usa_combat_medic_fire2_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 1,
+        "state": "stand fire2",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 11,
+      "id": "11_usa_combat_medic_fire2_E",
+      "ref_file": "tools/ai_actor_wave13/refs/11_usa_combat_medic_fire2_E_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/11_usa_combat_medic_fire2_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 2,
+        "state": "stand fire2",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 12,
+      "id": "12_usa_combat_medic_fire2_SE",
+      "ref_file": "tools/ai_actor_wave13/refs/12_usa_combat_medic_fire2_SE_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/12_usa_combat_medic_fire2_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 3,
+        "state": "stand fire2",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 13,
+      "id": "13_usa_combat_medic_fire2_S",
+      "ref_file": "tools/ai_actor_wave13/refs/13_usa_combat_medic_fire2_S_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/13_usa_combat_medic_fire2_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 4,
+        "state": "stand fire2",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 14,
+      "id": "14_usa_combat_medic_fire2_SW",
+      "ref_file": "tools/ai_actor_wave13/refs/14_usa_combat_medic_fire2_SW_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/14_usa_combat_medic_fire2_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 5,
+        "state": "stand fire2",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 15,
+      "id": "15_usa_combat_medic_fire2_W",
+      "ref_file": "tools/ai_actor_wave13/refs/15_usa_combat_medic_fire2_W_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/15_usa_combat_medic_fire2_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 6,
+        "state": "stand fire2",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 16,
+      "id": "16_usa_combat_medic_fire2_NW",
+      "ref_file": "tools/ai_actor_wave13/refs/16_usa_combat_medic_fire2_NW_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/16_usa_combat_medic_fire2_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 7,
+        "state": "stand fire2",
+        "direction": "NW"
+      }
+    },
+    {
+      "number": 17,
+      "id": "17_usa_grenadier_fire2_N",
+      "ref_file": "tools/ai_actor_wave13/refs/17_usa_grenadier_fire2_N_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/17_usa_grenadier_fire2_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 0,
+        "state": "stand fire2",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 18,
+      "id": "18_usa_grenadier_fire2_NE",
+      "ref_file": "tools/ai_actor_wave13/refs/18_usa_grenadier_fire2_NE_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/18_usa_grenadier_fire2_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 1,
+        "state": "stand fire2",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 19,
+      "id": "19_usa_grenadier_fire2_E",
+      "ref_file": "tools/ai_actor_wave13/refs/19_usa_grenadier_fire2_E_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/19_usa_grenadier_fire2_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 2,
+        "state": "stand fire2",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 20,
+      "id": "20_usa_grenadier_fire2_SE",
+      "ref_file": "tools/ai_actor_wave13/refs/20_usa_grenadier_fire2_SE_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/20_usa_grenadier_fire2_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 3,
+        "state": "stand fire2",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 21,
+      "id": "21_usa_grenadier_fire2_S",
+      "ref_file": "tools/ai_actor_wave13/refs/21_usa_grenadier_fire2_S_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/21_usa_grenadier_fire2_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 4,
+        "state": "stand fire2",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 22,
+      "id": "22_usa_grenadier_fire2_SW",
+      "ref_file": "tools/ai_actor_wave13/refs/22_usa_grenadier_fire2_SW_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/22_usa_grenadier_fire2_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 5,
+        "state": "stand fire2",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 23,
+      "id": "23_usa_grenadier_fire2_W",
+      "ref_file": "tools/ai_actor_wave13/refs/23_usa_grenadier_fire2_W_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/23_usa_grenadier_fire2_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 6,
+        "state": "stand fire2",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 24,
+      "id": "24_usa_grenadier_fire2_NW",
+      "ref_file": "tools/ai_actor_wave13/refs/24_usa_grenadier_fire2_NW_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/24_usa_grenadier_fire2_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 7,
+        "state": "stand fire2",
+        "direction": "NW"
+      }
+    },
+    {
+      "number": 25,
+      "id": "25_usa_squad_leader_fire2_N",
+      "ref_file": "tools/ai_actor_wave13/refs/25_usa_squad_leader_fire2_N_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/25_usa_squad_leader_fire2_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 0,
+        "state": "stand fire2",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 26,
+      "id": "26_usa_squad_leader_fire2_NE",
+      "ref_file": "tools/ai_actor_wave13/refs/26_usa_squad_leader_fire2_NE_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/26_usa_squad_leader_fire2_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 1,
+        "state": "stand fire2",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 27,
+      "id": "27_usa_squad_leader_fire2_E",
+      "ref_file": "tools/ai_actor_wave13/refs/27_usa_squad_leader_fire2_E_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/27_usa_squad_leader_fire2_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 2,
+        "state": "stand fire2",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 28,
+      "id": "28_usa_squad_leader_fire2_SE",
+      "ref_file": "tools/ai_actor_wave13/refs/28_usa_squad_leader_fire2_SE_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/28_usa_squad_leader_fire2_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 3,
+        "state": "stand fire2",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 29,
+      "id": "29_usa_squad_leader_fire2_S",
+      "ref_file": "tools/ai_actor_wave13/refs/29_usa_squad_leader_fire2_S_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/29_usa_squad_leader_fire2_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 4,
+        "state": "stand fire2",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 30,
+      "id": "30_usa_squad_leader_fire2_SW",
+      "ref_file": "tools/ai_actor_wave13/refs/30_usa_squad_leader_fire2_SW_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/30_usa_squad_leader_fire2_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 5,
+        "state": "stand fire2",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 31,
+      "id": "31_usa_squad_leader_fire2_W",
+      "ref_file": "tools/ai_actor_wave13/refs/31_usa_squad_leader_fire2_W_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/31_usa_squad_leader_fire2_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 6,
+        "state": "stand fire2",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 32,
+      "id": "32_usa_squad_leader_fire2_NW",
+      "ref_file": "tools/ai_actor_wave13/refs/32_usa_squad_leader_fire2_NW_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/32_usa_squad_leader_fire2_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 7,
+        "state": "stand fire2",
+        "direction": "NW"
+      }
+    },
+    {
+      "number": 33,
+      "id": "33_usa_team_leader_fire2_N",
+      "ref_file": "tools/ai_actor_wave13/refs/33_usa_team_leader_fire2_N_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/33_usa_team_leader_fire2_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 0,
+        "state": "stand fire2",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 34,
+      "id": "34_usa_team_leader_fire2_NE",
+      "ref_file": "tools/ai_actor_wave13/refs/34_usa_team_leader_fire2_NE_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/34_usa_team_leader_fire2_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 1,
+        "state": "stand fire2",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 35,
+      "id": "35_usa_team_leader_fire2_E",
+      "ref_file": "tools/ai_actor_wave13/refs/35_usa_team_leader_fire2_E_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/35_usa_team_leader_fire2_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 2,
+        "state": "stand fire2",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 36,
+      "id": "36_usa_team_leader_fire2_SE",
+      "ref_file": "tools/ai_actor_wave13/refs/36_usa_team_leader_fire2_SE_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/36_usa_team_leader_fire2_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 3,
+        "state": "stand fire2",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 37,
+      "id": "37_usa_team_leader_fire2_S",
+      "ref_file": "tools/ai_actor_wave13/refs/37_usa_team_leader_fire2_S_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/37_usa_team_leader_fire2_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 4,
+        "state": "stand fire2",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 38,
+      "id": "38_usa_team_leader_fire2_SW",
+      "ref_file": "tools/ai_actor_wave13/refs/38_usa_team_leader_fire2_SW_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/38_usa_team_leader_fire2_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 5,
+        "state": "stand fire2",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 39,
+      "id": "39_usa_team_leader_fire2_W",
+      "ref_file": "tools/ai_actor_wave13/refs/39_usa_team_leader_fire2_W_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/39_usa_team_leader_fire2_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 6,
+        "state": "stand fire2",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 40,
+      "id": "40_usa_team_leader_fire2_NW",
+      "ref_file": "tools/ai_actor_wave13/refs/40_usa_team_leader_fire2_NW_ref.png",
+      "output_file": "tools/ai_actor_wave13/out/40_usa_team_leader_fire2_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing with the weapon raised and aimed forward, the shot just left, the weapon kicked up in recoil and the muzzle flash gone, with a small brass shell casing in the air beside the weapon), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 11,
+        "row": 7,
+        "state": "stand fire2",
+        "direction": "NW"
+      }
+    }
+  ]
+}
