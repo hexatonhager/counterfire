@@ -1,0 +1,299 @@
+{
+  "wave": "counterfire-actors-wave3",
+  "background": "#00A0E0",
+  "ref_size": [
+    1024,
+    1024
+  ],
+  "note": "Paste each ref image into Google AI Studio with its prompt. Save the returned 1024x1024 image under out/<id>.png, then run process.py.",
+  "entries": [
+    {
+      "number": 1,
+      "id": "01_mil_at_gunner_aim_N",
+      "ref_file": "tools/ai_actor_wave6/refs/01_mil_at_gunner_aim_N_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/01_mil_at_gunner_aim_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a militia anti-tank gunner in brown and tan clothing, a round helmet, a chest rig and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/militia/mil_at_gunner/mil_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 0,
+        "state": "stand aim",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 2,
+      "id": "02_mil_at_gunner_aim_NE",
+      "ref_file": "tools/ai_actor_wave6/refs/02_mil_at_gunner_aim_NE_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/02_mil_at_gunner_aim_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a militia anti-tank gunner in brown and tan clothing, a round helmet, a chest rig and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/militia/mil_at_gunner/mil_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 1,
+        "state": "stand aim",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 3,
+      "id": "03_mil_at_gunner_aim_E",
+      "ref_file": "tools/ai_actor_wave6/refs/03_mil_at_gunner_aim_E_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/03_mil_at_gunner_aim_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a militia anti-tank gunner in brown and tan clothing, a round helmet, a chest rig and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/militia/mil_at_gunner/mil_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 2,
+        "state": "stand aim",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 4,
+      "id": "04_mil_at_gunner_aim_SE",
+      "ref_file": "tools/ai_actor_wave6/refs/04_mil_at_gunner_aim_SE_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/04_mil_at_gunner_aim_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a militia anti-tank gunner in brown and tan clothing, a round helmet, a chest rig and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/militia/mil_at_gunner/mil_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 3,
+        "state": "stand aim",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 5,
+      "id": "05_mil_at_gunner_aim_S",
+      "ref_file": "tools/ai_actor_wave6/refs/05_mil_at_gunner_aim_S_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/05_mil_at_gunner_aim_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a militia anti-tank gunner in brown and tan clothing, a round helmet, a chest rig and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/militia/mil_at_gunner/mil_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 4,
+        "state": "stand aim",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 6,
+      "id": "06_mil_at_gunner_aim_SW",
+      "ref_file": "tools/ai_actor_wave6/refs/06_mil_at_gunner_aim_SW_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/06_mil_at_gunner_aim_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a militia anti-tank gunner in brown and tan clothing, a round helmet, a chest rig and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/militia/mil_at_gunner/mil_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 5,
+        "state": "stand aim",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 7,
+      "id": "07_mil_at_gunner_aim_W",
+      "ref_file": "tools/ai_actor_wave6/refs/07_mil_at_gunner_aim_W_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/07_mil_at_gunner_aim_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a militia anti-tank gunner in brown and tan clothing, a round helmet, a chest rig and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/militia/mil_at_gunner/mil_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 6,
+        "state": "stand aim",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 8,
+      "id": "08_mil_at_gunner_aim_NW",
+      "ref_file": "tools/ai_actor_wave6/refs/08_mil_at_gunner_aim_NW_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/08_mil_at_gunner_aim_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a militia anti-tank gunner in brown and tan clothing, a round helmet, a chest rig and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/militia/mil_at_gunner/mil_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 7,
+        "state": "stand aim",
+        "direction": "NW"
+      }
+    },
+    {
+      "number": 9,
+      "id": "09_psf_at_gunner_aim_N",
+      "ref_file": "tools/ai_actor_wave6/refs/09_psf_at_gunner_aim_N_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/09_psf_at_gunner_aim_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a Philippine special forces anti-tank gunner in a dark teal and green uniform, a teal helmet, webbing and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/philippine_sf/psf_at_gunner/psf_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 0,
+        "state": "stand aim",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 10,
+      "id": "10_psf_at_gunner_aim_NE",
+      "ref_file": "tools/ai_actor_wave6/refs/10_psf_at_gunner_aim_NE_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/10_psf_at_gunner_aim_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a Philippine special forces anti-tank gunner in a dark teal and green uniform, a teal helmet, webbing and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/philippine_sf/psf_at_gunner/psf_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 1,
+        "state": "stand aim",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 11,
+      "id": "11_psf_at_gunner_aim_E",
+      "ref_file": "tools/ai_actor_wave6/refs/11_psf_at_gunner_aim_E_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/11_psf_at_gunner_aim_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a Philippine special forces anti-tank gunner in a dark teal and green uniform, a teal helmet, webbing and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/philippine_sf/psf_at_gunner/psf_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 2,
+        "state": "stand aim",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 12,
+      "id": "12_psf_at_gunner_aim_SE",
+      "ref_file": "tools/ai_actor_wave6/refs/12_psf_at_gunner_aim_SE_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/12_psf_at_gunner_aim_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a Philippine special forces anti-tank gunner in a dark teal and green uniform, a teal helmet, webbing and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/philippine_sf/psf_at_gunner/psf_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 3,
+        "state": "stand aim",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 13,
+      "id": "13_psf_at_gunner_aim_S",
+      "ref_file": "tools/ai_actor_wave6/refs/13_psf_at_gunner_aim_S_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/13_psf_at_gunner_aim_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a Philippine special forces anti-tank gunner in a dark teal and green uniform, a teal helmet, webbing and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/philippine_sf/psf_at_gunner/psf_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 4,
+        "state": "stand aim",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 14,
+      "id": "14_psf_at_gunner_aim_SW",
+      "ref_file": "tools/ai_actor_wave6/refs/14_psf_at_gunner_aim_SW_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/14_psf_at_gunner_aim_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a Philippine special forces anti-tank gunner in a dark teal and green uniform, a teal helmet, webbing and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/philippine_sf/psf_at_gunner/psf_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 5,
+        "state": "stand aim",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 15,
+      "id": "15_psf_at_gunner_aim_W",
+      "ref_file": "tools/ai_actor_wave6/refs/15_psf_at_gunner_aim_W_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/15_psf_at_gunner_aim_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a Philippine special forces anti-tank gunner in a dark teal and green uniform, a teal helmet, webbing and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/philippine_sf/psf_at_gunner/psf_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 6,
+        "state": "stand aim",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 16,
+      "id": "16_psf_at_gunner_aim_NW",
+      "ref_file": "tools/ai_actor_wave6/refs/16_psf_at_gunner_aim_NW_ref.png",
+      "output_file": "tools/ai_actor_wave6/out/16_psf_at_gunner_aim_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (standing, shoulder-fired launcher raised and aimed forward), the same body proportions, the same uniform, colours, helmet, rig, pack and launcher with its round warhead, and the same overall silhouette. The soldier is a Philippine special forces anti-tank gunner in a dark teal and green uniform, a teal helmet, webbing and a shoulder-fired rocket launcher. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/philippine_sf/psf_at_gunner/psf_at_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 9,
+        "row": 7,
+        "state": "stand aim",
+        "direction": "NW"
+      }
+    }
+  ]
+}
