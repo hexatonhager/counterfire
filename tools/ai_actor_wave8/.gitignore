@@ -1,0 +1,7 @@
+out/*.png
+out/*.jpg
+out/*.jpeg
+out/*.webp
+work/*
+!work/.gitkeep
+!out/.gitkeep
