@@ -107,6 +107,7 @@ func _initialize() -> void:
 	test_ai_rules_vehicle_controller()
 	test_ai_rules_own_sight()
 	test_ai_rules_broken_fallback()
+	test_ai_rules_move_style_and_ambush()
 	print("=== RESULT: %d passed, %d failed ===" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
@@ -6544,7 +6545,7 @@ func test_ai_rules_broken_fallback() -> void:
 	var d_spot: Vector2 = Vector2.INF
 	for d in [Vector2(0, -150), Vector2(-150, 0), Vector2(150, 0), Vector2(0, 150), Vector2(-110, -110), Vector2(110, -110), Vector2(-110, 110), Vector2(110, 110)]:
 		var cand: Vector2 = dc + d
-		if cand.x > 40.0 and cand.y > 40.0 and cand.x < wd.world_w - 40.0 and cand.y < wd.world_h - 40.0 and _is_open(wd, cand, 24.0) and wd.has_los(cand, dc, 0, 0):
+		if _is_open_map(wd, cand, 24.0) and wd.has_los(cand, dc, 0, 0):
 			d_spot = cand
 			break
 	if d_spot != Vector2.INF:
@@ -6562,3 +6563,144 @@ func test_ai_rules_broken_fallback() -> void:
 	check(not bool(d_red["ai_falling_back"]), "fallback: a broken defending squad does not fall back in Defence mode")
 	check(bool(d_red["holding"]), "fallback: the defending squad holds in Defence mode")
 	check(d_end.distance_to(d_start) < 30.0, "fallback: the defending squad stays on its position", "moved=%.1f" % d_end.distance_to(d_start))
+
+## Rule 5: Careful/Hurry move styles and the defender Ambush rule.
+func test_ai_rules_move_style_and_ambush() -> void:
+	# A. Careful: a moving man with a target stops to aim; Hurry keeps moving.
+	var moved: Dictionary = {}
+	for style in ["hurry", "careful"]:
+		var w: SimWorld = SimWorld.new(751, false)
+		_prep_duel(w)
+		w.set_unit_hold_fire(CF.UNIT_ALPHA, false)
+		w.set_unit_hold_fire(CF.UNIT_RED_CELL, true)
+		check(w.set_unit_move_style(CF.UNIT_ALPHA, style) and w.unit_move_style(CF.UNIT_ALPHA) == style, "style: set_unit_move_style accepts %s" % style)
+		check(not w.set_unit_move_style(CF.UNIT_ALPHA, "sprint"), "style: an unknown move style is refused")
+		var s: CFSoldier = w.soldiers[0]
+		var pair: Array = _find_open_pair(w, 260.0, Rect2(80.0, 80.0, 1120.0, 560.0), 36.0)
+		if pair.size() != 2:
+			check(false, "style: found open ground")
+			continue
+		var mp: Vector2 = pair[0]
+		var mq: Vector2 = pair[1]
+		# The enemy stands in view of the walker, off the walking line.
+		var dir: Vector2 = (mq - mp).normalized()
+		var perp: Vector2 = Vector2(-dir.y, dir.x)
+		var dummy_pos: Vector2 = Vector2.INF
+		for ai in range(24):
+			var ang_d: float = TAU * float(ai) / 24.0
+			var cand: Vector2 = mp + Vector2.from_angle(ang_d) * 150.0
+			if not _is_open(w, cand, 22.0) or not w.has_los(mp, cand):
+				continue
+			if cand.distance_to(mq) < 90.0:
+				continue
+			var cp: Vector2 = mp + (mq - mp) * clampf((cand - mp).dot(mq - mp) / maxf(1.0, (mq - mp).length_squared()), 0.0, 1.0)
+			if cand.distance_to(cp) > 60.0:
+				dummy_pos = cand
+				break
+		check(dummy_pos != Vector2.INF, "style: found a spot in view of the walker")
+		if dummy_pos == Vector2.INF:
+			continue
+		_place_soldier(w, s, mp, (dummy_pos - mp).angle())
+		var dummy: CFSoldier = _spawn_soldier_at(w, CF.Team.INS, CF.UNIT_RED_CELL, {"name": "Dummy", "role": "rifleman", "weapon": "ak", "faction": "insurgents", "actor": "ins_rifleman"}, dummy_pos, (mp - dummy_pos).angle())
+		dummy.health = 5000.0
+		dummy.max_health = 5000.0
+		w.issue_move_order(CF.UNIT_ALPHA, mq, (dummy_pos - mq).angle(), 1.0)
+		for i in range(60):
+			w.step()
+			w.drain_events()
+		var p1: Vector2 = s.pos
+		var has_tgt: bool = s.aim_target_id == dummy.id
+		for i in range(60):
+			w.step()
+			w.drain_events()
+		moved[style] = s.pos.distance_to(p1)
+		if style == "careful":
+			check(has_tgt, "style: the careful walker has a target in view")
+			check(s.has_move_target, "style: the careful walker keeps his move order while aiming")
+			check(moved[style] < 3.0, "style: the careful walker stops to aim and fire", "moved=%.1f" % moved[style])
+			# Target lost: the careful walker resumes his move.
+			dummy.pos = Vector2(w.world_w - 30.0, 30.0)
+			for i in range(60 * 3):
+				w.step()
+				w.drain_events()
+			check(s.has_move_target and s.pos.distance_to(p1) > 20.0, "style: the careful walker moves on after the target is gone", "moved=%.1f" % s.pos.distance_to(p1))
+		else:
+			check(moved[style] > 40.0, "style: the hurry walker keeps moving with a target in view", "moved=%.1f" % moved[style])
+	# B. AI squads: careful when attacking or in a firefight, hurry when defending.
+	var wa: SimWorld = SimWorld.new(752, false, "us_army", "insurgents", false, false, 1, "test", "attack")
+	wa.ai_enabled = true
+	wa.us_ai_enabled = false
+	for i in range(60 * 2):
+		wa.step()
+		wa.drain_events()
+	check(wa.unit_move_style(CF.UNIT_RED_CELL) == "careful", "style: the AI attacker in Attack uses the careful style", wa.unit_move_style(CF.UNIT_RED_CELL))
+	var wdef: SimWorld = SimWorld.new(753, false, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "defense", CF.Team.US, "")
+	wdef.ai_enabled = true
+	wdef.us_ai_enabled = false
+	for i in range(60 * 2):
+		wdef.step()
+		wdef.drain_events()
+	check(wdef.unit_move_style(CF.UNIT_RED_CELL) == "hurry", "style: the AI defender in Defence keeps the hurry style", wdef.unit_move_style(CF.UNIT_RED_CELL))
+	# C. Defender ambush: hold fire while the enemy is far, spring it when he closes in.
+	var wb: SimWorld = SimWorld.new(754, false, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "defense", CF.Team.US, "")
+	wb.ai_enabled = true
+	wb.us_ai_enabled = false
+	wb.set_unit_hold_fire(CF.UNIT_ALPHA, true)
+	wb.set_unit_hold_fire(CF.UNIT_RED_CELL, false)
+	var red3: Dictionary = wb.units[CF.UNIT_RED_CELL]
+	var cen3: Vector2 = wb.unit_effective_centroid(CF.UNIT_RED_CELL)
+	var us3: CFSoldier = wb.soldiers[0]
+	for s in wb.soldiers:
+		if s.team == CF.Team.US and s.id != us3.id:
+			s.alive = false
+			s.health = 0.0
+	us3.health = 5000.0
+	us3.max_health = 5000.0
+	var far_pos: Vector2 = Vector2.INF
+	for rad in [300.0, 280.0, 260.0, 320.0, 240.0]:
+		for ai in range(36):
+			var cand: Vector2 = cen3 + Vector2.from_angle(TAU * float(ai) / 36.0) * rad
+			if _is_open_map(wb, cand, 24.0) and wb.has_los(cand, cen3, 0, 0):
+				far_pos = cand
+				break
+		if far_pos != Vector2.INF:
+			break
+	check(far_pos != Vector2.INF, "ambush: found an open spot far from the defenders")
+	if far_pos != Vector2.INF:
+		_place_soldier(wb, us3, far_pos, (cen3 - far_pos).angle())
+		var ins_shots_before: int = int(wb.stats[CF.Team.INS]["shots"])
+		for i in range(60 * 3):
+			wb.step()
+			wb.drain_events()
+		check(bool(red3["ambush_hold"]), "ambush: the defenders hold fire while the enemy is far")
+		check(int(wb.stats[CF.Team.INS]["shots"]) == ins_shots_before, "ambush: no shot is fired at a distant enemy", "shots=%d" % (int(wb.stats[CF.Team.INS]["shots"]) - ins_shots_before))
+		var near_pos: Vector2 = Vector2.INF
+		for ai in range(24):
+			var cand2: Vector2 = cen3 + Vector2.from_angle(TAU * float(ai) / 24.0) * 150.0
+			if _is_open_map(wb, cand2, 22.0) and wb.has_los(cand2, cen3, 0, 0):
+				near_pos = cand2
+				break
+		check(near_pos != Vector2.INF, "ambush: found an open spot close to the defenders")
+		if near_pos != Vector2.INF:
+			us3.pos = near_pos
+			for i in range(60 * 3):
+				wb.step()
+				wb.drain_events()
+			check(not bool(red3["ambush_hold"]), "ambush: the defenders spring the ambush when the enemy is close")
+			check(int(wb.stats[CF.Team.INS]["shots"]) > ins_shots_before, "ambush: the defenders open fire at close range", "shots=%d" % (int(wb.stats[CF.Team.INS]["shots"]) - ins_shots_before))
+
+## Open-ground check that uses the world's own size (maps can be bigger than CF.WORLD_W).
+func _is_open_map(w: SimWorld, p: Vector2, clearance: float) -> bool:
+	if p.x < 36.0 or p.y < 36.0 or p.x > w.world_w - 36.0 or p.y > w.world_h - 36.0:
+		return false
+	if w.building.rect.grow(clearance).has_point(p):
+		return false
+	for b in w.buildings:
+		if (b.rect as Rect2).grow(clearance).has_point(p):
+			return false
+	for c in w.covers:
+		if bool(c["crushed"]):
+			continue
+		if (c["rect"] as Rect2).grow(clearance).has_point(p):
+			return false
+	return true

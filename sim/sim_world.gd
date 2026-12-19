@@ -32,6 +32,10 @@ const FALLBACK_MIN_DIST: float = 70.0
 const FALLBACK_MAX_DIST: float = 330.0
 const FALLBACK_ENEMY_MIN: float = 170.0
 const FALLBACK_ORDER_GAP: float = 3.0
+## Defender ambush: a defending squad holds fire while the nearest enemy is farther
+## than this many pixels. Suppressed or pinned defenders still return fire.
+const AMBUSH_TRIGGER: float = 230.0
+const AMBUSH_RETURN_SUPPRESS: float = 20.0
 ## A vehicle beats down the team's last contact point for this long (seconds).
 const SUPPRESS_FIRE_MEMORY: float = 6.0
 ## Coax rounds that hit a building suppress enemy men inside it.
@@ -732,7 +736,7 @@ func _unit_dict(id: int, team: int, kind: String, name: String, short: String, s
 		"suppress_timer": 0.0, "surrendered": false, "resupplying": false, "rally_cd": 0.0,
 		"ai_think": 0.0, "ai_mg_cd": 0.0, "ai_last_seen": Vector2.INF, "ai_last_seen_time": -99.0, "ai_order_time": -99.0,
 		"ai_probe_done": false, "ai_push_timer": 0.0, "ai_fallback": false, "ai_started": false,
-		"ai_falling_back": false,
+		"ai_falling_back": false, "move_style": "hurry", "ambush_hold": false,
 		"spotted_us": false, "spotted_ins": false,
 		"ever_us": false, "ever_ins": false,
 		"last_us": Vector2.ZERO, "last_ins": Vector2.ZERO,
@@ -2316,6 +2320,40 @@ func issue_hold_order(unit_id: int) -> bool:
 	unit["has_order"] = true
 	return true
 
+## Set a squad's move style. "hurry" is the default: men keep moving. "careful":
+## a moving man stops to aim and fire when he has a target, then moves on.
+func set_unit_move_style(unit_id: int, style: String) -> bool:
+	if unit_id < 0 or unit_id >= units.size():
+		return false
+	if style != "careful" and style != "hurry":
+		return false
+	var unit: Dictionary = units[unit_id]
+	if unit["kind"] != "infantry":
+		return false
+	unit["move_style"] = style
+	return true
+
+func unit_move_style(unit_id: int) -> String:
+	if unit_id < 0 or unit_id >= units.size():
+		return "hurry"
+	return String(units[unit_id].get("move_style", "hurry"))
+
+## Careful move style: a moving man with a target stops to aim and fire, then moves on.
+func _unit_careful_stop(s: CFSoldier) -> bool:
+	if s.pinned or not s.moving:
+		return false
+	if s.aim_target_id == -1 or s.aim_target_id == -3:
+		return false
+	if s.unit_id < 0 or s.unit_id >= units.size():
+		return false
+	if bool(units[s.unit_id].get("ai_falling_back", false)):
+		return false
+	return String(units[s.unit_id].get("move_style", "hurry")) == "careful"
+
+## True when a man takes the walking penalty: on his feet and not stopped to aim.
+func _soldier_walking(s: CFSoldier) -> bool:
+	return (s.moving and not s.pinned and not _unit_careful_stop(s)) or s.medic_moving
+
 ## Suppression order: machine gunners put bursts on an area so the enemy keeps their heads down.
 func order_suppress(unit_id: int, target_pos: Vector2) -> bool:
 	if unit_id < 0 or unit_id >= units.size():
@@ -2588,6 +2626,9 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 		return
 	# Pinned men keep their queued move but do not advance until the pin lifts.
 	if s.pinned:
+		return
+	# Careful move style: stop to aim and fire, then carry on to the queued move.
+	if _unit_careful_stop(s):
 		return
 	if s.path.is_empty() or s.path_index >= s.path.size():
 		s.moving = false
@@ -3722,7 +3763,7 @@ func _refresh_all_cover_and_stance(dt: float) -> void:
 		var desired: int = CF.Stance.STAND
 		if s.force_prone or s.auto_prone_timer > 0.0:
 			desired = CF.Stance.PRONE
-		elif s.in_cover and (not s.moving or s.pinned):
+		elif s.in_cover and (not s.moving or s.pinned or _unit_careful_stop(s)):
 			desired = CF.Stance.CROUCH
 		s.stance = desired
 
@@ -4377,7 +4418,7 @@ func _update_soldier_combat(s: CFSoldier, dt: float) -> void:
 			s.aim_target_id = -1
 	# Moving resets a heavy weapon's setup. Standing still sets it up.
 	if s.setup_needed > 0.0:
-		if s.moving:
+		if s.moving and not _unit_careful_stop(s):
 			s.setup_ready = false
 			s.setup_timer = 0.0
 			s.aim_timer = 0.0
@@ -4467,6 +4508,10 @@ func _update_soldier_combat(s: CFSoldier, dt: float) -> void:
 		s.aim_timer = maxf(0.0, s.aim_timer - dt * 1.5)
 		return
 	if bool(unit["hold_fire"]):
+		s.aim_timer = maxf(0.0, s.aim_timer - dt)
+		return
+	# Defender ambush: hold fire on distant enemies unless suppressed or pinned.
+	if bool(unit.get("ambush_hold", false)) and s.suppress < AMBUSH_RETURN_SUPPRESS and not s.pinned:
 		s.aim_timer = maxf(0.0, s.aim_timer - dt)
 		return
 	var tpos: Vector2 = _soldier_target_pos(s)
@@ -4639,7 +4684,7 @@ func _soldier_fire_one_shot(s: CFSoldier, w: Dictionary) -> void:
 	var base_ang: float = to.angle()
 	s.facing = base_ang
 	var spread: float = float(w["spread"])
-	if (s.moving and not s.pinned) or s.medic_moving:
+	if _soldier_walking(s):
 		spread += 2.0
 	if s.suppress > 30.0:
 		spread += 1.6
@@ -4677,7 +4722,7 @@ func _soldier_fire_one_shot(s: CFSoldier, w: Dictionary) -> void:
 			"rifle": acc = 0.52
 			"smg": acc = 0.48
 			"lmg": acc = 0.42
-		if (s.moving and not s.pinned) or s.medic_moving:
+		if _soldier_walking(s):
 			acc *= 0.55
 		if s.suppress > 25.0:
 			acc *= 0.60
@@ -6262,6 +6307,9 @@ func _ai_update_unit(uid: int) -> void:
 	var unit: Dictionary = units[uid]
 	if String(unit["kind"]) == "mortar":
 		return
+	# AI attackers advance with the careful style (stop and shoot). Firefight and
+	# Defence keep the default hurry style so squads still finish their bounds.
+	unit["move_style"] = "careful" if mode == "attack" else "hurry"
 	var team: int = int(unit["team"])
 	var fac: Dictionary = CFFactions.get_faction(String(unit["faction"]))
 	var effs: Array = []
@@ -6311,6 +6359,11 @@ func _ai_update_unit(uid: int) -> void:
 		var enemy_c: Vector2 = enemy_sum / float(targets.size())
 		unit["ai_last_seen"] = enemy_c
 		unit["ai_last_seen_time"] = time
+		if mode == "defense" and team == ai_team():
+			_ai_defender_update(uid, targets)
+			# Defender ambush: hold fire while the enemy is still far away.
+			if bool(unit["ambush_hold"]):
+				return
 		# Machine gun suppression fire on the enemy cluster.
 		if mg != null and float(unit["ai_mg_cd"]) <= 0.0 and float(unit["suppress_timer"]) <= 0.0:
 			var md: float = mg.pos.distance_to(enemy_c)
@@ -6895,6 +6948,15 @@ func _ai_defender_deploy() -> void:
 func _ai_defender_update(uid: int, targets: Array) -> void:
 	var unit: Dictionary = units[uid]
 	var centroid: Vector2 = unit_effective_centroid(uid)
+	# Ambush rule: hold fire until an enemy comes within AMBUSH_TRIGGER of a defender.
+	var near_d: float = 1.0e20
+	for mid in unit["member_ids"]:
+		var ms: CFSoldier = soldiers[int(mid)]
+		if not ms.is_effective():
+			continue
+		for e in targets:
+			near_d = minf(near_d, ms.pos.distance_to((e as CFSoldier).pos))
+	unit["ambush_hold"] = near_d > AMBUSH_TRIGGER
 	var face: float = float(unit["order_facing"])
 	if targets.size() > 0:
 		var sum: Vector2 = Vector2.ZERO
