@@ -1,0 +1,731 @@
+{
+  "wave": "counterfire-actors-wave15",
+  "background": "#00A0E0",
+  "ref_size": [
+    1024,
+    1024
+  ],
+  "note": "Paste each ref image into Google AI Studio with its prompt. Save the returned 1024x1024 image under out/<id>.png, then run process.py.",
+  "entries": [
+    {
+      "number": 1,
+      "id": "01_usa_auto_rifleman_dead_N",
+      "ref_file": "tools/ai_actor_wave15/refs/01_usa_auto_rifleman_dead_N_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/01_usa_auto_rifleman_dead_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the long machine gun and its bipod lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 0,
+        "state": "stand dead",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 2,
+      "id": "02_usa_auto_rifleman_dead_NE",
+      "ref_file": "tools/ai_actor_wave15/refs/02_usa_auto_rifleman_dead_NE_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/02_usa_auto_rifleman_dead_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the long machine gun and its bipod lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 1,
+        "state": "stand dead",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 3,
+      "id": "03_usa_auto_rifleman_dead_E",
+      "ref_file": "tools/ai_actor_wave15/refs/03_usa_auto_rifleman_dead_E_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/03_usa_auto_rifleman_dead_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the long machine gun and its bipod lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 2,
+        "state": "stand dead",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 4,
+      "id": "04_usa_auto_rifleman_dead_SE",
+      "ref_file": "tools/ai_actor_wave15/refs/04_usa_auto_rifleman_dead_SE_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/04_usa_auto_rifleman_dead_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the long machine gun and its bipod lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 3,
+        "state": "stand dead",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 5,
+      "id": "05_usa_auto_rifleman_dead_S",
+      "ref_file": "tools/ai_actor_wave15/refs/05_usa_auto_rifleman_dead_S_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/05_usa_auto_rifleman_dead_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the long machine gun and its bipod lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 4,
+        "state": "stand dead",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 6,
+      "id": "06_usa_auto_rifleman_dead_SW",
+      "ref_file": "tools/ai_actor_wave15/refs/06_usa_auto_rifleman_dead_SW_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/06_usa_auto_rifleman_dead_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the long machine gun and its bipod lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 5,
+        "state": "stand dead",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 7,
+      "id": "07_usa_auto_rifleman_dead_W",
+      "ref_file": "tools/ai_actor_wave15/refs/07_usa_auto_rifleman_dead_W_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/07_usa_auto_rifleman_dead_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the long machine gun and its bipod lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 6,
+        "state": "stand dead",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 8,
+      "id": "08_usa_auto_rifleman_dead_NW",
+      "ref_file": "tools/ai_actor_wave15/refs/08_usa_auto_rifleman_dead_NW_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/08_usa_auto_rifleman_dead_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the long machine gun and its bipod lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army automatic rifleman in an olive drab and khaki uniform, a round olive helmet, a load-bearing vest with pouches and a light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_auto_rifleman/usa_auto_rifleman_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 7,
+        "state": "stand dead",
+        "direction": "NW"
+      }
+    },
+    {
+      "number": 9,
+      "id": "09_usa_combat_medic_dead_N",
+      "ref_file": "tools/ai_actor_wave15/refs/09_usa_combat_medic_dead_N_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/09_usa_combat_medic_dead_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 0,
+        "state": "stand dead",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 10,
+      "id": "10_usa_combat_medic_dead_NE",
+      "ref_file": "tools/ai_actor_wave15/refs/10_usa_combat_medic_dead_NE_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/10_usa_combat_medic_dead_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 1,
+        "state": "stand dead",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 11,
+      "id": "11_usa_combat_medic_dead_E",
+      "ref_file": "tools/ai_actor_wave15/refs/11_usa_combat_medic_dead_E_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/11_usa_combat_medic_dead_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 2,
+        "state": "stand dead",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 12,
+      "id": "12_usa_combat_medic_dead_SE",
+      "ref_file": "tools/ai_actor_wave15/refs/12_usa_combat_medic_dead_SE_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/12_usa_combat_medic_dead_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 3,
+        "state": "stand dead",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 13,
+      "id": "13_usa_combat_medic_dead_S",
+      "ref_file": "tools/ai_actor_wave15/refs/13_usa_combat_medic_dead_S_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/13_usa_combat_medic_dead_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 4,
+        "state": "stand dead",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 14,
+      "id": "14_usa_combat_medic_dead_SW",
+      "ref_file": "tools/ai_actor_wave15/refs/14_usa_combat_medic_dead_SW_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/14_usa_combat_medic_dead_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 5,
+        "state": "stand dead",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 15,
+      "id": "15_usa_combat_medic_dead_W",
+      "ref_file": "tools/ai_actor_wave15/refs/15_usa_combat_medic_dead_W_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/15_usa_combat_medic_dead_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 6,
+        "state": "stand dead",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 16,
+      "id": "16_usa_combat_medic_dead_NW",
+      "ref_file": "tools/ai_actor_wave15/refs/16_usa_combat_medic_dead_NW_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/16_usa_combat_medic_dead_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army combat medic in an olive drab and khaki uniform, a round helmet with a red cross marking, a specialist vest, red cross arm patch and a medical bag. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_combat_medic/usa_combat_medic_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 7,
+        "state": "stand dead",
+        "direction": "NW"
+      }
+    },
+    {
+      "number": 17,
+      "id": "17_usa_grenadier_dead_N",
+      "ref_file": "tools/ai_actor_wave15/refs/17_usa_grenadier_dead_N_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/17_usa_grenadier_dead_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 0,
+        "state": "stand dead",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 18,
+      "id": "18_usa_grenadier_dead_NE",
+      "ref_file": "tools/ai_actor_wave15/refs/18_usa_grenadier_dead_NE_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/18_usa_grenadier_dead_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 1,
+        "state": "stand dead",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 19,
+      "id": "19_usa_grenadier_dead_E",
+      "ref_file": "tools/ai_actor_wave15/refs/19_usa_grenadier_dead_E_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/19_usa_grenadier_dead_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 2,
+        "state": "stand dead",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 20,
+      "id": "20_usa_grenadier_dead_SE",
+      "ref_file": "tools/ai_actor_wave15/refs/20_usa_grenadier_dead_SE_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/20_usa_grenadier_dead_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 3,
+        "state": "stand dead",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 21,
+      "id": "21_usa_grenadier_dead_S",
+      "ref_file": "tools/ai_actor_wave15/refs/21_usa_grenadier_dead_S_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/21_usa_grenadier_dead_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 4,
+        "state": "stand dead",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 22,
+      "id": "22_usa_grenadier_dead_SW",
+      "ref_file": "tools/ai_actor_wave15/refs/22_usa_grenadier_dead_SW_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/22_usa_grenadier_dead_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 5,
+        "state": "stand dead",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 23,
+      "id": "23_usa_grenadier_dead_W",
+      "ref_file": "tools/ai_actor_wave15/refs/23_usa_grenadier_dead_W_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/23_usa_grenadier_dead_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 6,
+        "state": "stand dead",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 24,
+      "id": "24_usa_grenadier_dead_NW",
+      "ref_file": "tools/ai_actor_wave15/refs/24_usa_grenadier_dead_NW_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/24_usa_grenadier_dead_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army grenadier in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, carrying a rifle with a thick underbarrel grenade launcher and grenade pouches. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_grenadier/usa_grenadier_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 7,
+        "state": "stand dead",
+        "direction": "NW"
+      }
+    },
+    {
+      "number": 25,
+      "id": "25_usa_squad_leader_dead_N",
+      "ref_file": "tools/ai_actor_wave15/refs/25_usa_squad_leader_dead_N_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/25_usa_squad_leader_dead_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 0,
+        "state": "stand dead",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 26,
+      "id": "26_usa_squad_leader_dead_NE",
+      "ref_file": "tools/ai_actor_wave15/refs/26_usa_squad_leader_dead_NE_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/26_usa_squad_leader_dead_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 1,
+        "state": "stand dead",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 27,
+      "id": "27_usa_squad_leader_dead_E",
+      "ref_file": "tools/ai_actor_wave15/refs/27_usa_squad_leader_dead_E_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/27_usa_squad_leader_dead_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 2,
+        "state": "stand dead",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 28,
+      "id": "28_usa_squad_leader_dead_SE",
+      "ref_file": "tools/ai_actor_wave15/refs/28_usa_squad_leader_dead_SE_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/28_usa_squad_leader_dead_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 3,
+        "state": "stand dead",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 29,
+      "id": "29_usa_squad_leader_dead_S",
+      "ref_file": "tools/ai_actor_wave15/refs/29_usa_squad_leader_dead_S_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/29_usa_squad_leader_dead_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 4,
+        "state": "stand dead",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 30,
+      "id": "30_usa_squad_leader_dead_SW",
+      "ref_file": "tools/ai_actor_wave15/refs/30_usa_squad_leader_dead_SW_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/30_usa_squad_leader_dead_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 5,
+        "state": "stand dead",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 31,
+      "id": "31_usa_squad_leader_dead_W",
+      "ref_file": "tools/ai_actor_wave15/refs/31_usa_squad_leader_dead_W_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/31_usa_squad_leader_dead_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 6,
+        "state": "stand dead",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 32,
+      "id": "32_usa_squad_leader_dead_NW",
+      "ref_file": "tools/ai_actor_wave15/refs/32_usa_squad_leader_dead_NW_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/32_usa_squad_leader_dead_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army squad leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and a sidearm. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 7,
+        "state": "stand dead",
+        "direction": "NW"
+      }
+    },
+    {
+      "number": 33,
+      "id": "33_usa_team_leader_dead_N",
+      "ref_file": "tools/ai_actor_wave15/refs/33_usa_team_leader_dead_N_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/33_usa_team_leader_dead_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 0,
+        "state": "stand dead",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 34,
+      "id": "34_usa_team_leader_dead_NE",
+      "ref_file": "tools/ai_actor_wave15/refs/34_usa_team_leader_dead_NE_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/34_usa_team_leader_dead_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 1,
+        "state": "stand dead",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 35,
+      "id": "35_usa_team_leader_dead_E",
+      "ref_file": "tools/ai_actor_wave15/refs/35_usa_team_leader_dead_E_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/35_usa_team_leader_dead_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 2,
+        "state": "stand dead",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 36,
+      "id": "36_usa_team_leader_dead_SE",
+      "ref_file": "tools/ai_actor_wave15/refs/36_usa_team_leader_dead_SE_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/36_usa_team_leader_dead_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 3,
+        "state": "stand dead",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 37,
+      "id": "37_usa_team_leader_dead_S",
+      "ref_file": "tools/ai_actor_wave15/refs/37_usa_team_leader_dead_S_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/37_usa_team_leader_dead_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 4,
+        "state": "stand dead",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 38,
+      "id": "38_usa_team_leader_dead_SW",
+      "ref_file": "tools/ai_actor_wave15/refs/38_usa_team_leader_dead_SW_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/38_usa_team_leader_dead_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 5,
+        "state": "stand dead",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 39,
+      "id": "39_usa_team_leader_dead_W",
+      "ref_file": "tools/ai_actor_wave15/refs/39_usa_team_leader_dead_W_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/39_usa_team_leader_dead_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 6,
+        "state": "stand dead",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 40,
+      "id": "40_usa_team_leader_dead_NW",
+      "ref_file": "tools/ai_actor_wave15/refs/40_usa_team_leader_dead_NW_ref.png",
+      "output_file": "tools/ai_actor_wave15/out/40_usa_team_leader_dead_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (lying flat on the back, dead, the arms and legs sprawled out, with the weapon lying on the ground beside the body and a red blood stain on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is a US Army team leader in an olive drab and khaki uniform, a round olive helmet and a vest with pouches, with a radio antenna, a backpack and extra gear. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 21,
+        "row": 7,
+        "state": "stand dead",
+        "direction": "NW"
+      }
+    }
+  ]
+}
