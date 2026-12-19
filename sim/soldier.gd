@@ -100,6 +100,8 @@ var stance: int = CF.Stance.STAND
 var force_prone: bool = false
 var auto_prone_timer: float = 0.0
 var suppress: float = 0.0
+## Pinned by suppression: cannot advance, fires slower and weaker, keeps weak return fire.
+var pinned: bool = false
 var pos: Vector2 = Vector2.ZERO
 var facing: float = 0.0
 var moving: bool = false

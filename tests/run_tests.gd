@@ -102,6 +102,8 @@ func _initialize() -> void:
 	test_phase8_force_selection()
 	test_phase8_flow_all_modes()
 	test_phase8_slim_hud_and_tactical_map()
+	print("=== Firefight AI rules regressions (freebuff/ai-rules) ===")
+	test_ai_rules_pinning()
 	print("=== RESULT: %d passed, %d failed ===" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
@@ -6186,4 +6188,125 @@ func test_phase8_slim_hud_and_tactical_map() -> void:
 	check(main_src.contains("_open_loadout") and main_src.contains("loadout_step") and main_src.contains("loadout_save") and main_src.contains("_start_existing_from_loadout") and main_src.contains("player_loadout") and main_src.contains("tactical_map_toggle") and main_src.contains("orders_more") and main_src.contains("command_menu") and main_src.contains("__cfP11Live"), "main controller wires loadouts, existing modes, tactical map, orders drawer, command menu and web live debug")
 	ui_probe.free()
 	m.free()
+
+
+# ---------------------------------------------------------------------------
+# Firefight AI rules (branch freebuff/ai-rules)
+# ---------------------------------------------------------------------------
+
+## Rule 1: suppression pins men. Pinned men stop moving, fire slower and weaker,
+## keep weak return fire, and a tank coax burst pins a man in the open.
+func test_ai_rules_pinning() -> void:
+	# A. A pinned man stops moving, goes prone, keeps his order and resumes after the pin lifts.
+	var w: SimWorld = SimWorld.new(701, false)
+	var keep: CFSoldier = _prep_duel(w)
+	w.set_unit_hold_fire(CF.UNIT_ALPHA, false)
+	var pair: Array = _find_open_pair(w, 240.0, Rect2(60.0, 380.0, 1160.0, 260.0), 34.0)
+	check(pair.size() == 2, "pin: found open ground for the movement test")
+	if pair.size() == 2:
+		var p: Vector2 = pair[0]
+		var q: Vector2 = pair[1]
+		_place_soldier(w, keep, p, (q - p).angle())
+		keep.has_move_target = true
+		keep.moving = true
+		keep.move_target = q
+		keep.path = PackedVector2Array([q])
+		keep.path_index = 0
+		w.apply_suppression(keep, 85.0)
+		check(keep.pinned and keep.suppress >= SimWorld.PIN_AT, "pin: suppression at 85 pins a man")
+		for i in range(30):
+			w.step()
+		check(keep.pos.distance_to(p) < 1.0, "pin: a pinned man does not advance along his move order", "moved=%.1f" % keep.pos.distance_to(p))
+		check(keep.has_move_target and keep.moving, "pin: the move order stays queued while pinned")
+		check(keep.stance == CF.Stance.PRONE, "pin: a pinned man is prone")
+		var steps: int = 0
+		while keep.pinned and steps < 420:
+			w.step()
+			steps += 1
+		check(not keep.pinned and keep.suppress < SimWorld.PIN_RELEASE, "pin: the pin lifts when suppression decays below the release level", "t=%.2f sup=%.1f" % [w.time, keep.suppress])
+		for i in range(60):
+			w.step()
+		check(keep.pos.distance_to(p) > 25.0, "pin: the queued move resumes after the pin lifts", "moved=%.1f" % keep.pos.distance_to(p))
+	# B. Pinned men fire slower and weaker, but still return fire. Same seed, two worlds.
+	var normal_shots: int = 0
+	var normal_hits: int = 0
+	var pinned_shots: int = 0
+	var pinned_hits: int = 0
+	for variant in [0, 1]:
+		var wb: SimWorld = SimWorld.new(702, false)
+		_prep_duel(wb)
+		var bp_pair: Array = _find_open_pair(wb, 170.0, Rect2(60.0, 380.0, 1160.0, 260.0), 30.0)
+		if bp_pair.size() != 2:
+			continue
+		var bp: Vector2 = bp_pair[0]
+		var bq: Vector2 = bp_pair[1]
+		var shooter: CFSoldier = _us_soldier(wb, "carbine")
+		_place_soldier(wb, shooter, bp, (bq - bp).angle())
+		var dummy: CFSoldier = _spawn_soldier_at(wb, CF.Team.INS, CF.UNIT_RED_CELL, {"name": "Dummy", "role": "rifleman", "weapon": "ak", "faction": "insurgents", "actor": "ins_rifleman"}, bq, (bp - bq).angle())
+		dummy.health = 5000.0
+		dummy.max_health = 5000.0
+		wb.set_unit_hold_fire(CF.UNIT_ALPHA, false)
+		wb.set_unit_hold_fire(CF.UNIT_RED_CELL, true)
+		for i in range(480):
+			if variant == 1:
+				shooter.suppress = 90.0
+				shooter.pinned = true
+			wb.step()
+			wb.drain_events()
+		if variant == 0:
+			normal_shots = shooter.shots_fired
+			normal_hits = shooter.shots_hit
+		else:
+			pinned_shots = shooter.shots_fired
+			pinned_hits = shooter.shots_hit
+	check(normal_shots >= 4, "pin: an unpinned rifleman fires several bursts in 8 s", str(normal_shots))
+	check(pinned_shots >= 1, "pin: a pinned man keeps weak return fire", str(pinned_shots))
+	check(float(pinned_shots) <= float(normal_shots) * 0.8, "pin: a pinned man fires much more slowly", "%d vs %d" % [pinned_shots, normal_shots])
+	check(pinned_hits < normal_hits, "pin: a pinned man lands far fewer hits", "%d vs %d" % [pinned_hits, normal_hits])
+	# C. Area fire stops under a pin.
+	var wc: SimWorld = SimWorld.new(703, false)
+	wc.ai_enabled = false
+	var mg: CFSoldier = _us_soldier(wc, "saw")
+	check(wc.order_suppress(CF.UNIT_ALPHA, Vector2(600.0, 500.0)), "pin: MG accepts a suppress order")
+	wc.apply_suppression(mg, 90.0)
+	wc.step()
+	check(not mg.area_fire_active, "pin: a pinned machine gunner stops area fire")
+	# D. A tank coax burst pins a man in the open.
+	var wt: SimWorld = SimWorld.new(704, true)
+	_prep_duel(wt)
+	var tank: CFVehicle = wt.vehicles[0]
+	var tp: Array = _find_open_pair(wt, 260.0, Rect2(80.0, 400.0, 1100.0, 240.0), 34.0)
+	check(tp.size() == 2, "pin: found an open tank lane")
+	if tp.size() == 2:
+		var a: Vector2 = tp[0]
+		var b: Vector2 = tp[1]
+		var d: Vector2 = (b - a).normalized()
+		var perp: Vector2 = Vector2(-d.y, d.x)
+		_place_tank(wt, tank, a, d.angle())
+		tank.cannon_ammo = 0
+		var squad: Array = []
+		for i in range(3):
+			var es: CFSoldier = _spawn_soldier_at(wt, CF.Team.INS, CF.UNIT_RED_CELL, {"name": "Ins %d" % i, "role": "rifleman", "weapon": "ak", "faction": "insurgents", "actor": "ins_rifleman"}, b + perp * (float(i) - 1.0) * 14.0, (a - b).angle())
+			es.health = 5000.0
+			es.max_health = 5000.0
+			squad.append(es)
+		wt.set_unit_hold_fire(CF.UNIT_WARHORSE, false)
+		wt.set_unit_hold_fire(CF.UNIT_RED_CELL, true)
+		wt.set_unit_hold_fire(CF.UNIT_ALPHA, true)
+		var max_sup: float = 0.0
+		var pinned_any: bool = false
+		var pin_time: float = -1.0
+		for i in range(60 * 8):
+			wt.step()
+			wt.drain_events()
+			for es in squad:
+				var esold: CFSoldier = es
+				max_sup = maxf(max_sup, esold.suppress)
+				if esold.pinned and not pinned_any:
+					pinned_any = true
+					pin_time = wt.time
+			if pinned_any:
+				break
+		check(tank.coax_ammo < tank.coax_ammo_max, "pin: tank coax fires at the open squad", "coax=%d" % (tank.coax_ammo_max - tank.coax_ammo))
+		check(pinned_any and max_sup >= SimWorld.PIN_AT, "pin: a tank coax burst pins a man in the open", "max=%.1f t=%.2f" % [max_sup, pin_time])
 

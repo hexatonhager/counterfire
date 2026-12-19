@@ -13,6 +13,15 @@ const BASE_SPOT_PRONE: float = 450.0
 const TANK_SPOT_RANGE: float = 530.0
 const SUPPRESS_DECAY: float = 7.5
 const AUTO_PRONE_AT: float = 50.0
+## Suppression pin: at PIN_AT a man is pinned until suppression falls below PIN_RELEASE.
+const PIN_AT: float = 82
+const PIN_RELEASE: float = 50
+const PIN_AIM_MULT: float = 1.5
+const PIN_COOLDOWN_MULT: float = 1.35
+const PIN_SPREAD: float = 2.0
+const PIN_ACC_MULT: float = 0.68
+## Vehicle MG and coax rounds suppress much harder than rifle rounds.
+const VEHICLE_NEAR_SUPPRESS: float = 3.5
 const MEDIC_SEARCH: float = 250.0
 const AID_RANGE: float = 23.0
 const AID_TIME: float = 3.2
@@ -1691,7 +1700,7 @@ func _refresh_spotting() -> void:
 					v.last_seen_us = v.pos
 				else:
 					v.last_seen_ins = v.pos
-				_note_contact(o.team, v.unit_id)
+					_note_contact(o.team, v.unit_id)
 	# The tank observes with its optics.
 	for v in vehicles:
 		if not v.alive:
@@ -2499,6 +2508,8 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 					mspd *= 0.82
 				if s.suppress > 50.0:
 					mspd *= 0.86
+				if s.pinned:
+					mspd *= 0.6
 				var mstep: float = minf(dist_wp, mspd * dt)
 				var np: Vector2 = _resolve_soldier_position(s.pos + dir_p * mstep, s)
 				var moved: float = np.distance_to(s.pos)
@@ -2531,6 +2542,9 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 			_medic_reset_motion(s)
 		s.medic_moving = false
 	if not s.moving:
+		return
+	# Pinned men keep their queued move but do not advance until the pin lifts.
+	if s.pinned:
 		return
 	if s.path.is_empty() or s.path_index >= s.path.size():
 		s.moving = false
@@ -3374,6 +3388,11 @@ func _update_soldier_status(s: CFSoldier, dt: float) -> void:
 				_finish_aid(s, p)
 			return
 	s.suppress = maxf(0.0, s.suppress - SUPPRESS_DECAY * dt)
+	if s.pinned:
+		if s.suppress < PIN_RELEASE:
+			s.pinned = false
+	elif s.suppress >= PIN_AT:
+		s.pinned = true
 	var fac: Dictionary = CFFactions.get_faction(s.faction)
 	var leader_eff: bool = unit_leader_effective(s.unit_id)
 	if s.suppress >= 55.0:
@@ -3660,7 +3679,7 @@ func _refresh_all_cover_and_stance(dt: float) -> void:
 		var desired: int = CF.Stance.STAND
 		if s.force_prone or s.auto_prone_timer > 0.0:
 			desired = CF.Stance.PRONE
-		elif s.in_cover and not s.moving:
+		elif s.in_cover and (not s.moving or s.pinned):
 			desired = CF.Stance.CROUCH
 		s.stance = desired
 
@@ -3812,6 +3831,8 @@ func apply_suppression(s: CFSoldier, amount: float) -> void:
 		return
 	s.suppress = clampf(s.suppress + amount, 0.0, 100.0)
 	s.morale = clampf(s.morale - amount * 0.08, 0.0, 100.0)
+	if s.suppress >= PIN_AT:
+		s.pinned = true
 	if s.suppress >= AUTO_PRONE_AT:
 		s.auto_prone_timer = maxf(s.auto_prone_timer, 3.0)
 
@@ -4227,7 +4248,7 @@ func _try_close_throw(s: CFSoldier, unit: Dictionary, dt: float) -> void:
 	s.throw_cooldown = maxf(0.0, s.throw_cooldown - dt)
 	if CFWeapons.is_throwable(s.weapon_id) or not s.has_throwables():
 		return
-	if not s.in_cover or bool(unit.get("hold_fire", false)):
+	if not s.in_cover or bool(unit.get("hold_fire", false)) or s.pinned:
 		return
 	if s.throw_cooldown > 0.0:
 		return
@@ -4275,6 +4296,13 @@ func _try_close_throw(s: CFSoldier, unit: Dictionary, dt: float) -> void:
 	_add_effect({"type": "muzzle", "pos": s.pos + dir * 12.0, "vel": Vector2.ZERO, "life": 0.1, "max_life": 0.1, "radius": 6.0, "angle": ang, "seed": _next_seed()})
 	_emit_event({"type": "shot", "sound": "rpg", "low": true, "weapon": wid, "weapon_class": "throwable", "pos": s.pos, "team": s.team})
 
+## Time between bursts. Pinned men reload slower and wait longer between bursts.
+func _shot_cooldown(s: CFSoldier, w: Dictionary) -> float:
+	var cd: float = float(w["cooldown"])
+	if s.pinned:
+		cd *= PIN_COOLDOWN_MULT
+	return cd
+
 func _update_soldier_combat(s: CFSoldier, dt: float) -> void:
 	s.muzzle_timer = maxf(0.0, s.muzzle_timer - dt)
 	s.hit_flash = maxf(0.0, s.hit_flash - dt)
@@ -4299,6 +4327,11 @@ func _update_soldier_combat(s: CFSoldier, dt: float) -> void:
 		return
 	if s.aiding_target_id != -1:
 		return
+	# Pinned men cannot throw and cannot keep area fire going; their own aim fires weakly.
+	if s.pinned and s.area_fire_active:
+		s.area_fire_active = false
+		if s.aim_target_id == -3:
+			s.aim_target_id = -1
 	# Moving resets a heavy weapon's setup. Standing still sets it up.
 	if s.setup_needed > 0.0:
 		if s.moving:
@@ -4333,7 +4366,7 @@ func _update_soldier_combat(s: CFSoldier, dt: float) -> void:
 					if s.burst_left > 0:
 						s.burst_timer = float(w["burst_gap"])
 					else:
-						s.fire_cooldown = float(w["cooldown"])
+						s.fire_cooldown = _shot_cooldown(s, w)
 						s.aim_timer = 0.0
 				return
 			if s.ammo_in_mag <= 0:
@@ -4347,6 +4380,8 @@ func _update_soldier_combat(s: CFSoldier, dt: float) -> void:
 			var need0: float = float(w["aim_time"])
 			if s.morale < 30.0:
 				need0 *= 1.3
+			if s.pinned:
+				need0 *= PIN_AIM_MULT
 			if s.aim_timer >= need0 and s.fire_cooldown <= 0.0:
 				s.aim_timer = 0.0
 				s.area_fire_pos = s.area_fire_base + Vector2(rng.randf_range(-24.0, 24.0), rng.randf_range(-24.0, 24.0))
@@ -4355,7 +4390,7 @@ func _update_soldier_combat(s: CFSoldier, dt: float) -> void:
 				if s.burst_left > 0:
 					s.burst_timer = float(w["burst_gap"])
 				else:
-					s.fire_cooldown = float(w["cooldown"])
+					s.fire_cooldown = _shot_cooldown(s, w)
 			return
 	# Continue a burst already in progress.
 	if s.burst_left > 0:
@@ -4363,7 +4398,7 @@ func _update_soldier_combat(s: CFSoldier, dt: float) -> void:
 		if s.burst_timer <= 0.0:
 			if not _soldier_target_still_valid(s):
 				s.burst_left = 0
-				s.fire_cooldown = float(w["cooldown"])
+				s.fire_cooldown = _shot_cooldown(s, w)
 				s.aim_timer = 0.0
 				return
 			_soldier_fire_one_shot(s, w)
@@ -4371,7 +4406,7 @@ func _update_soldier_combat(s: CFSoldier, dt: float) -> void:
 			if s.burst_left > 0:
 				s.burst_timer = float(w["burst_gap"])
 			else:
-				s.fire_cooldown = float(w["cooldown"])
+				s.fire_cooldown = _shot_cooldown(s, w)
 				s.aim_timer = 0.0
 		return
 	if s.ammo_in_mag <= 0:
@@ -4405,6 +4440,8 @@ func _update_soldier_combat(s: CFSoldier, dt: float) -> void:
 	var aim_need: float = float(w["aim_time"])
 	if s.morale < 30.0:
 		aim_need *= 1.3
+	if s.pinned:
+		aim_need *= PIN_AIM_MULT
 	if s.patched:
 		aim_need *= 1.15
 	if s.aim_timer >= aim_need and s.fire_cooldown <= 0.0:
@@ -4414,7 +4451,7 @@ func _update_soldier_combat(s: CFSoldier, dt: float) -> void:
 		if s.burst_left > 0:
 			s.burst_timer = float(w["burst_gap"])
 		else:
-			s.fire_cooldown = float(w["cooldown"])
+			s.fire_cooldown = _shot_cooldown(s, w)
 			s.aim_timer = 0.0
 
 func _pick_soldier_target(s: CFSoldier, w: Dictionary) -> int:
@@ -4536,10 +4573,12 @@ func _soldier_fire_one_shot(s: CFSoldier, w: Dictionary) -> void:
 	var base_ang: float = to.angle()
 	s.facing = base_ang
 	var spread: float = float(w["spread"])
-	if s.moving or s.medic_moving:
+	if (s.moving and not s.pinned) or s.medic_moving:
 		spread += 2.0
 	if s.suppress > 30.0:
 		spread += 1.6
+	if s.pinned:
+		spread += PIN_SPREAD
 	if s.morale < 30.0:
 		spread += 1.4
 	if s.patched:
@@ -4572,10 +4611,12 @@ func _soldier_fire_one_shot(s: CFSoldier, w: Dictionary) -> void:
 			"rifle": acc = 0.52
 			"smg": acc = 0.48
 			"lmg": acc = 0.42
-		if s.moving or s.medic_moving:
+		if (s.moving and not s.pinned) or s.medic_moving:
 			acc *= 0.55
 		if s.suppress > 25.0:
 			acc *= 0.60
+		if s.pinned:
+			acc *= PIN_ACC_MULT
 		if s.morale < 35.0:
 			acc *= 0.75
 		if s.patched:
@@ -5493,7 +5534,10 @@ func _update_bullet(p: CFProjectile, dt: float) -> void:
 			continue
 		var dn: float = CFGeo.seg_point_dist(prev, np, e.pos)
 		if dn <= 38.0:
-			apply_suppression(e, (2.4 if p.kind == "bullet" else 3.2) * spow)
+			var near_sup: float = 2.4 if p.kind == "bullet" else 3.2
+			if p.owner_vehicle_id >= 0:
+				near_sup *= VEHICLE_NEAR_SUPPRESS
+			apply_suppression(e, near_sup * spow)
 	if hit_kind != "":
 		var hp: Vector2 = prev.lerp(np, clampf(best_t, 0.0, 1.0))
 		p.pos = hp
