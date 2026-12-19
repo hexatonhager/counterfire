@@ -102,6 +102,8 @@ var auto_prone_timer: float = 0.0
 var suppress: float = 0.0
 ## Pinned by suppression: cannot advance, fires slower and weaker, keeps weak return fire.
 var pinned: bool = false
+## What this man has seen himself: enemy soldier id -> sim time when the sighting expires.
+var eyes: Dictionary = {}
 var pos: Vector2 = Vector2.ZERO
 var facing: float = 0.0
 var moving: bool = false

@@ -105,6 +105,7 @@ func _initialize() -> void:
 	print("=== Firefight AI rules regressions (freebuff/ai-rules) ===")
 	test_ai_rules_pinning()
 	test_ai_rules_vehicle_controller()
+	test_ai_rules_own_sight()
 	print("=== RESULT: %d passed, %d failed ===" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
@@ -6427,3 +6428,52 @@ func test_ai_rules_vehicle_controller() -> void:
 		if ordered:
 			check(order_target.distance_to(want_at_order) < 2.0, "vehicle AI (%s): the move order is the station behind the squad" % mode_name, "target=%s want=%s" % [str(order_target), str(want_at_order)])
 			check(tk.pos.distance_to(order_target) < at_order_dist - 20.0, "vehicle AI (%s): the tank drives to that station" % mode_name, "moved=%.1f" % (at_order_dist - tk.pos.distance_to(order_target)))
+
+## Rule 3: AI squads use only their own members' sight. The team spot timer
+## stays for the HUD (unit_is_spotted_by).
+func test_ai_rules_own_sight() -> void:
+	var w: SimWorld = SimWorld.new(731, false)
+	w.ai_enabled = true
+	w.us_ai_enabled = false
+	w.set_unit_hold_fire(CF.UNIT_ALPHA, true)
+	var leader: CFSoldier = w.soldiers[0]
+	for s in w.soldiers:
+		if s.team == CF.Team.US and s.id != leader.id:
+			s.alive = false
+			s.health = 0.0
+	leader.health = 5000.0
+	leader.max_health = 5000.0
+	# Put the US man far away, in the opposite corner from the insurgent squad.
+	leader.pos = Vector2(40.0, 40.0)
+	leader.floor_level = 0
+	# Another team sensor (for example a drone or tank optics) reports him: only the
+	# team spot timer knows about him. The insurgent squad has no line of sight.
+	leader.set_spot_timer(CF.Team.INS, 60.0)
+	for i in range(60):
+		w.step()
+		w.drain_events()
+	var red: Dictionary = w.units[CF.UNIT_RED_CELL]
+	var effs: Array = []
+	for mid in red["member_ids"]:
+		var ms: CFSoldier = w.soldiers[int(mid)]
+		if ms.is_effective():
+			effs.append(ms)
+	check(w.unit_is_spotted_by(CF.Team.INS, CF.UNIT_ALPHA), "sight: the team spot timer stays set for the HUD")
+	check(w._unit_seen_enemies(effs, CF.Team.INS).is_empty(), "sight: a squad does not inherit enemies that only the team timer knows")
+	check(float(red["ai_last_seen_time"]) < 0.0, "sight: squad AI records no target from the team spot timer", "t=%.2f" % float(red["ai_last_seen_time"]))
+	# Now put the US man in plain view of the squad. Own sight now feeds the squad AI.
+	var cen: Vector2 = w.unit_effective_centroid(CF.UNIT_RED_CELL)
+	var seen_pos: Vector2 = Vector2.INF
+	for d in [Vector2(0, -160), Vector2(-160, 0), Vector2(160, 0), Vector2(0, 160), Vector2(-120, -120), Vector2(120, -120), Vector2(-120, 120), Vector2(120, 120)]:
+		var cand: Vector2 = cen + d
+		if _is_open(w, cand, 24.0) and w.has_los(cand, cen, 0, 0):
+			seen_pos = cand
+			break
+	check(seen_pos != Vector2.INF, "sight: found an open spot in view of the squad")
+	if seen_pos != Vector2.INF:
+		leader.pos = seen_pos
+		for i in range(45):
+			w.step()
+			w.drain_events()
+		check(not w._unit_seen_enemies(effs, CF.Team.INS).is_empty(), "sight: a man the squad sees himself becomes a target")
+		check(float(red["ai_last_seen_time"]) > 0.0, "sight: squad AI records the target it sees", "t=%.2f" % float(red["ai_last_seen_time"]))

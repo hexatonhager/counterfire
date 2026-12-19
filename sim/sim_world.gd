@@ -22,6 +22,8 @@ const PIN_SPREAD: float = 2.0
 const PIN_ACC_MULT: float = 0.68
 ## Vehicle MG and coax rounds suppress much harder than rifle rounds.
 const VEHICLE_NEAR_SUPPRESS: float = 3.5
+## How long a man's own sighting of an enemy lasts for his squad's AI (seconds).
+const EYE_MEMORY: float = 1.5
 ## A vehicle beats down the team's last contact point for this long (seconds).
 const SUPPRESS_FIRE_MEMORY: float = 6.0
 ## Coax rounds that hit a building suppress enemy men inside it.
@@ -1699,6 +1701,7 @@ func _refresh_spotting() -> void:
 			if _can_soldier_spot_target(o, t, base, fwd):
 				t.set_spot_timer(o.team, 0.42)
 				_note_team_contact(o.team, t.pos)
+				o.eyes[t.id] = time + EYE_MEMORY
 				if o.team == CF.Team.US:
 					t.last_seen_us = t.pos
 				else:
@@ -1847,6 +1850,7 @@ func _refresh_spotting_grand() -> void:
 				if _can_soldier_spot_target(o, t, base, fwd):
 					t.set_spot_timer(o.team, 0.42)
 					_note_team_contact(o.team, t.pos)
+					o.eyes[t.id] = time + EYE_MEMORY
 					if o.team == CF.Team.US:
 						t.last_seen_us = t.pos
 					else:
@@ -4484,6 +4488,29 @@ func _update_soldier_combat(s: CFSoldier, dt: float) -> void:
 			s.fire_cooldown = _shot_cooldown(s, w)
 			s.aim_timer = 0.0
 
+## Enemies that a squad's own effective men have seen and still see. Squad AI uses
+## only this list; the team spot timer stays for the HUD and support fire.
+func _unit_seen_enemies(effs: Array, team: int) -> Array:
+	var seen: Dictionary = {}
+	var out: Array = []
+	for m in effs:
+		var ms: CFSoldier = m
+		if ms.eyes.is_empty():
+			continue
+		for eid in ms.eyes.keys():
+			if float(ms.eyes[eid]) < time:
+				continue
+			var eid_i: int = int(eid)
+			if seen.has(eid_i):
+				continue
+			var e: CFSoldier = soldiers[eid_i]
+			if not e.is_effective() or e.team == team:
+				continue
+			if has_los(ms.pos, e.pos, ms.floor_level, e.floor_level):
+				seen[eid_i] = true
+				out.append(e)
+	return out
+
 func _pick_soldier_target(s: CFSoldier, w: Dictionary) -> int:
 	var wclass: String = String(w["class"])
 	var is_at: bool = CFWeapons.is_anti_vehicle(s.weapon_id)
@@ -6168,13 +6195,11 @@ func _ai_update_unit(uid: int) -> void:
 	var avg_morale: float = unit_morale_avg(uid)
 	if avg_morale < 34.0 and leader_eff and float(unit["rally_cd"]) <= 0.0:
 		order_rally(uid)
-	# Spotted enemies.
-	var targets: Array = []
+	# Enemies this squad's own men have seen. The team spot timer is not used here.
+	var targets: Array = _unit_seen_enemies(effs, team)
 	var enemy_sum: Vector2 = Vector2.ZERO
-	for e in soldiers:
-		if e.is_effective() and e.team != team and e.spot_timer(team) > 0.001:
-			targets.append(e)
-			enemy_sum += e.pos
+	for e in targets:
+		enemy_sum += (e as CFSoldier).pos
 	# Low ammo: go to the team supply point when the enemy is not on top of us.
 	if ammo_frac < 0.22 and not bool(unit["resupplying"]) and float(unit["suppress_timer"]) <= 0.0:
 		var sp: Dictionary = supply_point_for_team(team)
