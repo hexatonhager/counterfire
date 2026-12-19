@@ -1,0 +1,875 @@
+{
+  "wave": "counterfire-actors-wave12",
+  "background": "#00A0E0",
+  "ref_size": [
+    1024,
+    1024
+  ],
+  "note": "Paste each ref image into Google AI Studio with its prompt. Save the returned 1024x1024 image under out/<id>.png, then run process.py.",
+  "entries": [
+    {
+      "number": 1,
+      "id": "01_ins_rifleman_2_hit_N",
+      "ref_file": "tools/ai_actor_wave12/refs/01_ins_rifleman_2_hit_N_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/01_ins_rifleman_2_hit_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rifleman in dark grey and olive clothing, a dark helmet, a chest rig with pouches, tan knee pads and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rifleman_2/ins_rifleman_2_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 0,
+        "state": "stand hit",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 2,
+      "id": "02_ins_rifleman_2_hit_NE",
+      "ref_file": "tools/ai_actor_wave12/refs/02_ins_rifleman_2_hit_NE_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/02_ins_rifleman_2_hit_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rifleman in dark grey and olive clothing, a dark helmet, a chest rig with pouches, tan knee pads and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rifleman_2/ins_rifleman_2_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 1,
+        "state": "stand hit",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 3,
+      "id": "03_ins_rifleman_2_hit_E",
+      "ref_file": "tools/ai_actor_wave12/refs/03_ins_rifleman_2_hit_E_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/03_ins_rifleman_2_hit_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rifleman in dark grey and olive clothing, a dark helmet, a chest rig with pouches, tan knee pads and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rifleman_2/ins_rifleman_2_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 2,
+        "state": "stand hit",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 4,
+      "id": "04_ins_rifleman_2_hit_SE",
+      "ref_file": "tools/ai_actor_wave12/refs/04_ins_rifleman_2_hit_SE_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/04_ins_rifleman_2_hit_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rifleman in dark grey and olive clothing, a dark helmet, a chest rig with pouches, tan knee pads and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rifleman_2/ins_rifleman_2_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 3,
+        "state": "stand hit",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 5,
+      "id": "05_ins_rifleman_2_hit_S",
+      "ref_file": "tools/ai_actor_wave12/refs/05_ins_rifleman_2_hit_S_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/05_ins_rifleman_2_hit_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rifleman in dark grey and olive clothing, a dark helmet, a chest rig with pouches, tan knee pads and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rifleman_2/ins_rifleman_2_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 4,
+        "state": "stand hit",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 6,
+      "id": "06_ins_rifleman_2_hit_SW",
+      "ref_file": "tools/ai_actor_wave12/refs/06_ins_rifleman_2_hit_SW_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/06_ins_rifleman_2_hit_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rifleman in dark grey and olive clothing, a dark helmet, a chest rig with pouches, tan knee pads and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rifleman_2/ins_rifleman_2_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 5,
+        "state": "stand hit",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 7,
+      "id": "07_ins_rifleman_2_hit_W",
+      "ref_file": "tools/ai_actor_wave12/refs/07_ins_rifleman_2_hit_W_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/07_ins_rifleman_2_hit_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rifleman in dark grey and olive clothing, a dark helmet, a chest rig with pouches, tan knee pads and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rifleman_2/ins_rifleman_2_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 6,
+        "state": "stand hit",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 8,
+      "id": "08_ins_rifleman_2_hit_NW",
+      "ref_file": "tools/ai_actor_wave12/refs/08_ins_rifleman_2_hit_NW_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/08_ins_rifleman_2_hit_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rifleman in dark grey and olive clothing, a dark helmet, a chest rig with pouches, tan knee pads and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rifleman_2/ins_rifleman_2_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 7,
+        "state": "stand hit",
+        "direction": "NW"
+      }
+    },
+    {
+      "number": 9,
+      "id": "09_ins_lmg_gunner_hit_N",
+      "ref_file": "tools/ai_actor_wave12/refs/09_ins_lmg_gunner_hit_N_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/09_ins_lmg_gunner_hit_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent machine gunner in dark clothing, a light grey head wrap, a chest rig with pouches and a long light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_lmg_gunner/ins_lmg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 0,
+        "state": "stand hit",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 10,
+      "id": "10_ins_lmg_gunner_hit_NE",
+      "ref_file": "tools/ai_actor_wave12/refs/10_ins_lmg_gunner_hit_NE_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/10_ins_lmg_gunner_hit_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent machine gunner in dark clothing, a light grey head wrap, a chest rig with pouches and a long light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_lmg_gunner/ins_lmg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 1,
+        "state": "stand hit",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 11,
+      "id": "11_ins_lmg_gunner_hit_E",
+      "ref_file": "tools/ai_actor_wave12/refs/11_ins_lmg_gunner_hit_E_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/11_ins_lmg_gunner_hit_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent machine gunner in dark clothing, a light grey head wrap, a chest rig with pouches and a long light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_lmg_gunner/ins_lmg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 2,
+        "state": "stand hit",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 12,
+      "id": "12_ins_lmg_gunner_hit_SE",
+      "ref_file": "tools/ai_actor_wave12/refs/12_ins_lmg_gunner_hit_SE_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/12_ins_lmg_gunner_hit_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent machine gunner in dark clothing, a light grey head wrap, a chest rig with pouches and a long light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_lmg_gunner/ins_lmg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 3,
+        "state": "stand hit",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 13,
+      "id": "13_ins_lmg_gunner_hit_S",
+      "ref_file": "tools/ai_actor_wave12/refs/13_ins_lmg_gunner_hit_S_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/13_ins_lmg_gunner_hit_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent machine gunner in dark clothing, a light grey head wrap, a chest rig with pouches and a long light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_lmg_gunner/ins_lmg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 4,
+        "state": "stand hit",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 14,
+      "id": "14_ins_lmg_gunner_hit_SW",
+      "ref_file": "tools/ai_actor_wave12/refs/14_ins_lmg_gunner_hit_SW_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/14_ins_lmg_gunner_hit_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent machine gunner in dark clothing, a light grey head wrap, a chest rig with pouches and a long light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_lmg_gunner/ins_lmg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 5,
+        "state": "stand hit",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 15,
+      "id": "15_ins_lmg_gunner_hit_W",
+      "ref_file": "tools/ai_actor_wave12/refs/15_ins_lmg_gunner_hit_W_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/15_ins_lmg_gunner_hit_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent machine gunner in dark clothing, a light grey head wrap, a chest rig with pouches and a long light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_lmg_gunner/ins_lmg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 6,
+        "state": "stand hit",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 16,
+      "id": "16_ins_lmg_gunner_hit_NW",
+      "ref_file": "tools/ai_actor_wave12/refs/16_ins_lmg_gunner_hit_NW_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/16_ins_lmg_gunner_hit_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent machine gunner in dark clothing, a light grey head wrap, a chest rig with pouches and a long light machine gun with a bipod. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_lmg_gunner/ins_lmg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 7,
+        "state": "stand hit",
+        "direction": "NW"
+      }
+    },
+    {
+      "number": 17,
+      "id": "17_ins_leader_hit_N",
+      "ref_file": "tools/ai_actor_wave12/refs/17_ins_leader_hit_N_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/17_ins_leader_hit_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent leader in black clothing with a red armband on the arm, a dark head wrap, a chest rig and a rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_leader/ins_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 0,
+        "state": "stand hit",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 18,
+      "id": "18_ins_leader_hit_NE",
+      "ref_file": "tools/ai_actor_wave12/refs/18_ins_leader_hit_NE_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/18_ins_leader_hit_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent leader in black clothing with a red armband on the arm, a dark head wrap, a chest rig and a rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_leader/ins_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 1,
+        "state": "stand hit",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 19,
+      "id": "19_ins_leader_hit_E",
+      "ref_file": "tools/ai_actor_wave12/refs/19_ins_leader_hit_E_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/19_ins_leader_hit_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent leader in black clothing with a red armband on the arm, a dark head wrap, a chest rig and a rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_leader/ins_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 2,
+        "state": "stand hit",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 20,
+      "id": "20_ins_leader_hit_SE",
+      "ref_file": "tools/ai_actor_wave12/refs/20_ins_leader_hit_SE_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/20_ins_leader_hit_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent leader in black clothing with a red armband on the arm, a dark head wrap, a chest rig and a rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_leader/ins_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 3,
+        "state": "stand hit",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 21,
+      "id": "21_ins_leader_hit_S",
+      "ref_file": "tools/ai_actor_wave12/refs/21_ins_leader_hit_S_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/21_ins_leader_hit_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent leader in black clothing with a red armband on the arm, a dark head wrap, a chest rig and a rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_leader/ins_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 4,
+        "state": "stand hit",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 22,
+      "id": "22_ins_leader_hit_SW",
+      "ref_file": "tools/ai_actor_wave12/refs/22_ins_leader_hit_SW_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/22_ins_leader_hit_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent leader in black clothing with a red armband on the arm, a dark head wrap, a chest rig and a rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_leader/ins_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 5,
+        "state": "stand hit",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 23,
+      "id": "23_ins_leader_hit_W",
+      "ref_file": "tools/ai_actor_wave12/refs/23_ins_leader_hit_W_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/23_ins_leader_hit_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent leader in black clothing with a red armband on the arm, a dark head wrap, a chest rig and a rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_leader/ins_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 6,
+        "state": "stand hit",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 24,
+      "id": "24_ins_leader_hit_NW",
+      "ref_file": "tools/ai_actor_wave12/refs/24_ins_leader_hit_NW_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/24_ins_leader_hit_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent leader in black clothing with a red armband on the arm, a dark head wrap, a chest rig and a rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_leader/ins_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 7,
+        "state": "stand hit",
+        "direction": "NW"
+      }
+    },
+    {
+      "number": 25,
+      "id": "25_ins_rpg_gunner_hit_N",
+      "ref_file": "tools/ai_actor_wave12/refs/25_ins_rpg_gunner_hit_N_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/25_ins_rpg_gunner_hit_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the launcher knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket gunner in dark clothing, a red and white checkered head wrap, a chest rig and a rocket-propelled grenade launcher with a round warhead. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_gunner/ins_rpg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 0,
+        "state": "stand hit",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 26,
+      "id": "26_ins_rpg_gunner_hit_NE",
+      "ref_file": "tools/ai_actor_wave12/refs/26_ins_rpg_gunner_hit_NE_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/26_ins_rpg_gunner_hit_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the launcher knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket gunner in dark clothing, a red and white checkered head wrap, a chest rig and a rocket-propelled grenade launcher with a round warhead. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_gunner/ins_rpg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 1,
+        "state": "stand hit",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 27,
+      "id": "27_ins_rpg_gunner_hit_E",
+      "ref_file": "tools/ai_actor_wave12/refs/27_ins_rpg_gunner_hit_E_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/27_ins_rpg_gunner_hit_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the launcher knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket gunner in dark clothing, a red and white checkered head wrap, a chest rig and a rocket-propelled grenade launcher with a round warhead. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_gunner/ins_rpg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 2,
+        "state": "stand hit",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 28,
+      "id": "28_ins_rpg_gunner_hit_SE",
+      "ref_file": "tools/ai_actor_wave12/refs/28_ins_rpg_gunner_hit_SE_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/28_ins_rpg_gunner_hit_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the launcher knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket gunner in dark clothing, a red and white checkered head wrap, a chest rig and a rocket-propelled grenade launcher with a round warhead. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_gunner/ins_rpg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 3,
+        "state": "stand hit",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 29,
+      "id": "29_ins_rpg_gunner_hit_S",
+      "ref_file": "tools/ai_actor_wave12/refs/29_ins_rpg_gunner_hit_S_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/29_ins_rpg_gunner_hit_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the launcher knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket gunner in dark clothing, a red and white checkered head wrap, a chest rig and a rocket-propelled grenade launcher with a round warhead. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_gunner/ins_rpg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 4,
+        "state": "stand hit",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 30,
+      "id": "30_ins_rpg_gunner_hit_SW",
+      "ref_file": "tools/ai_actor_wave12/refs/30_ins_rpg_gunner_hit_SW_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/30_ins_rpg_gunner_hit_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the launcher knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket gunner in dark clothing, a red and white checkered head wrap, a chest rig and a rocket-propelled grenade launcher with a round warhead. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_gunner/ins_rpg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 5,
+        "state": "stand hit",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 31,
+      "id": "31_ins_rpg_gunner_hit_W",
+      "ref_file": "tools/ai_actor_wave12/refs/31_ins_rpg_gunner_hit_W_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/31_ins_rpg_gunner_hit_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the launcher knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket gunner in dark clothing, a red and white checkered head wrap, a chest rig and a rocket-propelled grenade launcher with a round warhead. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_gunner/ins_rpg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 6,
+        "state": "stand hit",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 32,
+      "id": "32_ins_rpg_gunner_hit_NW",
+      "ref_file": "tools/ai_actor_wave12/refs/32_ins_rpg_gunner_hit_NW_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/32_ins_rpg_gunner_hit_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the launcher knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket gunner in dark clothing, a red and white checkered head wrap, a chest rig and a rocket-propelled grenade launcher with a round warhead. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_gunner/ins_rpg_gunner_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 7,
+        "state": "stand hit",
+        "direction": "NW"
+      }
+    },
+    {
+      "number": 33,
+      "id": "33_ins_rpg_leader_hit_N",
+      "ref_file": "tools/ai_actor_wave12/refs/33_ins_rpg_leader_hit_N_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/33_ins_rpg_leader_hit_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket team leader in dark clothing, a pale tan head wrap, an orange-red armband, a chest rig and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_leader/ins_rpg_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 0,
+        "state": "stand hit",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 34,
+      "id": "34_ins_rpg_leader_hit_NE",
+      "ref_file": "tools/ai_actor_wave12/refs/34_ins_rpg_leader_hit_NE_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/34_ins_rpg_leader_hit_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket team leader in dark clothing, a pale tan head wrap, an orange-red armband, a chest rig and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_leader/ins_rpg_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 1,
+        "state": "stand hit",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 35,
+      "id": "35_ins_rpg_leader_hit_E",
+      "ref_file": "tools/ai_actor_wave12/refs/35_ins_rpg_leader_hit_E_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/35_ins_rpg_leader_hit_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket team leader in dark clothing, a pale tan head wrap, an orange-red armband, a chest rig and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_leader/ins_rpg_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 2,
+        "state": "stand hit",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 36,
+      "id": "36_ins_rpg_leader_hit_SE",
+      "ref_file": "tools/ai_actor_wave12/refs/36_ins_rpg_leader_hit_SE_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/36_ins_rpg_leader_hit_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket team leader in dark clothing, a pale tan head wrap, an orange-red armband, a chest rig and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_leader/ins_rpg_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 3,
+        "state": "stand hit",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 37,
+      "id": "37_ins_rpg_leader_hit_S",
+      "ref_file": "tools/ai_actor_wave12/refs/37_ins_rpg_leader_hit_S_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/37_ins_rpg_leader_hit_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket team leader in dark clothing, a pale tan head wrap, an orange-red armband, a chest rig and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_leader/ins_rpg_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 4,
+        "state": "stand hit",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 38,
+      "id": "38_ins_rpg_leader_hit_SW",
+      "ref_file": "tools/ai_actor_wave12/refs/38_ins_rpg_leader_hit_SW_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/38_ins_rpg_leader_hit_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket team leader in dark clothing, a pale tan head wrap, an orange-red armband, a chest rig and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_leader/ins_rpg_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 5,
+        "state": "stand hit",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 39,
+      "id": "39_ins_rpg_leader_hit_W",
+      "ref_file": "tools/ai_actor_wave12/refs/39_ins_rpg_leader_hit_W_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/39_ins_rpg_leader_hit_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket team leader in dark clothing, a pale tan head wrap, an orange-red armband, a chest rig and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_leader/ins_rpg_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 6,
+        "state": "stand hit",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 40,
+      "id": "40_ins_rpg_leader_hit_NW",
+      "ref_file": "tools/ai_actor_wave12/refs/40_ins_rpg_leader_hit_NW_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/40_ins_rpg_leader_hit_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket team leader in dark clothing, a pale tan head wrap, an orange-red armband, a chest rig and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_leader/ins_rpg_leader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 7,
+        "state": "stand hit",
+        "direction": "NW"
+      }
+    },
+    {
+      "number": 41,
+      "id": "41_ins_rpg_loader_hit_N",
+      "ref_file": "tools/ai_actor_wave12/refs/41_ins_rpg_loader_hit_N_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/41_ins_rpg_loader_hit_N.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket loader in dark clothing, a dark helmet, a pack and chest rig with pouches and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_loader/ins_rpg_loader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 0,
+        "state": "stand hit",
+        "direction": "N"
+      }
+    },
+    {
+      "number": 42,
+      "id": "42_ins_rpg_loader_hit_NE",
+      "ref_file": "tools/ai_actor_wave12/refs/42_ins_rpg_loader_hit_NE_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/42_ins_rpg_loader_hit_NE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket loader in dark clothing, a dark helmet, a pack and chest rig with pouches and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_loader/ins_rpg_loader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 1,
+        "state": "stand hit",
+        "direction": "NE"
+      }
+    },
+    {
+      "number": 43,
+      "id": "43_ins_rpg_loader_hit_E",
+      "ref_file": "tools/ai_actor_wave12/refs/43_ins_rpg_loader_hit_E_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/43_ins_rpg_loader_hit_E.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket loader in dark clothing, a dark helmet, a pack and chest rig with pouches and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_loader/ins_rpg_loader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 2,
+        "state": "stand hit",
+        "direction": "E"
+      }
+    },
+    {
+      "number": 44,
+      "id": "44_ins_rpg_loader_hit_SE",
+      "ref_file": "tools/ai_actor_wave12/refs/44_ins_rpg_loader_hit_SE_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/44_ins_rpg_loader_hit_SE.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom right of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket loader in dark clothing, a dark helmet, a pack and chest rig with pouches and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_loader/ins_rpg_loader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 3,
+        "state": "stand hit",
+        "direction": "SE"
+      }
+    },
+    {
+      "number": 45,
+      "id": "45_ins_rpg_loader_hit_S",
+      "ref_file": "tools/ai_actor_wave12/refs/45_ins_rpg_loader_hit_S_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/45_ins_rpg_loader_hit_S.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket loader in dark clothing, a dark helmet, a pack and chest rig with pouches and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_loader/ins_rpg_loader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 4,
+        "state": "stand hit",
+        "direction": "S"
+      }
+    },
+    {
+      "number": 46,
+      "id": "46_ins_rpg_loader_hit_SW",
+      "ref_file": "tools/ai_actor_wave12/refs/46_ins_rpg_loader_hit_SW_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/46_ins_rpg_loader_hit_SW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the bottom left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket loader in dark clothing, a dark helmet, a pack and chest rig with pouches and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_loader/ins_rpg_loader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 5,
+        "state": "stand hit",
+        "direction": "SW"
+      }
+    },
+    {
+      "number": 47,
+      "id": "47_ins_rpg_loader_hit_W",
+      "ref_file": "tools/ai_actor_wave12/refs/47_ins_rpg_loader_hit_W_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/47_ins_rpg_loader_hit_W.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket loader in dark clothing, a dark helmet, a pack and chest rig with pouches and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_loader/ins_rpg_loader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 6,
+        "state": "stand hit",
+        "direction": "W"
+      }
+    },
+    {
+      "number": 48,
+      "id": "48_ins_rpg_loader_hit_NW",
+      "ref_file": "tools/ai_actor_wave12/refs/48_ins_rpg_loader_hit_NW_ref.png",
+      "output_file": "tools/ai_actor_wave12/out/48_ins_rpg_loader_hit_NW.png",
+      "prompt": "Redraw this top-down game sprite as a detailed, realistic military illustration. The reference is a single infantryman seen straight from above, facing the top left of the image. Keep exactly the same top-down orthographic camera, the same facing direction, the same pose (jolted back by a hit, the body twisted slightly, the weapon knocked off aim, with a red blood splash on the torso), the same body proportions, the same uniform, colours, helmet, rig, pack and weapon, and the same overall silhouette. The soldier is an insurgent rocket loader in dark clothing, a dark helmet, a pack and chest rig with pouches and an assault rifle. Do not add, remove or change any equipment. The soldier must be fully inside the frame, centred, with a wide empty margin. Single flat solid background colour #00A0E0, no ground, no shadow on the background, no text, no border, no watermark, no UI. Crisp edges and clear shapes that still read when shrunk to 48 pixels.",
+      "source": {
+        "sheet": "art/sprites/actors/insurgent/ins_rpg_loader/ins_rpg_loader_stand.png",
+        "cell_px": [
+          96,
+          96
+        ],
+        "column": 18,
+        "row": 7,
+        "state": "stand hit",
+        "direction": "NW"
+      }
+    }
+  ]
+}
