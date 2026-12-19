@@ -82,6 +82,9 @@ var cannon_ammo: int = 12
 var cannon_ammo_max: int = 12
 var coax_ammo: int = 350
 var coax_ammo_max: int = 350
+## Area suppression burst: coax rounds fired at a remembered contact point, not a man.
+var coax_area: bool = false
+var coax_area_pos: Vector2 = Vector2.ZERO
 var main_ammo: int = 12
 var main_ammo_max: int = 12
 var main_ammo_events: int = 0

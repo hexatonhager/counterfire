@@ -22,6 +22,14 @@ const PIN_SPREAD: float = 2.0
 const PIN_ACC_MULT: float = 0.68
 ## Vehicle MG and coax rounds suppress much harder than rifle rounds.
 const VEHICLE_NEAR_SUPPRESS: float = 3.5
+## A vehicle beats down the team's last contact point for this long (seconds).
+const SUPPRESS_FIRE_MEMORY: float = 6.0
+## Coax rounds that hit a building suppress enemy men inside it.
+const SUPPRESS_BUILDING_BASE: float = 12.0
+const SUPPRESS_BUILDING_RADIUS: float = 84.0
+## AI vehicle controller: how far behind the squad the vehicle takes station.
+const VEHICLE_FOLLOW_DIST: float = 140.0
+const VEHICLE_AI_PERIOD: float = 1.0
 const MEDIC_SEARCH: float = 250.0
 const AID_RANGE: float = 23.0
 const AID_TIME: float = 3.2
@@ -160,6 +168,10 @@ var defender_last_reinforced: int = -1
 var defender_reinforce_cd: float = 0.0
 var defender_deploy_count: int = 0
 var _defender_ai_timer: float = 0.0
+var _vehicle_ai_timer: float = 0.0
+## Last point where a team saw an enemy soldier; vehicles suppress it when the man is gone.
+var team_contact_pos: Array[Vector2] = [Vector2.INF, Vector2.INF]
+var team_contact_time: Array[float] = [-99.0, -99.0]
 
 func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: String = "us_army", p_ins_faction: String = "insurgents", p_destruction_test: bool = false, p_support: bool = false, p_difficulty: int = 1, p_map_id: String = "test", p_mode: String = "firefight", p_player_side: int = 0, p_mission_id: String = "", p_battle_size: int = CF.SIZE_SKIRMISH, p_loadout: Array = []) -> void:
 	seed_value = p_seed
@@ -1380,6 +1392,10 @@ func step() -> void:
 			if _defender_ai_timer >= 0.5:
 				_update_defender_ai(_defender_ai_timer)
 				_defender_ai_timer = 0.0
+		_vehicle_ai_timer += CF.DT
+		if _vehicle_ai_timer >= VEHICLE_AI_PERIOD:
+			_update_vehicle_ai()
+			_vehicle_ai_timer = 0.0
 	# 8. Objectives, defend timer and cosmetic effects.
 	_update_objectives(CF.DT)
 	if mode == "attack" and result == "":
@@ -1682,6 +1698,7 @@ func _refresh_spotting() -> void:
 				continue
 			if _can_soldier_spot_target(o, t, base, fwd):
 				t.set_spot_timer(o.team, 0.42)
+				_note_team_contact(o.team, t.pos)
 				if o.team == CF.Team.US:
 					t.last_seen_us = t.pos
 				else:
@@ -1718,6 +1735,7 @@ func _refresh_spotting() -> void:
 				continue
 			if _tank_can_spot_soldier(v, t):
 				t.set_spot_timer(v.team, 0.42)
+				_note_team_contact(v.team, t.pos)
 				t.last_seen_us = t.pos
 				_note_contact(v.team, t.unit_id)
 	# Recon drones spot enemies inside their radius unless smoke or walls block sight.
@@ -1734,6 +1752,7 @@ func _refresh_spotting() -> void:
 				continue
 			if has_los(dpos, t.pos, 0, t.floor_level):
 				t.set_spot_timer(dteam, 0.42)
+				_note_team_contact(dteam, t.pos)
 				if dteam == CF.Team.US:
 					t.last_seen_us = t.pos
 				else:
@@ -1827,6 +1846,7 @@ func _refresh_spotting_grand() -> void:
 					continue
 				if _can_soldier_spot_target(o, t, base, fwd):
 					t.set_spot_timer(o.team, 0.42)
+					_note_team_contact(o.team, t.pos)
 					if o.team == CF.Team.US:
 						t.last_seen_us = t.pos
 					else:
@@ -1868,6 +1888,7 @@ func _refresh_spotting_grand() -> void:
 					continue
 				if _tank_can_spot_soldier(v, t):
 					t.set_spot_timer(v.team, 0.42)
+					_note_team_contact(v.team, t.pos)
 					t.last_seen_us = t.pos
 					_note_contact(v.team, t.unit_id)
 	for dr in drone_list:
@@ -1892,6 +1913,7 @@ func _refresh_spotting_grand() -> void:
 					continue
 				if has_los(dpos, t.pos, 0, t.floor_level):
 					t.set_spot_timer(dteam, 0.42)
+					_note_team_contact(dteam, t.pos)
 					if dteam == CF.Team.US:
 						t.last_seen_us = t.pos
 					else:
@@ -1928,6 +1950,14 @@ func _refresh_spotting_grand() -> void:
 				else:
 					o.last_seen_ins = o.pos
 	_update_mine_detection()
+
+## Remember where a team last saw an enemy soldier. Vehicles use this point to
+## suppress a man who has gone to ground or into a building out of sight.
+func _note_team_contact(team: int, pos: Vector2) -> void:
+	if team < 0 or team >= team_contact_pos.size():
+		return
+	team_contact_pos[team] = pos
+	team_contact_time[team] = time
 
 func _note_contact(observer_team: int, enemy_unit_id: int) -> void:
 	var key: String = "ever_us" if observer_team == CF.Team.US else "ever_ins"
@@ -4924,19 +4954,30 @@ func _update_tank_combat(v: CFVehicle, dt: float) -> void:
 					v.aim_point = ct.pos
 				# Turn the turret toward the coax target when no cannon target.
 				v.turret_facing = wrapf(v.turret_facing + clampf(CF.angle_diff(want_cannon_ang, v.turret_facing), -v.turret_speed * dt, v.turret_speed * dt), -PI, PI)
-	# Coaxial machine gun bursts.
+		elif not hold:
+			# No man in sight: swing the turret onto the team's last contact point.
+			var sp_aim: Vector2 = _vehicle_suppress_point(v)
+			if sp_aim != Vector2.INF:
+				var want_s: float = (sp_aim - v.pos).angle()
+				if not v.has_aim_target:
+					v.aim_point = sp_aim
+				v.turret_facing = wrapf(v.turret_facing + clampf(CF.angle_diff(want_s, v.turret_facing), -v.turret_speed * dt, v.turret_speed * dt), -PI, PI)
+	# Coaxial machine gun bursts. A burst is either aimed at a spotted man or
+	# beats down a remembered contact point (an unseen building).
 	if v.coax_burst_left > 0:
 		v.coax_burst_timer -= dt
 		if v.coax_burst_timer <= 0.0:
-			var cok: bool = _tank_fire_coax_shot(v, w_coax)
+			var cok: bool = _tank_fire_coax_area(v, v.coax_area_pos, w_coax) if v.coax_area else _tank_fire_coax_shot(v, w_coax)
 			if cok:
 				v.coax_burst_left -= 1
 				if v.coax_burst_left > 0:
 					v.coax_burst_timer = float(w_coax["burst_gap"])
 				else:
 					v.coax_cooldown = float(w_coax["cooldown"])
+					v.coax_area = false
 			else:
 				v.coax_burst_left = 0
+				v.coax_area = false
 				v.coax_cooldown = float(w_coax["cooldown"])
 		return
 	if not hold and v.coax_cooldown <= 0.0 and v.coax_target_id >= 0 and v.coax_target_id < soldiers.size():
@@ -4945,10 +4986,128 @@ func _update_tank_combat(v: CFVehicle, dt: float) -> void:
 			var ang2: float = (ct2.pos - v.pos).angle()
 			if absf(CF.angle_diff(ang2, v.turret_facing)) < 0.28:
 				if _tank_fire_coax_shot(v, w_coax):
+					v.coax_area = false
 					v.coax_burst_left = int(w_coax["burst"]) - 1
 					v.coax_burst_timer = float(w_coax["burst_gap"])
 				else:
 					v.coax_cooldown = float(w_coax["cooldown"])
+		return
+	if not hold and v.coax_cooldown <= 0.0 and v.coax_target_id < 0:
+		var sp_fire: Vector2 = _vehicle_suppress_point(v)
+		if sp_fire != Vector2.INF:
+			var ang3: float = (sp_fire - v.pos).angle()
+			if absf(CF.angle_diff(ang3, v.turret_facing)) < 0.28:
+				if _tank_fire_coax_area(v, sp_fire, w_coax):
+					v.coax_area = true
+					v.coax_area_pos = sp_fire
+					v.coax_burst_left = int(w_coax["burst"]) - 1
+					v.coax_burst_timer = float(w_coax["burst_gap"])
+				else:
+					v.coax_cooldown = float(w_coax["cooldown"])
+
+## Point a vehicle should suppress when no man is visible: the team's last contact
+## point, if it is fresh, in range, and clear of friendly infantry.
+func _vehicle_suppress_point(v: CFVehicle) -> Vector2:
+	if v.team < 0 or v.team >= team_contact_pos.size():
+		return Vector2.INF
+	if time - team_contact_time[v.team] > SUPPRESS_FIRE_MEMORY:
+		return Vector2.INF
+	var p: Vector2 = team_contact_pos[v.team]
+	if p == Vector2.INF:
+		return Vector2.INF
+	if v.pos.distance_to(p) > float(CFWeapons.get_weapon("coax")["range"]):
+		return Vector2.INF
+	if _friendly_near(v.team, p, 46.0):
+		return Vector2.INF
+	return p
+
+## Fire one coax round at a point (area suppression), not at a spotted soldier.
+func _tank_fire_coax_area(v: CFVehicle, point: Vector2, w: Dictionary) -> bool:
+	if v.coax_ammo <= 0:
+		return false
+	var to: Vector2 = point - v.pos
+	if to.length() > float(w["range"]):
+		return false
+	var base_ang: float = to.angle()
+	var spread: float = float(w["spread"]) + 2.0
+	if v.optics_lost():
+		spread += 4.0
+	if absf(v.speed) > 18.0:
+		spread += 1.2
+	if v.speed > 20.0:
+		spread += 0.8
+	var ang: float = base_ang + deg_to_rad(rng.randf_range(-spread, spread))
+	var dir: Vector2 = Vector2.from_angle(base_ang)
+	var origin: Vector2 = v.pos + dir * 30.0 + Vector2(-dir.y, dir.x) * 4.0
+	v.coax_ammo -= 1
+	v.fires_fired += 1
+	stats[v.team]["shots"] += 1
+	_make_projectile("coax", v.team, origin, ang, float(w["speed"]), float(w["range"]), float(w["damage_min"]), float(w["damage_max"]), "coax", -1, v.unit_id, v.id, false)
+	_add_effect({"type": "muzzle", "pos": origin + dir * 3.0, "vel": Vector2.ZERO, "life": 0.05, "max_life": 0.05, "radius": 8.0, "angle": base_ang, "seed": _next_seed()})
+	_emit_event({"type": "shot", "sound": "coax", "pos": v.pos, "team": v.team})
+	return true
+
+## Vehicle rounds that hit a building wall suppress enemy men inside it, even
+## when the tank cannot see them.
+func _suppress_inside_building(bld: CFBuilding, hit_pos: Vector2, spow: float, team: int) -> void:
+	for e in soldiers:
+		if not e.is_effective() or e.team == team:
+			continue
+		if not bld.rect.has_point(e.pos):
+			continue
+		var d: float = hit_pos.distance_to(e.pos)
+		if d > SUPPRESS_BUILDING_RADIUS:
+			continue
+		var falloff: float = clampf(1.0 - d / 110.0, 0.35, 1.0)
+		apply_suppression(e, SUPPRESS_BUILDING_BASE * spow * falloff)
+
+## AI vehicle controller: every AI-controlled vehicle moves with the nearest
+## friendly infantry squad and takes station just behind it. Used in Attack and
+## Firefight. Defence mode keeps vehicles on their defence positions.
+func _update_vehicle_ai() -> void:
+	if mode == "defense":
+		return
+	for v in vehicles:
+		if not v.alive or v.is_immobilized():
+			continue
+		if not ai_controls_team(v.team):
+			continue
+		if _vehicle_hold_fire(v):
+			continue
+		var best_uid: int = -1
+		var best_d: float = 1.0e20
+		for uid_i in range(units.size()):
+			var su: Dictionary = units[uid_i]
+			if String(su["kind"]) != "infantry" or int(su["team"]) != v.team:
+				continue
+			if unit_effective_count(uid_i) <= 0:
+				continue
+			var sd: float = v.pos.distance_to(unit_effective_centroid(uid_i))
+			if sd < best_d:
+				best_d = sd
+				best_uid = uid_i
+		if best_uid < 0:
+			continue
+		var squad: Dictionary = units[best_uid]
+		var sc: Vector2 = unit_effective_centroid(best_uid)
+		var goal: Vector2 = sc
+		if bool(squad["has_order"]):
+			goal = squad["order_pos"]
+		var anchor: Vector2 = sc if sc.distance_to(goal) > 90.0 else goal
+		var back: Vector2 = map_ins_hold() if v.team == CF.Team.INS else map_us_hold()
+		var away: Vector2 = back - anchor
+		var want: Vector2 = anchor
+		if away.length() > 1.0:
+			want = anchor + away.normalized() * VEHICLE_FOLLOW_DIST
+		want = clamp_world(want, 34.0)
+		if v.pos.distance_to(want) <= 60.0:
+			continue
+		if v.has_move_target and v.move_target.distance_to(want) <= 70.0:
+			continue
+		var face: float = v.hull_facing
+		if goal.distance_to(want) > 12.0:
+			face = (goal - want).angle()
+		issue_vehicle_move_order(v.id, want, face)
 
 func _pick_tank_target(v: CFVehicle) -> int:
 	var best_id: int = -1
@@ -5559,6 +5718,8 @@ func _update_bullet(p: CFProjectile, dt: float) -> void:
 				if hit_bld != null and not hit_part.is_empty() and hit_bld.state < CF.BuildingState.RUINED:
 					var sres: Dictionary = hit_bld.apply_small_arms_hit(hp, p.weapon_id)
 					_on_local_damage(hit_bld, sres, hp, p.team)
+				if p.owner_vehicle_id >= 0 and hit_bld != null:
+					_suppress_inside_building(hit_bld, hp, spow, p.team)
 				if rng.randf() < 0.45:
 					_emit_event({"type": "ricochet", "pos": hp, "surface": "wall", "team": p.team})
 			"cover":

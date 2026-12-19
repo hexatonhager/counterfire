@@ -104,6 +104,7 @@ func _initialize() -> void:
 	test_phase8_slim_hud_and_tactical_map()
 	print("=== Firefight AI rules regressions (freebuff/ai-rules) ===")
 	test_ai_rules_pinning()
+	test_ai_rules_vehicle_controller()
 	print("=== RESULT: %d passed, %d failed ===" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
@@ -6310,3 +6311,119 @@ func test_ai_rules_pinning() -> void:
 		check(tank.coax_ammo < tank.coax_ammo_max, "pin: tank coax fires at the open squad", "coax=%d" % (tank.coax_ammo_max - tank.coax_ammo))
 		check(pinned_any and max_sup >= SimWorld.PIN_AT, "pin: a tank coax burst pins a man in the open", "max=%.1f t=%.2f" % [max_sup, pin_time])
 
+## Rule 2: tanks suppress unseen buildings (team contact memory), and an AI vehicle
+## controller moves AI vehicles with their infantry squad in Attack and Firefight.
+func test_ai_rules_vehicle_controller() -> void:
+	# A. Spotting fills team contact memory. Men hidden inside a building cannot be
+	#    seen, so the tank beats down the last contact point and suppresses them.
+	var w: SimWorld = SimWorld.new(711, true)
+	_prep_duel(w)
+	var tank: CFVehicle = w.vehicles[0]
+	w.set_unit_hold_fire(CF.UNIT_ALPHA, true)
+	w.set_unit_hold_fire(CF.UNIT_RED_CELL, true)
+	w.set_unit_hold_fire(CF.UNIT_WARHORSE, false)
+	tank.cannon_ammo = 0
+	var pair: Array = _find_open_pair(w, 160.0, Rect2(60.0, 60.0, 1160.0, 600.0), 30.0)
+	check(pair.size() == 2, "vehicle: found an open lane for the contact test")
+	var bld: CFBuilding = w.building
+	var inside: Vector2 = bld.rect.get_center()
+	var hidden: Array = []
+	if pair.size() == 2:
+		var a: Vector2 = pair[0]
+		var c: Vector2 = pair[1]
+		_place_tank(w, tank, a, (c - a).angle())
+		var seen: CFSoldier = _spawn_soldier_at(w, CF.Team.INS, CF.UNIT_RED_CELL, {"name": "Scout", "role": "rifleman", "weapon": "ak", "faction": "insurgents", "actor": "ins_rifleman"}, c, (a - c).angle())
+		seen.health = 5000.0
+		seen.max_health = 5000.0
+		for i in range(15):
+			w.step()
+			w.drain_events()
+		check(w.team_contact_time[CF.Team.US] > 0.0 and w.team_contact_pos[CF.Team.US].distance_to(c) < 8.0, "vehicle: spotting a man fills the team contact point", "t=%.2f pos=%s" % [w.team_contact_time[CF.Team.US], str(w.team_contact_pos[CF.Team.US])])
+		seen.pos = inside + Vector2(0.0, -9.0)
+		hidden.append(seen)
+	for i in range(2):
+		var hs: CFSoldier = _spawn_soldier_at(w, CF.Team.INS, CF.UNIT_RED_CELL, {"name": "Hidden %d" % i, "role": "rifleman", "weapon": "ak", "faction": "insurgents", "actor": "ins_rifleman"}, inside + Vector2(0.0, float(i) * 9.0), 0.0)
+		hs.health = 5000.0
+		hs.max_health = 5000.0
+		hidden.append(hs)
+	w.set_unit_hold_fire(CF.UNIT_RED_CELL, true)
+	var tpos: Vector2 = Vector2.INF
+	for i in range(36):
+		var ang: float = TAU * float(i) / 36.0
+		var cand: Vector2 = inside + Vector2.from_angle(ang) * 190.0
+		if _is_open(w, cand, 30.0):
+			tpos = cand
+			break
+	check(tpos != Vector2.INF, "vehicle: found an open tank position near the building")
+	if tpos != Vector2.INF and hidden.size() > 0:
+		_place_tank(w, tank, tpos, (inside - tpos).angle())
+		w.team_contact_pos[CF.Team.US] = inside
+		w.team_contact_time[CF.Team.US] = w.time
+		var coax_before: int = tank.coax_ammo
+		var max_sup: float = 0.0
+		for i in range(60 * 8):
+			w.step()
+			w.drain_events()
+			for hs in hidden:
+				max_sup = maxf(max_sup, (hs as CFSoldier).suppress)
+		check(tank.coax_ammo < coax_before, "vehicle: tank coax beats a remembered contact point with no visible target", "rounds=%d" % (coax_before - tank.coax_ammo))
+		check(max_sup >= 25.0, "vehicle: tank coax suppresses unseen men inside the building", "max_sup=%.1f" % max_sup)
+	# B. An AI tank moves with its infantry squad in Firefight and Attack.
+	for mode_name in ["firefight", "attack"]:
+		var wv: SimWorld = SimWorld.new(721 if mode_name == "firefight" else 722, false, "us_army", "insurgents", false, false, 1, "test", mode_name)
+		wv.ai_enabled = true
+		wv.us_ai_enabled = false
+		# No small-arms fire: this test only checks vehicle and squad movement.
+		for s in wv.soldiers:
+			s.ammo_in_mag = 0
+			s.ammo_reserve = 0
+		var vp: Array = _find_open_pair(wv, 240.0, Rect2(460.0, 180.0, 520.0, 380.0), 34.0)
+		if vp.size() != 2:
+			vp = _find_open_pair(wv, 240.0, Rect2(60.0, 60.0, 1160.0, 600.0), 34.0)
+		check(vp.size() == 2, "vehicle AI (%s): found open ground" % mode_name)
+		if vp.size() != 2:
+			continue
+		var q: Vector2 = vp[1]
+		var red_mids: Array = wv.units[CF.UNIT_RED_CELL]["member_ids"]
+		var county: int = 0
+		for mid in red_mids:
+			var ms: CFSoldier = wv.soldiers[int(mid)]
+			if ms.alive:
+				_place_soldier(wv, ms, q + Vector2(-60.0, float(county - 2) * 12.0), 0.0)
+				county += 1
+		var back: Vector2 = wv.map_ins_hold()
+		var want0: Vector2 = wv.clamp_world(q + (back - q).normalized() * 140.0, 34.0)
+		var tstart: Vector2 = Vector2.INF
+		for i in range(24):
+			var ang: float = TAU * float(i) / 24.0
+			var cand: Vector2 = q + Vector2.from_angle(ang) * 190.0
+			if _is_open(wv, cand, 32.0) and cand.distance_to(want0) > 120.0:
+				tstart = cand
+				break
+		check(tstart != Vector2.INF, "vehicle AI (%s): found an open tank start" % mode_name)
+		if tstart == Vector2.INF:
+			continue
+		var tk: CFVehicle = wv.spawn_vehicle("mbt", CF.Team.INS, CF.UNIT_RED_CELL, tstart, (q - tstart).angle())
+		tk.cannon_ammo = 0
+		tk.coax_ammo = 0
+		wv.issue_move_order(CF.UNIT_RED_CELL, q, PI, 8.0)
+		check(bool(wv.units[CF.UNIT_RED_CELL]["has_order"]), "vehicle AI (%s): squad accepts a move order" % mode_name)
+		var ordered: bool = false
+		var order_target: Vector2 = Vector2.ZERO
+		var at_order_dist: float = 0.0
+		var want_at_order: Vector2 = Vector2.ZERO
+		for i in range(60 * 4):
+			wv.step()
+			wv.drain_events()
+			if not ordered and tk.has_move_target:
+				ordered = true
+				order_target = tk.move_target
+				at_order_dist = tk.pos.distance_to(order_target)
+				var cen_now: Vector2 = wv.unit_effective_centroid(CF.UNIT_RED_CELL)
+				var goal_now: Vector2 = wv.units[CF.UNIT_RED_CELL]["order_pos"] if bool(wv.units[CF.UNIT_RED_CELL]["has_order"]) else cen_now
+				var anchor_now: Vector2 = cen_now if cen_now.distance_to(goal_now) > 90.0 else goal_now
+				want_at_order = wv.clamp_world(anchor_now + (back - anchor_now).normalized() * 140.0, 34.0)
+		check(ordered, "vehicle AI (%s): AI tank gets a move order" % mode_name)
+		if ordered:
+			check(order_target.distance_to(want_at_order) < 2.0, "vehicle AI (%s): the move order is the station behind the squad" % mode_name, "target=%s want=%s" % [str(order_target), str(want_at_order)])
+			check(tk.pos.distance_to(order_target) < at_order_dist - 20.0, "vehicle AI (%s): the tank drives to that station" % mode_name, "moved=%.1f" % (at_order_dist - tk.pos.distance_to(order_target)))
