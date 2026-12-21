@@ -111,6 +111,7 @@ func _draw() -> void:
 		_draw_menu(w, h)
 	elif screen == "battle":
 		_draw_hud(w, h, true)
+		_draw_sight(w, h)
 		_draw_banner(w, h)
 	elif screen == "paused":
 		_draw_hud(w, h, false)
@@ -138,6 +139,27 @@ static func menu_button_layout(viewport: Vector2, count: int, top: float = 190.0
 	for i in range(count):
 		rects.append(Rect2(x, y + float(i) * (bh + gap), bw, bh))
 	return rects
+
+## The fitted optic on the centre of the screen. The scope draws its own
+## reticle; iron sights draw the plain cross. One texture per frame, no blur,
+## and the texture is loaded once per optic, so a swap costs no load.
+func _draw_sight(w: float, h: float) -> void:
+	if game == null or game.world == null:
+		return
+	var sight: Dictionary = game.sight if game.sight is Dictionary else {}
+	if sight.is_empty():
+		return
+	var centre: Vector2 = Vector2(w, h) * 0.5
+	var tex: Texture2D = CFAttachmentEffects.reticle_texture(sight)
+	if tex == null:
+		draw_arc(centre, 9.0, 0.0, TAU, 28, Color(1.0, 0.93, 0.78, 0.55), 1.6, true)
+		for i in range(4):
+			var d: Vector2 = Vector2.from_angle(float(i) * PI * 0.5)
+			draw_line(centre + d * 4.0, centre + d * 12.0, Color(1.0, 0.93, 0.78, 0.55), 1.6, true)
+		return
+	var s: float = CFAttachmentEffects.reticle_size(w)
+	var col: Color = Color(1.0, 1.0, 1.0, 0.85)
+	draw_texture_rect(tex, Rect2(centre - Vector2(s, s) * 0.5, Vector2(s, s)), false, col)
 
 func _menu_compact(h: float) -> bool:
 	return h < 640.0

@@ -82,9 +82,9 @@ const ICON_SIZES: Array[String] = ["64", "32"]
 # use, so the plan screen and the weapon art cannot drift apart.
 #
 # Slot icons: branch art-cfatt, head 183bd67, folder art/cfatt, 96 and 48 px.
-# Reticles: branch art-cf-reticles, head cb590dd, folder art/cfreticle, 128 and
-# 64 px. The 4X reticle has no file on that branch yet; it is the art job on its
-# own branch, so optic_scope4 is named in NO_RETICLE instead.
+# Reticles: branch art-cf-reticle-4x, head 95b84d2 (art-cf-reticles cb590dd
+# plus the 4X files), folder art/cfreticle, 128 and 64 px. Every optic now has
+# its own reticle, so NO_RETICLE is empty.
 
 ## Plan slot id -> the art-cfatt slot name.
 const SLOT_ART: Dictionary = {
@@ -106,18 +106,18 @@ const SLOT_ART_SIZES: Array[String] = ["96", "48"]
 const RETICLE_FOR_PART: Dictionary = {
 	"optic_iron": "reticle_optic_iron",
 	"optic_reddot": "reticle_optic_red_dot",
-	"optic_scope2": "reticle_optic_scope"
+	"optic_scope2": "reticle_optic_scope",
+	"optic_scope4": "reticle_optic_scope4"
 }
 
-const RETICLE_BRANCH: String = "art-cf-reticles"
-const RETICLE_HEAD: String = "cb590dd"
+const RETICLE_BRANCH: String = "art-cf-reticle-4x"
+const RETICLE_HEAD: String = "95b84d2"
 const RETICLE_DIR: String = "art/cfreticle"
 const RETICLE_SIZES: Array[String] = ["128", "64"]
 
 ## Plan parts with no reticle art, and why. A part must be in one table or the
 ## other, never in both and never in neither.
 const NO_RETICLE: Dictionary = {
-	"optic_scope4": "No 4X reticle on art-cf-reticles; the 4X art is its own job."
 }
 
 ## The art-cfatt slot name for a plan slot, or "" when the slot is unknown.

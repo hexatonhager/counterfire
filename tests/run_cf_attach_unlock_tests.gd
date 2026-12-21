@@ -277,7 +277,8 @@ func test_art_id_maps() -> void:
 	# The plan parts keep their ids too, and the reticle map uses the art ids.
 	check(CFAttachments.parts("optic") == ["optic_iron", "optic_reddot", "optic_scope2", "optic_scope4"], "the plan optic ids are unchanged", str(CFAttachments.parts("optic")))
 	check(CFAttachments.reticle_id("optic_reddot") == "reticle_optic_red_dot", "the red dot maps to reticle_optic_red_dot", CFAttachments.reticle_id("optic_reddot"))
-	check(CFAttachments.reticle_id("optic_scope4") == "" and CFAttachments.has_no_reticle("optic_scope4"), "the 4X is named as having no reticle yet")
+	check(CFAttachments.reticle_id("optic_scope4") == "reticle_optic_scope4", "the 4X maps to reticle_optic_scope4", CFAttachments.reticle_id("optic_scope4"))
+	check(CFAttachments.NO_RETICLE.is_empty(), "no plan optic is left without a reticle", str(CFAttachments.NO_RETICLE))
 	check(CFAttachments.parts_without_id_rule().is_empty(), "every plan optic has a reticle or is named as having none", str(CFAttachments.parts_without_id_rule()))
 	var optic_only: bool = true
 	for p in CFAttachments.RETICLE_FOR_PART.keys():
@@ -292,7 +293,7 @@ func test_art_id_maps() -> void:
 	check(CFAttachments.slot_art_files("under") == ["art/cfatt/underbarrel_96.png", "art/cfatt/underbarrel_48.png"], "the underbarrel slot points at underbarrel art")
 	check(CFAttachments.slot_pip_files("mag", "worn") == "art/cfatt/pip_magazine_worn_32.png", "the magazine slot has a worn pip", CFAttachments.slot_pip_files("mag", "worn"))
 	check(CFAttachments.reticle_files("optic_iron") == ["art/cfreticle/reticle_optic_iron_128.png", "art/cfreticle/reticle_optic_iron_64.png"], "the iron sight points at both reticle sizes", str(CFAttachments.reticle_files("optic_iron")))
-	check(CFAttachments.reticle_files("optic_scope4").is_empty(), "a part with no reticle has no reticle file")
+	check(CFAttachments.reticle_files("optic_scope4") == ["art/cfreticle/reticle_optic_scope4_128.png", "art/cfreticle/reticle_optic_scope4_64.png"], "the 4X points at its own reticle files", str(CFAttachments.reticle_files("optic_scope4")))
 	# Every id in the maps exists on the named art branch.
 	var slot_tree: Array = _git_tree(CFAttachments.SLOT_ART_HEAD, CFAttachments.SLOT_ART_DIR)
 	if slot_tree.is_empty():
@@ -323,7 +324,7 @@ func test_art_id_maps() -> void:
 					all_ret = false
 					miss = f
 		check(all_ret, "every reticle exists on art-cf-reticles %s" % CFAttachments.RETICLE_HEAD, miss)
-		check(not ret_tree.has("art/cfreticle/reticle_optic_scope4_128.png"), "the 4X reticle really is not on the reticle branch yet")
+		check(ret_tree.has("art/cfreticle/reticle_optic_scope4_128.png") and ret_tree.has("art/cfreticle/reticle_optic_scope4_64.png"), "the 4X reticle is on art-cf-reticle-4x %s" % CFAttachments.RETICLE_HEAD)
 		print("SLOT ART: ", str(CFAttachments.SLOT_ART))
 		print("RETICLES: ", str(CFAttachments.RETICLE_FOR_PART), "  NONE: ", str(CFAttachments.NO_RETICLE))
 

@@ -99,6 +99,11 @@ var pointers: Dictionary = {}
 
 var cam_center: Vector2 = Vector2(640, 360)
 var zoom: float = 1.0
+## What the fitted optic does to this view: zoom step, top zoom and reticle.
+## Read once when the plan or the player's weapon changes, never per frame.
+var sight: Dictionary = {}
+var sight_zoom: float = 1.0
+var sight_max_zoom: float = CFAttachmentEffects.BASE_MAX_ZOOM
 var speed: int = 1
 var tick_accum: float = 0.0
 var anim_t: float = 0.0
@@ -244,6 +249,7 @@ func _new_world() -> void:
 	combined_arms = battle_combined_arms
 	world = SimWorld.new(20261216, battle_combined_arms, "us_army", "insurgents", battle_destruction, battle_support, battle_difficulty, battle_map_id, battle_mode, battle_side, battle_mission_id, battle_size, battle_loadout)
 	world.player_attachments = settings.sanitize_attachments(battle_attachments if not battle_attachments.is_empty() else plan_attachments, player_leader_weapon())
+	_refresh_sight()
 	if battle_mode == "firefight" and battle_side == CF.Team.US:
 		world.us_ai_enabled = settings.us_ai_command
 	else:
@@ -561,14 +567,31 @@ func _plan_step_part(slot: String, step: int) -> String:
 func _is_huge_map() -> bool:
 	return world != null and world.map_id == CFMaps.GRAND_ID
 
+## Read the optic from the player's plan once. A scope pick sets the zoom step
+## and the reticle in the same read, so the two can never disagree.
+func _refresh_sight() -> void:
+	var wid: String = player_leader_weapon()
+	var pick: Dictionary = settings.sanitize_attachments(plan_attachments, wid) if settings != null else plan_attachments
+	sight = CFAttachmentEffects.sight_for_plan(wid, pick)
+	sight_zoom = float(sight["zoom"])
+	sight_max_zoom = float(sight["max_zoom"])
+
+## The camera top zoom with the fitted optic. Was the number 2.25 everywhere.
+func _max_zoom() -> float:
+	return sight_max_zoom
+
 func _fit_zoom() -> float:
+	var base: float = 1.0
 	if _is_huge_map():
 		# Grand Citadel: frame about 2300 px of the 8192 px city on any screen.
 		# Desktop 1280 x 720 lands on 0.52; phone landscape 844 x 390 on 0.367.
-		return clampf(minf(screen_size.x / 2300.0, screen_size.y / 950.0), 0.30, 0.52)
-	var ww: float = world.world_w if world != null else CF.WORLD_W
-	var wh: float = world.world_h if world != null else CF.WORLD_H
-	return maxf(0.68, minf(screen_size.x / ww, screen_size.y / wh))
+		base = clampf(minf(screen_size.x / 2300.0, screen_size.y / 950.0), 0.30, 0.52)
+	else:
+		var ww: float = world.world_w if world != null else CF.WORLD_W
+		var wh: float = world.world_h if world != null else CF.WORLD_H
+		base = maxf(0.68, minf(screen_size.x / ww, screen_size.y / wh))
+	# The optic is one step: the same read that names the reticle sets this.
+	return minf(base * sight_zoom, _max_zoom())
 
 func _min_zoom() -> float:
 	if _is_huge_map():
@@ -674,7 +697,7 @@ func _process(delta: float) -> void:
 	if vp != screen_size:
 		screen_size = vp
 		ui.size = screen_size
-		zoom = clampf(zoom, _min_zoom(), 2.25)
+		zoom = clampf(zoom, _min_zoom(), _max_zoom())
 		_clamp_camera()
 	if screen == "battle":
 		var t0: int = Time.get_ticks_usec()
@@ -780,6 +803,7 @@ func _process(delta: float) -> void:
 				"soldiers": world.soldiers.size() if world != null else 0, "vehicles": world.vehicles.size() if world != null else 0, "speed": speed,
 				"world_loadout": world.player_loadout.duplicate() if world != null else [],
 				"fit_zoom": _fit_zoom() if world != null else 1.0, "zoom": zoom, "min_zoom": _min_zoom() if world != null else 1.0,
+				"sight": sight.duplicate(), "max_zoom": _max_zoom(),
 				"hits": hit_list
 			}
 			JavaScriptBridge.eval("window.__cfP11Live = %s;" % JSON.stringify(live11), true)
@@ -788,7 +812,7 @@ func _process(delta: float) -> void:
 			var half_l: Vector2 = screen_size / (2.0 * maxf(zoom, 0.001))
 			var live: Dictionary = {
 				"map_id": world.map_id, "mode": world.mode, "zoom": zoom,
-				"fit_zoom": _fit_zoom(), "min_zoom": _min_zoom(), "max_zoom": 2.25,
+				"fit_zoom": _fit_zoom(), "min_zoom": _min_zoom(), "max_zoom": _max_zoom(),
 				"cam_x": cam_center.x, "cam_y": cam_center.y,
 				"screen_w": screen_size.x, "screen_h": screen_size.y,
 				"view_w": screen_size.x / maxf(zoom, 0.001), "view_h": screen_size.y / maxf(zoom, 0.001),
@@ -875,7 +899,7 @@ func _world_to_screen(pos: Vector2) -> Vector2:
 
 func _zoom_at(pos: Vector2, factor: float) -> void:
 	var w_before: Vector2 = _screen_to_world(pos)
-	zoom = clampf(zoom * factor, _min_zoom(), 2.25)
+	zoom = clampf(zoom * factor, _min_zoom(), _max_zoom())
 	var w_after: Vector2 = _screen_to_world(pos)
 	cam_center += w_before - w_after
 	_clamp_camera()
@@ -921,6 +945,9 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 				if CFAttachments.has_slot(pslot):
 					var step: int = int((data as Array)[1])
 					plan_attachments[pslot] = _plan_step_part(pslot, step)
+					if pslot == "optic":
+						# Zoom and reticle switch together, on the pick itself.
+						_refresh_sight()
 					plan_slot = pslot
 					play_ui_sound()
 		"plan_back":
@@ -1808,7 +1835,7 @@ func _pointer_move(id: int, pos: Vector2) -> void:
 				var new_dist: float = pos.distance_to(old_b)
 				if old_dist > 8.0 and new_dist > 8.0:
 					var world_mid: Vector2 = _screen_to_world(old_mid)
-					zoom = clampf(zoom * (new_dist / old_dist), _min_zoom(), 2.25)
+					zoom = clampf(zoom * (new_dist / old_dist), _min_zoom(), _max_zoom())
 					cam_center = world_mid - (new_mid - screen_size * 0.5) / zoom
 					_clamp_camera()
 				p["last"] = pos
@@ -3152,7 +3179,7 @@ func _setup_shot(shot_name: String) -> void:
 				"buildings": world.buildings.size(), "covers": world.covers.size(), "cover_spots": world.cover_spots.size(),
 				"ai_enabled": world.ai_enabled, "us_ai_enabled": world.us_ai_enabled,
 				"world_w": world.world_w, "world_h": world.world_h,
-				"zoom": zoom, "fit_zoom": _fit_zoom(), "min_zoom": _min_zoom(), "max_zoom": 2.25,
+				"zoom": zoom, "fit_zoom": _fit_zoom(), "min_zoom": _min_zoom(), "max_zoom": _max_zoom(),
 				"cam_x": cam_center.x, "cam_y": cam_center.y, "screen_w": screen_size.x, "screen_h": screen_size.y,
 				"view_w": screen_size.x / zoom, "view_h": screen_size.y / zoom,
 				"view_inside": cam_center.x - half7.x >= -1.0 and cam_center.y - half7.y >= -1.0 and cam_center.x + half7.x <= world.world_w + 1.0 and cam_center.y + half7.y <= world.world_h + 1.0
