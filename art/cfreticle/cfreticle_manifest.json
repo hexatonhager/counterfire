@@ -1,0 +1,69 @@
+{
+  "kind": "counterfire_reticles",
+  "colour": "#e8ece6",
+  "sizes": [
+    128,
+    64
+  ],
+  "alpha": "0 or 255 only, transparent cuts for tinting",
+  "base": "main 70e240a",
+  "notes": "centre clear, a 12 px margin at 64 is kept empty, no text",
+  "reticles": [
+    {
+      "name": "reticle_optic_red_dot",
+      "files": {
+        "128": "reticle_optic_red_dot_128.png",
+        "64": "reticle_optic_red_dot_64.png"
+      }
+    },
+    {
+      "name": "reticle_optic_holo",
+      "files": {
+        "128": "reticle_optic_holo_128.png",
+        "64": "reticle_optic_holo_64.png"
+      }
+    },
+    {
+      "name": "reticle_optic_acog",
+      "files": {
+        "128": "reticle_optic_acog_128.png",
+        "64": "reticle_optic_acog_64.png"
+      }
+    },
+    {
+      "name": "reticle_optic_scope",
+      "files": {
+        "128": "reticle_optic_scope_128.png",
+        "64": "reticle_optic_scope_64.png"
+      }
+    },
+    {
+      "name": "reticle_optic_canted",
+      "files": {
+        "128": "reticle_optic_canted_128.png",
+        "64": "reticle_optic_canted_64.png"
+      }
+    },
+    {
+      "name": "reticle_optic_iron",
+      "files": {
+        "128": "reticle_optic_iron_128.png",
+        "64": "reticle_optic_iron_64.png"
+      }
+    },
+    {
+      "name": "reticle_hitmarker",
+      "files": {
+        "128": "reticle_hitmarker_128.png",
+        "64": "reticle_hitmarker_64.png"
+      }
+    },
+    {
+      "name": "reticle_hitkill",
+      "files": {
+        "128": "reticle_hitkill_128.png",
+        "64": "reticle_hitkill_64.png"
+      }
+    }
+  ]
+}
