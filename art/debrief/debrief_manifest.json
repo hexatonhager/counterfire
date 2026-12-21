@@ -1,0 +1,352 @@
+{
+  "set": "counterfire debrief",
+  "version": 1,
+  "order_ref": "room msg 819 slot 1",
+  "author": "artist",
+  "alpha_rule": "0 or 255 only, no partial alpha",
+  "colour_meaning": {
+    "amber #e0a030": "a win, a reward, a gold rank",
+    "red #c23b2e": "a loss or failure",
+    "bronze #b06a3a": "rank 1",
+    "silver #c8d2dc": "rank 2",
+    "gold #e0a030": "rank 3",
+    "platinum #8fb8c3": "rank 4",
+    "elite #e04a3a": "rank 5",
+    "bone #e8ece6": "a stat, neutral information",
+    "dark #14160f": "the panel field"
+  },
+  "banners": {
+    "anchor": "left medallion at 22% of the width, vertical centre",
+    "text_space": "clear from 42% of the width to the right inner edge",
+    "files": {
+      "victory": {
+        "512": "banner_victory_512x256.png",
+        "256": "banner_victory_256x128.png"
+      },
+      "defeat": {
+        "512": "banner_defeat_512x256.png",
+        "256": "banner_defeat_256x128.png"
+      }
+    }
+  },
+  "ranks": {
+    "order": [
+      "bronze",
+      "silver",
+      "gold",
+      "platinum",
+      "elite"
+    ],
+    "shapes": {
+      "bronze": "shield, 1 chevron",
+      "silver": "shield, 2 chevrons",
+      "gold": "shield, 3 chevrons",
+      "platinum": "shield, 3 chevrons and a star",
+      "elite": "shield, 3 chevrons, a star and two side bars"
+    },
+    "sizes": [
+      256,
+      96,
+      48
+    ]
+  },
+  "stats": {
+    "order": [
+      "kills",
+      "accuracy",
+      "objectives",
+      "time"
+    ],
+    "shapes": {
+      "kills": "tally bars with a slash",
+      "accuracy": "crosshair ring with four ticks and a centre dot",
+      "objectives": "flag on a pole",
+      "time": "stopwatch"
+    },
+    "sizes": [
+      96,
+      48
+    ]
+  },
+  "previews": [
+    "previews/banners_on_light.png",
+    "previews/banners_on_dark.png",
+    "previews/ranks_on_light.png",
+    "previews/ranks_on_dark.png",
+    "previews/stats_on_light.png",
+    "previews/stats_on_dark.png"
+  ],
+  "tool": "tools/art_cf_debrief/gen_debrief.py",
+  "files": [
+    {
+      "path": "art/debrief/banner_defeat_256x128.png",
+      "w": 256,
+      "h": 128,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "cfb52d2901d425eeffd94697713d6f2c"
+    },
+    {
+      "path": "art/debrief/banner_defeat_512x256.png",
+      "w": 512,
+      "h": 256,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "fa3584e85f65f160945080b50259e899"
+    },
+    {
+      "path": "art/debrief/banner_victory_256x128.png",
+      "w": 256,
+      "h": 128,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "76d035f38f8bd3b91f87d71c98135d74"
+    },
+    {
+      "path": "art/debrief/banner_victory_512x256.png",
+      "w": 512,
+      "h": 256,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "1d3ab202b165a8bdfd247edaf2fac8d4"
+    },
+    {
+      "path": "art/debrief/rank_bronze_256.png",
+      "w": 256,
+      "h": 256,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "9aa50a36ffad3c246d7f97ba3db10da5"
+    },
+    {
+      "path": "art/debrief/rank_bronze_48.png",
+      "w": 48,
+      "h": 48,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "0e5bddb2f6bdf2b5a9365e54eef71576"
+    },
+    {
+      "path": "art/debrief/rank_bronze_96.png",
+      "w": 96,
+      "h": 96,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "d4e6b257f411ae1e99675233ca6a4a7f"
+    },
+    {
+      "path": "art/debrief/rank_elite_256.png",
+      "w": 256,
+      "h": 256,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "45a6e1a1bf324e8100e84226834ef097"
+    },
+    {
+      "path": "art/debrief/rank_elite_48.png",
+      "w": 48,
+      "h": 48,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "01351a000deec93561b1acc764130278"
+    },
+    {
+      "path": "art/debrief/rank_elite_96.png",
+      "w": 96,
+      "h": 96,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "50d1abad52ff4f12466ed7c5ff95cb72"
+    },
+    {
+      "path": "art/debrief/rank_gold_256.png",
+      "w": 256,
+      "h": 256,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "5c4cde74ffcea590161d458c1a03be35"
+    },
+    {
+      "path": "art/debrief/rank_gold_48.png",
+      "w": 48,
+      "h": 48,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "9e2f0ba04b4c4d7fe9107daa56bd1d22"
+    },
+    {
+      "path": "art/debrief/rank_gold_96.png",
+      "w": 96,
+      "h": 96,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "75bc61a894a807825baffff7a57cbe8f"
+    },
+    {
+      "path": "art/debrief/rank_platinum_256.png",
+      "w": 256,
+      "h": 256,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "17a1c2b663d76c622d1fa8738fc8afa5"
+    },
+    {
+      "path": "art/debrief/rank_platinum_48.png",
+      "w": 48,
+      "h": 48,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "d7714b019cb05e92b6973e5739b40ee7"
+    },
+    {
+      "path": "art/debrief/rank_platinum_96.png",
+      "w": 96,
+      "h": 96,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "bc80c70394e5ad3b529a8132ec381627"
+    },
+    {
+      "path": "art/debrief/rank_silver_256.png",
+      "w": 256,
+      "h": 256,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "8b6085524af39d138290c163a982f386"
+    },
+    {
+      "path": "art/debrief/rank_silver_48.png",
+      "w": 48,
+      "h": 48,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "94be7889123130b93732ad7d99a8a8c9"
+    },
+    {
+      "path": "art/debrief/rank_silver_96.png",
+      "w": 96,
+      "h": 96,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "021f4ab6ad3b3c9d1814afedb4d10d82"
+    },
+    {
+      "path": "art/debrief/stat_accuracy_48.png",
+      "w": 48,
+      "h": 48,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "1169b93878b38c332589ca90226e3b60"
+    },
+    {
+      "path": "art/debrief/stat_accuracy_96.png",
+      "w": 96,
+      "h": 96,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "63513ff62612b322adea92a262fb8049"
+    },
+    {
+      "path": "art/debrief/stat_kills_48.png",
+      "w": 48,
+      "h": 48,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "2d5bc278895c4e44eac4af89fd75cf5c"
+    },
+    {
+      "path": "art/debrief/stat_kills_96.png",
+      "w": 96,
+      "h": 96,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "c634b37f4b7c78ca56fcad4c4a95e6b6"
+    },
+    {
+      "path": "art/debrief/stat_objectives_48.png",
+      "w": 48,
+      "h": 48,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "9ddc252620170afa573d52ae738b667c"
+    },
+    {
+      "path": "art/debrief/stat_objectives_96.png",
+      "w": 96,
+      "h": 96,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "eb43087ce708b643e9a45fe22238a386"
+    },
+    {
+      "path": "art/debrief/stat_time_48.png",
+      "w": 48,
+      "h": 48,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "5e3de36c688bf2eed22f469c54705b54"
+    },
+    {
+      "path": "art/debrief/stat_time_96.png",
+      "w": 96,
+      "h": 96,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "98b02e7c740edfdc76471ae13a67a669"
+    }
+  ]
+}
