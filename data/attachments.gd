@@ -76,6 +76,101 @@ const PARTS: Dictionary = {
 const ICON_DIR: String = "res://art/cfplan"
 const ICON_SIZES: Array[String] = ["64", "32"]
 
+# ---------------------------------------------------------------- Art id sets
+# One id set for the plan and the art branches. No id is renamed here: these
+# tables point a plan slot or a plan optic at the file names the artists already
+# use, so the plan screen and the weapon art cannot drift apart.
+#
+# Slot icons: branch art-cfatt, head 183bd67, folder art/cfatt, 96 and 48 px.
+# Reticles: branch art-cf-reticles, head cb590dd, folder art/cfreticle, 128 and
+# 64 px. The 4X reticle has no file on that branch yet; it is the art job on its
+# own branch, so optic_scope4 is named in NO_RETICLE instead.
+
+## Plan slot id -> the art-cfatt slot name.
+const SLOT_ART: Dictionary = {
+	"optic": "optic",
+	"muzzle": "muzzle",
+	"under": "underbarrel",
+	"mag": "magazine",
+	"stock": "stock",
+	"rail": "side_rail"
+}
+
+const SLOT_ART_BRANCH: String = "art-cfatt"
+const SLOT_ART_HEAD: String = "183bd67"
+const SLOT_ART_DIR: String = "art/cfatt"
+const SLOT_ART_SIZES: Array[String] = ["96", "48"]
+
+## Plan optic part id -> the reticle id on art-cf-reticles. A part not in this
+## table has no reticle, and NO_RETICLE must name it.
+const RETICLE_FOR_PART: Dictionary = {
+	"optic_iron": "reticle_optic_iron",
+	"optic_reddot": "reticle_optic_red_dot",
+	"optic_scope2": "reticle_optic_scope"
+}
+
+const RETICLE_BRANCH: String = "art-cf-reticles"
+const RETICLE_HEAD: String = "cb590dd"
+const RETICLE_DIR: String = "art/cfreticle"
+const RETICLE_SIZES: Array[String] = ["128", "64"]
+
+## Plan parts with no reticle art, and why. A part must be in one table or the
+## other, never in both and never in neither.
+const NO_RETICLE: Dictionary = {
+	"optic_scope4": "No 4X reticle on art-cf-reticles; the 4X art is its own job."
+}
+
+## The art-cfatt slot name for a plan slot, or "" when the slot is unknown.
+static func slot_art_name(slot: String) -> String:
+	return String(SLOT_ART.get(slot, ""))
+
+## The slot icon files, for example art/cfatt/optic_96.png and _48.png.
+static func slot_art_files(slot: String) -> Array[String]:
+	var out: Array[String] = []
+	var n: String = slot_art_name(slot)
+	if n == "":
+		return out
+	for s in SLOT_ART_SIZES:
+		out.append("%s/%s_%s.png" % [SLOT_ART_DIR, n, s])
+	return out
+
+## The HUD state pip files for a slot, worn and empty at 32 px.
+static func slot_pip_files(slot: String, state: String) -> String:
+	var n: String = slot_art_name(slot)
+	if n == "" or state not in ["worn", "empty"]:
+		return ""
+	return "%s/pip_%s_%s_32.png" % [SLOT_ART_DIR, n, state]
+
+## The reticle id for a plan optic part, or "" when it has none.
+static func reticle_id(part_id: String) -> String:
+	return String(RETICLE_FOR_PART.get(part_id, ""))
+
+## True when the part is named as having no reticle, with the reason why.
+static func has_no_reticle(part_id: String) -> bool:
+	return NO_RETICLE.has(part_id)
+
+## The reticle files for a plan optic part, for example
+## art/cfreticle/reticle_optic_iron_128.png. Empty when the part has none.
+static func reticle_files(part_id: String) -> Array[String]:
+	var out: Array[String] = []
+	var rid: String = reticle_id(part_id)
+	if rid == "":
+		return out
+	for s in RETICLE_SIZES:
+		out.append("%s/%s_%s.png" % [RETICLE_DIR, rid, s])
+	return out
+
+## Plan optics that break the one id set: a part with both a reticle and a "no
+## reticle" note, or with neither. Empty in a good build.
+static func parts_without_id_rule() -> Array[String]:
+	var out: Array[String] = []
+	for p in parts("optic"):
+		var has_one: bool = RETICLE_FOR_PART.has(p)
+		var has_none: bool = NO_RETICLE.has(p)
+		if has_one == has_none:
+			out.append(p)
+	return out
+
 static func slot_ids() -> Array[String]:
 	return SLOT_IDS.duplicate()
 
