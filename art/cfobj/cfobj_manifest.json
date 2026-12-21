@@ -1,0 +1,79 @@
+{
+  "set": "cfobj",
+  "game": "Counterfire",
+  "style": "one colour silhouettes, holes for the inner detail, so the game can tint them",
+  "fill": "#e8ece6",
+  "alpha": "0 or 255 only",
+  "design_units": 96,
+  "frames": {
+    "objective_96": [
+      96,
+      96
+    ],
+    "objective_48": [
+      48,
+      48
+    ],
+    "pip_32": [
+      32,
+      32
+    ]
+  },
+  "content_box": [
+    8,
+    8,
+    88,
+    88
+  ],
+  "objectives": [
+    {
+      "mode": "capture",
+      "note": "a flag planted on a base plate, inner notch cut out",
+      "file_96": "art/cfobj/objective_capture_96.png",
+      "file_48": "art/cfobj/objective_capture_48.png"
+    },
+    {
+      "mode": "defend",
+      "note": "a shield with a chevron cut out of it",
+      "file_96": "art/cfobj/objective_defend_96.png",
+      "file_48": "art/cfobj/objective_defend_48.png"
+    },
+    {
+      "mode": "extract",
+      "note": "an arrow rising out of an open box",
+      "file_96": "art/cfobj/objective_extract_96.png",
+      "file_48": "art/cfobj/objective_extract_48.png"
+    },
+    {
+      "mode": "destroy",
+      "note": "an eight point burst with a clear core",
+      "file_96": "art/cfobj/objective_destroy_96.png",
+      "file_48": "art/cfobj/objective_destroy_48.png"
+    },
+    {
+      "mode": "escort",
+      "note": "two arrows moving right together",
+      "file_96": "art/cfobj/objective_escort_96.png",
+      "file_48": "art/cfobj/objective_escort_48.png"
+    },
+    {
+      "mode": "survive",
+      "note": "an hourglass, pinched at the waist, with two sand lines",
+      "file_96": "art/cfobj/objective_survive_96.png",
+      "file_48": "art/cfobj/objective_survive_48.png"
+    }
+  ],
+  "pips": [
+    {
+      "state": "held",
+      "note": "one solid block",
+      "file": "art/cfobj/pip_held_32.png"
+    },
+    {
+      "state": "contested",
+      "note": "the block split in two with a gap",
+      "file": "art/cfobj/pip_contested_32.png"
+    }
+  ],
+  "contact": "art/cfobj/contact.png"
+}
