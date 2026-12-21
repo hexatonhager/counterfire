@@ -1,0 +1,255 @@
+{
+  "set": "Counterfire map thumbnails",
+  "repo": "hexatonhager/counterfire",
+  "branch": "freebuff/art-cf-thumb",
+  "base": "main 70e240a",
+  "art_only": true,
+  "source": "every shape comes from data/maps.gd: the map size, the road rects, the building rects, the cover rects and the objective points. No picture is invented.",
+  "grand_note": "Grand Citadel builds its 140 buildings at load from a fixed table plus a seeded jitter. The thumbnail uses the exact block grid, the exact landmark centres and the exact building sizes, and leaves out the few pixels of jitter.",
+  "palette": {
+    "bg": "#0c0e0d",
+    "field": "#14160f",
+    "road": "#2c2c26",
+    "building": "#3d3e34",
+    "cover": "#24251d",
+    "frame": "#2b2b28",
+    "hairline": "#1e1f19",
+    "amber": "#e0a030",
+    "bone": "#e8ece6"
+  },
+  "thumbnail": {
+    "size": "480x270",
+    "map inset_px": 16,
+    "marks": "amber ring per objective, bone centre dot, bone marks on the US spawn side and amber marks on the insurgent side",
+    "no_text": true
+  },
+  "locked_overlay": {
+    "file": "map_locked_480x270.png",
+    "size": "480x270",
+    "how": "45 degree hatch in the frame colour every 10 px, 6 px dark, plus a clear 124x124 window in the bottom right corner with an amber rim, so the corner mark stays readable",
+    "use": "draw it over the thumbnail, then draw the mark in the window"
+  },
+  "alpha_rule": "alpha is 0 or 255 only",
+  "files": [
+    {
+      "file": "map_citadel_480x270.png",
+      "w": 480,
+      "h": 270,
+      "channels": "srgba",
+      "alpha_only_0_or_255": true,
+      "sha256": "18bd7e8612009b11389fe7f94d84ab31567a550d22b990b421b2045b3d89ae77"
+    },
+    {
+      "file": "map_district_480x270.png",
+      "w": 480,
+      "h": 270,
+      "channels": "srgba",
+      "alpha_only_0_or_255": true,
+      "sha256": "851e440af3d83a863e81bf933682447f85ab3f22f8443d4263ef8064983a06d6"
+    },
+    {
+      "file": "map_grand_480x270.png",
+      "w": 480,
+      "h": 270,
+      "channels": "srgba",
+      "alpha_only_0_or_255": true,
+      "sha256": "eb9168cd1c04cf7ec32d96190951dd6023d737f324e7a6bfac49d60df0d710a3"
+    },
+    {
+      "file": "map_locked_480x270.png",
+      "w": 480,
+      "h": 270,
+      "channels": "srgba",
+      "alpha_only_0_or_255": true,
+      "sha256": "f245d36bfdc7c9aec23f36f0ab731639412a685cecdf03c29a076b2c32b7c494"
+    },
+    {
+      "file": "map_test_480x270.png",
+      "w": 480,
+      "h": 270,
+      "channels": "srgba",
+      "alpha_only_0_or_255": true,
+      "sha256": "ca04b179bd1b5627d4b212b220c0a71fd2b10780b0a71288fd1e9d3fcf7008cf"
+    },
+    {
+      "file": "map_valley_480x270.png",
+      "w": 480,
+      "h": 270,
+      "channels": "srgba",
+      "alpha_only_0_or_255": true,
+      "sha256": "2ee6ac10c8e01bb697a790faea8abdc9b795d9314c37c0f4a5ab4acaa8973878"
+    },
+    {
+      "file": "preview_locked.png",
+      "w": 992,
+      "h": 858,
+      "channels": "srgb",
+      "alpha_only_0_or_255": null,
+      "sha256": "7333a92f868af602036aad85be1002eaabce19db292a1fd6270a50f731457b5e"
+    },
+    {
+      "file": "preview_marks_48.png",
+      "w": 300,
+      "h": 60,
+      "channels": "srgb",
+      "alpha_only_0_or_255": null,
+      "sha256": "04b3dd2d0dedc5c3d6049bbe2afd77da250663cbf7eafe30c491968c205561bb"
+    },
+    {
+      "file": "preview_marks_dark.png",
+      "w": 580,
+      "h": 116,
+      "channels": "srgb",
+      "alpha_only_0_or_255": null,
+      "sha256": "eb644b06a549f508dce0ccc19f5f7dc70cb2ca5eab6f2ccfe362fdb3909970c1"
+    },
+    {
+      "file": "preview_marks_light.png",
+      "w": 580,
+      "h": 116,
+      "channels": "srgb",
+      "alpha_only_0_or_255": null,
+      "sha256": "981c7df088f00f7724e4fa1ebc64bdbd4cf165f750157582406ac78b81aa5ce1"
+    },
+    {
+      "file": "preview_thumbs_dark.png",
+      "w": 992,
+      "h": 858,
+      "channels": "srgb",
+      "alpha_only_0_or_255": null,
+      "sha256": "ebdd87577b536eb99d5b11e35111e66f08c3ede939b621d0819905fac5982524"
+    },
+    {
+      "file": "preview_thumbs_light.png",
+      "w": 992,
+      "h": 858,
+      "channels": "srgb",
+      "alpha_only_0_or_255": null,
+      "sha256": "7444b0a758da510ff524297222deaf82525203e7271d9868dc767b061ebde4de"
+    }
+  ],
+  "marks": [
+    {
+      "file": "marks/mark_citadel_96.png",
+      "map": "citadel",
+      "w": 96,
+      "h": 96,
+      "channels": "srgba",
+      "alpha_only_0_or_255": true,
+      "shape": "a walled square with a gate gap",
+      "sha256": "b6d16cfd7ca4c8bc4901fe15cb7d4a727a5c05d7ebab61408797ebbbebdae532"
+    },
+    {
+      "file": "marks/mark_district_96.png",
+      "map": "district",
+      "w": 96,
+      "h": 96,
+      "channels": "srgba",
+      "alpha_only_0_or_255": true,
+      "shape": "two bars with a road gap",
+      "sha256": "0248161a59f3925cb46da7c0f26910e18d46adc81dfdb7b0bfe3611ab11d2336"
+    },
+    {
+      "file": "marks/mark_grand_96.png",
+      "map": "grand",
+      "w": 96,
+      "h": 96,
+      "channels": "srgba",
+      "alpha_only_0_or_255": true,
+      "shape": "a 2x2 grid, four quarters",
+      "sha256": "63a4bafdb8925f1b84629ca5ace9c9d8cc2a0754b027ba548151210f1c7c7c89"
+    },
+    {
+      "file": "marks/mark_test_96.png",
+      "map": "test",
+      "w": 96,
+      "h": 96,
+      "channels": "srgba",
+      "alpha_only_0_or_255": true,
+      "shape": "one small block with a street line through it",
+      "sha256": "bf516f50d3020cd0df3847cc349951062c581ca9b207dad6f9515b410558c0e1"
+    },
+    {
+      "file": "marks/mark_valley_96.png",
+      "map": "valley",
+      "w": 96,
+      "h": 96,
+      "channels": "srgba",
+      "alpha_only_0_or_255": true,
+      "shape": "a V between two ridge lines",
+      "sha256": "f3d5847500bb33ce4fb27863df1827fb338916124b1eda5fdb683a653f4bdd5f"
+    }
+  ],
+  "maps": [
+    {
+      "id": "test",
+      "name": "TEST MAP (MANSOUR STREET)",
+      "w": 1280,
+      "h": 720,
+      "thumbnail": "map_test_480x270.png",
+      "read_from_maps_gd": {
+        "roads": 1,
+        "buildings": 0,
+        "covers": 0,
+        "objectives": 2
+      },
+      "mark": "marks/mark_test_96.png"
+    },
+    {
+      "id": "district",
+      "name": "OLD DISTRICT (AL-NOOR CLINIC)",
+      "w": 1920,
+      "h": 1080,
+      "thumbnail": "map_district_480x270.png",
+      "read_from_maps_gd": {
+        "roads": 1,
+        "buildings": 13,
+        "covers": 59,
+        "objectives": 3
+      },
+      "mark": "marks/mark_district_96.png"
+    },
+    {
+      "id": "valley",
+      "name": "TWIN VALLEY (RIDGE ROAD)",
+      "w": 2560,
+      "h": 1440,
+      "thumbnail": "map_valley_480x270.png",
+      "read_from_maps_gd": {
+        "roads": 1,
+        "buildings": 17,
+        "covers": 60,
+        "objectives": 4
+      },
+      "mark": "marks/mark_valley_96.png"
+    },
+    {
+      "id": "citadel",
+      "name": "CITADEL QUARTER (OLD SOUQ)",
+      "w": 4096,
+      "h": 3072,
+      "thumbnail": "map_citadel_480x270.png",
+      "read_from_maps_gd": {
+        "roads": 1,
+        "buildings": 36,
+        "covers": 157,
+        "objectives": 4
+      },
+      "mark": "marks/mark_citadel_96.png"
+    },
+    {
+      "id": "grand",
+      "name": "GRAND CITADEL (FOUR QUARTERS)",
+      "w": 8192,
+      "h": 8192,
+      "thumbnail": "map_grand_480x270.png",
+      "read_from_maps_gd": {
+        "roads": 6,
+        "buildings": 140,
+        "covers": 0,
+        "objectives": 8
+      },
+      "mark": "marks/mark_grand_96.png"
+    }
+  ]
+}
