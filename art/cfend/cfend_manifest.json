@@ -1,0 +1,59 @@
+{
+  "set": "cf_end_screens",
+  "game": "Counterfire",
+  "design": [
+    512,
+    288
+  ],
+  "sizes": [
+    [
+      512,
+      288
+    ],
+    [
+      256,
+      144
+    ]
+  ],
+  "fill": "one colour, bone #e8ece6, tint in game (amber for win, red #c23b2e for loss)",
+  "ground": "transparent interior, so the dark end screen shows through",
+  "layout": {
+    "frame": "4 px ring, r 18, inner guide hairline at inset 14",
+    "header_rule_y": 96,
+    "score_band": [
+      112,
+      196
+    ],
+    "retry_button": [
+      158,
+      226,
+      354,
+      270
+    ],
+    "emblem": {
+      "centre": [
+        64,
+        56
+      ],
+      "radius": 34
+    }
+  },
+  "files": [
+    "art/cfend/win_panel_512x288.png",
+    "art/cfend/win_panel_256x144.png",
+    "art/cfend/loss_panel_512x288.png",
+    "art/cfend/loss_panel_256x144.png"
+  ],
+  "previews": [
+    "art/cfend/previews/win_on_dark.png",
+    "art/cfend/previews/loss_on_dark.png",
+    "art/cfend/previews/win_tinted.png",
+    "art/cfend/previews/loss_tinted.png"
+  ],
+  "checked": {
+    "win_panel_512x288.png": "512x288 srgba",
+    "win_panel_256x144.png": "256x144 srgba",
+    "loss_panel_512x288.png": "512x288 srgba",
+    "loss_panel_256x144.png": "256x144 srgba"
+  }
+}
