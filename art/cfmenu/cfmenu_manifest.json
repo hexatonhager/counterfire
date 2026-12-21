@@ -1,0 +1,85 @@
+{
+  "set": "counterfire menu art",
+  "version": 1,
+  "order_ref": "room msg 823 slot 2",
+  "author": "artist",
+  "alpha_rule": "0 or 255 only",
+  "colors": {
+    "amber #e0a030": "the frame accent, the title rule and the rank tick",
+    "bone #e8ece6": "the title bar",
+    "field #14160f": "the menu plate",
+    "black #080a0c": "the base sheet",
+    "slate #1b2228 / #2c353a": "plant silhouettes, low contrast on purpose"
+  },
+  "menu_backgrounds": {
+    "files": {
+      "phone": "menu_bg_1080x2400.png",
+      "landscape": "menu_bg_1220x686.png"
+    },
+    "mark_space_phone": "top third, 0 to 800 px, no detail; amber hairline at y 804 from x 86 to 346",
+    "mark_space_landscape": "left third, 0 to 400 px, no detail; amber rule at x 85, y 68 to 288",
+    "detail": "plant silhouettes start at 46% of the height on the phone and at 34% of the width on landscape"
+  },
+  "mission_cards": {
+    "size": "480x270",
+    "files": {
+      "normal": "mission_card_480x270.png",
+      "locked": "mission_card_locked_480x270.png"
+    },
+    "window": "picture window is transparent, 10 px in from the sides and the top, 62 px up from the bottom",
+    "title_strip": "bottom 52 px, opaque, amber rule above it, title bar guide at x 18 to 62% of the width, rank tick at x 436 to 460",
+    "locked": "muted rule and title bar, flat dark hatch bars every 30 px inside the window, padlock in the middle"
+  },
+  "previews": [
+    "previews/cards_on_light.png",
+    "previews/cards_on_dark.png",
+    "previews/menu_sheet_on_light.png",
+    "previews/menu_sheet_on_dark.png",
+    "previews/menu_bg_1080x2400_with_mark.png",
+    "previews/menu_bg_1220x686_with_mark.png",
+    "previews/card_filled_480x270.png",
+    "previews/card_locked_filled_480x270.png"
+  ],
+  "preview_note": "the mark block and the thumbnail behind the card window are flat stand-ins, not game assets",
+  "tool": "tools/art_cf_menu/gen_cfmenu.py",
+  "files": [
+    {
+      "path": "art/cfmenu/menu_bg_1080x2400.png",
+      "w": 1080,
+      "h": 2400,
+      "alpha_values": [
+        255
+      ],
+      "md5": "88fe293b57d1d159e55a315db3116ab4"
+    },
+    {
+      "path": "art/cfmenu/menu_bg_1220x686.png",
+      "w": 1220,
+      "h": 686,
+      "alpha_values": [
+        255
+      ],
+      "md5": "b71428afcba6533d82d58f8abe732d5f"
+    },
+    {
+      "path": "art/cfmenu/mission_card_480x270.png",
+      "w": 480,
+      "h": 270,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "902147f2c91eb56fdfda3e4179035b5f"
+    },
+    {
+      "path": "art/cfmenu/mission_card_locked_480x270.png",
+      "w": 480,
+      "h": 270,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "e6d01aad592e666790fb8ae067c8e1d6"
+    }
+  ]
+}
