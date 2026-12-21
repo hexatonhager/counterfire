@@ -1,0 +1,178 @@
+{
+  "set": "counterfire damage feedback",
+  "version": 1,
+  "order_ref": "room msg 819 slot 2",
+  "author": "artist",
+  "alpha_rule": "0 or 255 only, no partial alpha and no soft glow",
+  "colors": {
+    "damage red #c23b2e": "incoming damage",
+    "bone #f2f4ee": "the hot line at the inner edge of a band, and the hit marker",
+    "dark #0c0e0d": "keyline that keeps the band readable on a bright sky"
+  },
+  "arcs": {
+    "meaning": {
+      "front": "damage from the top of the screen",
+      "back": "damage from the bottom",
+      "left": "damage from the left",
+      "right": "damage from the right"
+    },
+    "sizes": [
+      512,
+      256
+    ],
+    "anchor": "outer edge of the band is 22 px in from the screen edge at its apex, at 512 px",
+    "band": "47 px thick: 4 px dark keyline, 34 px red, 6 px bone hot line, 3 px dark keyline",
+    "angle": "60 degrees of arc, so the four arcs leave a clear gap at each corner",
+    "files": {
+      "front": [
+        "arc_front_512.png",
+        "arc_front_256.png"
+      ],
+      "back": [
+        "arc_back_512.png",
+        "arc_back_256.png"
+      ],
+      "left": [
+        "arc_left_512.png",
+        "arc_left_256.png"
+      ],
+      "right": [
+        "arc_right_512.png",
+        "arc_right_256.png"
+      ]
+    }
+  },
+  "low_health_frame": {
+    "file": "low_health_frame_1080x2400.png",
+    "use": "stretch or 9-slice to the screen; flat bands only, no glow",
+    "bands": "0-8 px dark, 8-30 px red, 30-36 px dark, bone corner braces 150 px long inside"
+  },
+  "hitmarker": {
+    "files": [
+      "hitmarker_64.png",
+      "hitmarker_32.png"
+    ],
+    "use": "centre at the crosshair; the middle is clear, four ticks with a dark rim",
+    "anchor": "image centre"
+  },
+  "previews": [
+    "previews/arcs_on_sky_512.png",
+    "previews/arcs_on_dark_512.png",
+    "previews/arcs_with_hud_1220x686.png",
+    "previews/low_health_frame_on_sky.png",
+    "previews/low_health_frame_on_dark.png"
+  ],
+  "tool": "tools/art_cf_damage/gen_damage.py",
+  "files": [
+    {
+      "path": "art/damage/arc_back_256.png",
+      "w": 256,
+      "h": 256,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "d13da2625c29aa1df0a48a903bae1799"
+    },
+    {
+      "path": "art/damage/arc_back_512.png",
+      "w": 512,
+      "h": 512,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "17f1a31a0506aa3ac7beae686f6374e0"
+    },
+    {
+      "path": "art/damage/arc_front_256.png",
+      "w": 256,
+      "h": 256,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "b511f4ae6ea48a685658845616697e36"
+    },
+    {
+      "path": "art/damage/arc_front_512.png",
+      "w": 512,
+      "h": 512,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "1d68db875ab0ae4b27f1dfd2b8fab741"
+    },
+    {
+      "path": "art/damage/arc_left_256.png",
+      "w": 256,
+      "h": 256,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "fed44082a820c4d9916b97d8cdcb4ddb"
+    },
+    {
+      "path": "art/damage/arc_left_512.png",
+      "w": 512,
+      "h": 512,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "cbf15e9f9ac8be6307337a0da151d7b3"
+    },
+    {
+      "path": "art/damage/arc_right_256.png",
+      "w": 256,
+      "h": 256,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "7f190b9e8b9a9a1adddd33d0d7a6d2d6"
+    },
+    {
+      "path": "art/damage/arc_right_512.png",
+      "w": 512,
+      "h": 512,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "6fe3885711f0000353731a5a4c01a666"
+    },
+    {
+      "path": "art/damage/hitmarker_32.png",
+      "w": 32,
+      "h": 32,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "0bea3c1863a79f20dd7008c5a2bac468"
+    },
+    {
+      "path": "art/damage/hitmarker_64.png",
+      "w": 64,
+      "h": 64,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "98e4df9a1d2ec0b302d60c17a2de5e6b"
+    },
+    {
+      "path": "art/damage/low_health_frame_1080x2400.png",
+      "w": 1080,
+      "h": 2400,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "md5": "1c93018bf08ef08f581308c2f4e2b188"
+    }
+  ]
+}
