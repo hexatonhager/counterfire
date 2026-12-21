@@ -277,6 +277,8 @@ func _start_mission(mission_id: String) -> void:
 	battle_destruction = bool(m.get("destruction", false))
 	battle_loadout = []
 	plan_attachments = settings.sanitize_attachments(plan_attachments)
+	# Remember this pick for this mission type, so the next visit opens on it.
+	CFLoadoutMemory.remember(settings, mission_id, plan_attachments)
 	battle_attachments = CFAttachments.normalize(plan_attachments).duplicate()
 	combined_arms = battle_combined_arms
 	_start_battle()
@@ -882,7 +884,8 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 		"plan_open":
 			if menu_page == "mission_detail" or menu_page == "plan":
 				menu_page = "plan"
-				plan_attachments = settings.sanitize_attachments(plan_attachments)
+				# Open on the loadout this mission type remembers.
+				plan_attachments = CFLoadoutMemory.recall(settings, selected_mission_id)
 				plan_slot = CFAttachments.SLOT_IDS[0]
 				plan_lock_note = ""
 				play_ui_sound("ui_confirm")
@@ -910,6 +913,9 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			_start_mission(String(data) if data != null and String(data) != "" else selected_mission_id)
 		"mission_select":
 			selected_mission_id = String(data) if data != null else ""
+			# Open the brief with the set last taken into this mission type.
+			plan_attachments = CFLoadoutMemory.recall(settings, selected_mission_id)
+			plan_lock_note = ""
 			menu_page = "mission_detail"
 			play_ui_sound()
 		"start_mission":

@@ -9,6 +9,10 @@ extends RefCounted
 
 const DEFAULT_PATH: String = "user://counterfire_settings.cfg"
 
+## Where save_to() writes when it is called with no path. Tests point this at a
+## temporary file so they never touch the player's own settings.
+var save_path: String = DEFAULT_PATH
+
 var sound_enabled: bool = true
 var radio_enabled: bool = true
 var volume: float = 0.8
@@ -28,6 +32,10 @@ var saved_loadouts: Dictionary = {}
 var unlocked_parts: Array[String] = []
 ## Dev switch: every attachment part can be picked. Off by default.
 var unlock_all_parts: bool = false
+## Phase 9: the attachment set the player last took into each mission type,
+## keyed by mission id (or "custom"). The plan screen opens on it. Old settings
+## files load with an empty dictionary and use the plain defaults.
+var plan_memory: Dictionary = {}
 
 func load_from(path: String = DEFAULT_PATH) -> void:
 	var cfg: ConfigFile = ConfigFile.new()
@@ -57,6 +65,20 @@ func load_from(path: String = DEFAULT_PATH) -> void:
 				unlocked_parts.append(p)
 	unlock_all_parts = bool(cfg.get_value("dev", "unlock_all_parts", unlock_all_parts))
 	sync_unlocks()
+	plan_memory.clear()
+	var raw_plan_memory: Variant = cfg.get_value("plan_memory", "by_mission", {})
+	if raw_plan_memory is Dictionary:
+		for mk in (raw_plan_memory as Dictionary).keys():
+			var mv: Variant = (raw_plan_memory as Dictionary)[mk]
+			if not (mv is Dictionary):
+				continue
+			var mkey: String = String(mk).strip_edges()
+			if mkey == "":
+				continue
+			var pick: Dictionary = {}
+			for slot in (mv as Dictionary).keys():
+				pick[String(slot)] = String((mv as Dictionary)[slot])
+			plan_memory[mkey] = pick
 	saved_loadouts.clear()
 	var raw_loadouts: Variant = cfg.get_value("loadouts", "saved", {})
 	if raw_loadouts is Dictionary:
@@ -68,7 +90,8 @@ func load_from(path: String = DEFAULT_PATH) -> void:
 					clean.append(String(item))
 				saved_loadouts[String(lk)] = clean
 
-func save_to(path: String = DEFAULT_PATH) -> bool:
+func save_to(path: String = "") -> bool:
+	var target: String = path if path != "" else save_path
 	var cfg: ConfigFile = ConfigFile.new()
 	cfg.set_value("audio", "sound_enabled", sound_enabled)
 	cfg.set_value("audio", "radio_enabled", radio_enabled)
@@ -82,7 +105,8 @@ func save_to(path: String = DEFAULT_PATH) -> bool:
 	cfg.set_value("loadouts", "saved", saved_loadouts)
 	cfg.set_value("attachments", "unlocked", unlocked_parts)
 	cfg.set_value("dev", "unlock_all_parts", unlock_all_parts)
-	return cfg.save(path) == OK
+	cfg.set_value("plan_memory", "by_mission", plan_memory)
+	return cfg.save(target) == OK
 
 func tank_enabled() -> bool:
 	return mission_tank or destruction_test or support_battle
@@ -135,3 +159,4 @@ func toggle_unlock_all() -> void:
 
 func reset_loadouts() -> void:
 	saved_loadouts.clear()
+	plan_memory.clear()
