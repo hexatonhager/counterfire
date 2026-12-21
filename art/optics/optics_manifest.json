@@ -1,0 +1,124 @@
+{
+  "set": "counterfire optics and attachments",
+  "reticles": [
+    {
+      "file": "reticle_reddot_256.png",
+      "name": "reddot",
+      "label": "red_dot",
+      "size": 256,
+      "centre": [
+        128,
+        128
+      ],
+      "build": "8 px optic ring, four lugs, 10 px red dot with a light catch",
+      "use": "red dot on a clear field"
+    },
+    {
+      "file": "reticle_holo_256.png",
+      "name": "holo",
+      "label": "holo",
+      "size": 256,
+      "centre": [
+        128,
+        128
+      ],
+      "build": "2 px ring, centre chevron, side brackets, three-step BDC ladder, amber dot",
+      "use": "wide holo sight"
+    },
+    {
+      "file": "reticle_scope2x_256.png",
+      "name": "scope2x",
+      "label": "2x",
+      "size": 256,
+      "centre": [
+        128,
+        128
+      ],
+      "build": "fine crosshair, 40 px centre gap, amber centre dot, mil dots, field-edge ring",
+      "use": "2x scope"
+    },
+    {
+      "file": "reticle_scope4x_256.png",
+      "name": "scope4x",
+      "label": "4x",
+      "size": 256,
+      "centre": [
+        128,
+        128
+      ],
+      "build": "heavy three-post duplex, 1 px inner crosshair, three mil dots down, range marks lower right, amber dot",
+      "use": "4x scope"
+    }
+  ],
+  "reticle_note": "every reticle is a light core (F2F4EE) with a 3 px dark rim (0D0F0D), so it reads on a bright sky and on a dark wall; previews/reticles_on_sky.png and previews/reticles_on_dark.png show all four on both",
+  "attachment_icons": [
+    {
+      "file": "attach_grip_96.png",
+      "name": "grip",
+      "label": "pistol grip",
+      "size": 96,
+      "build": "short wide body, palm swell, three bands, butt cap"
+    },
+    {
+      "file": "attach_grip_48.png",
+      "name": "grip",
+      "label": "pistol grip",
+      "size": 48,
+      "build": "short wide body, palm swell, three bands, butt cap"
+    },
+    {
+      "file": "attach_suppressor_96.png",
+      "name": "suppressor",
+      "label": "suppressor",
+      "size": 96,
+      "build": "long tube, four rings, threaded stub"
+    },
+    {
+      "file": "attach_suppressor_48.png",
+      "name": "suppressor",
+      "label": "suppressor",
+      "size": 48,
+      "build": "long tube, four rings, threaded stub"
+    },
+    {
+      "file": "attach_extmag_96.png",
+      "name": "extmag",
+      "label": "extended magazine",
+      "size": 96,
+      "build": "long curved banana body, four ribs, floor plate"
+    },
+    {
+      "file": "attach_extmag_48.png",
+      "name": "extmag",
+      "label": "extended magazine",
+      "size": 48,
+      "build": "long curved banana body, four ribs, floor plate"
+    },
+    {
+      "file": "attach_laser_96.png",
+      "name": "laser",
+      "label": "laser",
+      "size": 96,
+      "build": "box on a rail, red emitter, dashed beam, target dot"
+    },
+    {
+      "file": "attach_laser_48.png",
+      "name": "laser",
+      "label": "laser",
+      "size": 48,
+      "build": "box on a rail, red emitter, dashed beam, target dot"
+    }
+  ],
+  "icon_note": "each icon has its own silhouette, so it reads without colour: grip is wide and short, magazine is long and curved, suppressor is a straight tube, laser is a small box with a beam",
+  "alpha": "0 or 255 only",
+  "palette": {
+    "core": "#f2f4ee",
+    "red": "#e03a2c",
+    "amber": "#e0a030",
+    "dark": "#0d0f0d",
+    "steel": "#9aa2a0",
+    "steel_light": "#c2c8c4",
+    "steel_dark": "#5e6664"
+  },
+  "tools": "tools/art_cf_optics/gen_optics.py, hardpaint.py beside it, python3, no libraries"
+}
