@@ -1,0 +1,232 @@
+{
+  "project": "counterfire",
+  "set": "uikit",
+  "version": 1,
+  "date": "2026-12-21",
+  "style": "flat hard-edged controls in the game palette, dark plate with an amber edge cue",
+  "alpha": "true alpha, every pixel is 0 or 255, no soft shadow",
+  "text": "none in the art, the game draws every label",
+  "palette": {
+    "ground": "#0c0e0d",
+    "fill": "#14160f",
+    "fill_hover": "#23251e",
+    "fill_pressed": "#101208",
+    "border": "#726e5b",
+    "border_dim": "#38382e",
+    "amber": "#c9a25a",
+    "amber_dark": "#77602f",
+    "groove": "#0a0b09"
+  },
+  "panel": {
+    "file": "panel_frame_96x96.png",
+    "size_px": [
+      96,
+      96
+    ],
+    "nine_slice_margins_px": {
+      "left": 24,
+      "top": 24,
+      "right": 24,
+      "bottom": 24
+    },
+    "centre": "stretch",
+    "notes": "corner ticks sit inside the 24 px corner slices, the edge slices are flat so a stretch stays clean"
+  },
+  "files": [
+    {
+      "file": "panel_frame_96x96.png",
+      "size_px": [
+        96,
+        96
+      ]
+    },
+    {
+      "file": "button_normal_192x64.png",
+      "size_px": [
+        192,
+        64
+      ]
+    },
+    {
+      "file": "button_hover_192x64.png",
+      "size_px": [
+        192,
+        64
+      ]
+    },
+    {
+      "file": "button_pressed_192x64.png",
+      "size_px": [
+        192,
+        64
+      ]
+    },
+    {
+      "file": "button_disabled_192x64.png",
+      "size_px": [
+        192,
+        64
+      ]
+    },
+    {
+      "file": "button_normal_96x32.png",
+      "size_px": [
+        96,
+        32
+      ]
+    },
+    {
+      "file": "button_hover_96x32.png",
+      "size_px": [
+        96,
+        32
+      ]
+    },
+    {
+      "file": "button_pressed_96x32.png",
+      "size_px": [
+        96,
+        32
+      ]
+    },
+    {
+      "file": "button_disabled_96x32.png",
+      "size_px": [
+        96,
+        32
+      ]
+    },
+    {
+      "file": "tab_active_128x48.png",
+      "size_px": [
+        128,
+        48
+      ]
+    },
+    {
+      "file": "tab_inactive_128x48.png",
+      "size_px": [
+        128,
+        48
+      ]
+    },
+    {
+      "file": "tab_hover_128x48.png",
+      "size_px": [
+        128,
+        48
+      ]
+    },
+    {
+      "file": "tab_active_64x24.png",
+      "size_px": [
+        64,
+        24
+      ]
+    },
+    {
+      "file": "tab_inactive_64x24.png",
+      "size_px": [
+        64,
+        24
+      ]
+    },
+    {
+      "file": "tab_hover_64x24.png",
+      "size_px": [
+        64,
+        24
+      ]
+    },
+    {
+      "file": "checkbox_on_48x48.png",
+      "size_px": [
+        48,
+        48
+      ]
+    },
+    {
+      "file": "checkbox_off_48x48.png",
+      "size_px": [
+        48,
+        48
+      ]
+    },
+    {
+      "file": "checkbox_on_96x96.png",
+      "size_px": [
+        96,
+        96
+      ]
+    },
+    {
+      "file": "checkbox_off_96x96.png",
+      "size_px": [
+        96,
+        96
+      ]
+    },
+    {
+      "file": "slider_track_192x16.png",
+      "size_px": [
+        192,
+        16
+      ]
+    },
+    {
+      "file": "slider_track_96x8.png",
+      "size_px": [
+        96,
+        8
+      ]
+    },
+    {
+      "file": "slider_knob_48x48.png",
+      "size_px": [
+        48,
+        48
+      ]
+    },
+    {
+      "file": "slider_knob_24x24.png",
+      "size_px": [
+        24,
+        24
+      ]
+    },
+    {
+      "file": "scrollbar_track_16x192.png",
+      "size_px": [
+        16,
+        192
+      ]
+    },
+    {
+      "file": "scrollbar_thumb_16x64.png",
+      "size_px": [
+        16,
+        64
+      ]
+    }
+  ],
+  "states": {
+    "button": [
+      "normal",
+      "hover",
+      "pressed",
+      "disabled"
+    ],
+    "tab": [
+      "active",
+      "inactive",
+      "hover"
+    ],
+    "checkbox": [
+      "on",
+      "off"
+    ]
+  },
+  "previews": [
+    "previews/uikit_strip_panel.png"
+  ]
+}
