@@ -237,6 +237,8 @@ func _draw_menu(w: float, h: float) -> void:
 			_draw_menu_missions(w, h, top)
 		"mission_detail":
 			_draw_menu_mission_detail(w, h, top)
+		"plan":
+			_draw_menu_plan(w, h, top)
 		"custom_map":
 			_draw_menu_custom_map(w, h, top)
 		"custom_mode":
@@ -328,13 +330,53 @@ func _draw_menu_mission_detail(w: float, h: float, top: float) -> void:
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(pr.position.x + 96, ty), String(inf[1]), 13, Color(0.9, 0.87, 0.8))
 		ty += 18.0
 	var sy: float = pr.end.y + 12.0
-	if sy + 64.0 <= h - 64.0:
-		_draw_big_menu_button(Rect2(46, sy, bw, 62.0), "START MISSION", "Deploy now with this mission setup.", "start_mission", String(m.get("id", "")), true)
+	var strip_h: float = _draw_plan_strip(bw, sy)
+	var by: float = sy + strip_h + 10.0
+	if by + 64.0 <= h - 64.0:
+		_draw_big_menu_button(Rect2(46, by, bw, 62.0), "START MISSION", "Deploy now with this mission setup.", "start_mission", String(m.get("id", "")), true)
 	_draw_menu_side_card(w, h, "MISSION TIPS", [
 		CFMaps.mode_desc(String(m.get("mode", "firefight"))),
 		"You control the side shown above. Use cover, suppression and smoke.",
 		"Win the mission to mark it DONE."
 	])
+
+## Attachment cells on the mission brief. One cell per slot, all the same width,
+## so the row reads as a single line of the plan.
+static func plan_strip_layout(viewport: Vector2, y: float) -> Array:
+	var bw: float = minf(600.0, viewport.x - 76.0)
+	var n: int = CFAttachments.SLOT_IDS.size()
+	var gap: float = 5.0
+	var cw: float = (bw - gap * float(n - 1)) / float(n)
+	var out: Array = []
+	for i in range(n):
+		out.append(Rect2(46.0 + float(i) * (cw + gap), y, cw, 38.0))
+	return out
+
+## Plan screen layout: six attachment rows above a DONE and a START button.
+## Rows keep at least 44 px, so the page fits 1220x720 and 1080x720.
+static func plan_layout(viewport: Vector2) -> Dictionary:
+	var compact: bool = viewport.y < 640.0
+	var top: float = 146.0 if compact else 180.0
+	var bw: float = minf(620.0, viewport.x - 76.0)
+	var btn_h: float = 62.0
+	var btn_y: float = viewport.y - 68.0 - btn_h
+	var rows_top: float = top + 30.0
+	var rows_bottom: float = btn_y - 12.0
+	var n: int = CFAttachments.SLOT_IDS.size()
+	var gap: float = 6.0
+	var rh: float = clampf((rows_bottom - rows_top - gap * float(n - 1)) / float(n), 44.0, 84.0)
+	var rows: Array = []
+	for i in range(n):
+		rows.append(Rect2(46.0, rows_top + float(i) * (rh + gap), bw, rh))
+	var half: float = (bw - 10.0) * 0.5
+	return {
+		"top": top,
+		"rows": rows,
+		"row_h": rh,
+		"done": Rect2(46.0, btn_y, half, btn_h),
+		"start": Rect2(46.0 + half + 10.0, btn_y, half, btn_h),
+		"width": bw
+	}
 
 ## Map picker cards. Five maps use a 2-column grid on short phone-landscape
 ## screens so every card stays at least 44 px tall and clear of the back button.
@@ -2617,3 +2659,100 @@ func _draw_stat_column(world: RefCounted, team: int, title: String, pos: Vector2
 		CFTheme.text(self, CFTheme.F_COND, Vector2(pos.x, y), String(row[0]), 13, CFTheme.COL_MUTED)
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(pos.x + width - 150, y), String(row[1]), 14, Color(0.90, 0.87, 0.79), HORIZONTAL_ALIGNMENT_RIGHT, 150)
 		y += 18.0
+
+# ---------------------------------------------------------------------------
+# Mission plan attachments
+# ---------------------------------------------------------------------------
+
+## One line per slot under the mission brief. Tapping it opens the plan screen.
+## Returns the height it used.
+func _draw_plan_strip(bw: float, y: float) -> float:
+	var cells: Array = plan_strip_layout(Vector2(size.x, size.y), y)
+	var pick: Dictionary = CFAttachments.normalize(game.plan_attachments if game.get("plan_attachments") != null else {})
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(46, y - 20), "ATTACHMENTS  /  TAP TO CHANGE", 13, CFTheme.COL_AMBER)
+	for i in range(cells.size()):
+		var r: Rect2 = cells[i]
+		var slot: String = String(CFAttachments.SLOT_IDS[i])
+		var part: String = String(pick.get(slot, CFAttachments.default_choice(slot)))
+		draw_rect(r, Color(0.075, 0.095, 0.115, 0.96))
+		draw_rect(r, CFTheme.COL_BORDER_BRIGHT, false, 1.0)
+		draw_rect(Rect2(r.position.x, r.position.y, 4, r.size.y), CFTheme.COL_AMBER)
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(r.position.x, r.position.y + 3), CFAttachments.slot_label(slot), 10, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 18), CFAttachments.short_label(part), 14, Color(0.95, 0.92, 0.84), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+	# One hit for the whole row: any cell opens the picker.
+	var row: Rect2 = Rect2(cells[0].position, Vector2(bw, cells[0].size.y))
+	_hit(row, "plan_open")
+	return cells[0].size.y
+
+## The artist's part icon as a texture, or false when the PNG is not in the
+## project yet. Missing art keeps the row and shows its text label instead.
+func _plan_icon(part_id: String, r: Rect2) -> bool:
+	var path: String = CFAttachments.icon_path(part_id, "64")
+	if path == "" or not ResourceLoader.exists(path):
+		return false
+	var tex: Texture2D = load(path)
+	if tex == null:
+		return false
+	draw_texture_rect(tex, r, false, CFTheme.COL_TEXT)
+	return true
+
+func _draw_menu_plan(w: float, h: float, top: float) -> void:
+	var m: Dictionary = CFMissions.get_mission(String(game.selected_mission_id))
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "MISSION PLAN  /  ATTACHMENTS", 18, CFTheme.COL_AMBER)
+	_draw_menu_back(w, h)
+	var lay: Dictionary = plan_layout(Vector2(w, h))
+	var rows: Array = lay["rows"]
+	var rh: float = float(lay["row_h"])
+	var pick: Dictionary = CFAttachments.normalize(game.plan_attachments if game.get("plan_attachments") != null else {})
+	var sel: String = String(game.get("plan_slot"))
+	if not CFAttachments.has_slot(sel):
+		sel = String(CFAttachments.SLOT_IDS[0])
+	var head: String = "Pick the parts you carry into this mission."
+	if not m.is_empty():
+		head = String(m.get("name", "")) + "  ·  pick the parts you carry in."
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(46, top + 2), head, 13, Color(0.86, 0.84, 0.78))
+	for i in range(rows.size()):
+		var r: Rect2 = rows[i]
+		var slot: String = String(CFAttachments.SLOT_IDS[i])
+		var part: String = String(pick.get(slot, CFAttachments.default_choice(slot)))
+		var is_sel: bool = slot == sel
+		draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.32))
+		draw_rect(r, Color(0.09, 0.115, 0.135, 0.97) if is_sel else Color(0.062, 0.078, 0.094, 0.95))
+		draw_rect(r, CFTheme.COL_AMBER if is_sel else CFTheme.COL_BORDER, false, 1.6 if is_sel else 1.0)
+		draw_rect(Rect2(r.position.x, r.position.y, 5, r.size.y), CFTheme.COL_AMBER if is_sel else CFTheme.COL_AMBER_DARK)
+		var icon_r: Rect2 = Rect2(r.position.x + 16, r.position.y + (rh - 40.0) * 0.5, 40, 40)
+		if not _plan_icon(part, icon_r):
+			draw_rect(icon_r.grow(-9.0), CFTheme.COL_AMBER_SOFT)
+			draw_rect(icon_r.grow(-9.0), CFTheme.COL_AMBER_DARK, false, 1.0)
+		var tx: float = r.position.x + 68.0
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(tx, r.position.y + 7), CFAttachments.slot_label(slot), 12, CFTheme.COL_MUTED)
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(tx, r.position.y + rh - 28.0), CFAttachments.label(part), 20, Color(0.95, 0.92, 0.84))
+		var count: String = "%d / %d" % [CFAttachments.index_of(slot, part) + 1, CFAttachments.parts(slot).size()]
+		var lr: Rect2 = Rect2(r.end.x - 108, r.position.y + (rh - 44.0) * 0.5, 44, 44)
+		var rr: Rect2 = Rect2(r.end.x - 56, r.position.y + (rh - 44.0) * 0.5, 44, 44)
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(lr.position.x - 44, r.position.y + (rh - 16.0) * 0.5), count, 13, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_RIGHT, 40)
+		for j in range(2):
+			var ar: Rect2 = lr if j == 0 else rr
+			draw_rect(ar, Color(0.12, 0.15, 0.17, 0.96))
+			draw_rect(ar, CFTheme.COL_BORDER_BRIGHT, false, 1.0)
+			var dir: float = -1.0 if j == 0 else 1.0
+			var c: Vector2 = ar.get_center()
+			draw_colored_polygon(PackedVector2Array([c + Vector2(6.0 * dir, -10), c + Vector2(6.0 * dir, 10), c + Vector2(-6.0 * dir, 0)]), Color(0.95, 0.92, 0.84))
+			_hit(ar, "plan_step", [slot, -1 if j == 0 else 1])
+		_hit(Rect2(r.position, Vector2(r.size.x - 112.0, r.size.y)), "plan_slot", slot)
+	# Bottom buttons.
+	var done_r: Rect2 = lay["done"]
+	var start_r: Rect2 = lay["start"]
+	_draw_menu_action_button(done_r, "DONE", "plan_back", false)
+	_draw_menu_action_button(start_r, "START MISSION", "plan_start", true)
+	_draw_menu_side_card(w, h, "PART LIST  /  " + CFAttachments.slot_label(sel), _plan_side_lines(sel, pick))
+
+func _plan_side_lines(slot: String, pick: Dictionary) -> Array:
+	var lines: Array = []
+	var cur: String = String(pick.get(slot, CFAttachments.default_choice(slot)))
+	for p in CFAttachments.parts(slot):
+		var mark: String = "->  " if p == cur else "     "
+		var tag: String = "  [LOCKED]" if CFAttachments.is_locked(p) else ""
+		lines.append([mark + CFAttachments.part_name(p) + tag, CFAttachments.part_note(p)])
+	lines.append("Parts only record what you carry. This job changes no weapon stat.")
+	return lines

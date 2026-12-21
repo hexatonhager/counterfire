@@ -137,6 +137,9 @@ var player_side: int = CF.Team.US
 var battle_size: int = CF.SIZE_SKIRMISH
 ## Phase 8: player's pre-match loadout choices. Empty means the normal setup.
 var player_loadout: Array = []
+## Mission plan attachments chosen on the plan screen, one part id per slot.
+## Empty means the player kept the defaults. Read only; this changes no weapon stat.
+var player_attachments: Dictionary = {}
 var mission_id: String = ""
 var mission_name: String = ""
 var mission_desc: String = ""

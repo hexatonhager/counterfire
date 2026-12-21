@@ -55,6 +55,13 @@ var command_menu_open: bool = false
 var orders_more_open: bool = false
 var field_guide_open: bool = false
 
+# Mission plan attachments. plan_attachments is the picker's working choice,
+# kept while the player is in the menus. battle_attachments is the copy that
+# goes into the battle world. Neither is written to the save file.
+var plan_attachments: Dictionary = CFAttachments.defaults()
+var plan_slot: String = "optic"
+var battle_attachments: Dictionary = {}
+
 var screen: String = "menu"
 var selected_unit: int = 0
 var selected_man: int = -1
@@ -212,6 +219,7 @@ func _sync_battle_from_settings() -> void:
 func _new_world() -> void:
 	combined_arms = battle_combined_arms
 	world = SimWorld.new(20261216, battle_combined_arms, "us_army", "insurgents", battle_destruction, battle_support, battle_difficulty, battle_map_id, battle_mode, battle_side, battle_mission_id, battle_size, battle_loadout)
+	world.player_attachments = CFAttachments.normalize(battle_attachments if not battle_attachments.is_empty() else plan_attachments)
 	if battle_mode == "firefight" and battle_side == CF.Team.US:
 		world.us_ai_enabled = settings.us_ai_command
 	else:
@@ -265,6 +273,7 @@ func _start_mission(mission_id: String) -> void:
 	battle_support = bool(m.get("support", false))
 	battle_destruction = bool(m.get("destruction", false))
 	battle_loadout = []
+	battle_attachments = CFAttachments.normalize(plan_attachments).duplicate()
 	combined_arms = battle_combined_arms
 	_start_battle()
 
@@ -837,9 +846,37 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 		"menu_back":
 			if menu_page == "custom_loadout":
 				menu_page = "custom_difficulty" if loadout_context == "custom" else "existing"
+			elif menu_page == "plan":
+				menu_page = "mission_detail"
 			else:
 				menu_page = "main"
 			play_ui_sound()
+		"plan_open":
+			if menu_page == "mission_detail" or menu_page == "plan":
+				menu_page = "plan"
+				plan_attachments = CFAttachments.normalize(plan_attachments)
+				plan_slot = CFAttachments.SLOT_IDS[0]
+				play_ui_sound("ui_confirm")
+		"plan_slot":
+			if CFAttachments.has_slot(String(data)):
+				plan_slot = String(data)
+				play_ui_sound()
+		"plan_step":
+			if data is Array and (data as Array).size() >= 2:
+				var pslot: String = String((data as Array)[0])
+				if CFAttachments.has_slot(pslot):
+					var cur: String = String(plan_attachments.get(pslot, CFAttachments.default_choice(pslot)))
+					plan_attachments[pslot] = CFAttachments.cycle(pslot, cur, int((data as Array)[1]))
+					plan_slot = pslot
+					play_ui_sound()
+		"plan_back":
+			menu_page = "mission_detail"
+			play_ui_sound()
+		"plan_reset":
+			plan_attachments = CFAttachments.defaults()
+			play_ui_sound()
+		"plan_start":
+			_start_mission(String(data) if data != null and String(data) != "" else selected_mission_id)
 		"mission_select":
 			selected_mission_id = String(data) if data != null else ""
 			menu_page = "mission_detail"
