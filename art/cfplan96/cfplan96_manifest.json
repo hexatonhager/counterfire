@@ -1,0 +1,99 @@
+{
+  "kind": "counterfire_planning_attachment_icons_96",
+  "colour": "#e8ece6",
+  "sizes": [
+    96,
+    48,
+    32
+  ],
+  "alpha": "0 or 255 only, transparent cuts for tinting",
+  "base": "Counterfire main 70e240a",
+  "locked": "full silhouette, flat fill, one diagonal slash cut, gap 6 and bar 3.5 on the 64 grid, no dither",
+  "names": "same as the cfplan set, so a swap is by name",
+  "note": "State pips are unchanged. They stay in the cfatt set at 32.",
+  "contrast": {
+    "panel": {
+      "ground": "#0d0f0d",
+      "value": 16.1
+    },
+    "background": {
+      "ground": "#0c0e0d",
+      "value": 16.21
+    }
+  },
+  "icons": [
+    {
+      "slot": "optic",
+      "name": "optic_reddot_locked",
+      "files": {
+        "96": "optic_reddot_locked_96.png",
+        "48": "optic_reddot_locked_48.png",
+        "32": "optic_reddot_locked_32.png"
+      }
+    },
+    {
+      "slot": "optic",
+      "name": "optic_scope4_locked",
+      "files": {
+        "96": "optic_scope4_locked_96.png",
+        "48": "optic_scope4_locked_48.png",
+        "32": "optic_scope4_locked_32.png"
+      }
+    },
+    {
+      "slot": "muzzle",
+      "name": "muzzle_suppressor_locked",
+      "files": {
+        "96": "muzzle_suppressor_locked_96.png",
+        "48": "muzzle_suppressor_locked_48.png",
+        "32": "muzzle_suppressor_locked_32.png"
+      }
+    },
+    {
+      "slot": "muzzle",
+      "name": "muzzle_comp_locked",
+      "files": {
+        "96": "muzzle_comp_locked_96.png",
+        "48": "muzzle_comp_locked_48.png",
+        "32": "muzzle_comp_locked_32.png"
+      }
+    },
+    {
+      "slot": "under",
+      "name": "under_bipod_locked",
+      "files": {
+        "96": "under_bipod_locked_96.png",
+        "48": "under_bipod_locked_48.png",
+        "32": "under_bipod_locked_32.png"
+      }
+    },
+    {
+      "slot": "under",
+      "name": "under_launcher_locked",
+      "files": {
+        "96": "under_launcher_locked_96.png",
+        "48": "under_launcher_locked_48.png",
+        "32": "under_launcher_locked_32.png"
+      }
+    },
+    {
+      "slot": "mag",
+      "name": "mag_drum_locked",
+      "files": {
+        "96": "mag_drum_locked_96.png",
+        "48": "mag_drum_locked_48.png",
+        "32": "mag_drum_locked_32.png"
+      }
+    },
+    {
+      "slot": "stock",
+      "name": "stock_heavy_locked",
+      "files": {
+        "96": "stock_heavy_locked_96.png",
+        "48": "stock_heavy_locked_48.png",
+        "32": "stock_heavy_locked_32.png"
+      }
+    }
+  ],
+  "sheet": "previews/contact-sheet_locked_96_48_32.png"
+}
