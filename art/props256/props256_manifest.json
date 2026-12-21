@@ -1,0 +1,180 @@
+{
+  "project": "counterfire",
+  "set": "props256",
+  "version": 1,
+  "date": "2026-12-21",
+  "style": "sharp top-down, hard edges, flat colour bands, no blur halo",
+  "frame_px": [
+    256,
+    256
+  ],
+  "anchor_px": [
+    128,
+    128
+  ],
+  "scale": "32 px per metre, same as the art library; 256 px = 8 m",
+  "alpha": "true alpha, every pixel is 0 or 255 except one flat cast shadow at alpha 70",
+  "shadow": "flat shadow offset (+7,+9) px on the ground, on every prop except the camo net",
+  "previews": [
+    "props_128_sand.png",
+    "props_128_panel.png",
+    "props_48_sand.png",
+    "props_48_panel.png"
+  ],
+  "preview_order": [
+    "sandbag_wall",
+    "jersey_barrier",
+    "jersey_barrier_damaged",
+    "oil_drum",
+    "oil_drum_damaged",
+    "burnt_car_wreck",
+    "camo_net_frame",
+    "ammo_crates"
+  ],
+  "props": [
+    {
+      "name": "sandbag_wall",
+      "file": "sandbag_wall.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        128
+      ],
+      "anchor_note": "Anchor (128,128) is the middle of the wall footprint.",
+      "footprint_m": [
+        6.1,
+        2.8
+      ],
+      "faces": "long axis east-west, wall face to the south"
+    },
+    {
+      "name": "jersey_barrier",
+      "file": "jersey_barrier.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        128
+      ],
+      "anchor_note": "Anchor (128,128) is the middle of the barrier footprint.",
+      "footprint_m": [
+        6.0,
+        1.7
+      ],
+      "faces": "long axis east-west, ridge on top, slopes to south"
+    },
+    {
+      "name": "jersey_barrier_damaged",
+      "file": "jersey_barrier_damaged.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        128
+      ],
+      "anchor_note": "Anchor (128,128) is the middle of the barrier footprint; the break is at the east end.",
+      "footprint_m": [
+        5.2,
+        1.7
+      ],
+      "faces": "long axis east-west, broken east end"
+    },
+    {
+      "name": "oil_drum",
+      "file": "oil_drum.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        128
+      ],
+      "anchor_note": "Anchor (128,128) is the centre of the drum base.",
+      "footprint_m": [
+        2.9,
+        2.9
+      ],
+      "faces": "upright, seen from straight above, no facing"
+    },
+    {
+      "name": "oil_drum_damaged",
+      "file": "oil_drum_damaged.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        128
+      ],
+      "anchor_note": "Anchor (128,128) is the centre of the drum base; dent on the east rim, hole on the south-west lid.",
+      "footprint_m": [
+        2.9,
+        2.9
+      ],
+      "faces": "upright, seen from straight above, no facing"
+    },
+    {
+      "name": "burnt_car_wreck",
+      "file": "burnt_car_wreck.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        128
+      ],
+      "anchor_note": "Anchor (128,128) is the middle of the chassis footprint.",
+      "footprint_m": [
+        5.6,
+        2.9
+      ],
+      "faces": "faces east: nose to the right"
+    },
+    {
+      "name": "camo_net_frame",
+      "file": "camo_net_frame.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        128
+      ],
+      "anchor_note": "Anchor (128,128) is the centre of the net opening; gaps in the mesh show the ground.",
+      "footprint_m": [
+        5.5,
+        4.6
+      ],
+      "faces": "square frame, square to the map, no facing"
+    },
+    {
+      "name": "ammo_crates",
+      "file": "ammo_crates.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "anchor_px": [
+        128,
+        128
+      ],
+      "anchor_note": "Anchor (128,128) is the middle of the whole stack.",
+      "footprint_m": [
+        5.5,
+        4.4
+      ],
+      "faces": "stack seen from above, top crate square to the map"
+    }
+  ]
+}
