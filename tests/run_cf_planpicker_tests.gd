@@ -224,7 +224,8 @@ func test_main_picker_flow() -> void:
 	_main_ui(m, "plan_step", ["mag", -1])
 	check(String(m.plan_attachments["mag"]) == "mag_std", "the left arrow steps the magazine back")
 	_main_ui(m, "plan_step", ["optic", 1])
-	check(String(m.plan_attachments["optic"]) == "optic_reddot", "a locked part can still be chosen on the plan screen")
+	check(String(m.plan_attachments["optic"]) == "optic_scope2", "the optic arrow skips a locked part (unlock rules live in their own job)")
+	check(String(m.plan_lock_note) != "", "the skipped locked part leaves its reason line")
 	_main_ui(m, "plan_step", ["rail", -1])
 	check(String(m.plan_attachments["rail"]) == "rail_laser", "the rail slot wraps back to its last part")
 	_main_ui(m, "plan_back")
@@ -240,6 +241,8 @@ func test_choice_reaches_world() -> void:
 	m.shot_mode = false
 	m._to_menu()
 	_main_ui(m, "mission_select", "first_contact")
+	# The dev switch opens every part, so the locked red dot can be chosen here.
+	m.settings.unlock_all_parts = true
 	_main_ui(m, "plan_open")
 	_main_ui(m, "plan_step", ["optic", 1])
 	_main_ui(m, "plan_step", ["under", 2])
@@ -258,6 +261,7 @@ func test_no_weapon_stat_change() -> void:
 	m.shot_mode = false
 	m._to_menu()
 	_main_ui(m, "mission_select", "first_contact")
+	m.settings.unlock_all_parts = true
 	_main_ui(m, "plan_open")
 	_main_ui(m, "plan_step", ["optic", 1])
 	_main_ui(m, "plan_step", ["muzzle", 1])

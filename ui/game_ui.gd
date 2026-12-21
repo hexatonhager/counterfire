@@ -220,7 +220,12 @@ func _draw_menu_side_card(w: float, h: float, title: String, lines: Array) -> vo
 	var cy: float = card.position.y + 58.0
 	for item in lines:
 		if item is Array:
-			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 20, cy), String(item[0]), 15, CFTheme.COL_AMBER)
+			var lx: float = card.position.x + 20
+			# A line with a third element draws a small padlock before its title.
+			if item.size() > 2 and bool(item[2]):
+				_draw_padlock(Rect2(lx, cy + 1, 14, 15), CFTheme.COL_AMBER)
+				lx += 20.0
+			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(lx, cy), String(item[0]), 15, CFTheme.COL_AMBER)
 			cy += 17.0
 			cy = CFTheme.draw_wrapped(self, CFTheme.F_REG, String(item[1]), Vector2(card.position.x + 20, cy), 13, Color(0.82, 0.80, 0.74), cw - 40.0, 16.0) + 8.0
 		else:
@@ -2405,71 +2410,112 @@ func _draw_menu_button(rect: Rect2, label: String, primary: bool, id: String) ->
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(rect.position.x, rect.position.y + 11), label, 24, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x)
 	_hit(rect, id)
 
-func _draw_settings(w: float, h: float) -> void:
-	# Settings sheet: audio and mission options. Only its own buttons are clickable.
-	var st: CFGameSettings = game.settings
-	draw_rect(Rect2(0, 0, w, h), Color(0.015, 0.02, 0.02, 0.76))
+## Settings sheet layout. One list of rows for both the drawing and the tests,
+## so the dev switch row and the buttons are known to fit a 720 high screen.
+## Each row: {id, title, desc, toggle, height, kind}. kind is "toggle", "volume",
+## "line", "header" or "note". toggle is the Rect2 that the row's button uses.
+static func settings_sheet_layout(viewport: Vector2) -> Dictionary:
+	var w: float = viewport.x
+	var h: float = viewport.y
 	var pw: float = minf(560.0, w - 50.0)
 	var ph: float = minf(704.0, h - 24.0)
-	var r: Rect2 = Rect2(w * 0.5 - pw * 0.5, h * 0.5 - ph * 0.5, pw, ph)
+	var panel: Rect2 = Rect2(w * 0.5 - pw * 0.5, h * 0.5 - ph * 0.5, pw, ph)
+	var x0: float = panel.position.x + 36.0
+	var bw: float = pw - 72.0
+	var right: float = panel.end.x - 36.0
+	var rows: Array = []
+	var y: float = panel.position.y + 86.0
+	rows.append({"kind": "toggle", "id": "toggle_sound", "title": "SOUND EFFECTS", "desc": "Gunshots, ricochets, reloads, explosions, wounded cries, aid and ammo", "y": y, "toggle": Rect2(right - 112.0, y + 4.0, 112.0, 40.0)})
+	y += 62.0
+	rows.append({"kind": "toggle", "id": "toggle_radio", "title": "RADIO & ALERTS", "desc": "Radio squelch, acknowledgements and contact alert tones", "y": y, "toggle": Rect2(right - 112.0, y + 4.0, 112.0, 40.0)})
+	y += 62.0
+	rows.append({"kind": "volume", "id": "volume", "title": "MASTER VOLUME", "desc": "", "y": y,
+		"toggle": Rect2(right - 168.0, y + 4.0, 46.0, 40.0), "plus": Rect2(right - 46.0, y + 4.0, 46.0, 40.0),
+		"value": Rect2(right - 118.0, y + 10.0, 68.0, 26.0), "bar": Rect2(x0, y + 44.0, bw, 8.0)})
+	y += 56.0
+	y += 18.0
+	rows.append({"kind": "header", "id": "mission_options", "title": "MISSION OPTIONS", "desc": "", "y": y, "toggle": Rect2()})
+	y += 22.0
+	rows.append({"kind": "toggle", "id": "toggle_ai_command", "title": "LET AI COMMAND ALPHA", "desc": "US AI issues Alpha orders. Off: you command Alpha.", "y": y, "toggle": Rect2(right - 112.0, y + 2.0, 112.0, 40.0)})
+	y += 50.0
+	rows.append({"kind": "toggle", "id": "toggle_mission_tank", "title": "COMBINED ARMS  ·  ARMOR + AT TEAMS", "desc": "Adds Warhorse MBT, MRAP, APC, ATGM and recoilless teams against scout car and technicals. Off by default; applies on restart.", "y": y, "toggle": Rect2(right - 112.0, y + 2.0, 112.0, 40.0)})
+	y += 50.0
+	rows.append({"kind": "toggle", "id": "toggle_destruction_test", "title": "DESTRUCTION TEST MAP", "desc": "Test map with the tank on and four destructible buildings. Applies next battle.", "y": y, "toggle": Rect2(right - 112.0, y + 2.0, 112.0, 40.0)})
+	y += 50.0
+	rows.append({"kind": "toggle", "id": "toggle_support_battle", "title": "FIRE SUPPORT BATTLE  ·  MORTAR + ARTILLERY", "desc": "Mortar teams, artillery, smoke, drone, one air pass. Applies next battle.", "y": y, "toggle": Rect2(right - 112.0, y + 2.0, 112.0, 40.0)})
+	y += 50.0
+	rows.append({"kind": "toggle", "id": "cycle_difficulty", "title": "ENEMY AI DIFFICULTY", "desc": "EASY, NORMAL or HARD. Higher difficulty calls more artillery, mortars and smoke.", "y": y, "toggle": Rect2(right - 130.0, y + 2.0, 130.0, 40.0)})
+	y += 50.0
+	rows.append({"kind": "header", "id": "dev_options", "title": "DEV", "desc": "", "y": y, "toggle": Rect2()})
+	y += 22.0
+	rows.append({"kind": "toggle", "id": "toggle_unlock_all", "title": "SHOW ALL PARTS UNLOCKED", "desc": "Test switch. Every attachment part can be picked. Off by default.", "y": y, "toggle": Rect2(right - 112.0, y + 2.0, 112.0, 38.0)})
+	y += 46.0
+	rows.append({"kind": "note", "id": "note", "title": "Mission options are saved and apply to the next battle.", "desc": "", "y": y, "toggle": Rect2()})
+	y += 18.0
+	var reset_r: Rect2 = Rect2(x0, y, 190.0, 44.0)
+	var close_r: Rect2 = Rect2(right - 190.0, y, 190.0, 44.0)
+	return {"panel": panel, "x0": x0, "bw": bw, "right": right, "rows": rows, "reset": reset_r, "close": close_r, "bottom": close_r.end.y}
+
+func _draw_settings(w: float, h: float) -> void:
+	# Settings sheet: audio, mission options and the attachment dev switch.
+	# Only its own buttons are clickable.
+	var st: CFGameSettings = game.settings
+	var lay: Dictionary = settings_sheet_layout(Vector2(w, h))
+	var r: Rect2 = lay["panel"]
+	var x0: float = float(lay["x0"])
+	var bw: float = float(lay["bw"])
+	draw_rect(Rect2(0, 0, w, h), Color(0.015, 0.02, 0.02, 0.76))
 	draw_rect(Rect2(r.position + Vector2(6, 7), r.size), Color(0, 0, 0, 0.4))
 	CFTheme.panel(self, r, Color(0.050, 0.058, 0.048, 0.99), CFTheme.COL_BORDER_BRIGHT, CFTheme.COL_AMBER)
-	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 16), "SETTINGS", 38, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, pw)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(r.position.x, r.position.y + 58), "Audio, radio and mission options.", 14, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, pw)
-	var x0: float = r.position.x + 36.0
-	var bw: float = pw - 72.0
-	var y: float = r.position.y + 86.0
-	# Sound effects toggle.
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 10), "SOUND EFFECTS", 20, CFTheme.COL_TEXT)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 31), "Gunshots, ricochets, reloads, explosions, wounded cries, aid and ammo", 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 4.0, 112.0, 40.0), "ON" if st.sound_enabled else "OFF", st.sound_enabled, "toggle_sound")
-	y += 66.0
-	# Radio toggle.
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 10), "RADIO & ALERTS", 20, CFTheme.COL_TEXT)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 31), "Radio squelch, acknowledgements and contact alert tones", 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 4.0, 112.0, 40.0), "ON" if st.radio_enabled else "OFF", st.radio_enabled, "toggle_radio")
-	y += 66.0
-	# Volume.
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 10), "MASTER VOLUME", 20, CFTheme.COL_TEXT)
+	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 16), "SETTINGS", 38, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+	CFTheme.text(self, CFTheme.F_COND, Vector2(r.position.x, r.position.y + 58), "Audio, radio, mission options and dev switches.", 14, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 	var vol_pct: int = int(round(st.volume * 100.0))
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 31), "Current level  ·  %d%%" % vol_pct, 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 168.0, y + 4.0, 46.0, 40.0), "-", false, "vol_down")
-	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.end.x - 36.0 - 118.0, y + 10), "%d%%" % vol_pct, 21, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, 68.0)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 46.0, y + 4.0, 46.0, 40.0), "+", false, "vol_up")
-	y += 62.0
-	# Volume bar.
-	_draw_bar(Rect2(x0, y, bw, 8.0), st.volume, CFTheme.COL_AMBER)
-	y += 22.0
-	# Mission options.
-	draw_line(Vector2(x0, y), Vector2(r.end.x - 36.0, y), CFTheme.COL_BORDER, 1.0)
-	y += 10.0
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y), "MISSION OPTIONS", 15, CFTheme.COL_AMBER)
-	y += 22.0
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "LET AI COMMAND ALPHA", 20, CFTheme.COL_TEXT)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "US AI issues Alpha orders. Off: you command Alpha.", 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 2.0, 112.0, 40.0), "ON" if st.us_ai_command else "OFF", st.us_ai_command, "toggle_ai_command")
-	y += 58.0
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "COMBINED ARMS  ·  ARMOR + AT TEAMS", 20, CFTheme.COL_TEXT)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "Adds Warhorse MBT, MRAP, APC, ATGM and recoilless teams against scout car and technicals. Off by default; applies on restart.", 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 2.0, 112.0, 40.0), "ON" if st.mission_tank else "OFF", st.mission_tank, "toggle_mission_tank")
-	y += 58.0
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "DESTRUCTION TEST MAP", 20, CFTheme.COL_TEXT)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "Test map with the tank on and four destructible buildings. Applies next battle.", 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 2.0, 112.0, 40.0), "ON" if st.destruction_test else "OFF", st.destruction_test, "toggle_destruction_test")
-	y += 58.0
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "FIRE SUPPORT BATTLE  ·  MORTAR + ARTILLERY", 20, CFTheme.COL_TEXT)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "Mortar teams, artillery, smoke, drone, one air pass. Applies next battle.", 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 2.0, 112.0, 40.0), "ON" if st.support_battle else "OFF", st.support_battle, "toggle_support_battle")
-	y += 58.0
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "ENEMY AI DIFFICULTY", 20, CFTheme.COL_TEXT)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "EASY, NORMAL or HARD. Higher difficulty calls more artillery, mortars and smoke.", 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 130.0, y + 2.0, 130.0, 40.0), CFSupport.diff_name(st.ai_difficulty), false, "cycle_difficulty")
-	y += 58.0
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y), "Mission options are saved and apply to the next battle.", 12, CFTheme.COL_DIM)
-	y += 22.0
-	# Reset and close.
-	_draw_menu_button(Rect2(x0, y, 190.0, 44.0), "RESET DEFAULTS", false, "settings_reset")
-	_draw_menu_button(Rect2(r.end.x - 36.0 - 190.0, y, 190.0, 44.0), "CLOSE", true, "settings_close")
+	for row in (lay["rows"] as Array):
+		var item: Dictionary = row
+		var y: float = float(item["y"])
+		var kind: String = String(item["kind"])
+		var id: String = String(item["id"])
+		if kind == "header":
+			draw_line(Vector2(x0, y), Vector2(r.end.x - 36.0, y), CFTheme.COL_BORDER, 1.0)
+			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 10.0), String(item["title"]), 15, CFTheme.COL_AMBER)
+		elif kind == "note":
+			CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y), String(item["title"]), 12, CFTheme.COL_DIM)
+		elif kind == "volume":
+			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 10), String(item["title"]), 20, CFTheme.COL_TEXT)
+			CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 31), "Current level  ·  %d%%" % vol_pct, 12, CFTheme.COL_MUTED)
+			_draw_toggle(item["toggle"], "-", false, "vol_down")
+			CFTheme.text(self, CFTheme.F_COND_BOLD, (item["value"] as Rect2).position, "%d%%" % vol_pct, 21, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, (item["value"] as Rect2).size.x)
+			_draw_toggle(item["plus"], "+", false, "vol_up")
+			_draw_bar(item["bar"], st.volume, CFTheme.COL_AMBER)
+		else:
+			var on: bool = false
+			var label: String = "OFF"
+			match id:
+				"toggle_sound": on = st.sound_enabled
+				"toggle_radio": on = st.radio_enabled
+				"toggle_ai_command": on = st.us_ai_command
+				"toggle_mission_tank": on = st.mission_tank
+				"toggle_destruction_test": on = st.destruction_test
+				"toggle_support_battle": on = st.support_battle
+				"toggle_unlock_all": on = st.unlock_all_parts
+				"cycle_difficulty": label = CFSupport.diff_name(st.ai_difficulty)
+			if on:
+				label = "ON"
+			var title_size: int = 19 if id == "toggle_unlock_all" else 20
+			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), String(item["title"]), title_size, CFTheme.COL_TEXT if id != "toggle_unlock_all" else CFTheme.COL_AMBER)
+			CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 27), String(item["desc"]), 12, CFTheme.COL_MUTED)
+			_draw_toggle(item["toggle"], label, on, id)
+	_draw_menu_button(lay["reset"], "RESET DEFAULTS", false, "settings_reset")
+	_draw_menu_button(lay["close"], "CLOSE", true, "settings_close")
+
+## A small padlock: a shackle arc over a body with a keyhole slot.
+func _draw_padlock(r: Rect2, col: Color) -> void:
+	var body: Rect2 = Rect2(r.position.x, r.position.y + r.size.y * 0.42, r.size.x, r.size.y * 0.58)
+	draw_rect(body, col)
+	var rad: float = r.size.x * 0.30
+	var c: Vector2 = Vector2(r.position.x + r.size.x * 0.5, body.position.y)
+	draw_arc(c, rad, PI, TAU, 10, col, maxf(1.5, r.size.x * 0.16))
+	draw_rect(Rect2(c.x - 1.0, body.position.y + 3.0, 2.0, body.size.y - 5.0), Color(0.05, 0.06, 0.05, 0.9))
 
 func _draw_toggle(rect: Rect2, label: String, on: bool, id: String) -> void:
 	if on:
@@ -2679,6 +2725,9 @@ func _draw_plan_strip(bw: float, y: float) -> float:
 		draw_rect(Rect2(r.position.x, r.position.y, 4, r.size.y), CFTheme.COL_AMBER)
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(r.position.x, r.position.y + 3), CFAttachments.slot_label(slot), 10, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 18), CFAttachments.short_label(part), 14, Color(0.95, 0.92, 0.84), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+		# A locked part keeps a padlock on its cell, so the row reads at a glance.
+		if not _part_open(part):
+			_draw_padlock(Rect2(r.end.x - 15.0, r.position.y + 3.0, 11, 12), CFTheme.COL_AMBER)
 	# One hit for the whole row: any cell opens the picker.
 	var row: Rect2 = Rect2(cells[0].position, Vector2(bw, cells[0].size.y))
 	_hit(row, "plan_open")
@@ -2724,6 +2773,8 @@ func _draw_menu_plan(w: float, h: float, top: float) -> void:
 		if not _plan_icon(part, icon_r):
 			draw_rect(icon_r.grow(-9.0), CFTheme.COL_AMBER_SOFT)
 			draw_rect(icon_r.grow(-9.0), CFTheme.COL_AMBER_DARK, false, 1.0)
+		if not _part_open(part):
+			_draw_padlock(Rect2(icon_r.position.x + 24.0, icon_r.position.y + 22.0, 16, 18), CFTheme.COL_AMBER)
 		var tx: float = r.position.x + 68.0
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(tx, r.position.y + 7), CFAttachments.slot_label(slot), 12, CFTheme.COL_MUTED)
 		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(tx, r.position.y + rh - 28.0), CFAttachments.label(part), 20, Color(0.95, 0.92, 0.84))
@@ -2747,12 +2798,26 @@ func _draw_menu_plan(w: float, h: float, top: float) -> void:
 	_draw_menu_action_button(start_r, "START MISSION", "plan_start", true)
 	_draw_menu_side_card(w, h, "PART LIST  /  " + CFAttachments.slot_label(sel), _plan_side_lines(sel, pick))
 
+## True when the save opens this part (dev switch on, or the part is earned).
+func _part_open(part_id: String) -> bool:
+	var st: CFGameSettings = game.get("settings")
+	if st == null:
+		return true
+	return st.is_part_unlocked(part_id)
+
+## Lines for the plan screen's part list. A locked part shows a padlock, says
+## why it is locked and what opens it in place of its note.
 func _plan_side_lines(slot: String, pick: Dictionary) -> Array:
 	var lines: Array = []
+	var note: String = String(game.get("plan_lock_note"))
+	if note != "":
+		lines.append([note, "That part stays locked until then. The arrows skip it."])
 	var cur: String = String(pick.get(slot, CFAttachments.default_choice(slot)))
 	for p in CFAttachments.parts(slot):
 		var mark: String = "->  " if p == cur else "     "
-		var tag: String = "  [LOCKED]" if CFAttachments.is_locked(p) else ""
-		lines.append([mark + CFAttachments.part_name(p) + tag, CFAttachments.part_note(p)])
+		var is_open: bool = _part_open(p)
+		var tag: String = "" if is_open else "  ·  LOCKED"
+		var body: String = CFAttachments.part_note(p) if is_open else CFAttachmentUnlocks.reason(p)
+		lines.append([mark + CFAttachments.part_name(p) + tag, body, not is_open])
 	lines.append("Parts only record what you carry. This job changes no weapon stat.")
 	return lines

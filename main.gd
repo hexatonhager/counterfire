@@ -61,6 +61,9 @@ var field_guide_open: bool = false
 var plan_attachments: Dictionary = CFAttachments.defaults()
 var plan_slot: String = "optic"
 var battle_attachments: Dictionary = {}
+## Plain line for the last refused locked pick, such as "Locked: finish
+## mission 2, HOLD THE LINE." Empty when nothing was refused.
+var plan_lock_note: String = ""
 
 var screen: String = "menu"
 var selected_unit: int = 0
@@ -219,7 +222,7 @@ func _sync_battle_from_settings() -> void:
 func _new_world() -> void:
 	combined_arms = battle_combined_arms
 	world = SimWorld.new(20261216, battle_combined_arms, "us_army", "insurgents", battle_destruction, battle_support, battle_difficulty, battle_map_id, battle_mode, battle_side, battle_mission_id, battle_size, battle_loadout)
-	world.player_attachments = CFAttachments.normalize(battle_attachments if not battle_attachments.is_empty() else plan_attachments)
+	world.player_attachments = settings.sanitize_attachments(battle_attachments if not battle_attachments.is_empty() else plan_attachments)
 	if battle_mode == "firefight" and battle_side == CF.Team.US:
 		world.us_ai_enabled = settings.us_ai_command
 	else:
@@ -273,6 +276,7 @@ func _start_mission(mission_id: String) -> void:
 	battle_support = bool(m.get("support", false))
 	battle_destruction = bool(m.get("destruction", false))
 	battle_loadout = []
+	plan_attachments = settings.sanitize_attachments(plan_attachments)
 	battle_attachments = CFAttachments.normalize(plan_attachments).duplicate()
 	combined_arms = battle_combined_arms
 	_start_battle()
@@ -499,11 +503,35 @@ func _finish_battle() -> void:
 	if world != null and world.mission_complete and world.mission_id != "":
 		if not settings.is_mission_done(world.mission_id):
 			settings.mark_mission_done(world.mission_id)
+			settings.sync_unlocks()
 			if not shot_mode:
 				settings.save_to()
 	play_ui_sound("alert")
 	if _benchmark_mode and not _benchmark_done:
 		_benchmark_finish()
+
+## One arrow press on the plan screen. A locked part is never chosen: the step
+## skips it and keeps its reason in plan_lock_note for the screen to show. When
+## the whole slot is locked or open only on one part, the choice stays put.
+func _plan_step_part(slot: String, step: int) -> String:
+	var cur: String = String(plan_attachments.get(slot, CFAttachments.default_choice(slot)))
+	if step == 0 or not CFAttachments.has_slot(slot):
+		return cur
+	var list: Array[String] = CFAttachments.parts(slot)
+	var next: String = CFAttachments.cycle(slot, cur, step)
+	var refused: String = ""
+	var tries: int = 0
+	while not settings.is_part_unlocked(next) and tries < list.size():
+		if refused == "" and next != cur:
+			refused = CFAttachmentUnlocks.reason(next)
+		next = CFAttachments.cycle(slot, next, step)
+		tries += 1
+	if not settings.is_part_unlocked(next):
+		# Nothing open this way: keep the current part and still say why.
+		plan_lock_note = CFAttachmentUnlocks.reason(next) if refused == "" else refused
+		return cur
+	plan_lock_note = refused
+	return next
 
 func _is_huge_map() -> bool:
 	return world != null and world.map_id == CFMaps.GRAND_ID
@@ -854,8 +882,9 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 		"plan_open":
 			if menu_page == "mission_detail" or menu_page == "plan":
 				menu_page = "plan"
-				plan_attachments = CFAttachments.normalize(plan_attachments)
+				plan_attachments = settings.sanitize_attachments(plan_attachments)
 				plan_slot = CFAttachments.SLOT_IDS[0]
+				plan_lock_note = ""
 				play_ui_sound("ui_confirm")
 		"plan_slot":
 			if CFAttachments.has_slot(String(data)):
@@ -865,15 +894,17 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			if data is Array and (data as Array).size() >= 2:
 				var pslot: String = String((data as Array)[0])
 				if CFAttachments.has_slot(pslot):
-					var cur: String = String(plan_attachments.get(pslot, CFAttachments.default_choice(pslot)))
-					plan_attachments[pslot] = CFAttachments.cycle(pslot, cur, int((data as Array)[1]))
+					var step: int = int((data as Array)[1])
+					plan_attachments[pslot] = _plan_step_part(pslot, step)
 					plan_slot = pslot
 					play_ui_sound()
 		"plan_back":
 			menu_page = "mission_detail"
+			plan_lock_note = ""
 			play_ui_sound()
 		"plan_reset":
-			plan_attachments = CFAttachments.defaults()
+			plan_attachments = settings.sanitize_attachments(CFAttachments.defaults())
+			plan_lock_note = ""
 			play_ui_sound()
 		"plan_start":
 			_start_mission(String(data) if data != null and String(data) != "" else selected_mission_id)
@@ -1034,6 +1065,11 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 				_new_world()
 			elif screen == "battle" or screen == "paused":
 				world.us_ai_enabled = _benchmark_mode
+			play_ui_sound("ui_confirm")
+		"toggle_unlock_all":
+			settings.toggle_unlock_all()
+			settings.save_to()
+			plan_lock_note = ""
 			play_ui_sound("ui_confirm")
 		"toggle_ai_command":
 			settings.us_ai_command = not settings.us_ai_command
