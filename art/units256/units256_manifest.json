@@ -1,0 +1,60 @@
+{
+  "project": "counterfire",
+  "set": "units256",
+  "version": 1,
+  "date": "2026-12-21",
+  "style": "sharp top-down, hard edges, flat colour bands, no blur halo",
+  "frame_px": [
+    256,
+    256
+  ],
+  "anchor_px": [
+    128,
+    128
+  ],
+  "anchor": "ground point under the torso centre, same as the 96 px library cells",
+  "facing": "N (north, rifle to the top of the frame); the game picks a direction row today, these single frames are the N pose",
+  "alpha": "true alpha, every pixel is 0 or 255; one flat cast shadow at alpha 70",
+  "previews": [
+    "units_sand.png",
+    "units_panel.png",
+    "units_48px_sand.png",
+    "units_48px_panel.png"
+  ],
+  "preview_order": [
+    "usa_rifleman_stand",
+    "usa_rifleman_prone",
+    "usa_squad_leader_stand",
+    "usa_team_leader_stand"
+  ],
+  "frames": [
+    {
+      "file": "usa_rifleman_stand.png",
+      "id": "usa_rifleman:stand:n",
+      "actor": "usa_rifleman",
+      "stance": "stand",
+      "swaps": "sprites/actors/us_army/usa_rifleman/usa_rifleman_stand.png (96 px library cell), N row frame 0"
+    },
+    {
+      "file": "usa_rifleman_prone.png",
+      "id": "usa_rifleman:prone:n",
+      "actor": "usa_rifleman",
+      "stance": "prone",
+      "swaps": "sprites/actors/us_army/usa_rifleman/usa_rifleman_prone.png (96 px library cell), N row frame 0"
+    },
+    {
+      "file": "usa_squad_leader_stand.png",
+      "id": "usa_squad_leader:stand:n",
+      "actor": "usa_squad_leader",
+      "stance": "stand",
+      "swaps": "sprites/actors/us_army/usa_squad_leader/usa_squad_leader_stand.png (96 px library cell), N row frame 0"
+    },
+    {
+      "file": "usa_team_leader_stand.png",
+      "id": "usa_team_leader:stand:n",
+      "actor": "usa_team_leader",
+      "stance": "stand",
+      "swaps": "sprites/actors/us_army/usa_team_leader/usa_team_leader_stand.png (96 px library cell), N row frame 0"
+    }
+  ]
+}
