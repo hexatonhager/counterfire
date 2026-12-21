@@ -1,0 +1,59 @@
+{
+  "project": "counterfire",
+  "set": "rank_badges",
+  "version": 1,
+  "date": "2026-12-21",
+  "style": "shield plate with chevrons, hard alpha, no text",
+  "sizes": [
+    256,
+    96,
+    48
+  ],
+  "count_by_rank": {
+    "bronze": 1,
+    "silver": 2,
+    "gold": 3
+  },
+  "previews": [
+    "badges_256_panel.png",
+    "badges_256_sand.png"
+  ],
+  "badges": [
+    {
+      "rank": "bronze",
+      "chevrons": 1,
+      "base": "#b06a3a",
+      "light": "#d18a54",
+      "shade": "#7a4522",
+      "files": {
+        "256": "badge_bronze_256.png",
+        "96": "badge_bronze_96.png",
+        "48": "badge_bronze_48.png"
+      }
+    },
+    {
+      "rank": "silver",
+      "chevrons": 2,
+      "base": "#c8d2dc",
+      "light": "#eaf0f5",
+      "shade": "#8d98a3",
+      "files": {
+        "256": "badge_silver_256.png",
+        "96": "badge_silver_96.png",
+        "48": "badge_silver_48.png"
+      }
+    },
+    {
+      "rank": "gold",
+      "chevrons": 3,
+      "base": "#e0a030",
+      "light": "#f5c85e",
+      "shade": "#a06e1a",
+      "files": {
+        "256": "badge_gold_256.png",
+        "96": "badge_gold_96.png",
+        "48": "badge_gold_48.png"
+      }
+    }
+  ]
+}

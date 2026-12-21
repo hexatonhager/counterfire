@@ -1,0 +1,108 @@
+{
+  "project": "counterfire",
+  "set": "faction_markers",
+  "version": 1,
+  "date": "2026-12-21",
+  "style": "flat accent silhouette, dark glyph, hard alpha, no text",
+  "sizes": [
+    48,
+    128,
+    256
+  ],
+  "facing": "no facing, drawn upright for map and roster use",
+  "notes": "one colour, one shape and one glyph per faction, so a marker still reads if the colour is lost",
+  "previews": [
+    "markers_48_sand.png",
+    "markers_48_panel.png",
+    "markers_128_sand.png",
+    "markers_256_panel.png"
+  ],
+  "order": [
+    "us_army",
+    "us_navy_sf",
+    "philippine_army",
+    "philippine_sf",
+    "un_peacekeepers",
+    "insurgent",
+    "militia"
+  ],
+  "markers": [
+    {
+      "faction": "us_army",
+      "accent": "#8fae5a",
+      "shape": "shield",
+      "glyph": "five point star",
+      "files": {
+        "256": "marker_us_army_256.png",
+        "128": "marker_us_army_128.png",
+        "48": "marker_us_army_48.png"
+      }
+    },
+    {
+      "faction": "us_navy_sf",
+      "accent": "#4b9ab5",
+      "shape": "circle",
+      "glyph": "trident",
+      "files": {
+        "256": "marker_us_navy_sf_256.png",
+        "128": "marker_us_navy_sf_128.png",
+        "48": "marker_us_navy_sf_48.png"
+      }
+    },
+    {
+      "faction": "philippine_army",
+      "accent": "#6aa653",
+      "shape": "hexagon",
+      "glyph": "sun with eight rays",
+      "files": {
+        "256": "marker_philippine_army_256.png",
+        "128": "marker_philippine_army_128.png",
+        "48": "marker_philippine_army_48.png"
+      }
+    },
+    {
+      "faction": "philippine_sf",
+      "accent": "#3fa89d",
+      "shape": "diamond",
+      "glyph": "lightning bolt",
+      "files": {
+        "256": "marker_philippine_sf_256.png",
+        "128": "marker_philippine_sf_128.png",
+        "48": "marker_philippine_sf_48.png"
+      }
+    },
+    {
+      "faction": "un_peacekeepers",
+      "accent": "#4b8fe0",
+      "shape": "rounded square",
+      "glyph": "globe",
+      "files": {
+        "256": "marker_un_peacekeepers_256.png",
+        "128": "marker_un_peacekeepers_128.png",
+        "48": "marker_un_peacekeepers_48.png"
+      }
+    },
+    {
+      "faction": "insurgent",
+      "accent": "#c65b35",
+      "shape": "triangle, point down",
+      "glyph": "flame",
+      "files": {
+        "256": "marker_insurgent_256.png",
+        "128": "marker_insurgent_128.png",
+        "48": "marker_insurgent_48.png"
+      }
+    },
+    {
+      "faction": "militia",
+      "accent": "#c99a3d",
+      "shape": "pin, point down",
+      "glyph": "crossed bars",
+      "files": {
+        "256": "marker_militia_256.png",
+        "128": "marker_militia_128.png",
+        "48": "marker_militia_48.png"
+      }
+    }
+  ]
+}
