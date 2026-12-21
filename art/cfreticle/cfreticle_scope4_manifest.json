@@ -1,0 +1,32 @@
+{
+  "kind": "counterfire_reticles_scope4",
+  "colour": "#e8ece6",
+  "sizes": [
+    128,
+    64
+  ],
+  "alpha": "0 or 255 only, transparent cuts for tinting",
+  "base": "freebuff/art-cf-reticles cb590dd",
+  "note": "The 4X optic reticle. Used with the scope4 art at 128 and 64. Crosshair gap 9 px on the 128 grid, 4.5 px at 64.",
+  "reticles": [
+    {
+      "name": "reticle_optic_scope4",
+      "files": {
+        "128": "reticle_optic_scope4_128.png",
+        "64": "reticle_optic_scope4_64.png"
+      },
+      "optic": "optic_scope4"
+    }
+  ],
+  "contrast": {
+    "panel": {
+      "ground": "#0d0f0d",
+      "value": 16.1
+    },
+    "background": {
+      "ground": "#0c0e0d",
+      "value": 16.21
+    }
+  },
+  "sheet": "previews/contact-sheet_scope4_panel_bg_128_64.png"
+}
