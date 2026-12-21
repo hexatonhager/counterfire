@@ -1,0 +1,168 @@
+{
+  "set": "counterfire tactical minimap tiles",
+  "sizes": [
+    96,
+    48
+  ],
+  "grid": "square, edge to edge, no padding, no margin",
+  "seamless": "every pattern is periodic over the tile size, so the tile repeats on all four edges with no seam; each tile has a 2x2 repeat proof in previews/",
+  "alpha": "opaque, 255 everywhere (map ground); no partial alpha",
+  "snap": "48 px tiles are the 96 px tiles halved 2:1, majority colour per 2x2 block, so lines stay 1 px",
+  "palette_note": "one colour per meaning; red is not used, so the objective amber and extraction blue stay apart",
+  "tiles": [
+    {
+      "file": "tile_floor_96.png",
+      "size": 96,
+      "name": "floor",
+      "meaning": "walkable ground",
+      "colour": "#6b6757"
+    },
+    {
+      "file": "tile_floor_48.png",
+      "size": 48,
+      "name": "floor",
+      "meaning": "walkable ground",
+      "colour": "#6b6757"
+    },
+    {
+      "file": "tile_wall_96.png",
+      "size": 96,
+      "name": "wall",
+      "meaning": "impassable wall",
+      "colour": "#2b2b28"
+    },
+    {
+      "file": "tile_wall_48.png",
+      "size": 48,
+      "name": "wall",
+      "meaning": "impassable wall",
+      "colour": "#2b2b28"
+    },
+    {
+      "file": "tile_doorway_96.png",
+      "size": 96,
+      "name": "doorway",
+      "meaning": "passable gap in a wall",
+      "colour": "#6b6757 + #2b2b28 jambs"
+    },
+    {
+      "file": "tile_doorway_48.png",
+      "size": 48,
+      "name": "doorway",
+      "meaning": "passable gap in a wall",
+      "colour": "#6b6757 + #2b2b28 jambs"
+    },
+    {
+      "file": "tile_window_96.png",
+      "size": 96,
+      "name": "window",
+      "meaning": "wall with a window, no pass",
+      "colour": "#2b2b28 + #8fa7b5 glass"
+    },
+    {
+      "file": "tile_window_48.png",
+      "size": 48,
+      "name": "window",
+      "meaning": "wall with a window, no pass",
+      "colour": "#2b2b28 + #8fa7b5 glass"
+    },
+    {
+      "file": "tile_low_cover_96.png",
+      "size": 96,
+      "name": "low_cover",
+      "meaning": "low cover, blocks movement, shoot over",
+      "colour": "#9a865e"
+    },
+    {
+      "file": "tile_low_cover_48.png",
+      "size": 48,
+      "name": "low_cover",
+      "meaning": "low cover, blocks movement, shoot over",
+      "colour": "#9a865e"
+    },
+    {
+      "file": "tile_water_96.png",
+      "size": 96,
+      "name": "water",
+      "meaning": "water, no walking",
+      "colour": "#2f5f7a"
+    },
+    {
+      "file": "tile_water_48.png",
+      "size": 48,
+      "name": "water",
+      "meaning": "water, no walking",
+      "colour": "#2f5f7a"
+    },
+    {
+      "file": "tile_grass_96.png",
+      "size": 96,
+      "name": "grass",
+      "meaning": "grass, slower walking",
+      "colour": "#5c7a45"
+    },
+    {
+      "file": "tile_grass_48.png",
+      "size": 48,
+      "name": "grass",
+      "meaning": "grass, slower walking",
+      "colour": "#5c7a45"
+    },
+    {
+      "file": "tile_spawn_96.png",
+      "size": 96,
+      "name": "spawn",
+      "meaning": "friendly spawn",
+      "colour": "#8fae5a"
+    },
+    {
+      "file": "tile_spawn_48.png",
+      "size": 48,
+      "name": "spawn",
+      "meaning": "friendly spawn",
+      "colour": "#8fae5a"
+    },
+    {
+      "file": "tile_extraction_96.png",
+      "size": 96,
+      "name": "extraction",
+      "meaning": "extraction zone",
+      "colour": "#4b8fe0"
+    },
+    {
+      "file": "tile_extraction_48.png",
+      "size": 48,
+      "name": "extraction",
+      "meaning": "extraction zone",
+      "colour": "#4b8fe0"
+    },
+    {
+      "file": "tile_objective_96.png",
+      "size": 96,
+      "name": "objective",
+      "meaning": "objective marker",
+      "colour": "#e0a030"
+    },
+    {
+      "file": "tile_objective_48.png",
+      "size": 48,
+      "name": "objective",
+      "meaning": "objective marker",
+      "colour": "#e0a030"
+    }
+  ],
+  "legend": "legend.png, every tile at 96 px with its name under it; no text inside any tile",
+  "patterns": {
+    "floor": "paving joints every 24 px both ways, light speckle",
+    "wall": "running bond blocks 24 x 12 px, alternate course offset 12 px",
+    "doorway": "two jambs with a 36 px passable gap and a darker sill",
+    "window": "window band 20 px tall with two mullions",
+    "low_cover": "sandbag wall 22 px tall, periodic bob",
+    "water": "three wave lines, sine over the full tile width",
+    "grass": "seeded tufts, two greens",
+    "spawn": "four corner brackets, green",
+    "extraction": "diagonal hazard stripes, period 24 px",
+    "objective": "amber diamond with a ring and top and bottom ticks"
+  },
+  "tools": "tools/art_cf_mintiles/gen_tiles.py, hardpaint.py beside it, python3, no libraries"
+}
