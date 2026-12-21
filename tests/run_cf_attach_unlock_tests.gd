@@ -35,6 +35,7 @@ func _initialize() -> void:
 	test_main_start_carries_no_locked_part()
 	test_side_lines_and_padlock()
 	test_settings_sheet_fits()
+	test_art_id_maps()
 	print("CHECKS: %d  FAILURES: %d" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
@@ -164,6 +165,96 @@ func test_sanitize_choice() -> void:
 	st.mark_mission_done("valley_push")
 	st.sync_unlocks()
 	check(String(st.sanitize_attachments(pick)["mag"]) == "mag_drum", "a pick earned by a mission stays")
+
+# ---------------------------------------------------------------------------
+# One id set: plan slots and plan optics against the art branches
+# ---------------------------------------------------------------------------
+
+## Every file on a commit, or an empty array when the commit is not in this
+## clone. Used to check the id maps against the real art branches.
+func _git_tree(commit: String, folder: String) -> Array:
+	var out: Array = []
+	var code: int = OS.execute("git", PackedStringArray(["ls-tree", "-r", "--name-only", commit, "--", folder]), out, true)
+	if code != 0 or out.is_empty():
+		return []
+	var text: String = String(out[0])
+	var lines: Array = []
+	for line in text.split("\n", false):
+		lines.append(String(line).strip_edges())
+	return lines
+
+func test_art_id_maps() -> void:
+	# No id is renamed: the plan keeps the six slot ids it already had.
+	check(CFAttachments.SLOT_IDS == ["optic", "muzzle", "under", "mag", "stock", "rail"], "the plan slot ids are unchanged", str(CFAttachments.SLOT_IDS))
+	check(CFAttachments.SLOT_ART.size() == 6, "the slot art map covers six slots", str(CFAttachments.SLOT_ART.size()))
+	var names: Array = []
+	var slots_ok: bool = true
+	for slot in CFAttachments.SLOT_IDS:
+		var n: String = CFAttachments.slot_art_name(slot)
+		if n == "":
+			slots_ok = false
+		names.append(n)
+	check(slots_ok, "every plan slot has an art-cfatt name")
+	check(names.size() == 6 and not names.has("") and names.duplicate().size() == _unique(names).size(), "every art-cfatt name is used once", str(names))
+	# The plan parts keep their ids too, and the reticle map uses the art ids.
+	check(CFAttachments.parts("optic") == ["optic_iron", "optic_reddot", "optic_scope2", "optic_scope4"], "the plan optic ids are unchanged", str(CFAttachments.parts("optic")))
+	check(CFAttachments.reticle_id("optic_reddot") == "reticle_optic_red_dot", "the red dot maps to reticle_optic_red_dot", CFAttachments.reticle_id("optic_reddot"))
+	check(CFAttachments.reticle_id("optic_scope4") == "" and CFAttachments.has_no_reticle("optic_scope4"), "the 4X is named as having no reticle yet")
+	check(CFAttachments.parts_without_id_rule().is_empty(), "every plan optic has a reticle or is named as having none", str(CFAttachments.parts_without_id_rule()))
+	var optic_only: bool = true
+	for p in CFAttachments.RETICLE_FOR_PART.keys():
+		if CFAttachments.part_slot(String(p)) != "optic":
+			optic_only = false
+	for p in CFAttachments.NO_RETICLE.keys():
+		if CFAttachments.part_slot(String(p)) != "optic":
+			optic_only = false
+	check(optic_only, "only optics carry a reticle rule")
+	# File paths follow the art names and both sizes.
+	check(CFAttachments.slot_art_files("rail") == ["art/cfatt/side_rail_96.png", "art/cfatt/side_rail_48.png"], "the side rail points at side_rail art", str(CFAttachments.slot_art_files("rail")))
+	check(CFAttachments.slot_art_files("under") == ["art/cfatt/underbarrel_96.png", "art/cfatt/underbarrel_48.png"], "the underbarrel slot points at underbarrel art")
+	check(CFAttachments.slot_pip_files("mag", "worn") == "art/cfatt/pip_magazine_worn_32.png", "the magazine slot has a worn pip", CFAttachments.slot_pip_files("mag", "worn"))
+	check(CFAttachments.reticle_files("optic_iron") == ["art/cfreticle/reticle_optic_iron_128.png", "art/cfreticle/reticle_optic_iron_64.png"], "the iron sight points at both reticle sizes", str(CFAttachments.reticle_files("optic_iron")))
+	check(CFAttachments.reticle_files("optic_scope4").is_empty(), "a part with no reticle has no reticle file")
+	# Every id in the maps exists on the named art branch.
+	var slot_tree: Array = _git_tree(CFAttachments.SLOT_ART_HEAD, CFAttachments.SLOT_ART_DIR)
+	if slot_tree.is_empty():
+		print("SKIP  art-cfatt " + CFAttachments.SLOT_ART_HEAD + " is not in this clone; run the branch check in the main repo")
+	else:
+		var all_slots: bool = true
+		var missing: String = ""
+		for slot in CFAttachments.SLOT_IDS:
+			for f in CFAttachments.slot_art_files(slot):
+				if not slot_tree.has(f):
+					all_slots = false
+					missing = f
+			for state in ["worn", "empty"]:
+				var pip: String = CFAttachments.slot_pip_files(slot, state)
+				if not slot_tree.has(pip):
+					all_slots = false
+					missing = pip
+		check(all_slots, "every slot icon and pip exists on art-cfatt %s" % CFAttachments.SLOT_ART_HEAD, missing)
+	var ret_tree: Array = _git_tree(CFAttachments.RETICLE_HEAD, CFAttachments.RETICLE_DIR)
+	if ret_tree.is_empty():
+		print("SKIP  art-cf-reticles " + CFAttachments.RETICLE_HEAD + " is not in this clone; run the branch check in the main repo")
+	else:
+		var all_ret: bool = true
+		var miss: String = ""
+		for p in CFAttachments.RETICLE_FOR_PART.keys():
+			for f in CFAttachments.reticle_files(String(p)):
+				if not ret_tree.has(f):
+					all_ret = false
+					miss = f
+		check(all_ret, "every reticle exists on art-cf-reticles %s" % CFAttachments.RETICLE_HEAD, miss)
+		check(not ret_tree.has("art/cfreticle/reticle_optic_scope4_128.png"), "the 4X reticle really is not on the reticle branch yet")
+		print("SLOT ART: ", str(CFAttachments.SLOT_ART))
+		print("RETICLES: ", str(CFAttachments.RETICLE_FOR_PART), "  NONE: ", str(CFAttachments.NO_RETICLE))
+
+func _unique(list: Array) -> Array:
+	var out: Array = []
+	for v in list:
+		if not out.has(v):
+			out.append(v)
+	return out
 
 # ---------------------------------------------------------------------------
 # Main and the plan screen
