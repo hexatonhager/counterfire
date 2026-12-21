@@ -35,6 +35,8 @@ func _initialize() -> void:
 	test_main_start_carries_no_locked_part()
 	test_side_lines_and_padlock()
 	test_settings_sheet_fits()
+	test_per_weapon_lists()
+	test_per_weapon_plan()
 	print("CHECKS: %d  FAILURES: %d" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
@@ -164,6 +166,82 @@ func test_sanitize_choice() -> void:
 	st.mark_mission_done("valley_push")
 	st.sync_unlocks()
 	check(String(st.sanitize_attachments(pick)["mag"]) == "mag_drum", "a pick earned by a mission stays")
+
+# ---------------------------------------------------------------------------
+# Per weapon part lists
+# ---------------------------------------------------------------------------
+
+func test_per_weapon_lists() -> void:
+	var full: int = CFAttachments.PARTS.size()
+	check(full == 21, "the plan has 21 parts in all", str(full))
+	# Every weapon reports its own count, and no list names a part from another slot.
+	var report: Array = []
+	var slots_ok: bool = true
+	var bad: String = ""
+	for wid in CFWeapons.DATA.keys():
+		var w: String = String(wid)
+		var n: int = CFAttachments.all_parts_for(w).size()
+		report.append("%s=%d" % [w, n])
+		for slot in CFAttachments.SLOT_IDS:
+			for p in CFAttachments.parts_for(w, slot):
+				if CFAttachments.part_slot(p) != slot:
+					slots_ok = false
+					bad = w + "/" + slot + "/" + p
+	check(CFWeapons.DATA.size() == 20, "twenty weapons are reported", str(report))
+	check(slots_ok, "every part a weapon names belongs to the slot it sits in", bad)
+	# An infantry weapon with no list keeps the full list in all six slots.
+	for wid in ["carbine", "saw", "m14", "mp5", "ak", "rpk", "pkm", "sks", "g3"]:
+		check(not CFWeapons.has_attach_list(wid), "%s keeps the full list" % wid)
+		check(CFAttachments.all_parts_for(wid).size() == 21, "%s offers all 21 parts" % wid, str(CFAttachments.all_parts_for(wid).size()))
+		check(CFAttachments.slots_for(wid).size() == 6, "%s shows all six slots" % wid)
+	# The launchers and mounts name only what they can take.
+	check(CFAttachments.all_parts_for("rpg") == ["optic_iron"], "the RPG offers the iron sight only", str(CFAttachments.all_parts_for("rpg")))
+	check(CFAttachments.slots_for("rpg") == ["optic"], "the RPG shows the optic slot only", str(CFAttachments.slots_for("rpg")))
+	check(CFAttachments.all_parts_for("cannon") == ["optic_iron"], "the 120mm cannon offers the iron sight only", str(CFAttachments.all_parts_for("cannon")))
+	check(not CFAttachments.offers("rpg", "rail") and not CFAttachments.offers("rpg", "under"), "the RPG offers no side rail and no underbarrel")
+	check(CFAttachments.all_parts_for("grenade").is_empty(), "a frag grenade offers no part")
+	check(CFAttachments.all_parts_for("molotov").is_empty(), "a molotov offers no part")
+	check(CFAttachments.parts_for("recoilless", "under") == ["under_bipod"], "the recoilless rifle takes a bipod only", str(CFAttachments.parts_for("recoilless", "under")))
+	check(CFAttachments.parts_for("atgm", "optic") == ["optic_iron", "optic_scope4"], "the Javelin takes its own sight and the 4x", str(CFAttachments.parts_for("atgm", "optic")))
+	# The full list still comes back for a weapon that names none.
+	check(CFAttachments.parts_for("carbine", "rail") == CFAttachments.parts("rail"), "a weapon with no list falls back to the slot list")
+	check(CFAttachments.parts_for("no_such_weapon", "rail") == CFAttachments.parts("rail"), "an unknown weapon falls back to the slot list")
+	print("WEAPON PARTS: ", ", ".join(report))
+
+func test_per_weapon_plan() -> void:
+	# A part the weapon cannot take falls back to what it offers.
+	var pick: Dictionary = CFAttachments.defaults()
+	pick["rail"] = "rail_laser"
+	pick["optic"] = "optic_iron"
+	var rpg_pick: Dictionary = CFAttachments.normalize_for("rpg", pick)
+	check(String(rpg_pick["rail"]) == "", "the RPG drops a side rail", str(rpg_pick))
+	check(String(rpg_pick["optic"]) == "optic_iron", "the RPG keeps its iron sight")
+	var st: CFGameSettings = CFGameSettings.new()
+	st.unlock_all_parts = true
+	check(String(st.sanitize_attachments(pick, "rpg")["muzzle"]) == "", "sanitize with the RPG drops the muzzle part")
+	check(String(st.sanitize_attachments(pick, "carbine")["rail"]) == "rail_laser", "sanitize with the carbine keeps the rail laser")
+	# Normalize keeps the full list when the weapon has none.
+	check(String(CFAttachments.normalize_for("ak", pick)["rail"]) == "rail_laser", "a weapon with no list keeps its pick")
+	# The plan screen of an RPG leader hides the slots the RPG has no part for.
+	var m: Node = load("res://main.gd").new()
+	m.settings = CFGameSettings.new()
+	m.shot_mode = false
+	m._to_menu()
+	_main_ui(m, "mission_select", "valley_ambush")
+	check(String(m.plan_weapon()) == "ak", "the insurgent mission plans for the AKM", String(m.plan_weapon()))
+	m.plan_weapon_id = "rpg"
+	_main_ui(m, "plan_open")
+	check(String(m.plan_attachments["rail"]) == "" and String(m.plan_attachments["muzzle"]) == "", "the RPG plan holds no side rail and no muzzle part", str(m.plan_attachments))
+	_main_ui(m, "plan_step", ["rail", 1])
+	check(String(m.plan_attachments["rail"]) == "", "the arrows do nothing on a slot the RPG has no part for")
+	_main_ui(m, "plan_step", ["optic", 1])
+	check(String(m.plan_attachments["optic"]) == "optic_iron", "the RPG optic stays on the iron sight")
+	var ui: Control = CFGameUI.new()
+	ui.game = m
+	var lines: Array = ui._plan_side_lines("rail", m.plan_attachments)
+	check(String((lines[0] as Array)[0]) == "NO PART", "the part list says NO PART for a slot the weapon has not", str(lines))
+	ui.free()
+	m.free()
 
 # ---------------------------------------------------------------------------
 # Main and the plan screen

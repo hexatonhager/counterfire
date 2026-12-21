@@ -2712,21 +2712,30 @@ func _draw_stat_column(world: RefCounted, team: int, title: String, pos: Vector2
 
 ## One line per slot under the mission brief. Tapping it opens the plan screen.
 ## Returns the height it used.
+## The weapon the plan fits its parts to, from the game node. Empty when the
+## plan is not tied to a weapon, and then every slot shows its full list.
+func _plan_weapon() -> String:
+	var g: Node = game
+	if g != null and g.has_method("plan_weapon"):
+		return String(g.call("plan_weapon"))
+	return ""
+
 func _draw_plan_strip(bw: float, y: float) -> float:
 	var cells: Array = plan_strip_layout(Vector2(size.x, size.y), y)
-	var pick: Dictionary = CFAttachments.normalize(game.plan_attachments if game.get("plan_attachments") != null else {})
+	var wid: String = _plan_weapon()
+	var pick: Dictionary = CFAttachments.normalize_for(wid, game.plan_attachments if game.get("plan_attachments") != null else {})
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(46, y - 20), "ATTACHMENTS  /  TAP TO CHANGE", 13, CFTheme.COL_AMBER)
 	for i in range(cells.size()):
 		var r: Rect2 = cells[i]
 		var slot: String = String(CFAttachments.SLOT_IDS[i])
-		var part: String = String(pick.get(slot, CFAttachments.default_choice(slot)))
+		var part: String = String(pick.get(slot, CFAttachments.default_for(wid, slot)))
 		draw_rect(r, Color(0.075, 0.095, 0.115, 0.96))
 		draw_rect(r, CFTheme.COL_BORDER_BRIGHT, false, 1.0)
 		draw_rect(Rect2(r.position.x, r.position.y, 4, r.size.y), CFTheme.COL_AMBER)
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(r.position.x, r.position.y + 3), CFAttachments.slot_label(slot), 10, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
-		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 18), CFAttachments.short_label(part), 14, Color(0.95, 0.92, 0.84), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 18), CFAttachments.cell_label(part), 14, Color(0.95, 0.92, 0.84), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 		# A locked part keeps a padlock on its cell, so the row reads at a glance.
-		if not _part_open(part):
+		if part != "" and not _part_open(part):
 			_draw_padlock(Rect2(r.end.x - 15.0, r.position.y + 3.0, 11, 12), CFTheme.COL_AMBER)
 	# One hit for the whole row: any cell opens the picker.
 	var row: Rect2 = Rect2(cells[0].position, Vector2(bw, cells[0].size.y))
@@ -2752,18 +2761,21 @@ func _draw_menu_plan(w: float, h: float, top: float) -> void:
 	var lay: Dictionary = plan_layout(Vector2(w, h))
 	var rows: Array = lay["rows"]
 	var rh: float = float(lay["row_h"])
-	var pick: Dictionary = CFAttachments.normalize(game.plan_attachments if game.get("plan_attachments") != null else {})
+	var wid: String = _plan_weapon()
+	var pick: Dictionary = CFAttachments.normalize_for(wid, game.plan_attachments if game.get("plan_attachments") != null else {})
 	var sel: String = String(game.get("plan_slot"))
 	if not CFAttachments.has_slot(sel):
 		sel = String(CFAttachments.SLOT_IDS[0])
 	var head: String = "Pick the parts you carry into this mission."
 	if not m.is_empty():
 		head = String(m.get("name", "")) + "  ·  pick the parts you carry in."
+	if wid != "" and CFWeapons.has_weapon(wid):
+		head += "  ·  parts fit the " + String((CFWeapons.get_weapon(wid) as Dictionary).get("short", wid)) + "."
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(46, top + 2), head, 13, Color(0.86, 0.84, 0.78))
 	for i in range(rows.size()):
 		var r: Rect2 = rows[i]
 		var slot: String = String(CFAttachments.SLOT_IDS[i])
-		var part: String = String(pick.get(slot, CFAttachments.default_choice(slot)))
+		var part: String = String(pick.get(slot, CFAttachments.default_for(wid, slot)))
 		var is_sel: bool = slot == sel
 		draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.32))
 		draw_rect(r, Color(0.09, 0.115, 0.135, 0.97) if is_sel else Color(0.062, 0.078, 0.094, 0.95))
@@ -2773,12 +2785,12 @@ func _draw_menu_plan(w: float, h: float, top: float) -> void:
 		if not _plan_icon(part, icon_r):
 			draw_rect(icon_r.grow(-9.0), CFTheme.COL_AMBER_SOFT)
 			draw_rect(icon_r.grow(-9.0), CFTheme.COL_AMBER_DARK, false, 1.0)
-		if not _part_open(part):
+		if part != "" and not _part_open(part):
 			_draw_padlock(Rect2(icon_r.position.x + 24.0, icon_r.position.y + 22.0, 16, 18), CFTheme.COL_AMBER)
 		var tx: float = r.position.x + 68.0
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(tx, r.position.y + 7), CFAttachments.slot_label(slot), 12, CFTheme.COL_MUTED)
-		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(tx, r.position.y + rh - 28.0), CFAttachments.label(part), 20, Color(0.95, 0.92, 0.84))
-		var count: String = "%d / %d" % [CFAttachments.index_of(slot, part) + 1, CFAttachments.parts(slot).size()]
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(tx, r.position.y + rh - 28.0), CFAttachments.row_label(part), 20, Color(0.95, 0.92, 0.84))
+		var count: String = "%d / %d" % [CFAttachments.index_for(wid, slot, part) + 1, CFAttachments.parts_for(wid, slot).size()]
 		var lr: Rect2 = Rect2(r.end.x - 108, r.position.y + (rh - 44.0) * 0.5, 44, 44)
 		var rr: Rect2 = Rect2(r.end.x - 56, r.position.y + (rh - 44.0) * 0.5, 44, 44)
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(lr.position.x - 44, r.position.y + (rh - 16.0) * 0.5), count, 13, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_RIGHT, 40)
@@ -2809,11 +2821,17 @@ func _part_open(part_id: String) -> bool:
 ## why it is locked and what opens it in place of its note.
 func _plan_side_lines(slot: String, pick: Dictionary) -> Array:
 	var lines: Array = []
+	var wid: String = _plan_weapon()
 	var note: String = String(game.get("plan_lock_note"))
 	if note != "":
 		lines.append([note, "That part stays locked until then. The arrows skip it."])
-	var cur: String = String(pick.get(slot, CFAttachments.default_choice(slot)))
-	for p in CFAttachments.parts(slot):
+	var cur: String = String(pick.get(slot, CFAttachments.default_for(wid, slot)))
+	var list: Array[String] = CFAttachments.parts_for(wid, slot)
+	if list.is_empty():
+		lines.append(["NO PART", "This weapon has no part in this slot. The arrows do nothing here.", false])
+		lines.append("Parts only record what you carry. This job changes no weapon stat.")
+		return lines
+	for p in list:
 		var mark: String = "->  " if p == cur else "     "
 		var is_open: bool = _part_open(p)
 		var tag: String = "" if is_open else "  ·  LOCKED"

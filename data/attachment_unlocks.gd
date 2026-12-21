@@ -91,11 +91,16 @@ static func is_open(part_id: String, unlocked: Array, dev_all: bool) -> bool:
 	return unlocked.has(part_id)
 
 ## A choice set with every locked pick put back on its slot default. This is
-## the guard that keeps a locked part out of the battle.
-static func sanitize(choice: Dictionary, unlocked: Array, dev_all: bool) -> Dictionary:
-	var out: Dictionary = CFAttachments.normalize(choice)
+## the guard that keeps a locked part out of the battle. With a weapon id, a
+## part the weapon cannot take also falls back, so the RPG never carries a
+## side rail into a mission.
+static func sanitize(choice: Dictionary, unlocked: Array, dev_all: bool, weapon_id: String = "") -> Dictionary:
+	var out: Dictionary = CFAttachments.normalize_for(weapon_id, choice) if weapon_id != "" else CFAttachments.normalize(choice)
 	for pid in out.keys():
-		var part: String = String(out[pid])
+		var slot: String = String(pid)
+		var part: String = String(out[slot])
+		if part == "":
+			continue
 		if not is_open(part, unlocked, dev_all):
-			out[pid] = CFAttachments.default_choice(String(pid))
+			out[slot] = CFAttachments.default_for(weapon_id, slot) if weapon_id != "" else CFAttachments.default_choice(slot)
 	return out

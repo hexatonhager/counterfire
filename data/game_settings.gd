@@ -126,9 +126,10 @@ func sync_unlocks() -> bool:
 func is_part_unlocked(part_id: String) -> bool:
 	return CFAttachmentUnlocks.is_open(part_id, unlocked_parts, unlock_all_parts)
 
-## The choice set with every locked part put back on its slot default.
-func sanitize_attachments(choice: Dictionary) -> Dictionary:
-	return CFAttachmentUnlocks.sanitize(choice, unlocked_parts, unlock_all_parts)
+## The choice set with every locked part put back on its slot default. With a
+## weapon id, a part that weapon cannot take falls back too.
+func sanitize_attachments(choice: Dictionary, weapon_id: String = "") -> Dictionary:
+	return CFAttachmentUnlocks.sanitize(choice, unlocked_parts, unlock_all_parts, weapon_id)
 
 func toggle_unlock_all() -> void:
 	unlock_all_parts = not unlock_all_parts

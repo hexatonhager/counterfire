@@ -64,6 +64,9 @@ var battle_attachments: Dictionary = {}
 ## Plain line for the last refused locked pick, such as "Locked: finish
 ## mission 2, HOLD THE LINE." Empty when nothing was refused.
 var plan_lock_note: String = ""
+## The weapon the plan fits its parts to. Empty means the plan uses the leader
+## weapon of the mission's side, so a launcher mission offers no side rail.
+var plan_weapon_id: String = ""
 
 var screen: String = "menu"
 var selected_unit: int = 0
@@ -219,10 +222,28 @@ func _sync_battle_from_settings() -> void:
 	battle_destruction = settings.destruction_test
 	combined_arms = battle_combined_arms
 
+## The weapon the mission plan fits parts to: the one set on the plan, else the
+## leader weapon of the mission's side.
+func plan_weapon() -> String:
+	if plan_weapon_id != "":
+		return plan_weapon_id
+	if selected_mission_id == "":
+		return ""
+	var faction: String = "us_army" if CFMissions.mission_side(selected_mission_id) == CF.Team.US else "insurgents"
+	return CFWeapons.plan_weapon(faction)
+
+## The weapon the player's leader carries in the live world. The plan parts are
+## fitted to it on the way into the battle.
+func player_leader_weapon() -> String:
+	if world == null:
+		return plan_weapon()
+	var s: CFSoldier = world.unit_leader(world.player_unit_id())
+	return s.weapon_id if s != null else plan_weapon()
+
 func _new_world() -> void:
 	combined_arms = battle_combined_arms
 	world = SimWorld.new(20261216, battle_combined_arms, "us_army", "insurgents", battle_destruction, battle_support, battle_difficulty, battle_map_id, battle_mode, battle_side, battle_mission_id, battle_size, battle_loadout)
-	world.player_attachments = settings.sanitize_attachments(battle_attachments if not battle_attachments.is_empty() else plan_attachments)
+	world.player_attachments = settings.sanitize_attachments(battle_attachments if not battle_attachments.is_empty() else plan_attachments, player_leader_weapon())
 	if battle_mode == "firefight" and battle_side == CF.Team.US:
 		world.us_ai_enabled = settings.us_ai_command
 	else:
@@ -276,8 +297,8 @@ func _start_mission(mission_id: String) -> void:
 	battle_support = bool(m.get("support", false))
 	battle_destruction = bool(m.get("destruction", false))
 	battle_loadout = []
-	plan_attachments = settings.sanitize_attachments(plan_attachments)
-	battle_attachments = CFAttachments.normalize(plan_attachments).duplicate()
+	plan_attachments = settings.sanitize_attachments(plan_attachments, plan_weapon())
+	battle_attachments = CFAttachments.normalize_for(plan_weapon(), plan_attachments).duplicate()
 	combined_arms = battle_combined_arms
 	_start_battle()
 
@@ -514,17 +535,21 @@ func _finish_battle() -> void:
 ## skips it and keeps its reason in plan_lock_note for the screen to show. When
 ## the whole slot is locked or open only on one part, the choice stays put.
 func _plan_step_part(slot: String, step: int) -> String:
-	var cur: String = String(plan_attachments.get(slot, CFAttachments.default_choice(slot)))
+	var wid: String = plan_weapon()
+	var cur: String = String(plan_attachments.get(slot, CFAttachments.default_for(wid, slot)))
 	if step == 0 or not CFAttachments.has_slot(slot):
 		return cur
-	var list: Array[String] = CFAttachments.parts(slot)
-	var next: String = CFAttachments.cycle(slot, cur, step)
+	var list: Array[String] = CFAttachments.parts_for(wid, slot)
+	if list.is_empty():
+		# This weapon has no part in this slot, so there is nothing to step.
+		return ""
+	var next: String = CFAttachments.cycle_for(wid, slot, cur, step)
 	var refused: String = ""
 	var tries: int = 0
 	while not settings.is_part_unlocked(next) and tries < list.size():
 		if refused == "" and next != cur:
 			refused = CFAttachmentUnlocks.reason(next)
-		next = CFAttachments.cycle(slot, next, step)
+		next = CFAttachments.cycle_for(wid, slot, next, step)
 		tries += 1
 	if not settings.is_part_unlocked(next):
 		# Nothing open this way: keep the current part and still say why.
@@ -882,7 +907,7 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 		"plan_open":
 			if menu_page == "mission_detail" or menu_page == "plan":
 				menu_page = "plan"
-				plan_attachments = settings.sanitize_attachments(plan_attachments)
+				plan_attachments = settings.sanitize_attachments(plan_attachments, plan_weapon())
 				plan_slot = CFAttachments.SLOT_IDS[0]
 				plan_lock_note = ""
 				play_ui_sound("ui_confirm")
@@ -903,7 +928,7 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			plan_lock_note = ""
 			play_ui_sound()
 		"plan_reset":
-			plan_attachments = settings.sanitize_attachments(CFAttachments.defaults())
+			plan_attachments = settings.sanitize_attachments(CFAttachments.defaults_for(plan_weapon()), plan_weapon())
 			plan_lock_note = ""
 			play_ui_sound()
 		"plan_start":

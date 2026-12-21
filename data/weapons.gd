@@ -63,7 +63,9 @@ const DATA: Dictionary = {
 		"mag": 3, "reserve": 0, "rockets": true, "kind": "rocket",
 		"damage_min": 65.0, "damage_max": 80.0, "speed": 430.0, "range": 640.0,
 		"spread": 1.7, "burst": 1, "burst_gap": 0.1, "cooldown": 6.0, "aim_time": 1.15,
-		"reload_time": 0.0, "suppress": 0.0, "tracer": 1, "sound": "rpg"
+		"reload_time": 0.0, "suppress": 0.0, "tracer": 1, "sound": "rpg",
+		# An RPG tube has an iron sight and nothing else.
+		"attach": {"optic": ["optic_iron"], "muzzle": [], "under": [], "mag": [], "stock": [], "rail": []}
 	},
 	# ------------------------------------------------------------------ Militia
 	"sks": {
@@ -86,14 +88,18 @@ const DATA: Dictionary = {
 		"mag": 350, "reserve": 0, "rockets": false, "kind": "coax",
 		"damage_min": 30.0, "damage_max": 42.0, "speed": 1100.0, "range": 460.0,
 		"spread": 2.1, "burst": 5, "burst_gap": 0.07, "cooldown": 1.25, "aim_time": 0.32,
-		"reload_time": 0.0, "suppress": 0.8, "tracer": 0, "sound": "shot_lmg"
+		"reload_time": 0.0, "suppress": 0.8, "tracer": 0, "sound": "shot_lmg",
+		# Fixed to the turret: iron sight only.
+		"attach": {"optic": ["optic_iron"], "muzzle": [], "under": [], "mag": [], "stock": [], "rail": []}
 	},
 	"cannon": {
 		"name": "120mm Cannon", "short": "CANNON", "class": "cannon", "factions": ["us_army"],
 		"mag": 12, "reserve": 0, "rockets": true, "kind": "shell",
 		"damage_min": 85.0, "damage_max": 85.0, "speed": 720.0, "range": 820.0,
 		"spread": 0.75, "burst": 1, "burst_gap": 0.1, "cooldown": 5.2, "aim_time": 1.0,
-		"reload_time": 0.0, "suppress": 0.0, "tracer": 0, "sound": "cannon"
+		"reload_time": 0.0, "suppress": 0.0, "tracer": 0, "sound": "cannon",
+		# A tank cannon takes no infantry part.
+		"attach": {"optic": ["optic_iron"], "muzzle": [], "under": [], "mag": [], "stock": [], "rail": []}
 	},
 	# ------------------------------------------- Phase 3A anti-vehicle weapons
 	"recoilless": {
@@ -101,7 +107,9 @@ const DATA: Dictionary = {
 		"mag": 2, "reserve": 0, "rockets": true, "kind": "rocket",
 		"damage_min": 68.0, "damage_max": 84.0, "speed": 460.0, "range": 700.0,
 		"spread": 1.4, "burst": 1, "burst_gap": 0.1, "cooldown": 7.0, "aim_time": 1.5,
-		"setup_time": 1.1, "reload_time": 0.0, "suppress": 0.0, "tracer": 1, "sound": "rpg"
+		"setup_time": 1.1, "reload_time": 0.0, "suppress": 0.0, "tracer": 1, "sound": "rpg",
+		# A tripod gun: sight, scope and bipod only.
+		"attach": {"optic": ["optic_iron", "optic_scope2"], "muzzle": [], "under": ["under_bipod"], "mag": [], "stock": ["stock_none"], "rail": []}
 	},
 	"atgm": {
 		"name": "FGM-148 Javelin", "short": "JAVELIN", "class": "atgm", "factions": ["us_army", "contractors"],
@@ -109,21 +117,27 @@ const DATA: Dictionary = {
 		"damage_min": 76.0, "damage_max": 84.0, "speed": 260.0, "range": 760.0,
 		"spread": 0.6, "burst": 1, "burst_gap": 0.1, "cooldown": 8.0, "aim_time": 2.0,
 		"setup_time": 2.5, "reload_time": 0.0, "suppress": 0.0, "tracer": 0, "sound": "rpg",
-		"top_attack": true, "fire_and_forget": true
+		"top_attack": true, "fire_and_forget": true,
+		# The launcher sight unit and a bipod. Nothing else fits the tube.
+		"attach": {"optic": ["optic_iron", "optic_scope4"], "muzzle": [], "under": ["under_bipod"], "mag": [], "stock": [], "rail": []}
 	},
 	"grenade": {
 		"name": "Frag Grenade", "short": "FRAG", "class": "grenade", "factions": ["us_army", "insurgents", "militia"],
 		"mag": 2, "reserve": 0, "rockets": true, "kind": "grenade",
 		"damage_min": 40.0, "damage_max": 55.0, "speed": 210.0, "range": 190.0,
 		"spread": 1.2, "burst": 1, "burst_gap": 0.1, "cooldown": 2.5, "aim_time": 0.5,
-		"setup_time": 0.0, "reload_time": 0.0, "suppress": 0.0, "tracer": 0, "sound": "rpg"
+		"setup_time": 0.0, "reload_time": 0.0, "suppress": 0.0, "tracer": 0, "sound": "rpg",
+		# A thrown grenade takes no part at all.
+		"attach": {"optic": [], "muzzle": [], "under": [], "mag": [], "stock": [], "rail": []}
 	},
 	"molotov": {
 		"name": "Molotov Cocktail", "short": "MOLOTOV", "class": "grenade", "factions": ["insurgents", "militia"],
 		"mag": 2, "reserve": 0, "rockets": true, "kind": "molotov",
 		"damage_min": 20.0, "damage_max": 28.0, "speed": 190.0, "range": 150.0,
 		"spread": 1.4, "burst": 1, "burst_gap": 0.1, "cooldown": 2.5, "aim_time": 0.5,
-		"setup_time": 0.0, "reload_time": 0.0, "suppress": 0.0, "tracer": 0, "sound": "rpg"
+		"setup_time": 0.0, "reload_time": 0.0, "suppress": 0.0, "tracer": 0, "sound": "rpg",
+		# A bottle in the hand takes no part at all.
+		"attach": {"optic": [], "muzzle": [], "under": [], "mag": [], "stock": [], "rail": []}
 	},
 	# ------------------------------------------- Phase 3A vehicle weapons
 	"vehicle_mg": {
@@ -131,28 +145,36 @@ const DATA: Dictionary = {
 		"mag": 200, "reserve": 0, "rockets": false, "kind": "vehicle_mg",
 		"damage_min": 14.0, "damage_max": 20.0, "speed": 1100.0, "range": 420.0,
 		"spread": 3.6, "burst": 5, "burst_gap": 0.075, "cooldown": 1.0, "aim_time": 0.32,
-		"reload_time": 0.0, "suppress": 0.8, "tracer": 0, "sound": "shot_lmg"
+		"reload_time": 0.0, "suppress": 0.8, "tracer": 0, "sound": "shot_lmg",
+		# Fixed to the vehicle: iron sight only.
+		"attach": {"optic": ["optic_iron"], "muzzle": [], "under": [], "mag": [], "stock": [], "rail": []}
 	},
 	"hmg": {
 		"name": "M2 Heavy MG", "short": "M2", "class": "lmg", "factions": ["us_army"],
 		"mag": 150, "reserve": 0, "rockets": false, "kind": "hmg",
 		"damage_min": 20.0, "damage_max": 28.0, "speed": 1120.0, "range": 500.0,
 		"spread": 3.0, "burst": 5, "burst_gap": 0.07, "cooldown": 0.9, "aim_time": 0.36,
-		"reload_time": 0.0, "suppress": 1.0, "tracer": 0, "sound": "shot_lmg"
+		"reload_time": 0.0, "suppress": 1.0, "tracer": 0, "sound": "shot_lmg",
+		# Fixed to the mount: iron sight and a bipod.
+		"attach": {"optic": ["optic_iron"], "muzzle": [], "under": ["under_bipod"], "mag": [], "stock": [], "rail": []}
 	},
 	"autocannon": {
 		"name": "25mm Autocannon", "short": "25MM", "class": "cannon", "factions": ["us_army"],
 		"mag": 60, "reserve": 0, "rockets": false, "kind": "autocannon",
 		"damage_min": 24.0, "damage_max": 34.0, "speed": 980.0, "range": 560.0,
 		"spread": 2.2, "burst": 3, "burst_gap": 0.16, "cooldown": 0.75, "aim_time": 0.35,
-		"reload_time": 0.0, "suppress": 1.0, "tracer": 0, "sound": "shot_lmg"
+		"reload_time": 0.0, "suppress": 1.0, "tracer": 0, "sound": "shot_lmg",
+		# Fixed to the mount: iron sight only.
+		"attach": {"optic": ["optic_iron"], "muzzle": [], "under": [], "mag": [], "stock": [], "rail": []}
 	},
 	"rocket_pod": {
 		"name": "Rocket Pod", "short": "ROCKETS", "class": "launcher", "factions": ["insurgents", "militia"],
 		"mag": 8, "reserve": 0, "rockets": true, "kind": "rocket_pod",
 		"damage_min": 28.0, "damage_max": 36.0, "speed": 380.0, "range": 440.0,
 		"spread": 4.5, "burst": 1, "burst_gap": 0.1, "cooldown": 2.6, "aim_time": 0.7,
-		"reload_time": 0.0, "suppress": 0.5, "tracer": 1, "sound": "rpg"
+		"reload_time": 0.0, "suppress": 0.5, "tracer": 1, "sound": "rpg",
+		# A pod on a mount takes no infantry part.
+		"attach": {"optic": ["optic_iron"], "muzzle": [], "under": [], "mag": [], "stock": [], "rail": []}
 	}
 }
 
@@ -261,3 +283,38 @@ static func is_fire_and_forget(id: String) -> bool:
 
 static func is_top_attack(id: String) -> bool:
 	return bool(DATA[id].get("top_attack", false))
+
+# ---------------------------------------------------------------- Attachments
+# A weapon entry may carry an "attach" key: slot id -> the part ids that weapon
+# may take in that slot. A weapon with no key takes every part in every slot,
+# which is today's full list. The list is data only; it changes no weapon stat.
+
+## True when this weapon names its own part lists.
+static func has_attach_list(weapon_id: String) -> bool:
+	return DATA.has(weapon_id) and (DATA[weapon_id] as Dictionary).has("attach")
+
+## The part ids this weapon may take in one slot. Returns null when the weapon
+## has no list, so the caller keeps the full list. An empty array means the
+## weapon has no such slot at all.
+static func attach_parts(weapon_id: String, slot: String) -> Variant:
+	if not has_attach_list(weapon_id):
+		return null
+	var a: Dictionary = (DATA[weapon_id] as Dictionary)["attach"]
+	if not a.has(slot):
+		return null
+	var out: Array[String] = []
+	for p in (a[slot] as Array):
+		out.append(String(p))
+	return out
+
+## The faction leader weapon, used as the weapon the mission plan fits parts to
+## before a mission starts.
+const PLAN_WEAPON: Dictionary = {
+	"us_army": "carbine",
+	"contractors": "carbine",
+	"insurgents": "ak",
+	"militia": "ak"
+}
+
+static func plan_weapon(faction_id: String) -> String:
+	return String(PLAN_WEAPON.get(faction_id, "carbine"))

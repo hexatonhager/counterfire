@@ -103,6 +103,80 @@ static func default_choice(slot: String) -> String:
 	var list: Array[String] = parts(slot)
 	return list[0] if not list.is_empty() else ""
 
+# --------------------------------------------- Per weapon part lists
+# A weapon entry in CFWeapons may name the parts it takes in each slot. These
+# helpers read that list and fall back to the full slot list when the weapon
+# names none, which keeps every weapon that has no list exactly as it was.
+
+## The parts a weapon offers in one slot. Empty means the weapon has no part
+## in that slot, so the slot is hidden for that weapon.
+static func parts_for(weapon_id: String, slot: String) -> Array[String]:
+	var named: Variant = CFWeapons.attach_parts(weapon_id, slot)
+	if named == null:
+		return parts(slot)
+	var out: Array[String] = []
+	for p in (named as Array[String]):
+		# A part named for the wrong slot is dropped, not shown in two slots.
+		if part_slot(p) == slot:
+			out.append(p)
+	return out
+
+## The part a slot starts on for this weapon: the first one it offers.
+static func default_for(weapon_id: String, slot: String) -> String:
+	var list: Array[String] = parts_for(weapon_id, slot)
+	return list[0] if not list.is_empty() else ""
+
+## True when this weapon offers at least one part in this slot.
+static func offers(weapon_id: String, slot: String) -> bool:
+	return not parts_for(weapon_id, slot).is_empty()
+
+## The slots this weapon has a part for, in screen order.
+static func slots_for(weapon_id: String) -> Array[String]:
+	var out: Array[String] = []
+	for slot in SLOT_IDS:
+		if offers(weapon_id, slot):
+			out.append(slot)
+	return out
+
+## Every part the weapon offers, all slots together.
+static func all_parts_for(weapon_id: String) -> Array[String]:
+	var out: Array[String] = []
+	for slot in SLOT_IDS:
+		for p in parts_for(weapon_id, slot):
+			out.append(p)
+	return out
+
+## Move one step through the parts this weapon offers in a slot.
+static func cycle_for(weapon_id: String, slot: String, part_id: String, step: int) -> String:
+	var list: Array[String] = parts_for(weapon_id, slot)
+	if list.is_empty():
+		return ""
+	var i: int = list.find(part_id)
+	if i < 0:
+		return list[0]
+	return list[posmod(i + step, list.size())]
+
+## Position of a part in the weapon's list for its slot, or -1.
+static func index_for(weapon_id: String, slot: String, part_id: String) -> int:
+	return parts_for(weapon_id, slot).find(part_id)
+
+## A full choice set for one weapon: a part the weapon does not offer, or one
+## from the wrong slot, falls back to the weapon default for that slot. A slot
+## the weapon has no part for stays empty.
+static func normalize_for(weapon_id: String, choice: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for slot in SLOT_IDS:
+		var list: Array[String] = parts_for(weapon_id, slot)
+		var want: String = String(choice.get(slot, ""))
+		if not list.has(want):
+			want = list[0] if not list.is_empty() else ""
+		out[slot] = want
+	return out
+
+## Every slot on its weapon default.
+static func defaults_for(weapon_id: String) -> Dictionary:
+	return normalize_for(weapon_id, {})
+
 ## Every slot on its default part.
 static func defaults() -> Dictionary:
 	var out: Dictionary = {}
@@ -141,6 +215,14 @@ static func part_note(part_id: String) -> String:
 	if not PARTS.has(part_id):
 		return ""
 	return String((PARTS[part_id] as Dictionary)["note"])
+
+## The short label for a cell, or NONE when the slot holds no part.
+static func cell_label(part_id: String) -> String:
+	return short_label(part_id) if part_id != "" else "NONE"
+
+## The full label for a row, or NO PART when the slot holds no part.
+static func row_label(part_id: String) -> String:
+	return label(part_id) if part_id != "" else "NO PART"
 
 static func is_locked(part_id: String) -> bool:
 	if not PARTS.has(part_id):
