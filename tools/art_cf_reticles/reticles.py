@@ -95,16 +95,16 @@ def build(name, S):
     C0 = 64.0
 
     if name == "reticle_optic_red_dot":
-        g.add(g.ring(C0, C0, 40, 35))          # thin outer ring
+        g.add(g.ring(C0, C0, 32, 26))          # ring round the dot
         g.add(g.ell(C0, C0, 3))                # 2 moa centre dot
         for a in (0, math.pi / 2, math.pi, -math.pi / 2):
-            g.add(g.bar(C0, C0, a, 44, 50, 5))  # four short outer ticks
+            g.add(g.bar(C0, C0, a, 35, 40, 5))  # four outer ticks, inside the margin
 
     elif name == "reticle_optic_holo":
-        g.add(g.ring(C0, C0, 42, 35))          # 65 moa ring
-        g.add(g.ell(C0, C0, 4))                # 1 moa dot
+        g.add(g.ring(C0, C0, 40, 33))           # 65 moa ring
+        g.add(g.ell(C0, C0, 4))                 # 1 moa dot
         for a in (math.radians(45), math.radians(135), math.radians(225), math.radians(315)):
-            g.add(g.bar(C0, C0, a, 19, 29, 4))  # four hold marks
+            g.add(g.bar(C0, C0, a, 17, 26, 4))  # four hold marks
 
     elif name == "reticle_optic_acog":
         # downward chevron sits above the point of aim
