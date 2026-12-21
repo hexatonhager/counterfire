@@ -1,0 +1,290 @@
+{
+  "kind": "counterfire_planning_attachment_icons",
+  "colour": "#e8ece6",
+  "sizes": [
+    64,
+    32
+  ],
+  "alpha": "0 or 255 only, transparent cuts for tinting",
+  "base": "main 70e240a",
+  "locked": "same shape dithered to about 60 percent fill plus a diagonal slash",
+  "slots": {
+    "optic": [
+      "optic_iron",
+      "optic_reddot",
+      "optic_scope2",
+      "optic_scope4"
+    ],
+    "muzzle": [
+      "muzzle_none",
+      "muzzle_suppressor",
+      "muzzle_brake",
+      "muzzle_comp"
+    ],
+    "under": [
+      "under_grip",
+      "under_bipod",
+      "under_laser",
+      "under_launcher"
+    ],
+    "mag": [
+      "mag_std",
+      "mag_ext",
+      "mag_drum"
+    ],
+    "stock": [
+      "stock_none",
+      "stock_light",
+      "stock_heavy"
+    ],
+    "rail": [
+      "rail_none",
+      "rail_light",
+      "rail_laser"
+    ]
+  },
+  "locked_names": [
+    "optic_reddot_locked",
+    "optic_scope4_locked",
+    "muzzle_suppressor_locked",
+    "muzzle_comp_locked",
+    "under_bipod_locked",
+    "under_launcher_locked",
+    "mag_drum_locked",
+    "stock_heavy_locked"
+  ],
+  "icons": [
+    {
+      "slot": "optic",
+      "name": "optic_iron",
+      "files": {
+        "64": "optic_iron_64.png",
+        "32": "optic_iron_32.png"
+      }
+    },
+    {
+      "slot": "optic",
+      "name": "optic_reddot",
+      "files": {
+        "64": "optic_reddot_64.png",
+        "32": "optic_reddot_32.png"
+      }
+    },
+    {
+      "slot": "optic",
+      "name": "optic_scope2",
+      "files": {
+        "64": "optic_scope2_64.png",
+        "32": "optic_scope2_32.png"
+      }
+    },
+    {
+      "slot": "optic",
+      "name": "optic_scope4",
+      "files": {
+        "64": "optic_scope4_64.png",
+        "32": "optic_scope4_32.png"
+      }
+    },
+    {
+      "slot": "muzzle",
+      "name": "muzzle_none",
+      "files": {
+        "64": "muzzle_none_64.png",
+        "32": "muzzle_none_32.png"
+      }
+    },
+    {
+      "slot": "muzzle",
+      "name": "muzzle_suppressor",
+      "files": {
+        "64": "muzzle_suppressor_64.png",
+        "32": "muzzle_suppressor_32.png"
+      }
+    },
+    {
+      "slot": "muzzle",
+      "name": "muzzle_brake",
+      "files": {
+        "64": "muzzle_brake_64.png",
+        "32": "muzzle_brake_32.png"
+      }
+    },
+    {
+      "slot": "muzzle",
+      "name": "muzzle_comp",
+      "files": {
+        "64": "muzzle_comp_64.png",
+        "32": "muzzle_comp_32.png"
+      }
+    },
+    {
+      "slot": "under",
+      "name": "under_grip",
+      "files": {
+        "64": "under_grip_64.png",
+        "32": "under_grip_32.png"
+      }
+    },
+    {
+      "slot": "under",
+      "name": "under_bipod",
+      "files": {
+        "64": "under_bipod_64.png",
+        "32": "under_bipod_32.png"
+      }
+    },
+    {
+      "slot": "under",
+      "name": "under_laser",
+      "files": {
+        "64": "under_laser_64.png",
+        "32": "under_laser_32.png"
+      }
+    },
+    {
+      "slot": "under",
+      "name": "under_launcher",
+      "files": {
+        "64": "under_launcher_64.png",
+        "32": "under_launcher_32.png"
+      }
+    },
+    {
+      "slot": "mag",
+      "name": "mag_std",
+      "files": {
+        "64": "mag_std_64.png",
+        "32": "mag_std_32.png"
+      }
+    },
+    {
+      "slot": "mag",
+      "name": "mag_ext",
+      "files": {
+        "64": "mag_ext_64.png",
+        "32": "mag_ext_32.png"
+      }
+    },
+    {
+      "slot": "mag",
+      "name": "mag_drum",
+      "files": {
+        "64": "mag_drum_64.png",
+        "32": "mag_drum_32.png"
+      }
+    },
+    {
+      "slot": "stock",
+      "name": "stock_none",
+      "files": {
+        "64": "stock_none_64.png",
+        "32": "stock_none_32.png"
+      }
+    },
+    {
+      "slot": "stock",
+      "name": "stock_light",
+      "files": {
+        "64": "stock_light_64.png",
+        "32": "stock_light_32.png"
+      }
+    },
+    {
+      "slot": "stock",
+      "name": "stock_heavy",
+      "files": {
+        "64": "stock_heavy_64.png",
+        "32": "stock_heavy_32.png"
+      }
+    },
+    {
+      "slot": "rail",
+      "name": "rail_none",
+      "files": {
+        "64": "rail_none_64.png",
+        "32": "rail_none_32.png"
+      }
+    },
+    {
+      "slot": "rail",
+      "name": "rail_light",
+      "files": {
+        "64": "rail_light_64.png",
+        "32": "rail_light_32.png"
+      }
+    },
+    {
+      "slot": "rail",
+      "name": "rail_laser",
+      "files": {
+        "64": "rail_laser_64.png",
+        "32": "rail_laser_32.png"
+      }
+    },
+    {
+      "slot": "optic",
+      "name": "optic_reddot_locked",
+      "files": {
+        "64": "optic_reddot_locked_64.png",
+        "32": "optic_reddot_locked_32.png"
+      }
+    },
+    {
+      "slot": "optic",
+      "name": "optic_scope4_locked",
+      "files": {
+        "64": "optic_scope4_locked_64.png",
+        "32": "optic_scope4_locked_32.png"
+      }
+    },
+    {
+      "slot": "muzzle",
+      "name": "muzzle_suppressor_locked",
+      "files": {
+        "64": "muzzle_suppressor_locked_64.png",
+        "32": "muzzle_suppressor_locked_32.png"
+      }
+    },
+    {
+      "slot": "muzzle",
+      "name": "muzzle_comp_locked",
+      "files": {
+        "64": "muzzle_comp_locked_64.png",
+        "32": "muzzle_comp_locked_32.png"
+      }
+    },
+    {
+      "slot": "under",
+      "name": "under_bipod_locked",
+      "files": {
+        "64": "under_bipod_locked_64.png",
+        "32": "under_bipod_locked_32.png"
+      }
+    },
+    {
+      "slot": "under",
+      "name": "under_launcher_locked",
+      "files": {
+        "64": "under_launcher_locked_64.png",
+        "32": "under_launcher_locked_32.png"
+      }
+    },
+    {
+      "slot": "mag",
+      "name": "mag_drum_locked",
+      "files": {
+        "64": "mag_drum_locked_64.png",
+        "32": "mag_drum_locked_32.png"
+      }
+    },
+    {
+      "slot": "stock",
+      "name": "stock_heavy_locked",
+      "files": {
+        "64": "stock_heavy_locked_64.png",
+        "32": "stock_heavy_locked_32.png"
+      }
+    }
+  ]
+}
