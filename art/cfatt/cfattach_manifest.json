@@ -1,0 +1,79 @@
+{
+  "set": "cf_attachment_slots",
+  "design_units": 96,
+  "sizes": [
+    96,
+    48
+  ],
+  "colour": "single bone #e8ece6, tint in game",
+  "ground": "transparent",
+  "slots": [
+    {
+      "slot": "muzzle",
+      "files": [
+        "art/cfatt/muzzle_96.png",
+        "art/cfatt/muzzle_48.png"
+      ],
+      "pips": {
+        "worn": "art/cfatt/pip_muzzle_worn_32.png",
+        "empty": "art/cfatt/pip_muzzle_empty_32.png"
+      }
+    },
+    {
+      "slot": "magazine",
+      "files": [
+        "art/cfatt/magazine_96.png",
+        "art/cfatt/magazine_48.png"
+      ],
+      "pips": {
+        "worn": "art/cfatt/pip_magazine_worn_32.png",
+        "empty": "art/cfatt/pip_magazine_empty_32.png"
+      }
+    },
+    {
+      "slot": "optic",
+      "files": [
+        "art/cfatt/optic_96.png",
+        "art/cfatt/optic_48.png"
+      ],
+      "pips": {
+        "worn": "art/cfatt/pip_optic_worn_32.png",
+        "empty": "art/cfatt/pip_optic_empty_32.png"
+      }
+    },
+    {
+      "slot": "underbarrel",
+      "files": [
+        "art/cfatt/underbarrel_96.png",
+        "art/cfatt/underbarrel_48.png"
+      ],
+      "pips": {
+        "worn": "art/cfatt/pip_underbarrel_worn_32.png",
+        "empty": "art/cfatt/pip_underbarrel_empty_32.png"
+      }
+    },
+    {
+      "slot": "stock",
+      "files": [
+        "art/cfatt/stock_96.png",
+        "art/cfatt/stock_48.png"
+      ],
+      "pips": {
+        "worn": "art/cfatt/pip_stock_worn_32.png",
+        "empty": "art/cfatt/pip_stock_empty_32.png"
+      }
+    },
+    {
+      "slot": "side_rail",
+      "files": [
+        "art/cfatt/side_rail_96.png",
+        "art/cfatt/side_rail_48.png"
+      ],
+      "pips": {
+        "worn": "art/cfatt/pip_side_rail_worn_32.png",
+        "empty": "art/cfatt/pip_side_rail_empty_32.png"
+      }
+    }
+  ],
+  "pip_note": "32 px pips: worn is a filled plate with a cracked corner and a hole, empty is a hollow plate. Named per slot so a HUD row can address each one."
+}
