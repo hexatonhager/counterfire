@@ -715,6 +715,7 @@ func _unit_dict(id: int, team: int, kind: String, name: String, short: String, s
 		"last_us": Vector2.ZERO, "last_ins": Vector2.ZERO,
 		"lost_us": 99.0, "lost_ins": 99.0,
 		"at_switched": false,
+		"body_alert_until": -1.0, "body_alert_pos": Vector2.INF, "body_seen_bodies": [],
 		"mortar_setup": 0.0, "mortar_cooldown": 0.0, "mortar_ammo_he": 0, "mortar_ammo_smoke": 0,
 		"mortar_shots": 0, "mortar_ready": false, "mortar_last_target": Vector2.ZERO
 	}
@@ -1338,6 +1339,7 @@ func step() -> void:
 	if tick % STATUS_EVERY == 0:
 		_assign_medics()
 		_check_surrenders()
+		_update_body_alarms()
 		if result != "":
 			return
 	# 3. Unit order timers.
@@ -3679,6 +3681,42 @@ func _update_supply_points(_dt: float) -> void:
 			resupply_count += 1
 			_emit_event({"type": "resupply", "pos": s.pos, "team": s.team, "name": s.display_name(), "rounds": take})
 
+## A body in sight raises the alarm for the squad that sees it. See CFBodyAlarm.
+func _update_body_alarms() -> void:
+	for s in soldiers:
+		if not s.is_effective():
+			continue
+		var unit: Dictionary = units[s.unit_id]
+		if String(unit["kind"]) != "infantry":
+			continue
+		if not ai_controls_team(int(unit["team"])) and not CFBodyAlarm.ALERT_PLAYER_SQUADS:
+			continue
+		if CFBodyAlarm.is_alert(time, float(unit["body_alert_until"])):
+			continue
+		var seen: Array = unit["body_seen_bodies"]
+		for b in soldiers:
+			if b.alive or b.death_time < 0.0:
+				continue
+			if b.id in seen:
+				continue
+			if not CFBodyAlarm.fresh(time - b.death_time):
+				continue
+			if not CFBodyAlarm.in_sight(s.pos.distance_to(b.death_pos)):
+				continue
+			if not has_los(s.pos, b.death_pos):
+				continue
+			_raise_body_alarm(int(unit["id"]), b)
+			break
+
+func _raise_body_alarm(unit_id: int, body: CFSoldier) -> void:
+	var unit: Dictionary = units[unit_id]
+	(unit["body_seen_bodies"] as Array).append(body.id)
+	unit["body_alert_until"] = CFBodyAlarm.alert_until(time)
+	unit["body_alert_pos"] = body.death_pos
+	unit["ai_last_seen"] = body.death_pos
+	unit["ai_last_seen_time"] = time
+	_emit_event({"type": "body_alert", "pos": body.death_pos, "team": int(unit["team"]), "unit": unit_id, "body": body.id})
+
 func _check_surrenders() -> void:
 	var uids: Array[int] = [CF.UNIT_ALPHA, CF.UNIT_RED_CELL, CF.UNIT_HORNET]
 	if battle_size >= CF.SIZE_GRAND:
@@ -4979,6 +5017,7 @@ func _kill_soldier(s: CFSoldier, attacker_soldier_id: int, attacker_team: int, a
 	s.aim_target_id = -1
 	s.death_pos = s.pos
 	s.death_facing = s.facing
+	s.death_time = time
 	s.cause_of_death = cause
 	if s.team == CF.Team.INS and s.spot_us > 0.001:
 		s.discovered_by_us = true
@@ -6291,6 +6330,27 @@ func _ai_update_unit(uid: int) -> void:
 			if absf(CF.angle_diff(face_ang, float(unit["order_facing"]))) > 0.5 and not bool(unit["holding"]):
 				_ai_move(uid, float(unit["order_pos"]) if bool(unit["has_order"]) else centroid, face_ang, float(unit["order_frontage"]))
 				unit["holding"] = true
+		return
+	# A body in sight put the squad on alert: go to the kill spot.
+	if CFBodyAlarm.is_alert(time, float(unit["body_alert_until"])):
+		if float(unit["ai_think"]) > 0.0:
+			return
+		unit["ai_think"] = 1.4
+		if time - float(unit["ai_order_time"]) < 2.6:
+			return
+		var bp: Vector2 = unit["body_alert_pos"]
+		if centroid.distance_to(bp) <= CFBodyAlarm.ARRIVE_PX:
+			_ai_move(uid, bp, (bp - centroid).angle(), float(unit["order_frontage"]))
+			return
+		var adv_alert: Vector2 = _ai_choose_advance_target(uid, bp, centroid)
+		if adv_alert != Vector2.INF:
+			_ai_move(uid, adv_alert, (bp - adv_alert).angle(), 1.0)
+			return
+		var d_alert: Vector2 = (bp - centroid).normalized()
+		var step_alert: Vector2 = clamp_world(centroid + d_alert * minf(140.0, centroid.distance_to(bp)), 40.0)
+		if nav_inf.is_blocked_point(step_alert):
+			step_alert = clamp_world(nav_inf.nearest_free_world(step_alert), 32.0)
+		_ai_move(uid, step_alert, d_alert.angle(), 1.0)
 		return
 	# No spotted enemy. Push toward last known position if contact was recent.
 	var since_seen: float = time - float(unit["ai_last_seen_time"])
