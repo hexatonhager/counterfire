@@ -264,10 +264,12 @@ func test_safe_plate_drawn_path() -> void:
 func test_safe_plate_art_path() -> void:
 	var dir: String = "res://art/cfcivsafebanner"
 	var path: String = dir + "/safebanner_1280_font100.png"
-	DirAccess.make_dir_recursive_absolute(dir)
-	var img: Image = Image.create(880, 98, false, Image.FORMAT_RGBA8)
-	img.fill(CFArtHooks.SAFE_FILL)
-	check(img.save_png(path) == OK, "a stand-in safe plate PNG saves for the art present run")
+	var had_art: bool = FileAccess.file_exists(path)
+	if not had_art:
+		DirAccess.make_dir_recursive_absolute(dir)
+		var img: Image = Image.create(880, 98, false, Image.FORMAT_RGBA8)
+		img.fill(CFArtHooks.SAFE_FILL)
+		check(img.save_png(path) == OK, "a stand-in safe plate PNG saves for the art present run")
 	var tex: Texture2D = CFArtHooks.load_texture(CFArtHooks.safe_plate_paths(1.0, true))
 	check(tex != null, "the safe plate art loads when it is on the branch")
 	if tex != null:
@@ -279,8 +281,11 @@ func test_safe_plate_art_path() -> void:
 	check(String(out["name"]) == path, "the report names the safe plate art", String(out["name"]))
 	check(bool((out["plate"] as Rect2).encloses(out["reason"])), "the art safe plate keeps its live line inside")
 	ci.free()
-	DirAccess.remove_absolute(path)
-	check(CFArtHooks.load_texture(CFArtHooks.safe_plate_paths(1.0, true)) == null, "the safe plate art is gone again after the probe")
+	if not had_art:
+		DirAccess.remove_absolute(path)
+		check(CFArtHooks.load_texture(CFArtHooks.safe_plate_paths(1.0, true)) == null, "the safe plate art is gone again after the probe")
+	else:
+		check(FileAccess.file_exists(path), "the real safe plate art stays in place after the probe")
 
 func test_safe_plate_hidden() -> void:
 	var ci: Control = Control.new()
