@@ -35,6 +35,7 @@ func _initialize() -> void:
 	test_chip_mark_hook()
 	test_squad_mark_hook()
 	test_rocket_fx_hooks()
+	test_wounded_aid_hooks()
 	test_fail_plate_layout()
 	test_fail_plate_drawn_path()
 	test_fail_plate_art_path()
@@ -61,7 +62,7 @@ func test_hook_names() -> void:
 	check(CFArtHooks.SQUAD_MARK_ART["suicide_bomber"][0] == "res://art/cfsquadsheet/marks/suicide_bomber_48.png", "the suicide bomber mark tries the squad sheet mark at 48")
 	check(CFArtHooks.is_squad_mark("special_forces") and not CFArtHooks.is_squad_mark("rifle_squad"), "only the two special squads carry a mark")
 	var report: Array = CFArtHooks.hook_report()
-	check(report.size() == 12, "the report lists both plates, the chip mark, both squad marks and the seven rocket fx sheets", str(report.size()))
+	check(report.size() == 19, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets and the seven wounded aid sheets", str(report.size()))
 	for row in report:
 		check(String((row as Dictionary)["name"]).begins_with("res://"), "the report names the art each hook tries: " + String((row as Dictionary)["hook"]))
 
@@ -100,6 +101,48 @@ func test_rocket_fx_hooks() -> void:
 	var bb: Dictionary = CFArt.fx_frame("rocket_backblast", 3)
 	check(not bb.is_empty(), "the backblast reads its fourth frame")
 	check(CFArt.fx_frame("rocket_backblast", 9).is_empty() == false, "a frame past the end clamps to the last backblast frame")
+
+# --- wounded and aid: downed, crawl, buddy aid, marker, decals --------------
+
+func test_wounded_aid_hooks() -> void:
+	check(CFArtHooks.WOUNDED_AID_ART.size() == 7, "seven wounded and aid sheets are named hooks", str(CFArtHooks.WOUNDED_AID_ART.size()))
+	for id in ["wounded_downed", "wounded_crawl", "wounded_buddy_aid", "aid_marker", "blood_decal_small", "blood_decal_medium", "blood_decal_large"]:
+		check(CFArtHooks.is_wounded_aid(id), "the wounded aid hook exists: " + id)
+		check(String(CFArtHooks.wounded_aid_paths(id)[0]) == "res://art/wounded/" + id + ".png", "the wounded aid hook names its sheet: " + id)
+		check(CFArtHooks.load_wounded_aid(id) != null, "the wounded aid sheet loads: " + id)
+	check(not CFArtHooks.is_wounded_aid("rocket_impact_small"), "a rocket sheet is not a wounded aid sheet")
+	# Frame counts, as the manifest reads them.
+	var downed: Dictionary = CFArt.fx_frame("wounded_downed", 1)
+	check(not downed.is_empty(), "the downed sheet reads its second breathing frame")
+	check(CFArt.fx_frame("wounded_downed", 2).get("region") == downed.get("region"), "a frame past the end clamps to the last downed frame")
+	check(int(downed["cell"].x) == 96 and int(downed["cell"].y) == 96, "the downed cell is the soldier cell 96x96", str(downed.get("cell")))
+	check(downed["anchor"] == Vector2(48, 72), "the downed ground point is (48, 72)", str(downed.get("anchor")))
+	var crawl: Dictionary = CFArt.fx_frame("wounded_crawl", 3)
+	check(not crawl.is_empty(), "the crawl sheet reads its fourth frame")
+	check(int(crawl["region"].position.x) == 288, "the fourth crawl frame starts at column 3", str(crawl.get("region")))
+	var aid: Dictionary = CFArt.fx_frame("wounded_buddy_aid", 2)
+	check(not aid.is_empty(), "the buddy aid sheet reads its third frame")
+	check(int(aid["cell"].x) == 192, "the buddy aid cell holds both men at 192 wide", str(aid.get("cell")))
+	check(aid["anchor"] == Vector2(144, 72), "the buddy aid ground point is the wounded man's", str(aid.get("anchor")))
+	var marker: Dictionary = CFArt.fx_frame("aid_marker", 1)
+	check(not marker.is_empty(), "the aid marker reads its second frame")
+	check(int(marker["cell"].x) == 24, "the aid marker cell is small at 24 px", str(marker.get("cell")))
+	# Decals: one frame each, chosen by size.
+	check(CFArtHooks.blood_decal_for("large") == "blood_decal_large", "a big mark takes the large decal")
+	check(CFArtHooks.blood_decal_for("medium") == "blood_decal_medium", "a mid mark takes the medium decal")
+	check(CFArtHooks.blood_decal_for("small") == "blood_decal_small", "a small mark takes the small decal")
+	check(CFArtHooks.blood_decal_for("huge") == "blood_decal_small", "an unknown size falls to the small decal")
+	var decal: Dictionary = CFArt.fx_frame("blood_decal_large", 0)
+	check(not decal.is_empty() and int(decal["cell"].x) == 64, "the large decal is 64 wide", str(decal.get("cell")))
+	# Placement: the marker sits above the man, never on him.
+	var ground: Vector2 = Vector2(640, 400)
+	var rect: Rect2 = CFArtHooks.aid_marker_rect(ground, 1.0)
+	check(rect.size == Vector2(24, 24), "the marker draws at 24 art px at zoom 1", str(rect.size))
+	check(rect.end.y == ground.y - CFArtHooks.AID_MARKER_LIFT, "the marker tip sits the lift above the man", str(rect.end.y))
+	check(is_equal_approx(rect.position.x + rect.size.x * 0.5, ground.x), "the marker is centred on the man")
+	var big: Rect2 = CFArtHooks.aid_marker_rect(ground, 3.0)
+	check(big.size == Vector2(72, 72) and big.end.y == ground.y - CFArtHooks.AID_MARKER_LIFT * 3.0, "the marker scales with the zoom and keeps its lift", str(big))
+	check(CFArtHooks.load_wounded_aid("wounded_downed") != null, "the downed sheet is on this branch for the fallback probe")
 
 # --- hook 2: the deploy picker squad marks ----------------------------------
 
