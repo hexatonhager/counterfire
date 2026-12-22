@@ -55,6 +55,14 @@ var command_menu_open: bool = false
 var orders_more_open: bool = false
 var field_guide_open: bool = false
 
+# Defense mode: placement step before the first tick. The player moves his men
+# on the ground they are given, may undo one move, then starts the battle.
+var defense_deploy_active: bool = false
+var defense_deploy_man: int = -1
+var defense_undo_used: bool = false
+var defense_undo_ready: bool = false
+var defense_undo_entry: Dictionary = {}
+
 var screen: String = "menu"
 var selected_unit: int = 0
 var selected_man: int = -1
@@ -217,6 +225,86 @@ func _new_world() -> void:
 	else:
 		world.us_ai_enabled = world.ai_team() == CF.Team.US
 	_sync_notifications()
+
+## Defense mode: the player's men are on the ground they were given. Before the
+## first tick he may move them, undo one move, then press START.
+func _begin_defense_deploy() -> void:
+	defense_deploy_active = false
+	defense_deploy_man = -1
+	defense_undo_used = false
+	defense_undo_ready = false
+	defense_undo_entry = {}
+	if world == null or not world.player_defends() or shot_mode or _benchmark_mode:
+		return
+	world.deploy_player_defenders()
+	defense_deploy_active = true
+	defense_deploy_man = _first_player_man()
+
+func _first_player_man() -> int:
+	if world == null:
+		return -1
+	for s in world.soldiers:
+		if s.is_effective() and s.team == world.player_side:
+			return s.id
+	return -1
+
+## Next living man of the player's side, in soldier id order.
+func defense_cycle_man() -> void:
+	if world == null:
+		return
+	var ids: Array[int] = []
+	for s in world.soldiers:
+		if s.is_effective() and s.team == world.player_side:
+			ids.append(s.id)
+	if ids.is_empty():
+		return
+	var at: int = ids.find(defense_deploy_man)
+	at = (at + 1) % ids.size()
+	defense_deploy_man = ids[at]
+	play_ui_sound()
+
+## Move one defender to a spot. Returns "" or the reason it was refused.
+func defense_place_at(sid: int, pos: Vector2) -> String:
+	if world == null or not defense_deploy_active:
+		return "NOT PLACING"
+	if sid < 0 or sid >= world.soldiers.size():
+		return "NO MAN"
+	var old_pos: Vector2 = world.soldiers[sid].pos
+	var reason: String = world.place_defender(sid, pos)
+	if reason == "":
+		if not defense_undo_used:
+			defense_undo_entry = {"sid": sid, "pos": old_pos}
+			defense_undo_ready = true
+		play_ui_sound()
+	return reason
+
+## One move back, once per placement step.
+func defense_undo_move() -> bool:
+	if world == null or not defense_deploy_active or defense_undo_used:
+		return false
+	if not defense_undo_ready or defense_undo_entry.is_empty():
+		return false
+	var sid: int = int(defense_undo_entry["sid"])
+	var pos: Vector2 = defense_undo_entry["pos"]
+	if sid < 0 or sid >= world.soldiers.size():
+		return false
+	world._place_one_defender(world.soldiers[sid], pos)
+	world.defense_plan.erase(sid)
+	defense_undo_used = true
+	defense_undo_ready = false
+	play_ui_sound()
+	return true
+
+## Placement done: the battle runs from here.
+func defense_start_battle() -> void:
+	if not defense_deploy_active:
+		return
+	defense_deploy_active = false
+	defense_deploy_man = -1
+	defense_undo_entry = {}
+	tick_accum = 0.0
+	_show_banner("DEFENSE  ·  HOLD THE LINE", CFTheme.COL_AMBER, 2.4)
+	play_ui_sound("ui_confirm")
 
 func _to_menu() -> void:
 	screen = "menu"
@@ -400,6 +488,7 @@ func _start_battle() -> void:
 	pointers.clear()
 	zoom = _fit_zoom()
 	cam_center = Vector2(world.world_w * 0.5, world.world_h * 0.5)
+	_begin_defense_deploy()
 	if battle_mission_id != "":
 		_show_banner("%s  ·  %s" % [world.mission_name, CFMaps.mode_name(battle_mode)], CFTheme.COL_AMBER, 3.0)
 	elif world.battle_size >= CF.SIZE_GRAND:
@@ -476,6 +565,8 @@ func _cycle_active_vehicle(dir: int) -> void:
 
 func _finish_battle() -> void:
 	screen = "report"
+	defense_deploy_active = false
+	defense_deploy_man = -1
 	settings_open = false
 	_cancel_drag()
 	fire_mode = false
@@ -619,7 +710,7 @@ func _process(delta: float) -> void:
 		tick_accum += minf(delta, 0.08) * float(speed)
 		var steps: int = 0
 		var max_steps: int = 5 * speed
-		while tick_accum >= CF.DT and steps < max_steps and not shot_freeze and world.result == "":
+		while tick_accum >= CF.DT and steps < max_steps and not shot_freeze and not defense_deploy_active and world.result == "":
 			world.step()
 			tick_accum -= CF.DT
 			steps += 1
@@ -836,6 +927,22 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 		"menu_page":
 			menu_page = String(data) if data != null else "main"
 			play_ui_sound()
+		"defense_start":
+			defense_start_battle()
+		"defense_undo":
+			defense_undo_move()
+		"defense_man":
+			if data != null:
+				defense_deploy_man = int(data)
+				play_ui_sound()
+		"defense_cycle":
+			defense_cycle_man()
+		"defense_place":
+			if data is Dictionary:
+				var dd: Dictionary = data
+				var reason2: String = defense_place_at(int(dd.get("sid", -1)), dd.get("pos", Vector2.ZERO))
+				if reason2 != "":
+					_show_banner("CANNOT PLACE  ·  " + reason2, CFTheme.COL_BAD, 1.6)
 		"menu_back":
 			if menu_page == "custom_loadout":
 				menu_page = "custom_difficulty" if loadout_context == "custom" else "existing"
@@ -1273,6 +1380,7 @@ func _order_hold() -> void:
 		if kind != "infantry" and kind != "mortar":
 			continue
 		if world.issue_hold_order(uid):
+			world.note_player_order(uid)
 			ok = true
 	if not ok:
 		return
@@ -1369,6 +1477,7 @@ func _rotate_order(delta_ang: float) -> void:
 	var unit: Dictionary = world.units[selected_unit]
 	var new_facing: float = wrapf(float(unit["order_facing"]) + delta_ang, -PI, PI)
 	world.issue_move_order(selected_unit, unit["order_pos"], new_facing, float(unit["order_frontage"]))
+	world.note_player_order(selected_unit)
 	play_ui_sound()
 
 func _change_frontage(delta_f: float) -> void:
@@ -1384,6 +1493,7 @@ func _change_frontage(delta_f: float) -> void:
 	var new_f: float = clampf(float(unit["order_frontage"]) + delta_f, 0.70, 1.40)
 	if absf(new_f - float(unit["order_frontage"])) > 0.001:
 		world.issue_move_order(selected_unit, unit["order_pos"], float(unit["order_facing"]), new_f)
+		world.note_player_order(selected_unit)
 		play_ui_sound()
 
 # ---------------------------------------------------------------------------
@@ -1429,6 +1539,10 @@ func _pointer_down(id: int, pos: Vector2) -> void:
 		pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
 		_handle_ui(hit2, pos)
 		return
+	if defense_deploy_active:
+		_deploy_click(pos)
+		pointers[id] = {"kind": "ignore", "start": pos, "last": pos, "moved": false}
+		return
 	var wp: Vector2 = _screen_to_world(pos)
 	if support_mode != "":
 		_refresh_support_hover(pos)
@@ -1472,6 +1586,31 @@ func _pointer_down(id: int, pos: Vector2) -> void:
 		pointers[id] = {"kind": "pan_pending", "start": pos, "last": pos, "moved": false, "candidate": {}}
 	else:
 		pointers[id] = {"kind": "pending", "start": pos, "last": pos, "moved": false, "candidate": candidate}
+
+## A tap during the placement step: pick a man near the tap, else move the
+## selected man to that spot.
+func _deploy_click(pos: Vector2) -> void:
+	if world == null:
+		return
+	var best: int = -1
+	var best_d: float = 30.0
+	for s in world.soldiers:
+		if not s.is_effective() or s.team != world.player_side:
+			continue
+		var d: float = _world_to_screen(s.pos).distance_to(pos)
+		if d < best_d:
+			best_d = d
+			best = s.id
+	if best >= 0 and best != defense_deploy_man:
+		defense_deploy_man = best
+		play_ui_sound()
+		return
+	if defense_deploy_man < 0:
+		defense_deploy_man = _first_player_man()
+	var wp: Vector2 = _screen_to_world(pos)
+	var reason: String = defense_place_at(defense_deploy_man, wp)
+	if reason != "":
+		_show_banner("CANNOT PLACE  ·  " + reason, CFTheme.COL_BAD, 1.6)
 
 func _begin_drag(uid: int, id: int, pos: Vector2) -> void:
 	var unit: Dictionary = world.units[uid]
@@ -1620,8 +1759,10 @@ func _issue_group_move_order(target_pos: Vector2, facing: float, frontage: float
 				continue
 			var p: Vector2 = world.clamp_world(world.unit_marker_pos(uid) + delta, 26.0)
 			world.issue_move_order(uid, p, facing, frontage)
+			world.note_player_order(uid)
 	else:
 		world.issue_move_order(anchor_uid, target_pos, facing, frontage)
+		world.note_player_order(anchor_uid)
 
 func _pick_candidate(wp: Vector2, spos: Vector2) -> Dictionary:
 	# Friendly soldiers first.

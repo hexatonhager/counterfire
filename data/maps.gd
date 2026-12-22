@@ -60,20 +60,23 @@ static func map_size_text(id: String) -> String:
 	var m: Dictionary = get_map(id)
 	return "%d x %d  ·  %d UNIT SPOTS" % [int(m["width"]), int(m["height"]), int(m["capacity"])]
 
+## Mode names read from the player's side. "attack" is the mode where the AI
+## attacks and the player defends, so it is shown as DEFENSE. "defense" is the
+## mode where the player attacks a defending AI, so it is shown as ATTACK.
 static func mode_name(mode: String) -> String:
 	match mode:
 		"attack":
-			return "ATTACK"
-		"defense":
 			return "DEFENSE"
+		"defense":
+			return "ATTACK"
 	return "FIREFIGHT"
 
 static func mode_desc(mode: String) -> String:
 	match mode:
 		"attack":
-			return "You defend. The AI attacks with its Firefight assault behaviour. Hold the line until the timer ends."
+			return "You defend. Place your units before the start, then hold the ground. They stay on their post and only move to reinforce a point under heavy attack. Hold until the timer ends."
 		"defense":
-			return "You attack. The AI defends from cover and sends reinforcements to sectors under heavy fire."
+			return "You attack. The AI holds cover on the objectives and reinforces the point under the heaviest fire."
 	return "Both sides fight for the map. The AI uses its current Firefight behaviour."
 
 static func side_name(side: int) -> String:

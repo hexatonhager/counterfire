@@ -156,6 +156,16 @@ var defender_last_reinforced: int = -1
 var defender_reinforce_cd: float = 0.0
 var defender_deploy_count: int = 0
 var _defender_ai_timer: float = 0.0
+## Defense mode: the player's own defenders. placement_count is how many men the
+## player has put down by hand in this battle, plan_count how many came from a
+## saved placement, and defense_plan holds the saved spots by soldier id.
+var player_defense_deploy_count: int = 0
+## Units the player has not touched by hand. Only these are moved by the
+## defender reinforcement AI; a unit the player orders is his alone.
+var player_defense_auto_units: Array[int] = []
+var defense_plan: Dictionary = {}
+var defense_plan_count: int = 0
+var _player_defender_ai_timer: float = 0.0
 
 func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: String = "us_army", p_ins_faction: String = "insurgents", p_destruction_test: bool = false, p_support: bool = false, p_difficulty: int = 1, p_map_id: String = "test", p_mode: String = "firefight", p_player_side: int = 0, p_mission_id: String = "", p_battle_size: int = CF.SIZE_SKIRMISH, p_loadout: Array = []) -> void:
 	seed_value = p_seed
@@ -219,6 +229,8 @@ func _setup() -> void:
 	_setup_civilians()
 	if mode == "defense":
 		_ai_defender_deploy()
+	# Defense mode: the player's own defenders go on their posts when the
+	# placement step opens (main calls deploy_player_defenders then).
 
 func _setup_test_map() -> void:
 	buildings.clear()
@@ -571,6 +583,66 @@ func enemy_unit_id() -> int:
 
 func ai_team() -> int:
 	return 1 - player_side
+
+## True when the player is the side that holds the ground. The mode string
+## "attack" means the AI attacks, so the player defends.
+func player_defends() -> bool:
+	return mode == "attack"
+
+## Place one of the player's defenders at pos. The spot must pass the
+## CFDefenseDeploy rules. Returns "" on success or the blocking reason.
+func place_defender(sid: int, pos: Vector2) -> String:
+	if sid < 0 or sid >= soldiers.size():
+		return "NO MAN"
+	var s: CFSoldier = soldiers[sid]
+	if s.team != player_side or not s.is_effective():
+		return "NOT YOUR MAN"
+	var others: Array = []
+	for o in soldiers:
+		if o.is_effective() and o.team == player_side:
+			others.append(o)
+	var res: Dictionary = CFDefenseDeploy.check(self, pos, others, sid)
+	if not bool(res["ok"]):
+		return String(res["reason"])
+	defense_plan[sid] = pos
+	_place_one_defender(s, pos)
+	player_defense_deploy_count += 1
+	defense_plan_count = defense_plan.size()
+	return ""
+
+## Defense mode: put the player's defenders in cover around the objectives they
+## hold, ready for the placement step. Returns how many men went down.
+func deploy_player_defenders() -> int:
+	if not player_defends():
+		return 0
+	_ai_defender_deploy(player_side)
+	player_defense_auto_units = team_squad_ids(player_side)
+	return player_defense_deploy_count
+
+## A player order takes a unit out of the automatic defender moves.
+func note_player_order(uid: int) -> void:
+	player_defense_auto_units.erase(uid)
+
+## Put a defender on a spot already checked by place_defender or the deploy step.
+func _place_one_defender(s: CFSoldier, pos: Vector2) -> void:
+	_release_soldier_cover(s)
+	s.pos = pos
+	s.assigned_spot = -1
+	s.in_cover = false
+	s.defender_objective = _nearest_objective_index(pos)
+	s.defender_reinforcing = false
+	s.defender_post = pos
+	s.move_target = pos
+	s.has_move_target = false
+	s.moving = false
+	s.path = PackedVector2Array()
+	s.path_index = 0
+	s.stuck_time = 0.0
+	s.facing = (enemy_hold_approach() - pos).angle()
+
+## The side the defenders face. The enemy comes from its own deployment area.
+func enemy_hold_approach() -> Vector2:
+	return map_ins_hold() if player_side == CF.Team.US else map_us_hold()
 
 func player_result() -> String:
 	return "us" if player_side == CF.Team.US else "ins"
@@ -1391,6 +1463,12 @@ func step() -> void:
 			if _defender_ai_timer >= 0.5:
 				_update_defender_ai(_defender_ai_timer)
 				_defender_ai_timer = 0.0
+		if player_defends():
+			# The player's defenders hold their post and only move to reinforce.
+			_player_defender_ai_timer += CF.DT
+			if _player_defender_ai_timer >= 0.5:
+				_update_defender_ai(_player_defender_ai_timer, player_side)
+				_player_defender_ai_timer = 0.0
 	# 8. Objectives, defend timer and cosmetic effects.
 	_update_objectives(CF.DT)
 	if mode == "attack" and result == "":
@@ -6617,11 +6695,18 @@ func _defender_pick_spot(from_pos: Vector2, approach: Vector2, used: Dictionary,
 			best = sp
 	return best
 
-## Defense mode: place AI defenders in cover around objectives at the start.
-func _ai_defender_deploy() -> void:
-	defender_deploy_count = 0
-	var team: int = ai_team()
-	var approach: Vector2 = map_us_hold() if player_side == CF.Team.US else map_ins_hold()
+## Defense mode: place defenders in cover around objectives at the start.
+## With no team the AI defenders go down; with player_side the player's own
+## defenders take the ground they are given.
+func _ai_defender_deploy(team: int = -1) -> void:
+	if team < 0:
+		team = ai_team()
+	var mine: bool = team == player_side
+	if mine:
+		player_defense_deploy_count = 0
+	else:
+		defender_deploy_count = 0
+	var approach: Vector2 = map_ins_hold() if team == CF.Team.US else map_us_hold()
 	var used: Dictionary = {}
 	var grand: bool = battle_size >= CF.SIZE_GRAND
 	var man_idx: int = 0
@@ -6654,7 +6739,10 @@ func _ai_defender_deploy() -> void:
 			s.path = PackedVector2Array()
 			s.path_index = 0
 			used[int(spot["id"])] = true
-			defender_deploy_count += 1
+			if mine:
+				player_defense_deploy_count += 1
+			else:
+				defender_deploy_count += 1
 			placed += 1
 			man_idx += 1
 		if placed > 0:
@@ -6676,7 +6764,7 @@ func _ai_defender_update(uid: int, targets: Array) -> void:
 			sum += (e as CFSoldier).pos
 		face = (sum / float(targets.size()) - centroid).angle()
 	else:
-		var approach: Vector2 = map_us_hold() if player_side == CF.Team.US else map_ins_hold()
+		var approach: Vector2 = map_ins_hold() if int(unit["team"]) == CF.Team.US else map_us_hold()
 		face = (approach - centroid).angle()
 	unit["holding"] = true
 	unit["has_order"] = true
@@ -6685,14 +6773,23 @@ func _ai_defender_update(uid: int, targets: Array) -> void:
 	unit["ai_order_time"] = time
 	unit["ai_think"] = 1.2
 
-## Defense mode: send 1-2 defenders from quieter objectives to a sector under heavy fire.
-func _update_defender_ai(dt: float) -> void:
-	if mode != "defense" or objectives.is_empty():
+## Defense mode: send 1-2 defenders from quieter objectives to a sector under
+## heavy fire. Works for the AI defenders in Attack-sense "defense" mode and
+## for the player's own defenders in Defense mode.
+func _update_defender_ai(dt: float, team: int = -1) -> void:
+	if objectives.is_empty():
+		return
+	if team < 0:
+		team = ai_team()
+	if team == ai_team():
+		if mode != "defense":
+			return
+	elif not player_defends():
 		return
 	defender_reinforce_cd = maxf(0.0, defender_reinforce_cd - dt)
 	for i in range(defender_heat.size()):
 		defender_heat[i] = maxf(0.0, defender_heat[i] - dt * 0.6)
-	var team: int = ai_team()
+	var enemy: int = 1 - team
 	for s in soldiers:
 		if s.team == team and s.is_effective() and s.defender_reinforcing:
 			if not s.has_move_target or s.pos.distance_to(s.move_target) <= 26.0:
@@ -6710,7 +6807,7 @@ func _update_defender_ai(dt: float) -> void:
 		var o: Dictionary = objectives[i]
 		var enemy_n: int = 0
 		for s in soldiers:
-			if s.is_effective() and s.team == player_side and s.pos.distance_to(o["pos"]) <= float(o["radius"]) * 1.5:
+			if s.is_effective() and s.team == enemy and s.pos.distance_to(o["pos"]) <= float(o["radius"]) * 1.5:
 				enemy_n += 1
 		var threat: float = defender_heat[i] + float(enemy_n) * 12.0 + (10.0 if enemy_n > 0 else 0.0)
 		if int(o["owner_team"]) != team and enemy_n > 0:
@@ -6740,13 +6837,15 @@ func _update_defender_ai(dt: float) -> void:
 	for s in soldiers:
 		if not s.is_effective() or s.team != team:
 			continue
+		if team == player_side and not player_defense_auto_units.has(int(s.unit_id)):
+			continue
 		if s.pos.distance_to(hot_o["pos"]) <= float(hot_o["radius"]) * 1.2:
 			continue
 		if s.defender_reinforcing:
 			continue
 		cands.append(s)
 	cands.sort_custom(func(a, b): return (a as CFSoldier).pos.distance_to(quiet_pos) < (b as CFSoldier).pos.distance_to(quiet_pos))
-	var approach: Vector2 = map_us_hold() if player_side == CF.Team.US else map_ins_hold()
+	var approach: Vector2 = map_ins_hold() if team == CF.Team.US else map_us_hold()
 	var used: Dictionary = {}
 	var moved: int = 0
 	for s in cands:
