@@ -55,6 +55,14 @@ var command_menu_open: bool = false
 var orders_more_open: bool = false
 var field_guide_open: bool = false
 
+# Placement step before the Start button in skirmish and custom games. Units
+# go on the map before the first tick; the plan is kept with the match setup.
+var deploy_phase: CFDeployPhase = null
+var deploy_active: bool = false
+var deploy_man: int = -1
+var deploy_saved_plan: Array = []
+var deploy_saved_key: String = ""
+
 var screen: String = "menu"
 var selected_unit: int = 0
 var selected_man: int = -1
@@ -218,8 +226,82 @@ func _new_world() -> void:
 		world.us_ai_enabled = world.ai_team() == CF.Team.US
 	_sync_notifications()
 
+## Key for the current match setup. A placement is reused for the same setup.
+func _deploy_key() -> String:
+	return "%s|%s|%d|%d|%s" % [battle_map_id, battle_mode, battle_side, battle_size, battle_mission_id]
+
+## Placement step for skirmish and custom games. Missions keep their briefing.
+func _begin_deploy_phase() -> void:
+	deploy_active = false
+	deploy_man = -1
+	deploy_phase = null
+	if world == null or shot_mode or _benchmark_mode:
+		return
+	if battle_mission_id != "":
+		return
+	deploy_phase = CFDeployPhase.new(world)
+	if deploy_saved_key == _deploy_key() and not deploy_saved_plan.is_empty():
+		deploy_phase.apply_plan(deploy_saved_plan)
+	deploy_active = true
+	deploy_man = _first_player_man()
+	_show_banner("DEPLOY  ·  PLACE YOUR UNITS", CFTheme.COL_AMBER, 4.0)
+
+func _first_player_man() -> int:
+	if world == null:
+		return -1
+	for s in world.soldiers:
+		if s.is_effective() and s.team == world.player_side:
+			return s.id
+	return -1
+
+func deploy_cycle_man() -> void:
+	if deploy_phase == null:
+		return
+	var ids: Array[int] = deploy_phase.soldier_ids()
+	if ids.is_empty():
+		return
+	var at: int = ids.find(deploy_man)
+	at = (at + 1) % ids.size()
+	deploy_man = ids[at]
+	play_ui_sound()
+
+## Move one unit in the placement step. Returns "" or the refusal reason.
+func deploy_place_at(sid: int, pos: Vector2) -> String:
+	if deploy_phase == null or not deploy_active:
+		return "NOT PLACING"
+	var reason: String = deploy_phase.place(sid, pos)
+	if reason == "":
+		play_ui_sound()
+	return reason
+
+func deploy_undo_move() -> bool:
+	if deploy_phase == null or not deploy_active:
+		return false
+	if deploy_phase.undo():
+		play_ui_sound()
+		return true
+	return false
+
+func deploy_undo_ready() -> bool:
+	return deploy_phase != null and not deploy_phase.undo_used and not deploy_phase.undo_entry.is_empty()
+
+## Start pressed: the plan goes into the match setup and the first tick runs.
+func deploy_start_battle() -> void:
+	if not deploy_active or deploy_phase == null:
+		return
+	deploy_saved_plan = deploy_phase.plan()
+	deploy_saved_key = _deploy_key()
+	deploy_active = false
+	deploy_man = -1
+	tick_accum = 0.0
+	_show_banner("%s  ·  %s" % [CFMaps.mode_name(battle_mode), CFMaps.map_name(battle_map_id)], CFTheme.COL_AMBER, 2.4)
+	play_ui_sound("ui_confirm")
+
 func _to_menu() -> void:
 	screen = "menu"
+	deploy_active = false
+	deploy_man = -1
+	deploy_phase = null
 	settings_open = false
 	menu_page = "main"
 	_sync_battle_from_settings()
@@ -400,6 +482,7 @@ func _start_battle() -> void:
 	pointers.clear()
 	zoom = _fit_zoom()
 	cam_center = Vector2(world.world_w * 0.5, world.world_h * 0.5)
+	_begin_deploy_phase()
 	if battle_mission_id != "":
 		_show_banner("%s  ·  %s" % [world.mission_name, CFMaps.mode_name(battle_mode)], CFTheme.COL_AMBER, 3.0)
 	elif world.battle_size >= CF.SIZE_GRAND:
@@ -476,6 +559,8 @@ func _cycle_active_vehicle(dir: int) -> void:
 
 func _finish_battle() -> void:
 	screen = "report"
+	deploy_active = false
+	deploy_man = -1
 	settings_open = false
 	_cancel_drag()
 	fire_mode = false
@@ -619,7 +704,7 @@ func _process(delta: float) -> void:
 		tick_accum += minf(delta, 0.08) * float(speed)
 		var steps: int = 0
 		var max_steps: int = 5 * speed
-		while tick_accum >= CF.DT and steps < max_steps and not shot_freeze and world.result == "":
+		while tick_accum >= CF.DT and steps < max_steps and not shot_freeze and not deploy_active and world.result == "":
 			world.step()
 			tick_accum -= CF.DT
 			steps += 1
@@ -834,6 +919,22 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 		"menu_page":
 			menu_page = String(data) if data != null else "main"
 			play_ui_sound()
+		"deploy_start":
+			deploy_start_battle()
+		"deploy_undo":
+			deploy_undo_move()
+		"deploy_cycle":
+			deploy_cycle_man()
+		"deploy_man":
+			if data != null:
+				deploy_man = int(data)
+				play_ui_sound()
+		"deploy_place":
+			if data is Dictionary:
+				var dd: Dictionary = data
+				var why: String = deploy_place_at(int(dd.get("sid", -1)), dd.get("pos", Vector2.ZERO))
+				if why != "":
+					_show_banner("CANNOT PLACE  ·  " + why, CFTheme.COL_BAD, 1.6)
 		"menu_back":
 			if menu_page == "custom_loadout":
 				menu_page = "custom_difficulty" if loadout_context == "custom" else "existing"
@@ -1427,6 +1528,10 @@ func _pointer_down(id: int, pos: Vector2) -> void:
 		pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
 		_handle_ui(hit2, pos)
 		return
+	if deploy_active:
+		_deploy_click(pos)
+		pointers[id] = {"kind": "ignore", "start": pos, "last": pos, "moved": false}
+		return
 	var wp: Vector2 = _screen_to_world(pos)
 	if support_mode != "":
 		_refresh_support_hover(pos)
@@ -1470,6 +1575,29 @@ func _pointer_down(id: int, pos: Vector2) -> void:
 		pointers[id] = {"kind": "pan_pending", "start": pos, "last": pos, "moved": false, "candidate": {}}
 	else:
 		pointers[id] = {"kind": "pending", "start": pos, "last": pos, "moved": false, "candidate": candidate}
+
+## A tap in the placement step: pick a unit near the tap, else move the
+## selected unit to that spot.
+func _deploy_click(pos: Vector2) -> void:
+	if world == null or deploy_phase == null:
+		return
+	var best: int = -1
+	var best_d: float = 30.0
+	for s in deploy_phase.soldiers():
+		var man: CFSoldier = s
+		var d: float = _world_to_screen(man.pos).distance_to(pos)
+		if d < best_d:
+			best_d = d
+			best = man.id
+	if best >= 0 and best != deploy_man:
+		deploy_man = best
+		play_ui_sound()
+		return
+	if deploy_man < 0:
+		deploy_man = _first_player_man()
+	var reason: String = deploy_place_at(deploy_man, _screen_to_world(pos))
+	if reason != "":
+		_show_banner("CANNOT PLACE  ·  " + reason, CFTheme.COL_BAD, 1.6)
 
 func _begin_drag(uid: int, id: int, pos: Vector2) -> void:
 	var unit: Dictionary = world.units[uid]
