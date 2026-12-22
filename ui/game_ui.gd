@@ -155,15 +155,15 @@ func _draw_menu_backdrop(w: float, h: float) -> void:
 		if not _emblem("counterfire", Rect2(50, 12, 28, 28)):
 			draw_rect(Rect2(50, 16, 8, 8), CFTheme.COL_AMBER)
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(88, 12), "TACTICAL REAL-TIME  ·  PHASE 8: FORCE SELECTION  ·  ANDROID FIRST", 13, Color(0.9, 0.82, 0.68, 0.9))
-		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(48, 42), "COUNTERFIRE", 60, Color(0.03, 0.04, 0.05, 0.55))
-		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(45, 38), "COUNTERFIRE", 60, CFTheme.COL_TEXT)
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(48, 42), CFTitleMark.brand(), 60, Color(0.03, 0.04, 0.05, 0.55))
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(45, 38), CFTitleMark.brand(), 60, CFTheme.COL_TEXT)
 		draw_rect(Rect2(50, 108, 120, 4), CFTheme.COL_AMBER)
 	else:
 		if not _emblem("counterfire", Rect2(50, 24, 38, 38)):
 			draw_rect(Rect2(50, 28, 8, 8), CFTheme.COL_AMBER)
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(100, 22), "TACTICAL REAL-TIME  ·  PHASE 8: FORCE SELECTION  ·  ANDROID FIRST", 15, Color(0.9, 0.82, 0.68, 0.9))
-		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(48, 62), "COUNTERFIRE", 96, Color(0.03, 0.04, 0.05, 0.55))
-		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(45, 58), "COUNTERFIRE", 96, CFTheme.COL_TEXT)
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(48, 62), CFTitleMark.brand(), 96, Color(0.03, 0.04, 0.05, 0.55))
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(45, 58), CFTitleMark.brand(), 96, CFTheme.COL_TEXT)
 		draw_rect(Rect2(50, 150, 120, 4), CFTheme.COL_AMBER)
 	var foot_x: float = 50.0
 	if String(game.get("menu_page")) != "main":
@@ -268,7 +268,7 @@ func _draw_menu_main(w: float, h: float, top: float) -> void:
 	])
 
 func _draw_menu_missions(w: float, h: float, top: float) -> void:
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "MISSIONS  /  CHOOSE ONE", 18, CFTheme.COL_AMBER)
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), CFTitleMark.mission_header(), 18, CFTheme.COL_AMBER)
 	_draw_menu_back(w, h)
 	var missions: Array = CFMissions.all()
 	var n: int = missions.size()
@@ -2341,7 +2341,7 @@ func _draw_pause(w: float, h: float) -> void:
 	CFTheme.panel(self, r, Color(0.05, 0.07, 0.09, 0.985), CFTheme.COL_BORDER_BRIGHT, CFTheme.COL_AMBER)
 	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 22), "PAUSED", 48, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, pw)
 	var world: RefCounted = game.world
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(r.position.x, r.position.y + 82), "TACTICAL CLOCK  %02d:%02d  ·  SINGLE PLAYER" % [int(world.time) / 60, int(world.time) % 60], 15, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, pw)
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(r.position.x, r.position.y + 82), CFTitleMark.pause_line("%02d:%02d" % [int(world.time) / 60, int(world.time) % 60], "SINGLE PLAYER"), 15, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, pw)
 	var bx: float = r.position.x + 48.0
 	var bw: float = pw - 96.0
 	var by: float = r.position.y + 124.0
@@ -2475,7 +2475,7 @@ func _draw_report(w: float, h: float) -> void:
 		report_head = "MISSION  /  " + world.mission_name
 	elif world.map_id != CFMaps.TEST_ID or world.mode != "firefight" or world.player_side != CF.Team.US:
 		report_head = "%s  /  %s" % [CFMaps.mode_name(world.mode), world.map_name]
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, r.position.y + 16), "AFTER-ACTION REPORT  /  " + report_head, 15, CFTheme.COL_AMBER)
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, r.position.y + 16), CFTitleMark.report_header(report_head), 15, CFTheme.COL_AMBER)
 	var win: bool = world.player_won()
 	var outcome: String = "VICTORY" if win else "DEFEAT"
 	var ocol: Color = CFTheme.COL_GOOD if win else CFTheme.COL_BAD
