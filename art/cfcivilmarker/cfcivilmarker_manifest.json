@@ -1,0 +1,96 @@
+{
+  "set": "cfcivilmarker",
+  "order": "room msg 1244, job 2, art-cf-civil-marker",
+  "base": "Counterfire main 70e240a",
+  "sizes": [
+    48,
+    32,
+    16
+  ],
+  "states": {
+    "live": "#f4f7f9 body, #14181a keyline",
+    "lost": "#7a1a13 body, #f4f7f9 keyline"
+  },
+  "keyline": "2 px at 48 and 32, 1 px at 16",
+  "alpha": "0 or 255 only, no dither",
+  "grounds": {
+    "sand": "#c4ad85",
+    "asphalt": "#3c403e"
+  },
+  "marks": {
+    "live": {
+      "48": {
+        "file": "civilian_48.png",
+        "ink_box_wxh": "30x40",
+        "margin_px": 2,
+        "soft_px": 0,
+        "ink_colours": 2,
+        "body_px": 546,
+        "key_px": 306,
+        "body_px_on_ground": 0
+      },
+      "32": {
+        "file": "civilian_32.png",
+        "ink_box_wxh": "20x27",
+        "margin_px": 1,
+        "soft_px": 0,
+        "ink_colours": 2,
+        "body_px": 234,
+        "key_px": 194,
+        "body_px_on_ground": 0
+      },
+      "16": {
+        "file": "civilian_16.png",
+        "ink_box_wxh": "12x13",
+        "margin_px": 1,
+        "soft_px": 0,
+        "ink_colours": 2,
+        "body_px": 54,
+        "key_px": 54,
+        "body_px_on_ground": 0
+      }
+    },
+    "lost": {
+      "48": {
+        "file": "civilian_lost_48.png",
+        "ink_box_wxh": "30x40",
+        "margin_px": 2,
+        "soft_px": 0,
+        "ink_colours": 2,
+        "body_px": 532,
+        "key_px": 314,
+        "body_px_on_ground": 0
+      },
+      "32": {
+        "file": "civilian_lost_32.png",
+        "ink_box_wxh": "20x27",
+        "margin_px": 1,
+        "soft_px": 0,
+        "ink_colours": 2,
+        "body_px": 222,
+        "key_px": 206,
+        "body_px_on_ground": 0
+      },
+      "16": {
+        "file": "civilian_lost_16.png",
+        "ink_box_wxh": "12x13",
+        "margin_px": 1,
+        "soft_px": 0,
+        "ink_colours": 2,
+        "body_px": 48,
+        "key_px": 52,
+        "body_px_on_ground": 0
+      }
+    }
+  },
+  "contrast": {
+    "keyline_#14181a_on_sand": 8.22,
+    "keyline_#14181a_on_asphalt": 1.7,
+    "live_body_#f4f7f9_on_sand": 2.02,
+    "live_body_#f4f7f9_on_asphalt": 9.78,
+    "lost_body_#7a1a13_on_sand": 4.87,
+    "lost_body_#7a1a13_on_asphalt": 1.01,
+    "live_keyline_as_lost_keyline_#f4f7f9_on_sand": 2.02,
+    "lost_keyline_#f4f7f9_on_asphalt": 9.78
+  }
+}
