@@ -1,6 +1,6 @@
 extends SceneTree
 ## Counter Terror launcher suite: rocket speed comes from the mod table, one
-## arming distance for every launcher, guided rockets turn toward the target and
+## arming distance (6 m) for every launcher, guided rockets turn toward the target and
 ## unguided ones fly straight. A rocket that hits inside the arming distance does
 ## nothing at all.
 ## Run: godot --headless --path . -s res://tests/run_cf_ct_launcher_speed_tests.gd
@@ -69,13 +69,14 @@ func test_guidance_style() -> void:
 	check(CFWeapons.is_top_attack("atgm") and CFWeapons.is_fire_and_forget("atgm"), "the game tracks the Javelin as a top attack round")
 
 func test_arming_rule() -> void:
-	check(absf(CFCtLauncherStats.MIN_ARM_M - 10.0) < 0.001, "the arming distance is 10 m", str(CFCtLauncherStats.MIN_ARM_M))
-	check(absf(CFCtLauncherStats.MIN_ARM_PX - 80.0) < 0.001, "10 m is 80 px at 8 px to the metre", str(CFCtLauncherStats.MIN_ARM_PX))
-	check(not CFCtLauncherStats.armed(0.0) and not CFCtLauncherStats.armed(79.0), "a rocket inside 10 m has not armed")
-	check(CFCtLauncherStats.armed(80.0) and CFCtLauncherStats.armed(200.0), "a rocket past 10 m has armed")
-	check(CFCtLauncherStats.arming_px("rpg") == 80.0 and CFCtLauncherStats.arming_px("atgm") == 80.0, "the RPG and the Javelin share the arming distance")
+	check(absf(CFCtLauncherStats.MIN_ARM_M - 6.0) < 0.001, "the arming distance is 6 m", str(CFCtLauncherStats.MIN_ARM_M))
+	check(absf(CFCtLauncherStats.MIN_ARM_PX - 48.0) < 0.001, "6 m is 48 px at 8 px to the metre", str(CFCtLauncherStats.MIN_ARM_PX))
+	check(not CFCtLauncherStats.armed(0.0) and not CFCtLauncherStats.armed(47.0), "a rocket inside 6 m has not armed")
+	check(CFCtLauncherStats.armed(48.0) and CFCtLauncherStats.armed(200.0), "a rocket past 6 m has armed")
+	check(CFCtLauncherStats.arming_px("rpg") == 48.0 and CFCtLauncherStats.arming_px("atgm") == 48.0, "the RPG and the Javelin share the arming distance")
 	check(CFCtLauncherStats.arming_px("carbine") == 0.0, "a rifle has no arming distance")
-	check(float(CFWeapons.get_weapon("rpg").get("arming_m", 0.0)) == 10.0, "the RPG data carries the arming distance")
+	check(float(CFWeapons.get_weapon("rpg").get("arming_m", 0.0)) == 6.0, "the RPG data carries the arming distance")
+	check(CFCtLauncherStats.MIN_ARM_PX < 55.0, "the arming distance stays under the AI 55 px firing rule")
 
 func _world_with_tank() -> SimWorld:
 	var w: SimWorld = SimWorld.new(97531, true)
@@ -90,17 +91,17 @@ func test_sim_short_shot_is_a_dud() -> void:
 	var w: SimWorld = _world_with_tank()
 	var tank: CFVehicle = w.vehicles[0]
 	var hp0: float = tank.hp
-	var start: Vector2 = tank.pos - Vector2(48.0, 0.0)
+	var start: Vector2 = tank.pos - Vector2(30.0, 0.0)
 	var p: CFProjectile = w._make_projectile("rocket", 1 - tank.team, start, 0.0, 330.0, 640.0, 65.0, 80.0, "rpg", -1, -1, -1, false, 0.0)
 	p.arming_px = CFCtLauncherStats.arming_px("rpg")
-	check(p.arming_px == 80.0, "the sim rocket carries the arming distance", str(p.arming_px))
+	check(p.arming_px == 48.0, "the sim rocket carries the arming distance", str(p.arming_px))
 	var duds: int = 0
 	for i in range(60):
 		w.step()
 		for e in w.drain_events():
 			if String(e["type"]) == "dud":
 				duds += 1
-	check(duds >= 1, "a rocket fired inside 10 m is a dud", str(duds))
+	check(duds >= 1, "a rocket fired inside 6 m is a dud", str(duds))
 	check(not p.alive, "the dud rocket leaves the field", str(p.alive))
 	check(absf(tank.hp - hp0) < 0.01, "the tank takes no damage from the dud", "%.2f -> %.2f" % [hp0, tank.hp])
 
@@ -117,6 +118,6 @@ func test_sim_long_shot_goes_off() -> void:
 		for e in w.drain_events():
 			if String(e["type"]) == "dud":
 				duds += 1
-	check(duds == 0, "a rocket past 10 m is not a dud", str(duds))
+	check(duds == 0, "a rocket past 6 m is not a dud", str(duds))
 	check(not p.alive, "the rocket went off", str(p.alive))
 	check(tank.hp < hp0, "the tank takes damage from a rocket past the arming distance", "%.2f -> %.2f" % [hp0, tank.hp])

@@ -5,7 +5,9 @@ extends RefCounted
 ## Unguided rockets fly straight. Guided ones turn toward their target.
 ## A rocket inside the arming distance does nothing.
 
-const MIN_ARM_M: float = 10.0
+## 6 m, so 48 px. It stays under the AI's 55 px minimum firing range, so no AI
+## shot is ever a dud. buffy-3 set this on 2026-12-22.
+const MIN_ARM_M: float = 6.0
 ## The original Firefight map is 8 px to the metre, the scale Counterfire keeps.
 const PX_PER_M: float = 8.0
 const MIN_ARM_PX: float = MIN_ARM_M * PX_PER_M
