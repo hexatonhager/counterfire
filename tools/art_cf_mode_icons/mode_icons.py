@@ -126,6 +126,98 @@ def ground_valid(g):
     g.add(solid - g.line([(24, 50), (41, 67), (73, 28)], 13))
 
 
+def skirmish(g):
+    """Two short arrows that meet: a small contact, squad on squad."""
+    sw = 10
+    g.add(g.cap(10, 48, 28, 48, sw))
+    g.add(g.poly([(28, 30), (46, 48), (28, 66)]))
+    g.add(g.cap(86, 48, 68, 48, sw))
+    g.add(g.poly([(68, 30), (50, 48), (68, 66)]))
+
+
+def grand(g):
+    """Three columns over one line: a grand battle, the whole force moves."""
+    for cx in (22, 48, 74):
+        g.add(g.cap(cx, 72, cx, 42, 10))
+        g.add(g.poly([(cx - 12, 46), (cx + 12, 46), (cx, 20)]))
+    g.add(g.cap(8, 82, 88, 82, 8))
+
+
+def stealth(g):
+    """A solid eye with a bar across it: the squad is not seen."""
+    eye = g.poly([(4, 48), (26, 32), (48, 28), (70, 32), (92, 48),
+                  (70, 64), (48, 68), (26, 64)])
+    g.add(eye - g.ell(48, 48, 12))
+    g.cut(g.cap(8, 88, 88, 8, 11))
+
+
+def _person(g, cy=0, s=1.0):
+    return g.ell(48, 32 + cy, 8 * s) | g.poly([(48 - 12 * s, 62 + cy),
+                                              (48 + 12 * s, 62 + cy),
+                                              (48 + 15 * s, 80 + cy),
+                                              (48 - 15 * s, 80 + cy)])
+
+
+def rule_obj_taken(g):
+    """Solid disc with a check cut out: the objective is ours."""
+    g.add(g.ell(48, 48, 34) - g.line([(28, 50), (43, 65), (70, 30)], 13))
+
+
+def rule_obj_lost(g):
+    """Solid disc with a cross cut out: the objective is gone."""
+    disc = g.ell(48, 48, 34)
+    g.add(disc - g.line([(30, 30), (66, 66)], 12) - g.line([(66, 30), (30, 66)], 12))
+
+
+def rule_civ_lost(g):
+    """Solid disc with a person cut out: civilians were lost."""
+    g.add(g.ell(48, 48, 34) - _person(g, cy=-2))
+
+
+def rule_alarm(g):
+    """A bell: the alarm was called."""
+    dome = g.ell(48, 52, 26, 26)
+    body = g.poly([(22, 52), (74, 52), (68, 74), (28, 74)])
+    g.add((dome & g.rect(22, 40, 74, 74)) | body)
+    g.add(g.cap(14, 76, 82, 76, 8))
+    g.add(g.ell(48, 84, 6))
+
+
+def role_rifleman(g):
+    """A rifle on the level: the line soldier."""
+    g.add(g.cap(24, 36, 86, 36, 7))
+    g.add(g.poly([(6, 26), (24, 26), (28, 46), (6, 56)]))
+    g.add(g.cap(52, 38, 47, 58, 7))
+    g.add(g.cap(30, 46, 36, 62, 6))
+
+
+def role_special(g):
+    """Winged dagger: special forces."""
+    g.add(g.poly([(48, 6), (56, 42), (48, 56), (40, 42)]))
+    g.add(g.cap(28, 58, 68, 58, 8))
+    g.add(g.cap(48, 58, 48, 82, 7))
+    g.add(g.poly([(28, 58), (8, 44), (22, 66)]))
+    g.add(g.poly([(68, 58), (88, 44), (74, 66)]))
+
+
+def role_bomber(g):
+    """A figure with a charge on the chest: the suicide bomber."""
+    g.add(g.ell(48, 22, 9))
+    g.add(g.poly([(34, 38), (62, 38), (64, 76), (32, 76)]))
+    g.add(g.ell(48, 56, 12))
+    for (x0, y0, x1, y1) in ((48, 42, 48, 34), (62, 56, 70, 56),
+                             (48, 70, 48, 78), (34, 56, 26, 56)):
+        g.add(g.cap(x0, y0, x1, y1, 7))
+
+
+def role_launcher(g):
+    """A tube with a rocket leaving it: the launcher."""
+    g.add(g.rrect(6, 38, 54, 58, 5))
+    g.add(g.poly([(60, 39), (90, 48), (60, 57)]))
+    g.add(g.cap(28, 58, 24, 76, 7))
+    g.add(g.cap(40, 38, 44, 26, 6))
+
+
 BUILDERS = {
     "mode_attack": attack,
     "mode_defense": defense,
@@ -134,6 +226,17 @@ BUILDERS = {
     "action_undo": undo,
     "ground_blocked": ground_blocked,
     "ground_valid": ground_valid,
+    "mode_skirmish": skirmish,
+    "mode_grand": grand,
+    "mode_stealth": stealth,
+    "rule_obj_taken": rule_obj_taken,
+    "rule_obj_lost": rule_obj_lost,
+    "rule_civ_lost": rule_civ_lost,
+    "rule_alarm": rule_alarm,
+    "role_rifleman": role_rifleman,
+    "role_special": role_special,
+    "role_bomber": role_bomber,
+    "role_launcher": role_launcher,
 }
 
 INFO = {
@@ -144,6 +247,17 @@ INFO = {
     "action_undo": ("Undo", "take the last placement off again"),
     "ground_blocked": ("Blocked ground", "enemy ground, out of area or too close"),
     "ground_valid": ("Valid ground", "the ground takes a placement"),
+    "mode_skirmish": ("Skirmish", "a small contact between squads"),
+    "mode_grand": ("Grand battle", "the whole force attacks, all squads move"),
+    "mode_stealth": ("Stealth", "the squad moves unseen"),
+    "rule_obj_taken": ("Objective taken", "the squad took the objective this step"),
+    "rule_obj_lost": ("Objective lost", "the enemy took the objective"),
+    "rule_civ_lost": ("Civilians lost", "civilians died in this step"),
+    "rule_alarm": ("Alarm", "the enemy called the alarm"),
+    "role_rifleman": ("Rifleman", "a squad of line soldiers"),
+    "role_special": ("Special forces", "a squad of special forces"),
+    "role_bomber": ("Suicide bomber", "a squad that carries a charge"),
+    "role_launcher": ("Launcher", "a squad with a rocket launcher"),
 }
 
 ORDER = list(BUILDERS)

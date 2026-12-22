@@ -14,7 +14,7 @@ import tempfile
 
 from mode_icons import AMBER, INFO, ORDER, build
 
-SIZES = (96, 32)
+SIZES = (96, 48, 32)
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "art", "cfmodeicons")
@@ -140,8 +140,10 @@ def main():
         "icons": icons,
         "sheets": {
             "96": "previews/contact-sheet_mode_96_panel_background.png",
+            "48": "previews/contact-sheet_mode_48_panel_background.png",
             "32": "previews/contact-sheet_mode_32_panel_background.png",
             "device": "previews/contact-sheet_mode_32_and_device.png",
+            "device_1080": "previews/contact-sheet_mode_1080_wide.png",
         },
     }
     with open(manifest_path, "w") as f:
@@ -166,7 +168,7 @@ def main():
                      cell])
                 cells.append(cell)
         sheet = os.path.join(PREV, "contact-sheet_mode_%d_panel_background.png" % S)
-        run(["montage"] + cells + ["-tile", "7x", "-geometry", "+4+4",
+        run(["montage"] + cells + ["-tile", "6x", "-geometry", "+4+4",
                                    "-background", "#0a0e14", sheet])
 
     # 32 at 1:1 beside the same mark as the phone shows it, lifted 4x so it shows.
@@ -190,7 +192,36 @@ def main():
     run(["montage"] + cells + ["-tile", "4x", "-geometry", "+4+4",
                                "-background", "#0a0e14", dev_sheet])
 
+    # Every mark at the size a 1080 wide phone shows it, on the panel ground.
+    W1080 = 1080.0 / 1280.0
+    cells = []
+    for name in ORDER:
+        parts = []
+        for S in SIZES:
+            dev = max(1, int(round(S * W1080)))
+            p = os.path.join(TMP, "w1080_%s_%d.png" % (name, S))
+            run(["convert", made[(name, S)], "-filter", "point", "-resize", "%dx%d" % (dev, dev), p])
+            parts.append((p, dev))
+        cell = os.path.join(TMP, "w_%s.png" % name)
+        args = ["convert", "-size", "300x230", "xc:" + hexcol(GROUNDS[0][1]),
+                "-font", FONT, "-pointsize", "13", "-fill", hexcol(AMBER[:3]),
+                "-gravity", "north", "-annotate", "+0+10", name]
+        x = 22
+        for (p, dev) in parts:
+            args += ["-gravity", "northwest", "(", p, ")",
+                     "-geometry", "+%d+%d" % (x, 130 - dev // 2), "-composite",
+                     "-pointsize", "11", "-fill", "#948f7e",
+                     "-gravity", "northwest", "-annotate", "+%d+185" % (x - 4), "%d" % dev]
+            x += max(dev, 24) + 22
+        run(args + [cell])
+        cells.append(cell)
+    wide_sheet = os.path.join(PREV, "contact-sheet_mode_1080_wide.png")
+    run(["montage"] + cells + ["-tile", "6x", "-geometry", "+4+4",
+                               "-background", "#0a0e14", wide_sheet])
+
     print("icons:", len(ORDER), "files:", len(made), "worst soft px:", worst_soft)
+    if worst_soft:
+        raise SystemExit("soft pixels found: %d" % worst_soft)
 
 
 if __name__ == "__main__":
