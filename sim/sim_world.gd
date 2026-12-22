@@ -745,18 +745,30 @@ func _spawn_soldier(team: int, unit_id: int, entry: Dictionary, pos: Vector2, fa
 	s.death_facing = facing
 	s.last_seen_us = pos
 	s.last_seen_ins = pos
-	var w: Dictionary = CFWeapons.get_weapon(s.weapon_id)
-	s.mag_size = int(w["mag"])
-	s.reserve_max = int(w["reserve"])
-	s.ammo_in_mag = s.mag_size
-	s.ammo_reserve = s.reserve_max
-	s.setup_needed = CFWeapons.setup_time(s.weapon_id)
-	s.setup_ready = s.setup_needed <= 0.0
+	s.is_bomber = bool(entry.get("bomber", false))
+	if CFWeapons.has_weapon(s.weapon_id):
+		var w: Dictionary = CFWeapons.get_weapon(s.weapon_id)
+		s.mag_size = int(w["mag"])
+		s.reserve_max = int(w["reserve"])
+		s.ammo_in_mag = s.mag_size
+		s.ammo_reserve = s.reserve_max
+		s.setup_needed = CFWeapons.setup_time(s.weapon_id)
+		s.setup_ready = s.setup_needed <= 0.0
+	else:
+		# A man with no gun, such as a bomber with only his vest.
+		s.mag_size = 0
+		s.reserve_max = 0
+		s.ammo_in_mag = 0
+		s.ammo_reserve = 0
+		s.setup_needed = 0.0
+		s.setup_ready = true
+	if bool(entry.get("elite", false)):
+		s.base_morale += CFSpecialSquads.ELITE_MORALE_BONUS
+		s.morale = s.base_morale
 	s.grenades_left = int(entry.get("grenades", 0))
 	s.molotovs_left = int(entry.get("molotovs", 0))
 	s.smokes_left = int(entry.get("smokes", 1 if s.is_leader else 0))
 	s.is_special_forces = bool(entry.get("special_forces", false))
-	s.is_bomber = bool(entry.get("bomber", false))
 	s.move_factor = float(entry.get("move_factor", 1.0))
 	s.accuracy_factor = float(entry.get("accuracy_factor", 1.0))
 	if entry.has("health"):
@@ -2442,7 +2454,7 @@ func _nearest_spotted_enemy_pos(team: int, origin: Vector2) -> Vector2:
 
 ## A bomber walks to the last path node and stops about half a step short of
 ## it, so his picked spot counts as reached inside this many px.
-const BOMBER_SPOT_REACH_M: float = 20.0
+const BOMBER_SPOT_REACH_M: float = 40.0
 
 ## Walk every live bomber to his target and blow him up on contact.
 func _update_bombers(dt: float) -> void:
@@ -2491,7 +2503,7 @@ func _ai_bomber_target(s: CFSoldier) -> Vector2:
 	var pick: Dictionary = CFBomberAiPick.choose(bomber_pos, _bomber_candidates(s),
 		Vector2(world_w, world_h),
 		func(cell: Vector2) -> bool: return _bomber_cell_reachable(bomber_pos, cell),
-		friends, CFSpecialSquads.BOMBER_BLAST_RADIUS_M)
+		friends, CFSpecialSquads.BOMBER_BLAST_RADIUS_PX)
 	bomber_ai_pick = pick
 	return pick.get("cell", Vector2.ZERO)
 
@@ -2552,7 +2564,7 @@ func _nearest_bomber_target(s: CFSoldier) -> Vector2:
 
 ## True when the bomber touches an enemy soldier, an enemy squad centre, or a building.
 func _bomber_in_contact(s: CFSoldier) -> bool:
-	var reach: float = CFSpecialSquads.BOMBER_CONTACT_M
+	var reach: float = CFSpecialSquads.BOMBER_REACH_PX
 	for t in soldiers:
 		if not t.is_effective() or t.team == s.team:
 			continue
@@ -2560,7 +2572,7 @@ func _bomber_in_contact(s: CFSoldier) -> bool:
 			return true
 	# He stops a half step short of the last path node, so a picked cell counts
 	# as reached at his body width: the charge goes off on the cell either way.
-	var spot_reach: float = maxf(reach, BOMBER_SPOT_REACH_M)
+	var spot_reach: float = maxf(reach, CFSpecialSquads.BOMBER_REACH_PX)
 	if s.bomber_target != Vector2.ZERO and s.pos.distance_to(s.bomber_target) <= spot_reach:
 		return true
 	# A charge goes off against the hull of an enemy vehicle as well.
@@ -2627,10 +2639,10 @@ func _detonate_bomber(s: CFSoldier) -> void:
 	s.path = PackedVector2Array()
 	var blast_pos: Vector2 = s.pos
 	var team: int = s.team
-	_support_blast(blast_pos, team, "bomber", CFSpecialSquads.BOMBER_BLAST_RADIUS_M, CFSpecialSquads.BOMBER_BLAST_DAMAGE)
+	_support_blast(blast_pos, team, "bomber", CFSpecialSquads.BOMBER_BLAST_RADIUS_PX, CFSpecialSquads.BOMBER_BLAST_DAMAGE)
 	if s.alive:
 		apply_damage_to_soldier(s, 999.0, -1, -1, -1, "blast")
-	_emit_event({"type": "bomber_detonated", "team": team, "pos": blast_pos, "unit": s.unit_id})
+	_emit_event({"type": "bomber_detonation", "team": team, "pos": blast_pos, "unit": s.unit_id})
 
 func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 	if not s.is_effective():
@@ -3663,6 +3675,8 @@ func _update_supply_points(_dt: float) -> void:
 			if s.resupply_timer > 0.0:
 				continue
 			if s.pos.distance_to(spos) > SUPPLY_RADIUS:
+				continue
+			if not CFWeapons.has_weapon(s.weapon_id):
 				continue
 			var w: Dictionary = CFWeapons.get_weapon(s.weapon_id)
 			if bool(w["rockets"]):

@@ -103,7 +103,7 @@ func test_us_types() -> void:
 	var at: Dictionary = CFSquadCard.readout(CFSquadCard.roster_for(CF.Team.US, "at", 6))
 	check(String(at["launcher"]) == "JAVELIN", "US anti-armor card names the Javelin ATGM", String(at["launcher"]))
 	var bomber: Dictionary = CFSquadCard.readout(CFSquadCard.roster_for(CF.Team.US, "suicide_bomber", 6))
-	check(int(bomber["men"]) == 1 and String(bomber["text"]) == "1 MAN · BOMBER", "bomber card reads 1 MAN · BOMBER", String(bomber["text"]))
+	check(int(bomber["men"]) == 3 and String(bomber["text"]) == "3 MEN · BOMBER · blows up within 40 px of an enemy", "bomber card reads 3 MEN · BOMBER and what he does", String(bomber["text"]))
 
 func test_ins_types() -> void:
 	card_matches_roster(CF.Team.INS, "rifle", 6, "INS rifle cell", ["LEADER", "LMG", "MEDIC", "GRENADE"])

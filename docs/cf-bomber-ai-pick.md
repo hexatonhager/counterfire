@@ -11,7 +11,7 @@ The AI side now picks a bomber spot with the same rules the player has.
   search runs from the bomber to each cell, so a cell behind a wall or a closed
   door is never picked.
 - A cell whose blast would catch his own side is skipped. The blast radius is
-  `CFSpecialSquads.BOMBER_BLAST_RADIUS_M` (95 m), the same circle the charge
+  `CFSpecialSquads.BOMBER_BLAST_RADIUS_PX` (60 px), the same circle the charge
   uses. Only when no clear cell can be walked to does he take a covered one, and
   the pick then says `FRIENDS_IN_BLAST`.
 - Enemy squad centres, enemy vehicles and standing buildings are all candidate

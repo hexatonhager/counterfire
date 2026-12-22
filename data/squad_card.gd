@@ -128,6 +128,15 @@ static func armour_classes() -> Array:
 			out.append(String((CFVehicles.DATA[id] as Dictionary).get("armor_label", "")).to_upper())
 	return out
 
+## True when every man in the roster carries a vest and nothing else.
+static func _all_bombers(roster: Array) -> bool:
+	if roster.is_empty():
+		return false
+	for e in roster:
+		if not bool((e as Dictionary).get("bomber", false)):
+			return false
+	return true
+
 ## The card for one squad roster: men, roles, launcher and armour.
 static func readout(roster: Array) -> Dictionary:
 	var seen: Dictionary = {}
@@ -148,6 +157,8 @@ static func readout(roster: Array) -> Dictionary:
 		text += " · " + String(r2)
 	if launcher != "":
 		text += " · " + launcher
+	if _all_bombers(roster):
+		text += " · blows up within %d px of an enemy" % int(CFSpecialSquads.BOMBER_REACH_PX)
 	return {
 		"men": roster.size(),
 		"roles": roles,

@@ -79,7 +79,7 @@ func test_cell_snap() -> void:
 
 func test_numbers() -> void:
 	check(CFBomberTarget.REQUIRES_PICK, "the pick is on")
-	check(CFBomberTarget.blast_radius() == CFSpecialSquads.BOMBER_BLAST_RADIUS_M, "the drawn blast is the charge radius", str(CFBomberTarget.blast_radius()))
+	check(CFBomberTarget.blast_radius() == CFSpecialSquads.BOMBER_BLAST_RADIUS_PX, "the drawn blast is the charge radius", str(CFBomberTarget.blast_radius()))
 	check(CFBomberTarget.blast_damage() == CFSpecialSquads.BOMBER_BLAST_DAMAGE, "the drawn blast is the charge damage")
 	check(CFBomberTarget.hint().contains("ESC"), "the hint says how to cancel")
 
@@ -141,7 +141,7 @@ func test_order_sends_bomber() -> void:
 		w._update_soldier_movement(b, CF.DT)
 		steps += 1
 	check(not b.alive, "he goes off at the picked spot")
-	check(b.pos.distance_to(target) <= CFSpecialSquads.BOMBER_CONTACT_M + 12.0, "the charge is at the picked cell", str(b.pos.distance_to(target)))
+	check(b.pos.distance_to(target) <= CFSpecialSquads.BOMBER_REACH_PX + 12.0, "the charge is at the picked cell", str(b.pos.distance_to(target)))
 
 func test_bad_order() -> void:
 	var w: SimWorld = _world([])
