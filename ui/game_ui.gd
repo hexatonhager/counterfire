@@ -915,8 +915,10 @@ func _draw_civ_chip(vp: Vector2, interactive: bool = true) -> void:
 	var scale: float = CFCivHud.font_scale(vp)
 	var r: Rect2 = CFCivHud.chip_rect(vp, civ_hud.total, civ_hud.dead, scale)
 	var col: Color = CFCivHud.color_for(civ_hud.state)
-	draw_rect(r, CFTheme.COL_PANEL_SOFT)
-	draw_rect(r, CFCivHud.border_for(civ_hud.state), false, 1.0)
+	# With the detail panel open the chip shows as pressed, so the player sees it.
+	var pressed: bool = bool(game.get("civ_detail_open"))
+	draw_rect(r, CFCivHud.chip_fill(pressed))
+	draw_rect(r, CFCivHud.chip_edge(civ_hud.state, pressed), false, CFCivHud.chip_edge_w(pressed))
 	var center: Vector2 = Vector2(r.position.x + CFCivHud.pad_left(scale) + CFCivHud.MARK_PX * 0.5, r.position.y + r.size.y * 0.5)
 	var tex: Texture2D = CFCivHud.load_mark(civ_hud.state)
 	if tex != null:

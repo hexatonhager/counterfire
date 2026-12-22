@@ -227,7 +227,7 @@ func test_hud_wiring() -> void:
 	ui.free()
 	var src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
 	check(src.contains("civ_hud.update(int(w.civilian_total), int(w.civilian_dead), delta)"), "the HUD reads the count from the sim every frame")
-	check(src.contains("_draw_civ_chip(vp)"), "the top bar calls the civilian chip draw")
+	check(src.contains("_draw_civ_chip(vp, interactive)"), "the top bar calls the civilian chip draw")
 	check(src.count("CIVILIANS %d/%d") == 1, "the slim top bar drops the old inline CIVILIANS dead/limit text; only the unused legacy draw keeps it")
 	var main_src: String = FileAccess.get_file_as_string("res://main.gd")
 	check(main_src.contains("\"civilian_killed\":"), "main handles the civilian_killed event with a plain words banner")

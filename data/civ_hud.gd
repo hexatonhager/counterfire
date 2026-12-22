@@ -101,6 +101,20 @@ static func border_for(state: String) -> Color:
 		return COL_LOST
 	return Color(0.43, 0.42, 0.34, 0.59)
 
+## While the civilian panel is open the chip reads as pressed: a deeper fill and
+## the amber edge, so the player sees which chip the panel belongs to.
+const COL_PRESSED_FILL: Color = Color(0.16, 0.12, 0.07, 0.99)
+const COL_PRESSED_EDGE: Color = Color("#c9a25a")
+
+static func chip_fill(pressed: bool) -> Color:
+	return COL_PRESSED_FILL if pressed else Color(0.062, 0.070, 0.058, 0.86)
+
+static func chip_edge(state: String, pressed: bool) -> Color:
+	return COL_PRESSED_EDGE if pressed else border_for(state)
+
+static func chip_edge_w(pressed: bool) -> float:
+	return 1.4 if pressed else 1.0
+
 static func uses_art(state: String) -> bool:
 	return state == STATE_LIVE or state == STATE_LOST or state == STATE_ZERO
 

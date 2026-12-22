@@ -114,10 +114,10 @@ func test_ui_wiring() -> void:
 	check(ui_src.contains("_draw_civ_detail(vp, interactive)"), "the battle screen calls the panel draw")
 	check(ui_src.contains("\"civ_detail_body\""), "the panel takes its own taps")
 	check(main_src.contains("\"civ_detail_body\":"), "the panel taps do nothing in the battle")
-	check(main_src.contains("# A tap outside the civilian panel closes it, and never becomes an order."), "a tap outside closes the panel and issues no order")
+	check(main_src.contains("# A tap on the civilian panel is kept by the panel, and a tap outside it"), "a tap outside closes the panel and issues no order")
 	check(main_src.contains("# While the civilian panel is open no key reaches the battle."), "keys are held while the panel is open")
-	check(main_src.contains("CFCivDetail.key_closes(key)"), "Escape closes through the rule")
-	check(main_src.contains("CFCivDetail.pad_closes(jb.button_index)"), "pad B closes through the rule")
+	check(main_src.contains("CFCivDetail.key_result(key) == CFCivDetail.RESULT_CLOSE"), "Escape closes through the rule")
+	check(main_src.contains("CFCivDetail.pad_result(jb.button_index) == CFCivDetail.RESULT_CLOSE"), "pad B closes through the rule")
 	check(main_src.contains("if screen != \"battle\" and civ_detail_open:"), "the panel closes when the battle ends")
 	# The key guard sits before the battle key match, so no key falls through.
 	var guard: int = main_src.find("# While the civilian panel is open no key reaches the battle.")

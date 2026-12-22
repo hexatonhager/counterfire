@@ -97,3 +97,20 @@ static func key_closes(key: int) -> bool:
 
 static func pad_closes(button: int) -> bool:
 	return button == JOY_BUTTON_B
+
+## Every key and pad button is spent on the panel while it is open: the close
+## keys close it, anything else does nothing and never reaches the battle.
+const RESULT_CLOSE: String = "close"
+const RESULT_SWALLOW: String = "swallow"
+const RESULT_BODY: String = "body"
+
+static func key_result(key: int) -> String:
+	return RESULT_CLOSE if key_closes(key) else RESULT_SWALLOW
+
+static func pad_result(button: int) -> String:
+	return RESULT_CLOSE if pad_closes(button) else RESULT_SWALLOW
+
+## A tap inside the panel is a tap on its body, so the panel keeps it and the
+## battle behind it never sees it. A tap anywhere else closes the panel.
+static func tap_result(touch: Vector2, panel: Rect2) -> String:
+	return RESULT_BODY if touch_rect(panel).has_point(touch) else RESULT_CLOSE
