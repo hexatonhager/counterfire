@@ -1,5 +1,17 @@
 {
- "base": "bddd7a0",
+ "base": "f7e20b9",
+ "name_set": [
+  "safebanner_1080_font130.png",
+  "safebanner_1080_font130_allkept_m32.png",
+  "safebanner_1080_font130_allkept_m48.png",
+  "safebanner_1080_font130_somekept_m32.png",
+  "safebanner_1080_font130_somekept_m48.png",
+  "safebanner_1280_font100.png",
+  "safebanner_1280_font100_allkept_m32.png",
+  "safebanner_1280_font100_allkept_m48.png",
+  "safebanner_1280_font100_somekept_m32.png",
+  "safebanner_1280_font100_somekept_m48.png"
+ ],
  "runs": [
   {
    "tag": "1280_font100_m48",
@@ -438,5 +450,5 @@
    "height_at_18": 23
   }
  ],
- "note": "mark copied from 68adeb7; delete the copy when 68adeb7 lands. Same plate geometry as bddd7a0, band for the live line in repaint_band."
+ "note": "mark copied from 68adeb7; delete the copy when 68adeb7 lands. Same plate geometry as bddd7a0, band for the live line in repaint_band. safebanner_<canvas>_<font>.png is the all-kept default (mark 48) and is also shipped as _allkept_m48.png, same bytes."
 }

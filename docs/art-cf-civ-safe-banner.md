@@ -128,3 +128,23 @@ and limit there.
 
 When `68adeb7` lands on main, delete `art/cfcivsafebanner/marks/` and read the
 mark from `art/cfcivilmarker/` instead.
+
+## The name set
+
+The hook that landed as `cf-civ-safe-banner-hook` (80cebe0) reads one name per
+canvas and font, and falls back to the drawn plate. All ten names exist:
+
+    safebanner_1280_font100.png                 all kept, mark 48 (default)
+    safebanner_1280_font100_allkept_m48.png     same bytes as the default
+    safebanner_1280_font100_somekept_m48.png
+    safebanner_1280_font100_allkept_m32.png
+    safebanner_1280_font100_somekept_m32.png
+    safebanner_1080_font130.png                 all kept, mark 48 (default)
+    safebanner_1080_font130_allkept_m48.png     same bytes as the default
+    safebanner_1080_font130_somekept_m48.png
+    safebanner_1080_font130_allkept_m32.png
+    safebanner_1080_font130_somekept_m32.png
+
+Geometry is unchanged: 880x98 at font 1.0 and 880x127 at 1.3, the live line box
+at 362,63,224x11 and 329,82,297x16, the same repaint band. `gen_safe.py` writes
+the `_allkept_m48` name as well as the default, so a rebuild keeps the whole set.

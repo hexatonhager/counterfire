@@ -187,13 +187,20 @@ def main():
                     name = "safebanner_%s%s.png" % (label, suffix)
                 P.write_png(os.path.join(OUT, name), w, h, px)
                 made.append(name)
+                # Every name the hook asks for exists: the all-kept default is
+                # also written under its full "_allkept_m48" name, byte for byte.
+                if state["key"] == "allkept" and mark_px == 48:
+                    alias = "safebanner_%s_allkept_m48.png" % label
+                    P.write_png(os.path.join(OUT, alias), w, h, px)
+                    made.append(alias)
                 checks.extend(c)
                 if mark_px == 48:
                     preview(w, h, px, TILE_SAND, "preview_sand_%s%s.png" % (label, "" if state["key"] == "allkept" else "_" + state["key"]))
     apart = read_apart()
     with open(os.path.join(OUT, "cfcivsafebanner_manifest.json"), "w") as f:
-        json.dump({"base": "bddd7a0", "runs": checks, "read_apart_at_18px": apart,
-                   "note": "mark copied from 68adeb7; delete the copy when 68adeb7 lands. Same plate geometry as bddd7a0, band for the live line in repaint_band."},
+        json.dump({"base": "f7e20b9", "name_set": sorted(n for n in made if n.endswith(".png")),
+                   "runs": checks, "read_apart_at_18px": apart,
+                   "note": "mark copied from 68adeb7; delete the copy when 68adeb7 lands. Same plate geometry as bddd7a0, band for the live line in repaint_band. safebanner_<canvas>_<font>.png is the all-kept default (mark 48) and is also shipped as _allkept_m48.png, same bytes."},
                   f, indent=1)
     print("%-22s %-9s %-5s %-4s %-6s %-6s %-6s %-6s %-6s %-7s" % (
         "tag", "state", "w", "h", "title_px", "title_w", "line_w", "title", "line", "band"))
