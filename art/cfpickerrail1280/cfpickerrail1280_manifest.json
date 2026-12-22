@@ -1,0 +1,60 @@
+{
+ "base": "35b9f99",
+ "note": "The same 4 px rail and amber thumb on the real row list rect at all three canvases. Geometry read from loadout_layout and loadout_scroll_track. The gap from the card edge to the detail panel is 18 px at all three; the rail sits 7 px off the card edge, so 11 px clear of the detail panel.",
+ "rail_w": 4,
+ "thumb_min_h": 24,
+ "contact": "contact_rail_three_cases.png (1578x2088)",
+ "runs": [
+  {
+   "canvas": "1280x720",
+   "rows": 9,
+   "card_w": 588.8,
+   "card_h": 45.56,
+   "rail_x": 642,
+   "rail_w": 4,
+   "track_y": 190,
+   "track_h": 458,
+   "thumb_h_4_of_12": 344,
+   "thumb_min_h": 24,
+   "gap_card_to_detail": 18,
+   "gap_rail_to_detail": 7,
+   "rail_offset_from_card": 7
+  },
+  {
+   "canvas": "1080x608",
+   "rows": 7,
+   "card_w": 496.8,
+   "card_h": 44.29,
+   "rail_x": 550,
+   "rail_w": 4,
+   "track_y": 190,
+   "track_h": 346,
+   "thumb_h_4_of_12": 202,
+   "thumb_min_h": 24,
+   "gap_card_to_detail": 18,
+   "gap_rail_to_detail": 7,
+   "rail_offset_from_card": 7
+  },
+  {
+   "canvas": "1558x720",
+   "rows": 5,
+   "card_w": 640.0,
+   "card_h": 77.6,
+   "rail_x": 693,
+   "rail_w": 4,
+   "track_y": 204,
+   "track_h": 412,
+   "thumb_h_4_of_12": 172,
+   "thumb_min_h": 24,
+   "gap_card_to_detail": 18,
+   "gap_rail_to_detail": 7,
+   "rail_offset_from_card": 7
+  }
+ ],
+ "files": [
+  "rail_1280x720.png",
+  "rail_1080x608.png",
+  "rail_1558x720.png",
+  "contact_rail_three_cases.png"
+ ]
+}
