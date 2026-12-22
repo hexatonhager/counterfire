@@ -167,12 +167,12 @@
     "seconds": 2.4
   },
   "summary": {
-    "sheet_entries": 307,
+    "sheet_entries": 322,
     "by_category": {
       "building": 13,
       "building_env": 14,
       "building_kit": 13,
-      "fx": 22,
+      "fx": 36,
       "soldier": 177,
       "terrain_decal": 7,
       "terrain_tile": 8,
@@ -187,8 +187,8 @@
       "vehicle_crew_overlay": 2,
       "weapon_sprite": 1
     },
-    "art_png_files": 303,
-    "all_png_files_incl_previews": 334,
+    "art_png_files": 310,
+    "all_png_files_incl_previews": 343,
     "tracked_files_in_assets_excl_venv": 421,
     "soldier_actors": 59,
     "soldier_sheets": 177,
@@ -25544,6 +25544,167 @@
       "frames": 1,
       "fps": 1,
       "loop": false
+    },
+    {
+      "file": "wounded/wounded_downed.png",
+      "category": "fx",
+      "id": "wounded_downed",
+      "label": "Downed soldier lying on his side, two breathing frames, cell 96x96",
+      "size_px": [
+        192,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 2,
+      "rows": 1,
+      "anchor_px": [
+        48,
+        72
+      ],
+      "frames": 2,
+      "fps": 1.5,
+      "loop": true
+    },
+    {
+      "file": "wounded/wounded_crawl.png",
+      "category": "fx",
+      "id": "wounded_crawl",
+      "label": "Wounded crawl on the belly, four frames, facing east, cell 96x96",
+      "size_px": [
+        384,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 4,
+      "rows": 1,
+      "anchor_px": [
+        48,
+        72
+      ],
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "file": "wounded/wounded_buddy_aid.png",
+      "category": "fx",
+      "id": "wounded_buddy_aid",
+      "label": "Buddy aid: helper kneeling on the left, wounded man on the right, four frames, cell 192x96",
+      "size_px": [
+        768,
+        96
+      ],
+      "cell_px": [
+        192,
+        96
+      ],
+      "columns": 4,
+      "rows": 1,
+      "anchor_px": [
+        144,
+        72
+      ],
+      "frames": 4,
+      "fps": 4,
+      "loop": false
+    },
+    {
+      "file": "wounded/aid_marker.png",
+      "category": "fx",
+      "id": "aid_marker",
+      "label": "Aid marker above a wounded man, muted amber, no glow, two frames, cell 24x24",
+      "size_px": [
+        48,
+        24
+      ],
+      "cell_px": [
+        24,
+        24
+      ],
+      "columns": 2,
+      "rows": 1,
+      "anchor_px": [
+        12,
+        22
+      ],
+      "frames": 2,
+      "fps": 2,
+      "loop": true
+    },
+    {
+      "file": "wounded/blood_decal_small.png",
+      "category": "fx",
+      "id": "blood_decal_small",
+      "label": "Faded blood decal, small, stays on the ground after the fight",
+      "size_px": [
+        24,
+        16
+      ],
+      "cell_px": [
+        24,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        12,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "wounded/blood_decal_medium.png",
+      "category": "fx",
+      "id": "blood_decal_medium",
+      "label": "Faded blood decal, medium, stays on the ground after the fight",
+      "size_px": [
+        40,
+        24
+      ],
+      "cell_px": [
+        40,
+        24
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        20,
+        12
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "wounded/blood_decal_large.png",
+      "category": "fx",
+      "id": "blood_decal_large",
+      "label": "Faded blood decal, large, stays on the ground after the fight",
+      "size_px": [
+        64,
+        40
+      ],
+      "cell_px": [
+        64,
+        40
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        32,
+        20
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
     }
   ],
   "indexes": {
@@ -25578,7 +25739,9 @@
     "previews/ui_screens.png",
     "previews/vehicles_extra.png",
     "previews/vehicles_mbt.png",
-    "previews/vehicles_technicals.png"
+    "previews/vehicles_technicals.png",
+    "previews/cfwoundedaid/contact_wounded_aid.png",
+    "previews/cfwoundedaid/contact_wounded_aid_6x.png"
   ],
   "remaining_work_plan": {
     "completed_in_v0_2": [

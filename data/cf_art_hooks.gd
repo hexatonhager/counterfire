@@ -397,6 +397,67 @@ static func rocket_impact_for(kind: String) -> String:
 	return "rocket_impact_small"
 
 # ---------------------------------------------------------------------------
+# Wounded and aid
+# ---------------------------------------------------------------------------
+
+## The wounded-and-aid set: the downed breathing loop, the crawl, the buddy aid
+## pair, the aid marker and the three ground decals. Art pixels: the two pose
+## sheets use the soldier cell 96x96 with the ground point at (48, 72), the aid
+## pair uses 192x96 with both men in one cell and the wounded man's ground point
+## at (144, 72), the marker is 24x24 with its tip at (12, 22).
+const WOUNDED_AID_ART: Dictionary = {
+	"wounded_downed": ["res://art/wounded/wounded_downed.png"],
+	"wounded_crawl": ["res://art/wounded/wounded_crawl.png"],
+	"wounded_buddy_aid": ["res://art/wounded/wounded_buddy_aid.png"],
+	"aid_marker": ["res://art/wounded/aid_marker.png"],
+	"blood_decal_small": ["res://art/wounded/blood_decal_small.png"],
+	"blood_decal_medium": ["res://art/wounded/blood_decal_medium.png"],
+	"blood_decal_large": ["res://art/wounded/blood_decal_large.png"],
+}
+
+## Cell size in art pixels of each sheet, so the view never has to read the
+## manifest to place one.
+const WOUNDED_AID_CELL: Dictionary = {
+	"wounded_downed": Vector2(96, 96),
+	"wounded_crawl": Vector2(96, 96),
+	"wounded_buddy_aid": Vector2(192, 96),
+	"aid_marker": Vector2(24, 24),
+}
+
+## The aid marker floats this far above the wounded man's ground point, in art
+## pixels, so it clears his body and the fight under it.
+const AID_MARKER_LIFT: float = 30.0
+## In the pair sheet the wounded man's ground point sits at (144, 72); the
+## helper kneels a little over one body width to his left.
+const AID_PAIR_SPREAD: float = 96.0
+
+static func is_wounded_aid(fx_id: String) -> bool:
+	return WOUNDED_AID_ART.has(fx_id)
+
+static func wounded_aid_paths(fx_id: String) -> Array:
+	return WOUNDED_AID_ART.get(fx_id, [])
+
+## One wounded-and-aid sheet, or null when the art is not on this branch. The
+## view falls back to the soldier sheet's own wounded frames when this is null.
+static func load_wounded_aid(fx_id: String) -> Texture2D:
+	return load_texture(wounded_aid_paths(fx_id))
+
+## The decal name for how big the mark on the ground should be.
+static func blood_decal_for(size_name: String) -> String:
+	if size_name == "large" or size_name == "big":
+		return "blood_decal_large"
+	if size_name == "medium" or size_name == "mid":
+		return "blood_decal_medium"
+	return "blood_decal_small"
+
+## The cell the aid marker is drawn in, its tip on the man's ground point and
+## its plate above him, in screen pixels.
+static func aid_marker_rect(ground: Vector2, zoom: float) -> Rect2:
+	var cell: Vector2 = Vector2(WOUNDED_AID_CELL["aid_marker"]) * zoom
+	var tip: Vector2 = ground - Vector2(0.0, AID_MARKER_LIFT * zoom)
+	return Rect2(tip.x - cell.x * 0.5, tip.y - cell.y, cell.x, cell.y)
+
+# ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
 
@@ -414,4 +475,6 @@ static func hook_report(vp: Vector2 = Vector2(1280, 720)) -> Array:
 		out.append({"hook": "squad mark " + String(id), "name": first_path(SQUAD_MARK_ART[id]), "loaded": load_squad_mark(String(id)) != null})
 	for id in ROCKET_FX_ART.keys():
 		out.append({"hook": "rocket fx " + String(id), "name": first_path(ROCKET_FX_ART[id]), "loaded": load_rocket_fx(String(id)) != null})
+	for id in WOUNDED_AID_ART.keys():
+		out.append({"hook": "wounded aid " + String(id), "name": first_path(WOUNDED_AID_ART[id]), "loaded": load_wounded_aid(String(id)) != null})
 	return out
