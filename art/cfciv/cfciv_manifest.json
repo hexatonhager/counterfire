@@ -1,0 +1,150 @@
+{
+  "set": "cfciv",
+  "grid": 32,
+  "palette": {
+    "bg": "#0c0e0d",
+    "panel": "#1b1d18",
+    "line": "#3a3c33",
+    "cream": "#e2dccb",
+    "amber": "#c9a25a",
+    "muted": "#948f7e",
+    "us_teal": "#7e9da6",
+    "ins_red": "#b3644f"
+  },
+  "marks": {
+    "marker_civilian": {
+      "32": {
+        "file": "marker_civilian_32.png",
+        "soft_px": 0,
+        "visible_px": 408,
+        "stroke_px": 6.0
+      },
+      "64": {
+        "file": "marker_civilian_64.png",
+        "soft_px": 0,
+        "visible_px": 1664,
+        "stroke_px": 12.0
+      },
+      "at_27_device": {
+        "soft_px": 64,
+        "soft_pct": 19.9
+      },
+      "at_18_device": {
+        "soft_px": 12,
+        "soft_pct": 9.1
+      }
+    },
+    "marker_bomber_veiled": {
+      "32": {
+        "file": "marker_bomber_veiled_32.png",
+        "soft_px": 0,
+        "visible_px": 408,
+        "stroke_px": 6.0
+      },
+      "64": {
+        "file": "marker_bomber_veiled_64.png",
+        "soft_px": 0,
+        "visible_px": 1664,
+        "stroke_px": 12.0
+      },
+      "at_27_device": {
+        "soft_px": 64,
+        "soft_pct": 19.9
+      },
+      "at_18_device": {
+        "soft_px": 12,
+        "soft_pct": 9.1
+      }
+    },
+    "marker_bomber_revealed": {
+      "32": {
+        "file": "marker_bomber_revealed_32.png",
+        "soft_px": 0,
+        "visible_px": 408,
+        "stroke_px": 6.0
+      },
+      "64": {
+        "file": "marker_bomber_revealed_64.png",
+        "soft_px": 0,
+        "visible_px": 1664,
+        "stroke_px": 12.0
+      },
+      "at_27_device": {
+        "soft_px": 64,
+        "soft_pct": 19.9
+      },
+      "at_18_device": {
+        "soft_px": 12,
+        "soft_pct": 9.1
+      }
+    },
+    "marker_special": {
+      "32": {
+        "file": "marker_special_32.png",
+        "soft_px": 0,
+        "visible_px": 408,
+        "stroke_px": 6.0
+      },
+      "64": {
+        "file": "marker_special_64.png",
+        "soft_px": 0,
+        "visible_px": 1664,
+        "stroke_px": 12.0
+      },
+      "at_27_device": {
+        "soft_px": 64,
+        "soft_pct": 19.9
+      },
+      "at_18_device": {
+        "soft_px": 12,
+        "soft_pct": 9.1
+      }
+    },
+    "icon_civ_dead": {
+      "32": {
+        "file": "icon_civ_dead_32.png",
+        "soft_px": 0,
+        "visible_px": 470,
+        "stroke_px": 6.0
+      },
+      "64": {
+        "file": "icon_civ_dead_64.png",
+        "soft_px": 0,
+        "visible_px": 1912,
+        "stroke_px": 10.0
+      },
+      "at_27_device": {
+        "soft_px": 88,
+        "soft_pct": 23.5
+      },
+      "at_18_device": {
+        "soft_px": 22,
+        "soft_pct": 14.2
+      }
+    }
+  },
+  "cards": {
+    "card_civilians_lost_1080x1920.png": {
+      "size": [
+        1080,
+        1920
+      ],
+      "aspect": "16:9"
+    },
+    "card_civilians_lost_1080x2340.png": {
+      "size": [
+        1080,
+        2340
+      ],
+      "aspect": "tall phone"
+    }
+  },
+  "cards_layout": {
+    "title_band": "0 to 0.135 H, panel #1b1d18, nothing drawn on it",
+    "accent_rule": "0.135 H to 0.138 H, INS red",
+    "panel": "0.08 W to 0.92 W, 0.205 H to 0.615 H, fill #101210, 3 px line",
+    "text_clear": "inside the panel, 24 px in from each edge",
+    "medal_slot": "ring at 0.500 W, 0.735 H, radius 0.105 W, 3 px line",
+    "footer": "0.865 H to 1.0 H, fill #111311, for one or two buttons"
+  }
+}
