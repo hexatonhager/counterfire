@@ -61,6 +61,10 @@ var battle_start_guard: CFBattleStartGuard = CFBattleStartGuard.new()
 var pending_existing_mode: String = "classic"
 var battle_loadout: Array = []
 var tactical_map_open: bool = false
+## The small civilian panel under the top bar chip. Plain boxes and text.
+var civ_detail_open: bool = false
+## The battle focus the panel opened over. Closing the panel puts it back.
+var civ_detail_focus_unit: int = -1
 var command_menu_open: bool = false
 var orders_more_open: bool = false
 var field_guide_open: bool = false
@@ -639,6 +643,9 @@ func _process(delta: float) -> void:
 		ui.size = screen_size
 		zoom = clampf(zoom, _min_zoom(), 2.25)
 		_clamp_camera()
+	# The civilian panel only lives on the battle screen.
+	if screen != "battle" and civ_detail_open:
+		_civ_detail_close()
 	if screen == "battle":
 		var t0: int = Time.get_ticks_usec()
 		tick_accum += minf(delta, 0.08) * float(speed)
@@ -941,6 +948,15 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			pending_existing_mode = String(data) if data != null else "classic"
 			_open_loadout("existing")
 			play_ui_sound("ui_confirm")
+		"civ_detail_toggle":
+			if screen == "battle":
+				if civ_detail_open:
+					_civ_detail_close()
+				else:
+					_civ_detail_open_panel()
+		"civ_detail_body":
+			# A tap on the panel does nothing, so it never reaches the battle.
+			pass
 		"tactical_map_toggle":
 			if screen == "battle":
 				tactical_map_open = not tactical_map_open
@@ -1418,10 +1434,50 @@ func _change_frontage(delta_f: float) -> void:
 		play_ui_sound()
 
 # ---------------------------------------------------------------------------
+# Civilian panel open and close
+# ---------------------------------------------------------------------------
+
+## The chip opens the panel, and the panel remembers the battle focus it covers.
+func _civ_detail_open_panel() -> void:
+	civ_detail_open = true
+	civ_detail_focus_unit = selected_unit
+	play_ui_sound("ui_confirm")
+
+## The panel rect as it is drawn this frame, so a tap can be told from a tap on
+## the battle behind it.
+func _civ_detail_panel_rect() -> Rect2:
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var total: int = int(world.get("civilian_total")) if world != null else 0
+	var dead: int = int(world.get("civilian_dead")) if world != null else 0
+	var chip: Rect2 = CFCivHud.chip_rect(vp, total, dead, CFCivHud.font_scale(vp))
+	return CFCivDetail.panel_rect(vp, chip, 4, CFCivDetail.scale_for(vp))
+
+## Closing the panel puts the battle focus back where it was, so the tap or key
+## that closed it never moves the player's selection.
+func _civ_detail_close() -> void:
+	civ_detail_open = false
+	if world != null and civ_detail_focus_unit >= 0 and civ_detail_focus_unit < world.units.size() and world.unit_is_alive(civ_detail_focus_unit):
+		selected_unit = civ_detail_focus_unit
+		selected_building = false
+		selected_building_index = -1
+		var ids: Array = world.units[selected_unit]["member_ids"]
+		selected_man = int(ids[0]) if ids.size() > 0 else -1
+	civ_detail_focus_unit = -1
+	play_ui_sound()
+
+# ---------------------------------------------------------------------------
 # World pointer input (touch and mouse)
 # ---------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	# While the civilian panel is open every pad button goes to the panel: B
+	# closes it, any other button does nothing, and none reaches the battle.
+	if civ_detail_open and event is InputEventJoypadButton:
+		var jb: InputEventJoypadButton = event
+		if jb.pressed and CFCivDetail.pad_result(jb.button_index) == CFCivDetail.RESULT_CLOSE:
+			_civ_detail_close()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_pointer_down(event.index, event.position)
@@ -1510,6 +1566,13 @@ func _pointer_down(id: int, pos: Vector2) -> void:
 			_handle_ui(hit, pos)
 		return
 	if screen != "battle":
+		return
+	# A tap on the civilian panel is kept by the panel, and a tap outside it
+	# closes the panel. Neither one becomes a battle order.
+	if civ_detail_open:
+		if CFCivDetail.tap_result(pos, _civ_detail_panel_rect()) == CFCivDetail.RESULT_CLOSE:
+			_civ_detail_close()
+		pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
 		return
 	var hit2: Dictionary = ui.hit_test(pos)
 	if not hit2.is_empty():
@@ -2160,6 +2223,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if key == KEY_ESCAPE or key == KEY_ENTER or key == KEY_KP_ENTER:
 			settings_open = false
 			play_ui_sound()
+		return
+	# While the civilian panel is open no key reaches the battle.
+	if civ_detail_open:
+		if CFCivDetail.key_result(key) == CFCivDetail.RESULT_CLOSE:
+			_civ_detail_close()
 		return
 	match screen:
 		"menu":

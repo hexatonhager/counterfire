@@ -119,6 +119,7 @@ func _draw() -> void:
 		_draw_hud(w, h, true)
 		_draw_banner(w, h)
 		_draw_civ_fail_plate(w, h)
+		_draw_civ_safe_plate(w, h)
 	elif screen == "paused":
 		_draw_hud(w, h, false)
 		_draw_pause(w, h)
@@ -1060,14 +1061,16 @@ func _draw_hud_button(r: Rect2, label: String, active: bool, interactive: bool, 
 ## state runs for 4 s in red after a death, and at 0 alive the chip goes muted
 ## and stays in place. The mark comes from the art sets by name; a drawn person
 ## shape stands in when neither art set is on the branch.
-func _draw_civ_chip(vp: Vector2) -> void:
+func _draw_civ_chip(vp: Vector2, interactive: bool = true) -> void:
 	if civ_hud.state == CFCivHud.STATE_OFF:
 		return
 	var scale: float = CFCivHud.font_scale(vp)
 	var r: Rect2 = CFCivHud.chip_rect(vp, civ_hud.total, civ_hud.dead, scale)
 	var col: Color = CFCivHud.color_for(civ_hud.state)
-	draw_rect(r, CFTheme.COL_PANEL_SOFT)
-	draw_rect(r, CFCivHud.border_for(civ_hud.state), false, 1.0)
+	# With the detail panel open the chip shows as pressed, so the player sees it.
+	var pressed: bool = bool(game.get("civ_detail_open"))
+	draw_rect(r, CFCivHud.chip_fill(pressed))
+	draw_rect(r, CFCivHud.chip_edge(civ_hud.state, pressed), false, CFCivHud.chip_edge_w(pressed))
 	var center: Vector2 = Vector2(r.position.x + CFCivHud.pad_left(scale) + CFCivHud.MARK_PX * 0.5, r.position.y + r.size.y * 0.5)
 	var tex: Texture2D = CFCivHud.load_mark(civ_hud.state)
 	if tex != null:
@@ -1077,6 +1080,39 @@ func _draw_civ_chip(vp: Vector2) -> void:
 	var fs: int = CFCivHud.font_px(scale)
 	var tx: float = center.x + CFCivHud.MARK_PX * 0.5 + CFCivHud.gap_text(scale)
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(tx, r.position.y + (r.size.y - float(fs) * 1.15) * 0.5), CFCivHud.label(civ_hud.total, civ_hud.dead), fs, col)
+	# A tap on the chip opens the small panel with the mission numbers.
+	_hit(r, "civ_detail_toggle", null, interactive)
+
+## The small civilian panel under the chip: saved, lost and allowed for this
+## mission, and the mission limit. Plain boxes and text, drawn fallback only.
+## A tap on the panel does nothing, and a tap outside it closes it.
+func _draw_civ_detail(vp: Vector2, interactive: bool = true) -> void:
+	if not bool(game.get("civ_detail_open")):
+		return
+	if civ_hud.state == CFCivHud.STATE_OFF:
+		return
+	var world: RefCounted = game.world
+	var scale: float = CFCivDetail.scale_for(vp)
+	var chip: Rect2 = CFCivHud.chip_rect(vp, civ_hud.total, civ_hud.dead, scale)
+	var limit: int = int(world.get("civilian_limit")) if world != null else 0
+	var rows: Array = CFCivDetail.rows(civ_hud.total, civ_hud.dead, limit)
+	var panel: Rect2 = CFCivDetail.panel_rect(vp, chip, rows.size(), scale)
+	draw_rect(Rect2(panel.position + Vector2(3, 4), panel.size), Color(0, 0, 0, 0.34))
+	draw_rect(panel, Color(0.05, 0.07, 0.09, 0.98))
+	draw_rect(panel, CFTheme.COL_AMBER, false, 1.2)
+	var tr: Rect2 = CFCivDetail.title_rect(panel, scale)
+	CFTheme.text(self, CFTheme.F_COND_SEMI, tr.position, CFCivDetail.TITLE, CFCivDetail.title_px(scale), CFTheme.COL_AMBER, HORIZONTAL_ALIGNMENT_LEFT, tr.size.x)
+	var rr: Array = CFCivDetail.row_rects(panel, rows.size(), scale)
+	var px: int = CFCivDetail.row_px(scale)
+	for i in range(mini(rr.size(), rows.size())):
+		var row: Rect2 = rr[i]
+		var rd: Dictionary = rows[i]
+		var vcol: Color = CFCivHud.COL_LOST if String(rd["label"]) == "LOST" and int(civ_hud.dead) > 0 else CFTheme.COL_TEXT
+		var ly: float = row.position.y + (row.size.y - float(px) * 1.15) * 0.5
+		CFTheme.text(self, CFTheme.F_COND, Vector2(row.position.x, ly), String(rd["label"]), px, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, row.size.x)
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(row.position.x, ly), String(rd["value"]), px, vcol, HORIZONTAL_ALIGNMENT_RIGHT, row.size.x)
+	# The panel takes its own taps so they never reach the battle behind it.
+	_hit(CFCivDetail.touch_rect(panel), "civ_detail_body", null, interactive)
 
 ## Slim main battle HUD:
 ## top bar = emblem, objective, MAP toggle, MENU;
@@ -1121,7 +1157,8 @@ func _draw_hud(w: float, h: float, interactive: bool) -> void:
 	_draw_hud_button(menu_r, "MENU", bool(game.get("command_menu_open")), interactive, "command_menu")
 	# Civilian chip: right of the objective line, 12 px left of MAP. Only shown
 	# in a battle that has civilians.
-	_draw_civ_chip(vp)
+	_draw_civ_chip(vp, interactive)
+	_draw_civ_detail(vp, interactive)
 	# Persistent squad picker on the left: always visible, never covered.
 	var card_uids: Array = []
 	if game.has_method("_player_card_units"):
@@ -2531,6 +2568,21 @@ func _draw_civ_fail_plate(w: float, h: float) -> void:
 	if world == null or String(world.result) == "" or not bool(world.get("civilian_failed")):
 		return
 	CFArtHooks.draw_fail_plate(self, Vector2(w, h), int(world.get("civilian_dead")), int(world.get("civilian_limit")))
+
+## The win-side plate: the mission ended, the mission has civilians and none
+## were lost. Same place and repaint row as the fail plate. A mission with no
+## civilians draws nothing.
+func _draw_civ_safe_plate(w: float, h: float) -> void:
+	var world: RefCounted = game.world
+	if world == null or String(world.result) == "":
+		return
+	if bool(world.get("civilian_failed")):
+		return
+	var total: int = int(world.get("civilian_total"))
+	var dead: int = int(world.get("civilian_dead"))
+	if not CFArtHooks.safe_visible(total, dead):
+		return
+	CFArtHooks.draw_safe_plate(self, Vector2(w, h), total, dead)
 
 func _draw_pause(w: float, h: float) -> void:
 	draw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.045, 0.72))
