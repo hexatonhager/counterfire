@@ -2500,6 +2500,9 @@ func _handle_events(events: Array) -> void:
 				play_world_sound("ricochet" if int(e.get("surface", 0)) != 0 or (int(world.tick) % 2 == 0) else "ricochet2", pos, -9.0)
 			"reload":
 				play_world_sound("reload", pos, -8.0)
+			"wall_impact":
+				# A round that came through a thin wall lands quiet.
+				play_world_sound("hit", pos, -18.0)
 			"wounded":
 				play_world_sound("wounded" if int(e.get("team", 0)) == CF.Team.US else "wounded2", pos, -4.0)
 				if int(e.get("team", 0)) == CF.Team.US:

@@ -31,6 +31,8 @@ var seed_value: int = 20261216
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var tick: int = 0
 var time: float = 0.0
+## Stealth rules: bodies near gunfire raise the alarm, thin walls cut damage.
+var stealth: CFStealthAlarms = CFStealthAlarms.new()
 var with_tank: bool = true
 var us_faction: String = "us_army"
 var ins_faction: String = "insurgents"
@@ -206,8 +208,8 @@ func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: Strin
 		defend_time = 120.0
 	defend_remaining = defend_time
 	stats = [
-		{"shots": 0, "hits": 0, "kills": 0, "casualties": 0, "tank_lost": 0, "wounded": 0, "surrendered": 0, "aid": 0, "resupply": 0, "mines_placed": 0, "mines_triggered": 0, "mines_cleared": 0, "mine_hits": 0},
-		{"shots": 0, "hits": 0, "kills": 0, "casualties": 0, "tank_lost": 0, "wounded": 0, "surrendered": 0, "aid": 0, "resupply": 0, "mines_placed": 0, "mines_triggered": 0, "mines_cleared": 0, "mine_hits": 0}
+		{"shots": 0, "hits": 0, "kills": 0, "casualties": 0, "tank_lost": 0, "wounded": 0, "surrendered": 0, "aid": 0, "resupply": 0, "mines_placed": 0, "mines_triggered": 0, "mines_cleared": 0, "mine_hits": 0, "alarms_called": 0},
+		{"shots": 0, "hits": 0, "kills": 0, "casualties": 0, "tank_lost": 0, "wounded": 0, "surrendered": 0, "aid": 0, "resupply": 0, "mines_placed": 0, "mines_triggered": 0, "mines_cleared": 0, "mine_hits": 0, "alarms_called": 0}
 	]
 	_setup()
 
@@ -1444,6 +1446,7 @@ func step() -> void:
 			_update_soldier_combat(s, CF.DT)
 	for v in vehicles:
 		_update_vehicle_combat(v, CF.DT)
+	_update_stealth(CF.DT)
 	# 7. Real projectiles.
 	_update_projectiles(CF.DT)
 	# 7b. Phase 3B support: mortars, artillery, air, drones, smoke clouds.
@@ -4784,6 +4787,7 @@ func _soldier_fire_one_shot(s: CFSoldier, w: Dictionary) -> void:
 	s.ammo_in_mag -= 1
 	s.shots_fired += 1
 	s.last_shot_time = time
+	stealth.note_shot(s.pos, s.team, time)
 	s.muzzle_timer = 0.07
 	s.shoot_anim_timer = 0.16
 	stats[s.team]["shots"] += 1
@@ -4908,6 +4912,7 @@ func _down_soldier(s: CFSoldier, _attacker_soldier_id: int, _attacker_team: int,
 func _kill_soldier(s: CFSoldier, attacker_soldier_id: int, attacker_team: int, attacker_vehicle_id: int, cause: String) -> void:
 	if not s.alive:
 		return
+	stealth.note_body(s.pos, s.team, time, s.id)
 	if s.being_aided_by != -1:
 		var helper: CFSoldier = soldiers[s.being_aided_by]
 		if helper.aiding_target_id == s.id:
@@ -5623,21 +5628,36 @@ func _update_bullet(p: CFProjectile, dt: float) -> void:
 	var hit_bld: CFBuilding = null
 	var hit_vehicle: CFVehicle = null
 	var hit_part: Dictionary = {}
+	# A round may pass through one thin inner wall. It keeps 65 percent of its
+	# damage and lands quieter. A second wall, or any outer wall, still stops it.
+	var wall_pass: float = -1.0
 	# Intact walls, the load-bearing core and tall covers stop bullets. Doors,
 	# breaches and window openings (glass) are transparent.
 	_ensure_block_index()
 	for bi in _block_candidates(prev, np):
-		if battle_size >= CF.SIZE_GRAND:
-			if _block_blds[bi] != null:
-				var gb_b: CFBuilding = _block_blds[bi]
-				if gb_b.state >= CF.BuildingState.RUINED or bool((_block_parts[bi] as Dictionary).get("breached", false)):
-					continue
-			else:
-				var gc_b: Dictionary = _block_parts[bi]
-				if bool(gc_b.get("crushed", false)) or not bool(gc_b.get("tall", false)):
-					continue
+		var thin: bool = _block_blds[bi] != null and not p.passed_wall and CFStealthAlarms.is_thin_wall(_block_parts[bi])
+		if not thin:
+			if battle_size >= CF.SIZE_GRAND:
+				if _block_blds[bi] != null:
+					var gb_b: CFBuilding = _block_blds[bi]
+					if gb_b.state >= CF.BuildingState.RUINED or bool((_block_parts[bi] as Dictionary).get("breached", false)):
+						continue
+				else:
+					var gc_b: Dictionary = _block_parts[bi]
+					if bool(gc_b.get("crushed", false)) or not bool(gc_b.get("tall", false)):
+						continue
+		if p.passed_wall and (_block_rects[bi] as Rect2).has_point(prev):
+			# This is the wall the round is still inside after passing it.
+			continue
 		var t: float = CFGeo.seg_rect_t(prev, np, _block_rects[bi])
-		if t >= 0.0 and t <= 1.0 and t < best_t:
+		if t < 0.0 or t > 1.0:
+			continue
+		if thin:
+			# Crossed, but it does not stop the round.
+			if wall_pass < 0.0 or t < wall_pass:
+				wall_pass = t
+			continue
+		if t < best_t:
 			best_t = t
 			var bref: Variant = _block_blds[bi]
 			if bref != null:
@@ -5675,6 +5695,16 @@ func _update_bullet(p: CFProjectile, dt: float) -> void:
 				best_t = te
 				hit_kind = "soldier"
 				hit_soldier = e
+	# The round crossed one thin wall on this step: it keeps 65 percent of its
+	# damage and everything it does from here is quieter.
+	if wall_pass >= 0.0:
+		var wp: Vector2 = prev.lerp(np, clampf(wall_pass, 0.0, 1.0))
+		p.passed_wall = true
+		p.quiet_impact = true
+		p.damage_min = CFStealthAlarms.wall_damage(p.damage_min)
+		p.damage_max = CFStealthAlarms.wall_damage(p.damage_max)
+		_add_effect({"type": "impact", "pos": wp, "vel": Vector2(-p.dir.x * 10.0, -p.dir.y * 10.0), "life": 0.18, "max_life": 0.18, "radius": 3.0, "seed": _next_seed()})
+		_emit_event({"type": "wall_impact", "pos": wp, "team": p.team, "level": CFStealthAlarms.impact_level(true)})
 	# Near misses suppress enemy soldiers. Heavier weapons suppress more.
 	var spow: float = p.supp_power if p.supp_power > 0.0 else 0.9
 	for e in soldiers:
@@ -5700,7 +5730,7 @@ func _update_bullet(p: CFProjectile, dt: float) -> void:
 						if hit_soldier.in_cover and hit_soldier.stance == CF.Stance.CROUCH:
 							dmg *= 0.35
 					apply_damage_to_soldier(hit_soldier, dmg, p.owner_soldier_id, p.team, p.owner_unit_id, p.weapon_id, p.owner_vehicle_id)
-					_add_effect({"type": "impact", "pos": hp, "vel": Vector2(-p.dir.x * 14.0, -p.dir.y * 14.0), "life": 0.2, "max_life": 0.2, "radius": 4.0, "seed": _next_seed()})
+					_add_effect({"type": "impact", "pos": hp, "vel": Vector2(-p.dir.x * 14.0, -p.dir.y * 14.0), "life": 0.2, "max_life": 0.2, "radius": 4.0, "quiet": p.quiet_impact, "seed": _next_seed()})
 			"building":
 				_add_effect({"type": "impact", "pos": hp, "vel": Vector2(-p.dir.x * 16.0, -p.dir.y * 16.0), "life": 0.22, "max_life": 0.22, "radius": 4.0, "seed": _next_seed()})
 				if hit_bld != null and not hit_part.is_empty() and hit_bld.state < CF.BuildingState.RUINED:
@@ -7225,6 +7255,39 @@ func _check_end_grand() -> void:
 			_set_result("us", "Insurgent cells surrendered - the block is clear")
 		else:
 			_set_result("us", "Insurgent cells killed or captured - the block is clear")
+
+## Body watch: a dead soldier within 12 m of gunfire, with a living enemy within
+## 8 m, is found after 3 s and that enemy's squad calls the alarm. The side is
+## loud from then on, and every head on that side hears it.
+func _update_stealth(dt: float) -> void:
+	if stealth.bodies.is_empty():
+		return
+	var living: Array = []
+	for s in soldiers:
+		if s.alive and not s.surrendered:
+			living.append({"pos": s.pos, "team": s.team, "squad": s.unit_id, "id": s.id})
+	var raised: Array = stealth.update(dt, time, living)
+	for team in raised:
+		var at: Vector2 = Vector2.ZERO
+		for b in stealth.bodies:
+			if bool(b["found"]) and int(b["team"]) != int(team):
+				at = b["pos"]
+				break
+		_emit_event({"type": "alarm", "team": int(team), "pos": at})
+		stats[int(team)]["alarms_called"] += 1
+
+## Is this side loud now (its alarm has been called)?
+func team_is_loud(team: int) -> bool:
+	return stealth.is_loud(team)
+
+## A loud act other than a found body, for example a tripped alarm or a demo
+## charge. Calls the alarm once and returns true when it was quiet before.
+func call_alarm(team: int) -> bool:
+	var raised: bool = stealth.call_alarm(team)
+	if raised:
+		_emit_event({"type": "alarm", "team": int(team), "pos": Vector2.ZERO})
+		stats[int(team)]["alarms_called"] += 1
+	return raised
 
 func _emit_event(e: Dictionary) -> void:
 	if events.size() >= 300:
