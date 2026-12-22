@@ -399,7 +399,7 @@ func test_source_wiring() -> void:
 	check(ui_src.contains("SCOPES AND ATTACHMENTS"), "the gear panel has its title")
 	var sim_src: String = FileAccess.open("res://sim/sim_world.gd", FileAccess.READ).get_as_text()
 	check(sim_src.contains("base *= o.sight_factor"), "the 4x scope feeds spotting")
-	check(sim_src.contains("if not s.silenced or s.weapon_id in"), "the suppressor feeds the alarm rule")
+	check(sim_src.contains("_note_shot_for_stealth(s)") and sim_src.contains("stealth.note_shot(s.pos, s.team, time, s.silenced, s.weapon_id)"), "the suppressor feeds the alarm rule")
 
 func test_docs() -> void:
 	var path: String = "res://docs/cf-plan-gear.md"

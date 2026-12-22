@@ -25,6 +25,14 @@ const ENEMY_NEAR_BODY_M := 8.0
 const BODY_ALARM_DELAY_S := 3.0
 ## How long a shot position stays in memory, in seconds.
 const SHOT_MEMORY_S := 12.0
+## A quiet shot, from a suppressor, keeps no gunfire memory at all. The body
+## ring drops from 12 m to zero and the enemy ring from 8 m to zero, so a man
+## shot with a suppressor is never found through his own fire. The 3 s over the
+## body and the 12 s shot memory stay as they are for every loud shot.
+const SILENCED_BODY_NEAR_SHOT_M := 0.0
+const SILENCED_ENEMY_NEAR_BODY_M := 0.0
+## Weapons that stay loud even when the shooter carries a suppressor.
+const ALWAYS_LOUD_WEAPONS: Array = ["rpg", "recoilless", "atgm"]
 ## Damage a round keeps after it passes one thin wall: 1 - 0.35.
 const WALL_DAMAGE_LOSS := 0.35
 const WALL_DAMAGE_MULT := 0.65
@@ -60,8 +68,27 @@ func reset() -> void:
 static func px_of(metres: float) -> float:
 	return metres * PX_PER_M
 
+## Does this shot stay out of the alarm rule? A suppressor makes a shot quiet,
+## except for a rocket or a missile, which is always loud.
+static func shot_is_quiet(silenced: bool, weapon_id: String = "") -> bool:
+	return silenced and not ALWAYS_LOUD_WEAPONS.has(weapon_id)
+
+## Radius a body must lie within of gunfire to be found, in metres. Zero when
+## the shot was quiet.
+static func body_near_shot_m(quiet: bool) -> float:
+	return SILENCED_BODY_NEAR_SHOT_M if quiet else BODY_NEAR_SHOT_M
+
+## Radius a living enemy must be inside to find the body, in metres. Zero when
+## the shot was quiet.
+static func enemy_near_body_m(quiet: bool) -> float:
+	return SILENCED_ENEMY_NEAR_BODY_M if quiet else ENEMY_NEAR_BODY_M
+
 ## A shot from this soldier: its position is now a place where shots were fired.
-func note_shot(pos: Vector2, team: int, t: float) -> void:
+## A quiet shot leaves no place behind at all, so no body near it is ever found
+## through it.
+func note_shot(pos: Vector2, team: int, t: float, silenced: bool = false, weapon_id: String = "") -> void:
+	if shot_is_quiet(silenced, weapon_id):
+		return
 	shots.append({"pos": pos, "team": team, "t": t})
 	_expire_shots(t)
 

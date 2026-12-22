@@ -4792,9 +4792,8 @@ func _soldier_fire_one_shot(s: CFSoldier, w: Dictionary) -> void:
 	s.shots_fired += 1
 	s.last_shot_time = time
 	# A suppressor keeps the shot out of the alarm rule: no body near this
-	# fire is found, so no alarm is called from it.
-	if not s.silenced or s.weapon_id in ["rpg", "recoilless", "atgm"]:
-		stealth.note_shot(s.pos, s.team, time)
+	# fire is found, so no alarm is called from it. Rockets stay loud.
+	_note_shot_for_stealth(s)
 	s.muzzle_timer = 0.07
 	s.shoot_anim_timer = 0.16
 	stats[s.team]["shots"] += 1
@@ -7262,6 +7261,11 @@ func _check_end_grand() -> void:
 			_set_result("us", "Insurgent cells surrendered - the block is clear")
 		else:
 			_set_result("us", "Insurgent cells killed or captured - the block is clear")
+
+## Note where this soldier's shot was fired for the body watch. A quiet shot,
+## from a suppressor, leaves nothing behind. A rocket stays loud.
+func _note_shot_for_stealth(s: CFSoldier) -> void:
+	stealth.note_shot(s.pos, s.team, time, s.silenced, s.weapon_id)
 
 ## Body watch: a dead soldier within 12 m of gunfire, with a living enemy within
 ## 8 m, is found after 3 s and that enemy's squad calls the alarm. The side is
