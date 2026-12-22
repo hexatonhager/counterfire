@@ -523,6 +523,67 @@ static func bomber_scorch_path() -> String:
 	return first_path(SPECIAL_SQUADS_ART["bomber_scorch"])
 
 # ---------------------------------------------------------------------------
+# Civilians
+# ---------------------------------------------------------------------------
+
+## The civilian set: a man, a woman and an elder in street clothes, the runaway
+## in flight, the person on the ground, and the two state icons. Art pixels: the
+## units use the soldier cell 96x96 with the ground point at (48, 72), frame 0
+## is the idle, frames 1 to 4 the walk, and the last frame has the hands up.
+const CIV_ART: Dictionary = {
+	"civ_man": ["res://art/civilian/civ_man.png"],
+	"civ_woman": ["res://art/civilian/civ_woman.png"],
+	"civ_elder": ["res://art/civilian/civ_elder.png"],
+	"civ_flee": ["res://art/civilian/civ_flee.png"],
+	"civ_down": ["res://art/civilian/civ_down.png"],
+	"icon_civ_safe": ["res://art/civilian/icon_civ_safe.png"],
+	"icon_civ_lost": ["res://art/civilian/icon_civ_lost.png"],
+}
+
+## Cell size in art pixels of each sheet, so the view never has to read the
+## manifest to place one. The elder walks three frames, not four.
+const CIV_CELL: Dictionary = {
+	"civ_man": Vector2(96, 96),
+	"civ_woman": Vector2(96, 96),
+	"civ_elder": Vector2(96, 96),
+	"civ_flee": Vector2(96, 96),
+	"civ_down": Vector2(96, 96),
+	"icon_civ_safe": Vector2(32, 32),
+	"icon_civ_lost": Vector2(32, 32),
+}
+
+## Every unit sheet starts its walk on frame 1; the last frame of the three
+## standing sheets is the hands up pose.
+const CIV_WALK_FIRST: int = 1
+## The flight is six frames: the startle, four fast steps with the head turned
+## back, and the last step before the ground.
+const CIV_FLEE_FRAMES: int = 6
+## A person on the ground is three frames: going down, down, still.
+const CIV_DOWN_FRAMES: int = 3
+
+static func is_civ_art(art_id: String) -> bool:
+	return CIV_ART.has(art_id)
+
+static func civ_paths(art_id: String) -> Array:
+	return CIV_ART.get(art_id, [])
+
+## One civilian sheet, or null when the art is not on this branch. The view
+## falls back to a plain colour box when this is null.
+static func load_civ_art(art_id: String) -> Texture2D:
+	return load_texture(civ_paths(art_id))
+
+## The 32x32 icon for a civilian state: safe, or lost for anyone the player did
+## not get out. An unknown state gives an empty name and the card keeps its
+## plain plate.
+static func civ_icon(kind: String) -> String:
+	match kind:
+		"safe", "kept", "alive":
+			return "icon_civ_safe"
+		"lost", "dead", "down":
+			return "icon_civ_lost"
+	return ""
+
+# ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
 
@@ -544,4 +605,6 @@ static func hook_report(vp: Vector2 = Vector2(1280, 720)) -> Array:
 		out.append({"hook": "wounded aid " + String(id), "name": first_path(WOUNDED_AID_ART[id]), "loaded": load_wounded_aid(String(id)) != null})
 	for id in SPECIAL_SQUADS_ART.keys():
 		out.append({"hook": "special squad " + String(id), "name": first_path(SPECIAL_SQUADS_ART[id]), "loaded": load_special_squad_art(String(id)) != null})
+	for id in CIV_ART.keys():
+		out.append({"hook": "civilian " + String(id), "name": first_path(CIV_ART[id]), "loaded": load_civ_art(String(id)) != null})
 	return out
