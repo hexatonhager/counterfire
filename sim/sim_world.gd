@@ -745,6 +745,18 @@ func _spawn_soldier(team: int, unit_id: int, entry: Dictionary, pos: Vector2, fa
 	s.grenades_left = int(entry.get("grenades", 0))
 	s.molotovs_left = int(entry.get("molotovs", 0))
 	s.smokes_left = int(entry.get("smokes", 1 if s.is_leader else 0))
+	s.is_special_forces = bool(entry.get("special_forces", false))
+	s.is_bomber = bool(entry.get("bomber", false))
+	s.move_factor = float(entry.get("move_factor", 1.0))
+	s.accuracy_factor = float(entry.get("accuracy_factor", 1.0))
+	if entry.has("health"):
+		s.max_health = float(entry["health"])
+		s.health = s.max_health
+	if s.is_bomber:
+		s.bomber_armed = true
+		s.grenades_left = 0
+		s.molotovs_left = 0
+		s.smokes_left = 0
 	s.is_engineer = bool(entry.get("engineer", false)) or s.role.to_lower().contains("engineer")
 	if s.is_engineer:
 		s.engineer_av_mines_left = int(entry.get("av_mines", CFMines.AV_MINES_PER_ENGINEER))
@@ -1331,6 +1343,7 @@ func step() -> void:
 			_update_soldier_movement(s, _mov_dt)
 	for v in vehicles:
 		_update_vehicle_movement(v, CF.DT)
+	_update_bombers(CF.DT)
 	_update_buildings(CF.DT)
 	if battle_size >= CF.SIZE_GRAND and tick % 2 == 1:
 		_cover_skip_dt += CF.DT
@@ -1933,6 +1946,8 @@ func _can_soldier_spot_target(o: CFSoldier, t: CFSoldier, base: float, fwd: Vect
 	var dist: float = to.length()
 	if dist > base * 1.55:
 		return false
+	if t.is_special_forces and dist > CFSpecialSquads.SPECIAL_HIDE_RANGE_M and time - t.last_shot_time > CFSpecialSquads.SPECIAL_REVEAL_S:
+		return false
 	var conceal: float = 1.0
 	if t.in_cover:
 		conceal *= 0.78
@@ -1968,6 +1983,8 @@ func _can_soldier_spot_tank(o: CFSoldier, v: CFVehicle, base: float, fwd: Vector
 
 func _tank_can_spot_soldier(v: CFVehicle, t: CFSoldier) -> bool:
 	var dist: float = v.pos.distance_to(t.pos)
+	if t.is_special_forces and dist > CFSpecialSquads.SPECIAL_HIDE_RANGE_M and time - t.last_shot_time > CFSpecialSquads.SPECIAL_REVEAL_S:
+		return false
 	var conceal: float = 1.0
 	if t.in_cover:
 		conceal *= 0.78
@@ -2407,6 +2424,85 @@ func _nearest_spotted_enemy_pos(team: int, origin: Vector2) -> Vector2:
 # Movement, stance and cover
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Special squads: suicide bomber movement and blast
+# ---------------------------------------------------------------------------
+
+## Walk every live bomber to his target and blow him up on contact.
+func _update_bombers(dt: float) -> void:
+	for s in soldiers:
+		if not s.alive or not s.is_bomber or not s.bomber_armed or not s.is_effective():
+			continue
+		# Contact with any enemy squad or building ends the walk.
+		if _bomber_in_contact(s):
+			_detonate_bomber(s)
+			continue
+		s.bomber_retarget -= dt
+		if s.bomber_retarget <= 0.0 or s.path.is_empty():
+			s.bomber_retarget = CFSpecialSquads.BOMBER_RETARGET_S
+			var target: Vector2 = _bomber_target(s)
+			s.bomber_target = target
+			s.move_target = target
+			s.has_move_target = true
+			s.path = nav_inf.find_path(s.pos, target)
+			if s.path.is_empty():
+				s.path = PackedVector2Array([target])
+			s.path_index = 0
+		s.moving = true
+
+## Nearest enemy squad centre, else the nearest standing building.
+func _bomber_target(s: CFSoldier) -> Vector2:
+	var enemy_team: int = CF.Team.INS if s.team == CF.Team.US else CF.Team.US
+	var best: Vector2 = Vector2.ZERO
+	var best_d: float = INF
+	for uid in team_squad_ids(enemy_team):
+		var cen: Vector2 = unit_center_pos(int(uid))
+		var d: float = s.pos.distance_to(cen)
+		if d < best_d:
+			best_d = d
+			best = cen
+	if best_d < INF:
+		return best
+	for b in buildings:
+		if b.state >= CF.BuildingState.RUINED:
+			continue
+		var bc: Vector2 = (b.rect as Rect2).get_center()
+		var bd: float = s.pos.distance_to(bc)
+		if bd < best_d:
+			best_d = bd
+			best = bc
+	return best
+
+## True when the bomber touches an enemy soldier, an enemy squad centre, or a building.
+func _bomber_in_contact(s: CFSoldier) -> bool:
+	var reach: float = CFSpecialSquads.BOMBER_CONTACT_M
+	for t in soldiers:
+		if not t.is_effective() or t.team == s.team:
+			continue
+		if s.pos.distance_to(t.pos) <= reach:
+			return true
+	if s.bomber_target != Vector2.ZERO and s.pos.distance_to(s.bomber_target) <= reach:
+		return true
+	for b in buildings:
+		if b.state >= CF.BuildingState.RUINED:
+			continue
+		if (b.rect as Rect2).grow(6.0).has_point(s.pos):
+			return true
+	return false
+
+## Heavy blast at the bomber's feet. He dies in it; both sides take damage.
+func _detonate_bomber(s: CFSoldier) -> void:
+	s.bomber_armed = false
+	s.moving = false
+	s.has_move_target = false
+	s.path = PackedVector2Array()
+	var blast_pos: Vector2 = s.pos
+	var team: int = s.team
+	_support_blast(blast_pos, team, "bomber", CFSpecialSquads.BOMBER_BLAST_RADIUS_M, CFSpecialSquads.BOMBER_BLAST_DAMAGE)
+	if s.alive:
+		apply_damage_to_soldier(s, 999.0, -1, -1, -1, "blast")
+	_emit_event({"type": "bomber_detonated", "team": team, "pos": blast_pos, "unit": s.unit_id})
+
 func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 	if not s.is_effective():
 		s.medic_moving = false
@@ -2549,6 +2645,7 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 	if s.blind_timer > 0.0:
 		spd *= 0.78
 	spd *= _soldier_terrain_slow(s.pos)
+	spd *= s.move_factor
 	var wp: Vector2 = s.path[s.path_index]
 	var to: Vector2 = wp - s.pos
 	var dist: float = to.length()
@@ -4283,6 +4380,13 @@ func _update_soldier_combat(s: CFSoldier, dt: float) -> void:
 		s.reload_timer = 0.0
 		s.area_fire_active = false
 		return
+	if s.is_bomber:
+		# A bomber carries no weapon. He only walks and detonates.
+		s.aim_target_id = -1
+		s.aim_vehicle_id = -1
+		s.burst_left = 0
+		s.area_fire_active = false
+		return
 	s.fire_cooldown = maxf(0.0, s.fire_cooldown - dt)
 	s.retarget_timer = maxf(0.0, s.retarget_timer - dt)
 	var w: Dictionary = CFWeapons.get_weapon(s.weapon_id)
@@ -4588,6 +4692,7 @@ func _soldier_fire_one_shot(s: CFSoldier, w: Dictionary) -> void:
 			acc *= 0.80
 		if s.aim_target_id == -3:
 			acc *= 0.35
+		acc = minf(0.98, acc * s.accuracy_factor)
 		if rng.randf() > acc:
 			ang += deg_to_rad(rng.randf_range(14.0, 36.0) * (1.0 if rng.randf() < 0.5 else -1.0))
 	var dir: Vector2 = Vector2.from_angle(ang)

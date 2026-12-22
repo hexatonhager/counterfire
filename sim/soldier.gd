@@ -28,6 +28,16 @@ var engineer_ai_kind: String = ""
 var engineer_ai_mine_id: int = -1
 var engineer_ai_target: Vector2 = Vector2.ZERO
 var engineer_ai_control: bool = false
+# Special squad rules: special forces move faster, shoot straighter and stay
+# hidden at range until they fire. A suicide bomber walks and detonates.
+var is_special_forces: bool = false
+var is_bomber: bool = false
+var move_factor: float = 1.0
+var accuracy_factor: float = 1.0
+var bomber_target: Vector2 = Vector2.ZERO
+var bomber_retarget: float = 0.0
+var bomber_armed: bool = false
+
 # Phase 4 defender AI state.
 var defender_objective: int = -1
 var defender_reinforcing: bool = false
