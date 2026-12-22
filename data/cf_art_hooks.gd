@@ -458,6 +458,71 @@ static func aid_marker_rect(ground: Vector2, zoom: float) -> Rect2:
 	return Rect2(tip.x - cell.x * 0.5, tip.y - cell.y, cell.x, cell.y)
 
 # ---------------------------------------------------------------------------
+# Special squads
+# ---------------------------------------------------------------------------
+
+## The special squads set: the special forces rifleman and its squad leader,
+## the rebel suicide bomber, its detonation burst and scorch mark, and the two
+## picker icons. Art pixels: the three unit sheets use the soldier cell 96x96
+## with the ground point at (48, 72); frame 0 is the idle, frames 1 to 4 the
+## walk, and the bomber's last frame puts his hand on the detonator.
+const SPECIAL_SQUADS_ART: Dictionary = {
+	"sf_rifleman": ["res://art/special/sf_rifleman.png"],
+	"sf_squad_leader": ["res://art/special/sf_squad_leader.png"],
+	"rebel_bomber": ["res://art/special/rebel_bomber.png"],
+	"bomber_detonation": ["res://art/special/bomber_detonation.png"],
+	"bomber_scorch": ["res://art/special/bomber_scorch.png"],
+	"icon_special_forces": ["res://art/special/icon_special_forces.png"],
+	"icon_suicide_bomber": ["res://art/special/icon_suicide_bomber.png"],
+}
+
+## Cell size in art pixels of each sheet, so the view never has to read the
+## manifest to place one.
+const SPECIAL_SQUADS_CELL: Dictionary = {
+	"sf_rifleman": Vector2(96, 96),
+	"sf_squad_leader": Vector2(96, 96),
+	"rebel_bomber": Vector2(96, 96),
+	"bomber_detonation": Vector2(96, 96),
+	"bomber_scorch": Vector2(56, 40),
+	"icon_special_forces": Vector2(32, 32),
+	"icon_suicide_bomber": Vector2(32, 32),
+}
+
+## The bomber's walk starts at frame 1 like the other two, and his last frame
+## is the beat with the hand on the detonator, played once before the burst.
+const SPECIAL_SQUADS_WALK_FIRST: int = 1
+const BOMBER_DETONATE_FRAME: int = 5
+## The burst plays fast: the flash, the fireball, then the smoke, never looping.
+const DETONATION_FPS: float = 14.0
+## The scorch mark sits on the ground under the blast, centred on it.
+const SCORCH_ANCHOR: Vector2 = Vector2(28, 20)
+
+static func is_special_squad_art(art_id: String) -> bool:
+	return SPECIAL_SQUADS_ART.has(art_id)
+
+static func special_squad_paths(art_id: String) -> Array:
+	return SPECIAL_SQUADS_ART.get(art_id, [])
+
+## One special squads sheet, or null when the art is not on this branch. The
+## view falls back to the regular actor sheets when this is null.
+static func load_special_squad_art(art_id: String) -> Texture2D:
+	return load_texture(special_squad_paths(art_id))
+
+## The 32x32 picker icon for a squad, or an empty name when the squad carries
+## none and the card keeps its plain plate.
+static func squad_picker_icon(squad_id: String) -> String:
+	match squad_id:
+		"special_forces", "special_forces_rifleman", "special_forces_leader":
+			return "icon_special_forces"
+		"suicide_bomber", "bomber", "rebel_bomber":
+			return "icon_suicide_bomber"
+	return ""
+
+## The scorch decal for a blast, or the empty name when the art is missing.
+static func bomber_scorch_path() -> String:
+	return first_path(SPECIAL_SQUADS_ART["bomber_scorch"])
+
+# ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
 
@@ -477,4 +542,6 @@ static func hook_report(vp: Vector2 = Vector2(1280, 720)) -> Array:
 		out.append({"hook": "rocket fx " + String(id), "name": first_path(ROCKET_FX_ART[id]), "loaded": load_rocket_fx(String(id)) != null})
 	for id in WOUNDED_AID_ART.keys():
 		out.append({"hook": "wounded aid " + String(id), "name": first_path(WOUNDED_AID_ART[id]), "loaded": load_wounded_aid(String(id)) != null})
+	for id in SPECIAL_SQUADS_ART.keys():
+		out.append({"hook": "special squad " + String(id), "name": first_path(SPECIAL_SQUADS_ART[id]), "loaded": load_special_squad_art(String(id)) != null})
 	return out
