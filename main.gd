@@ -88,6 +88,8 @@ var drag_frontage: float = 1.0
 var rotate_pointer_id: int = -1
 
 var fire_mode: bool = false
+var civ_fail_banner_shown: bool = false
+var civ_fail_banner_count: int = 0
 var support_mode: String = ""
 var engineer_mode: String = ""
 var support_panel_open: bool = false
@@ -423,6 +425,8 @@ func _start_battle() -> void:
 	_cancel_support_mode()
 	_cancel_engineer_mode()
 	support_panel_open = false
+	civ_fail_banner_shown = false
+	civ_fail_banner_count = 0
 	_jet_sound_played = false
 	speed = 1
 	tick_accum = 0.0
@@ -509,6 +513,11 @@ func _cycle_active_vehicle(dir: int) -> void:
 			return
 
 func _finish_battle() -> void:
+	# A mission failed on civilian losses ends on the fail plate, never on the
+	# after-action report: no stars, no stats, no reward.
+	if CFCivFail.is_fail(world):
+		_finish_civ_fail()
+		return
 	screen = "report"
 	settings_open = false
 	_cancel_drag()
@@ -529,6 +538,23 @@ func _finish_battle() -> void:
 	play_ui_sound("alert")
 	if _benchmark_mode and not _benchmark_done:
 		_benchmark_finish()
+
+## The civilian fail holds on the map, on the fail plate, until the player
+## leaves for the menu.
+func _finish_civ_fail() -> void:
+	screen = "civ_fail"
+	settings_open = false
+	_cancel_drag()
+	fire_mode = false
+	_cancel_support_mode()
+	_cancel_engineer_mode()
+	support_panel_open = false
+	tactical_map_open = false
+	command_menu_open = false
+	orders_more_open = false
+	field_guide_open = false
+	pointers.clear()
+	play_ui_sound("alert")
 
 func _is_huge_map() -> bool:
 	return world != null and world.map_id == CFMaps.GRAND_ID
@@ -685,6 +711,11 @@ func _process(delta: float) -> void:
 					play_world_sound("drone_buzz", d["pos"], -12.0)
 					break
 		_check_notifications()
+		# The civilian fail says so once, with the count, the limit and the reason.
+		if CFCivFail.is_fail(world) and not civ_fail_banner_shown:
+			civ_fail_banner_shown = true
+			civ_fail_banner_count += 1
+			_show_banner(CFCivFail.banner_text(int(world.civilian_dead), int(world.civilian_limit)), CFTheme.COL_BAD, 3.4)
 		if world.result != "":
 			if end_delay < 0.0:
 				end_delay = 1.4
@@ -1586,6 +1617,11 @@ func picker_action(action: String) -> bool:
 
 func _pointer_down(id: int, pos: Vector2) -> void:
 	_audio_unlocked = true
+	# A tap on the civilian fail panel goes back to the menu.
+	if screen == "civ_fail":
+		pointers.clear()
+		_to_menu()
+		return
 	if screen == "menu" or screen == "paused" or screen == "report":
 		var hit: Dictionary = ui.hit_test(pos)
 		if not hit.is_empty():
@@ -2355,6 +2391,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			if key == KEY_ENTER or key == KEY_KP_ENTER:
 				_start_battle()
 			elif key == KEY_ESCAPE:
+				_to_menu()
+		"civ_fail":
+			if key == KEY_ENTER or key == KEY_KP_ENTER or key == KEY_ESCAPE or key == KEY_SPACE:
 				_to_menu()
 		"battle":
 			match key:

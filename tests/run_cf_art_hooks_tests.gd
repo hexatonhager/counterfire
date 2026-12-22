@@ -120,15 +120,18 @@ func test_fail_plate_layout() -> void:
 	# The live reason line names the count and the limit.
 	check(CFArtHooks.reason_line(3, 2) == "TOO MANY CIVILIANS DIED  ·  3 LOST, LIMIT 2", "the reason line carries the live count and limit", CFArtHooks.reason_line(3, 2))
 
-# --- hook 3: the drawn plate when the art is not there ----------------------
+# --- hook 3: the drawn plate when a plate file is not there -----------------
 
 func test_fail_plate_drawn_path() -> void:
-	check(CFArtHooks.load_texture(CFArtHooks.FAIL_PLATE_ART[1.0]) == null, "the plate art is null on a branch without the art set")
+	# The fail plate art now ships on this branch, so the drawn stand-in is
+	# asked for by handing the plate a name that is not there.
+	var missing: String = "res://art/cfcivfailbanner/none_on_this_branch.png"
+	check(CFArtHooks.load_texture([missing]) == null, "a missing plate name loads no texture")
 	var ci: Control = Control.new()
-	var out: Dictionary = CFArtHooks.draw_fail_plate(ci, Vector2(1280, 720), 12, 10)
+	var out: Dictionary = CFArtHooks._draw_plate(ci, Vector2(1280, 720), 1.0, [missing], CFArtHooks.PLATE_FILL, CFArtHooks.PLATE_EDGE, CFArtHooks.MARK_WELL, CFArtHooks.TITLE_TEXT, CFArtHooks.COL_TITLE, CFArtHooks.reason_line(12, 10), CFArtHooks.PLATE_EDGE, CFCivHud.STATE_LOST)
 	check(String(out["drew"]) == "drawn", "with no art the drawn plate runs", String(out["drew"]))
 	check(bool(out["loaded"]) == false, "the report says the plate art did not load")
-	check(String(out["name"]) == "res://art/cfcivfailbanner/failbanner_1280_font100_m48.png", "the report names the plate art it tried")
+	check(String(out["name"]) == missing, "the report names the plate art it tried")
 	var plate: Rect2 = out["plate"]
 	var reason: Rect2 = out["reason"]
 	check(plate.size == Vector2(880, 98), "the drawn plate takes the art size")
@@ -138,15 +141,12 @@ func test_fail_plate_drawn_path() -> void:
 	ci.free()
 
 # --- hook 3: the art plate when the art is there ----------------------------
+## The fail plate art ships on this branch, so this run draws from the real
+## sheet and never writes over it or deletes it.
 
 func test_fail_plate_art_path() -> void:
-	# Put a stand-in PNG where the art set will land, draw, then remove it.
-	var dir: String = "res://art/cfcivfailbanner"
-	var path: String = dir + "/failbanner_1280_font100_m48.png"
-	DirAccess.make_dir_recursive_absolute(dir)
-	var img: Image = Image.create(880, 98, false, Image.FORMAT_RGBA8)
-	img.fill(CFArtHooks.PLATE_FILL)
-	check(img.save_png(path) == OK, "a stand-in plate PNG saves for the art present run")
+	var path: String = "res://art/cfcivfailbanner/failbanner_1280_font100_m48.png"
+	check(FileAccess.file_exists(path), "the plate art file is on the branch", path)
 	var tex: Texture2D = CFArtHooks.load_texture(CFArtHooks.FAIL_PLATE_ART[1.0])
 	check(tex != null, "the plate art loads when it is on the branch")
 	if tex != null:
@@ -157,18 +157,17 @@ func test_fail_plate_art_path() -> void:
 	check(bool(out["loaded"]), "the report says the plate art loaded")
 	check(String(out["name"]) == path, "the report names the art that loaded")
 	ci.free()
-	DirAccess.remove_absolute(path)
-	check(CFArtHooks.load_texture(CFArtHooks.FAIL_PLATE_ART[1.0]) == null, "the plate art is gone again after the probe")
+	check(CFArtHooks.load_texture(CFArtHooks.FAIL_PLATE_ART[1.0]) != null, "the plate art stays on the branch after the probe")
 
 # --- one run with all three art sets removed --------------------------------
 
 func test_all_art_removed() -> void:
-	check(CFArtHooks.load_texture(CFArtHooks.FAIL_PLATE_ART[1.0]) == null, "no plate art: the drawn plate runs")
+	check(CFArtHooks.load_texture(["res://art/cfcivfailbanner/none_on_this_branch.png"]) == null, "no plate art name: the drawn plate runs")
 	check(CFCivHud.load_mark(CFCivHud.STATE_LOST) == null, "no chip mark art: the drawn mark runs")
 	check(CFArtHooks.load_squad_mark("special_forces") == null and CFArtHooks.load_squad_mark("suicide_bomber") == null, "no squad marks: the drawn marks run")
 	var ci: Control = Control.new()
-	var plate_out: Dictionary = CFArtHooks.draw_fail_plate(ci, Vector2(1080, 608), 4, 2)
-	check(String(plate_out["drew"]) == "drawn", "with all three art sets gone the plate falls back to the drawn one")
+	var plate_out: Dictionary = CFArtHooks._draw_plate(ci, Vector2(1080, 608), 1.3, ["res://art/cfcivfailbanner/none_on_this_branch.png"], CFArtHooks.PLATE_FILL, CFArtHooks.PLATE_EDGE, CFArtHooks.MARK_WELL, CFArtHooks.TITLE_TEXT, CFArtHooks.COL_TITLE, CFArtHooks.reason_line(4, 2), CFArtHooks.PLATE_EDGE, CFCivHud.STATE_LOST)
+	check(String(plate_out["drew"]) == "drawn", "with no art for the name the plate falls back to the drawn one")
 	check(CFArtHooks.draw_squad_mark(ci, Rect2(46, 100, 589, 82), "special_forces") == 76.0, "with all three art sets gone the squad row still reserves the mark slot")
 	CFCivHud.draw_mark(ci, Vector2(16, 16), CFCivHud.STATE_LOST, CFCivHud.COL_LOST)
 	check(true, "with all three art sets gone the drawn chip mark still runs")
