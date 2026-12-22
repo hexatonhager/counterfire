@@ -503,7 +503,12 @@ static func loadout_layout(viewport: Vector2, slot_count: int) -> Dictionary:
 	else:
 		var gap2: float = 6.0
 		var x1: float = 46.0
+		# The row must hold the squad name, the men count and the one-line effect
+		# whole, so it never goes under the fitted width the sheets measured.
 		var cards_w: float = minf(600.0, viewport.x * 0.46)
+		var row_need: float = loadout_row_min_width(CFCivHud.font_scale(viewport), CFArtHooks.MARK_TEXT_INSET)
+		var cards_room: float = maxf(240.0, viewport.x - 46.0 - 18.0 - 260.0)
+		cards_w = minf(maxf(cards_w, row_need), cards_room)
 		var cards_top: float = top + 10.0
 		var cards_bottom: float = viewport.y - 72.0
 		var ch: float = clampf((cards_bottom - cards_top - gap2 * float(n - 1)) / float(n), 44.0, 82.0)
@@ -514,6 +519,99 @@ static func loadout_layout(viewport: Vector2, slot_count: int) -> Dictionary:
 	var prev: Rect2 = Rect2(detail.end.x - 208.0, detail.position.y + 10.0, 44.0, 44.0)
 	var next: Rect2 = Rect2(detail.end.x - 56.0, detail.position.y + 10.0, 44.0, 44.0)
 	return {"compact": compact, "phone": false, "cards": cards, "detail": detail, "prev": prev, "next": next, "back": back, "reset": reset, "save": save, "start": start}
+
+## The room the three row lines need, in row pixels, from the artist row sheets:
+## 247 at font 1.0 and 301 at font 1.3. The row never goes under this width.
+const ROW_TEXT_MIN_100: float = 247.0
+const ROW_TEXT_MIN_130: float = 301.0
+## Row padding at each side and the gap between the men count and the squad name.
+const ROW_PAD: float = 14.0
+const ROW_COUNT_GAP: float = 10.0
+## Floor sizes, so a row never shrinks text below the readable size.
+const ROW_FLOOR_TITLE: int = 10
+const ROW_FLOOR_NAME: int = 12
+const ROW_FLOOR_EFFECT: int = 8
+const ROW_FLOOR_COUNT: int = 8
+
+## The narrowest row that holds the three lines at this font scale, with the mark
+## well inset left of the text.
+static func loadout_row_min_width(font_scale: float, mark_inset: float) -> float:
+	var need: float = ROW_TEXT_MIN_130 if font_scale >= 1.3 else ROW_TEXT_MIN_100
+	return need + ROW_PAD * 2.0 + mark_inset
+
+static func _text_w(font: Font, text: String, px: int) -> float:
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+
+static func _fit_px(font: Font, text: String, px: int, room: float, floor_px: int) -> int:
+	var out: int = maxi(floor_px, px)
+	while out > floor_px and _text_w(font, text, out) > room:
+		out -= 1
+	return out
+
+## The deploy picker row at one font scale. Line 1 is the squad name with the men
+## count on its right, line 2 the picked option name, line 3 the one-line effect.
+## Every line is measured and shrunk only as far as its floor, so the returned
+## "cut" flag says whether anything still overruns its room.
+static func loadout_row_measure(card: Rect2, font_scale: float, mark_inset: float, squad_name: String, option_name: String, men_txt: String, effect: String) -> Dictionary:
+	var fs: float = maxf(0.6, font_scale)
+	var pad: float = ROW_PAD
+	var text_x: float = card.position.x + pad + mark_inset
+	var text_w: float = maxf(60.0, card.size.x - pad * 2.0 - mark_inset)
+	var title_px0: int = maxi(ROW_FLOOR_TITLE, int(round(14.0 * fs)))
+	var name_px0: int = maxi(ROW_FLOOR_NAME, int(round((20.0 if card.size.y >= 60.0 else 16.0) * fs)))
+	var effect_px0: int = maxi(ROW_FLOOR_EFFECT, int(round(11.0 * fs)))
+	var count_px0: int = maxi(ROW_FLOOR_COUNT, int(round(11.0 * fs)))
+	var count_px: int = _fit_px(CFTheme.F_COND_SEMI, men_txt, count_px0, text_w * 0.45, ROW_FLOOR_COUNT)
+	var count_w: float = _text_w(CFTheme.F_COND_SEMI, men_txt, count_px)
+	var title_room: float = maxf(60.0, text_w - count_w - ROW_COUNT_GAP)
+	var title_px: int = _fit_px(CFTheme.F_COND_SEMI, squad_name, title_px0, title_room, ROW_FLOOR_TITLE)
+	var name_px: int = _fit_px(CFTheme.F_COND_BOLD, option_name, name_px0, text_w, ROW_FLOOR_NAME)
+	var effect_px: int = _fit_px(CFTheme.F_COND, effect, effect_px0, text_w, ROW_FLOOR_EFFECT)
+	var title_w: float = _text_w(CFTheme.F_COND_SEMI, squad_name, title_px)
+	var name_w: float = _text_w(CFTheme.F_COND_BOLD, option_name, name_px)
+	var effect_w: float = _text_w(CFTheme.F_COND, effect, effect_px)
+	var th: float = CFTheme.F_COND_SEMI.get_height(title_px)
+	var nh: float = CFTheme.F_COND_BOLD.get_height(name_px)
+	var eh: float = CFTheme.F_COND.get_height(effect_px)
+	var ch: float = CFTheme.F_COND_SEMI.get_height(count_px)
+	var gap1: float = 4.0
+	var gap2: float = 3.0
+	var line1: float = maxf(th, ch)
+	var total: float = line1 + gap1 + nh + gap2 + eh
+	# A short row (a 64 px row at font 1.3) closes its gaps first, then the name
+	# and the effect step down to their floors, so the three lines always fit.
+	var avail: float = card.size.y - 8.0
+	if total > avail:
+		gap1 = 2.0
+		gap2 = 1.0
+		total = line1 + gap1 + nh + gap2 + eh
+	while total > avail:
+		if effect_px > ROW_FLOOR_EFFECT:
+			effect_px -= 1
+		elif name_px > ROW_FLOOR_NAME:
+			name_px -= 1
+		else:
+			break
+		nh = CFTheme.F_COND_BOLD.get_height(name_px)
+		eh = CFTheme.F_COND.get_height(effect_px)
+		total = line1 + gap1 + nh + gap2 + eh
+	name_w = _text_w(CFTheme.F_COND_BOLD, option_name, name_px)
+	effect_w = _text_w(CFTheme.F_COND, effect, effect_px)
+	var top: float = card.position.y + maxf(4.0, (card.size.y - total) * 0.5)
+	var title_cut: bool = title_w > title_room + 0.5
+	var effect_cut: bool = effect_w > text_w + 0.5
+	var margins: Array = [title_room - title_w, text_w - name_w, text_w - effect_w, text_w - count_w]
+	var tightest: float = float(margins[0])
+	for m in margins:
+		tightest = minf(tightest, float(m))
+	return {
+		"text_x": text_x, "text_w": text_w, "title_room": title_room,
+		"title_px": title_px, "count_px": count_px, "name_px": name_px, "effect_px": effect_px,
+		"title_w": title_w, "count_w": count_w, "effect_w": effect_w,
+		"title_y": top + (line1 - th) * 0.5, "count_y": top + (line1 - ch) * 0.5,
+		"name_y": top + line1 + gap1, "effect_y": top + line1 + gap1 + nh + gap2,
+		"cut": title_cut or effect_cut or name_w > text_w + 0.5, "tightest": tightest,
+	}
 
 func _loadout_option(slot: Dictionary, option_id: String) -> Dictionary:
 	var opts: Array = slot.get("options", [])
@@ -562,6 +660,7 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(50, top - (1.0 if phone else 3.0)), summary, 15 if phone else (12 if not compact else 11), CFTheme.COL_MUTED)
 	_draw_menu_back(w, h)
 	var lay: Dictionary = loadout_layout(Vector2(w, h), slots.size())
+	var font_scale: float = CFCivHud.font_scale(Vector2(w, h))
 	var phone_lay: bool = bool(lay.get("phone", false))
 	var cards: Array = lay["cards"]
 	for i in range(slots.size()):
@@ -588,10 +687,15 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 8.0 + mark_inset, card.position.y + 4), "SLOT %d" % (i + 1), 11, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
 			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 8.0 + mark_inset, card.position.y + 20), String(op.get("name", "")), 12, Color(0.95, 0.92, 0.84))
 		else:
-			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 14.0 + mark_inset, card.position.y + 8), String(sd.get("title", "")), 14, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
-			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 14.0 + mark_inset, card.position.y + 27), String(op.get("name", "")), 20 if card.size.y >= 60.0 else 16, Color(0.95, 0.92, 0.84))
-			if card.size.y >= 54.0:
-				CFTheme.text(self, CFTheme.F_COND, Vector2(card.position.x + 14, card.position.y + card.size.y - 21.0), String(sd.get("subtitle", "")), 11, CFTheme.COL_MUTED)
+			# Three measured lines: squad name, the picked option, and the one-line
+			# effect, with the men count on the right of the name line.
+			var men_txt: String = String(sd.get("subtitle", "")).to_upper()
+			var effect_txt: String = CFLoadouts.effect_for(chosen, String(op.get("desc", "")))
+			var row: Dictionary = loadout_row_measure(card, font_scale, mark_inset, String(sd.get("title", "")), String(op.get("name", "")), men_txt, effect_txt)
+			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(row["text_x"], row["title_y"]), String(sd.get("title", "")), row["title_px"], CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, row["title_room"])
+			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(float(row["text_x"]) + float(row["text_w"]) - float(row["count_w"]), row["count_y"]), men_txt, row["count_px"], CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, float(row["count_w"]) + 2.0)
+			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(row["text_x"], row["name_y"]), String(op.get("name", "")), row["name_px"], Color(0.95, 0.92, 0.84), HORIZONTAL_ALIGNMENT_LEFT, row["text_w"])
+			CFTheme.text(self, CFTheme.F_COND, Vector2(row["text_x"], row["effect_y"]), effect_txt, row["effect_px"], CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, row["text_w"])
 		_hit(card, "loadout_slot", i)
 	# Detail panel for the selected slot and its option.
 	var detail: Rect2 = lay["detail"]

@@ -105,6 +105,35 @@ static func _armor_options() -> Array:
 			"1 vehicle · Warhorse MBT")
 	]
 
+## One-line effect for each option, for the deploy picker row. Short on purpose:
+## the row shows it whole at font 1.0 and 1.3, so it never needs a cut line.
+const EFFECT_TEXT: Dictionary = {
+	"rifle": "Balanced line squad with a machine gun and a medic",
+	"assault": "Close range breachers, MP5s and extra smoke",
+	"heavy": "Machine guns and ammo to pin the enemy at range",
+	"recon": "Marksmen and scouts for spotting and flanking",
+	"at": "Anti-tank missile and recoilless gun for vehicles",
+	"leader_rifle": "Balanced leader with a carbine",
+	"leader_assault": "Close range leader, MP5 and two smoke",
+	"leader_marksman": "Long range leader with a marksman rifle",
+	"leader_heavy": "Leader with a light machine gun",
+	"armored": "Full column: tank, MRAP, APC and support",
+	"tank_mrap": "Tank and one MRAP, a smaller column",
+	"tank_only": "One tank, fewer vehicles to manage",
+	"special_forces": "Faster, straighter, hidden until they fire",
+	"suicide_bomber": "Walks to the enemy and blows up on contact",
+}
+
+## The one-line effect for an option id, or the first sentence of its own text
+## when the id is not in the table.
+static func effect_for(option_id: String, desc: String = "") -> String:
+	if EFFECT_TEXT.has(option_id):
+		return String(EFFECT_TEXT[option_id])
+	var cut: int = desc.find(". ")
+	if cut > 0:
+		return desc.substr(0, cut)
+	return desc
+
 static func slots(side: int, mode: String, size: int) -> Array:
 	var n: int = CF.normalize_battle_size(size)
 	var team: int = CF.Team.US if side == CF.Team.US else CF.Team.INS
