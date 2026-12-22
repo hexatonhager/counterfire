@@ -1,0 +1,216 @@
+{
+ "base": "39e2296",
+ "colors": {
+  "plate": "#0d1217",
+  "title_strip": "#090c10",
+  "keyline": "#c9a25a",
+  "title_rule": "#77602f with a #c9a25a tab",
+  "hairline": "#262c30",
+  "number_tick": "#6e5a32"
+ },
+ "note": "Panel size and row geometry come from data/civ_detail.gd. Draw the labels in the label area and the live number right aligned in the number repaint rect; nothing else on the plate moves.",
+ "runs": [
+  {
+   "tag": "font100",
+   "file": "civdetail_font100.png",
+   "panel_w": 300,
+   "panel_h": 162,
+   "pad": 14,
+   "title_h": 30,
+   "row_h": 26,
+   "row_px": 14,
+   "number_w": 60,
+   "rows": [
+    {
+     "row": 1,
+     "label_area": [
+      14,
+      45,
+      201,
+      25
+     ],
+     "number_area": [
+      226,
+      45,
+      60,
+      25
+     ],
+     "number_repaint": [
+      226,
+      45,
+      60,
+      25
+     ]
+    },
+    {
+     "row": 2,
+     "label_area": [
+      14,
+      71,
+      201,
+      25
+     ],
+     "number_area": [
+      226,
+      71,
+      60,
+      25
+     ],
+     "number_repaint": [
+      226,
+      71,
+      60,
+      25
+     ]
+    },
+    {
+     "row": 3,
+     "label_area": [
+      14,
+      97,
+      201,
+      25
+     ],
+     "number_area": [
+      226,
+      97,
+      60,
+      25
+     ],
+     "number_repaint": [
+      226,
+      97,
+      60,
+      25
+     ]
+    },
+    {
+     "row": 4,
+     "label_area": [
+      14,
+      123,
+      201,
+      25
+     ],
+     "number_area": [
+      226,
+      123,
+      60,
+      25
+     ],
+     "number_repaint": [
+      226,
+      123,
+      60,
+      25
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "font130",
+   "file": "civdetail_font130.png",
+   "panel_w": 360,
+   "panel_h": 202,
+   "pad": 18,
+   "title_h": 38,
+   "row_h": 32,
+   "row_px": 18,
+   "number_w": 76,
+   "rows": [
+    {
+     "row": 1,
+     "label_area": [
+      18,
+      57,
+      234,
+      31
+     ],
+     "number_area": [
+      266,
+      57,
+      76,
+      31
+     ],
+     "number_repaint": [
+      266,
+      57,
+      76,
+      31
+     ]
+    },
+    {
+     "row": 2,
+     "label_area": [
+      18,
+      89,
+      234,
+      31
+     ],
+     "number_area": [
+      266,
+      89,
+      76,
+      31
+     ],
+     "number_repaint": [
+      266,
+      89,
+      76,
+      31
+     ]
+    },
+    {
+     "row": 3,
+     "label_area": [
+      18,
+      121,
+      234,
+      31
+     ],
+     "number_area": [
+      266,
+      121,
+      76,
+      31
+     ],
+     "number_repaint": [
+      266,
+      121,
+      76,
+      31
+     ]
+    },
+    {
+     "row": 4,
+     "label_area": [
+      18,
+      153,
+      234,
+      31
+     ],
+     "number_area": [
+      266,
+      153,
+      76,
+      31
+     ],
+     "number_repaint": [
+      266,
+      153,
+      76,
+      31
+     ]
+    }
+   ]
+  }
+ ],
+ "files": [
+  "civdetail_font100.png",
+  "preview_font100_on_1280.png",
+  "preview_font100_on_1080.png",
+  "civdetail_font130.png",
+  "preview_font130_on_1280.png",
+  "preview_font130_on_1080.png"
+ ]
+}
