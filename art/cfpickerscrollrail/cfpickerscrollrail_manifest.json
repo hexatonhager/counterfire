@@ -1,0 +1,55 @@
+{
+ "base": "758e2e8",
+ "rail_px": 4,
+ "thumb_min_px": 24,
+ "gap_px": 18,
+ "offset_from_cards_px": 7,
+ "note": "The rail sits in the 18 px gap 7 px right of the card edge, from the first visible card top to the last one bottom. Ground is a 4x16 tile, the thumb is 4 px wide at any height from 24, the caps round the two ends. Colours: ground #1a2129, edge #11161c, thumb #c9a25a with a #e2c484 core, caps #222a33.",
+ "contact": "contact_rail.png (788x1668)",
+ "runs": [
+  {
+   "tag": "font100",
+   "font_scale": 1.0,
+   "rail_w": 4,
+   "thumb_min_h": 24,
+   "thumb_h_4_of_12": 456,
+   "track_h": 608,
+   "row_h": 64,
+   "row_gap": 4,
+   "visible_rows": 9,
+   "cap_w": 8,
+   "cap_h": 6,
+   "sheet": "rail_sheet_font100.png"
+  },
+  {
+   "tag": "font130",
+   "font_scale": 1.3,
+   "rail_w": 4,
+   "thumb_min_h": 24,
+   "thumb_h_4_of_12": 584,
+   "track_h": 778,
+   "row_h": 82,
+   "row_gap": 5,
+   "visible_rows": 9,
+   "cap_w": 10,
+   "cap_h": 8,
+   "sheet": "rail_sheet_font130.png"
+  }
+ ],
+ "files": [
+  "rail_ground_4x16_font100.png",
+  "rail_thumb_4x24_font100.png",
+  "rail_thumb_4x48_font100.png",
+  "rail_thumb_4x96_font100.png",
+  "rail_cap_top_8x6_font100.png",
+  "rail_cap_bottom_8x6_font100.png",
+  "rail_sheet_font100.png",
+  "rail_ground_4x16_font130.png",
+  "rail_thumb_4x24_font130.png",
+  "rail_thumb_4x48_font130.png",
+  "rail_thumb_4x96_font130.png",
+  "rail_cap_top_10x8_font130.png",
+  "rail_cap_bottom_10x8_font130.png",
+  "rail_sheet_font130.png"
+ ]
+}
