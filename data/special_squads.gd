@@ -22,6 +22,10 @@ const SPECIAL_HIDE_RANGE_M: float = 90.0
 ## A shot keeps a hidden unit visible for this long.
 const SPECIAL_REVEAL_S: float = 2.5
 
+## Special forces hit a building harder with the same bullet: every small arms
+## hit on a wall, window or core does this much damage.
+const SPECIAL_BUILDING_DAMAGE_FACTOR: float = 1.8
+
 const BOMBER_MOVE_FACTOR: float = 0.55
 const BOMBER_HEALTH: float = 100.0
 const BOMBER_CONTACT_M: float = 16.0
@@ -31,6 +35,10 @@ const BOMBER_RETARGET_S: float = 0.6
 
 static func ids() -> Array:
 	return [SPECIAL_FORCES_ID, SUICIDE_BOMBER_ID]
+
+## How much a bullet from this shooter hurts a building.
+static func building_damage_factor(is_special_forces: bool) -> float:
+	return SPECIAL_BUILDING_DAMAGE_FACTOR if is_special_forces else 1.0
 
 static func is_special(option_id: String) -> bool:
 	return option_id == SPECIAL_FORCES_ID or option_id == SUICIDE_BOMBER_ID

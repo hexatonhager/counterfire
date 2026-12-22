@@ -2457,11 +2457,19 @@ func _update_bombers(dt: float) -> void:
 			s.path_index = 0
 		s.moving = true
 
-## Nearest enemy squad centre, else the nearest standing building.
+## Nearest enemy squad centre or enemy vehicle, else the nearest standing building.
 func _bomber_target(s: CFSoldier) -> Vector2:
 	var enemy_team: int = CF.Team.INS if s.team == CF.Team.US else CF.Team.US
 	var best: Vector2 = Vector2.ZERO
 	var best_d: float = INF
+	# Armour is a target too: a tank beside the bomber is closer than any squad.
+	for v in vehicles:
+		if not v.alive or v.team == s.team:
+			continue
+		var dv: float = s.pos.distance_to(v.pos)
+		if dv < best_d:
+			best_d = dv
+			best = v.pos
 	for uid in team_squad_ids(enemy_team):
 		var cen: Vector2 = unit_center_pos(int(uid))
 		var d: float = s.pos.distance_to(cen)
@@ -2490,6 +2498,12 @@ func _bomber_in_contact(s: CFSoldier) -> bool:
 			return true
 	if s.bomber_target != Vector2.ZERO and s.pos.distance_to(s.bomber_target) <= reach:
 		return true
+	# A charge goes off against the hull of an enemy vehicle as well.
+	for v in vehicles:
+		if not v.alive or v.team == s.team:
+			continue
+		if s.pos.distance_to(v.pos) <= reach + v.radius * 0.6:
+			return true
 	for b in buildings:
 		if b.state >= CF.BuildingState.RUINED:
 			continue
@@ -5626,7 +5640,11 @@ func _update_bullet(p: CFProjectile, dt: float) -> void:
 			"building":
 				_add_effect({"type": "impact", "pos": hp, "vel": Vector2(-p.dir.x * 16.0, -p.dir.y * 16.0), "life": 0.22, "max_life": 0.22, "radius": 4.0, "seed": _next_seed()})
 				if hit_bld != null and not hit_part.is_empty() and hit_bld.state < CF.BuildingState.RUINED:
-					var sres: Dictionary = hit_bld.apply_small_arms_hit(hp, p.weapon_id)
+					# Special forces shoot a building apart faster than a line squad.
+					var bfac: float = 1.0
+					if p.owner_soldier_id >= 0 and p.owner_soldier_id < soldiers.size():
+						bfac = CFSpecialSquads.building_damage_factor(soldiers[p.owner_soldier_id].is_special_forces)
+					var sres: Dictionary = hit_bld.apply_small_arms_hit(hp, p.weapon_id, {"damage_factor": bfac})
 					_on_local_damage(hit_bld, sres, hp, p.team)
 				if rng.randf() < 0.45:
 					_emit_event({"type": "ricochet", "pos": hp, "surface": "wall", "team": p.team})
