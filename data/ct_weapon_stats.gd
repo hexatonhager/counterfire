@@ -5,7 +5,11 @@ extends RefCounted
 ## rate of fire in rounds per minute, magazine in rounds, muzzle in metres
 ## per second, calibre in millimetres ("" where the mod data has none).
 ## Counterfire keeps its own damage, accuracy, spread, recoil and suppression.
-## Only fire rate, magazine, muzzle speed and calibre come from this table.
+## Only fire rate, magazine, calibre and the muzzle figure as data come from
+## this table. The muzzle figure is kept for reference. The game keeps its own
+## tuned bullet travel speed, because the mod figures are real-world numbers and
+## the tuned ones are set for feel. buffy-3 ruled this on 2026-12-22: the
+## wounded-and-aid fight in the 6v6 battle test has to keep working.
 
 const DATA: Dictionary = {
 	# ---------------------------------------------------------------- rifles
@@ -56,6 +60,19 @@ const MATCHED: Dictionary = {
 	"hmg": "M2HB",
 }
 
+## Bullet travel speed in pixels per second, kept by Counterfire for feel.
+## The game table must use these, not the mod muzzle figure.
+const TUNED_SPEED: Dictionary = {
+	"carbine": 1100.0,
+	"saw": 1100.0,
+	"mp5": 1000.0,
+	"ak": 1050.0,
+	"rpk": 1050.0,
+	"pkm": 1080.0,
+	"g3": 1150.0,
+	"hmg": 1120.0,
+}
+
 const FAMILIES: Dictionary = {
 	"rifle": ["G3", "SCAR-H", "SCAR-L", "Steyr Aug", "HK G36", "M16", "M4", "AK-47", "AKM", "AK-74", "AK-74M", "AK-12", "AK-15", "FN-FAL", "VSS Vintorez", "AS Val", "SVD"],
 	"lmg": ["MG3", "PKM", "PKP Pecheneg", "RPK", "M249", "M240", "M60", "M2HB", "NSV", "KPVT"],
@@ -84,6 +101,16 @@ static func calibre(name: String) -> String:
 ## Seconds between two rounds at this rate of fire.
 static func shot_gap(name: String) -> float:
 	return 60.0 / maxf(1.0, float(rof(name)))
+
+## The bullet travel speed Counterfire uses for a weapon id. Falls back to the
+## mod muzzle figure only for an id that is not on the tuned list.
+static func travel_speed(weapon_id: String) -> float:
+	if TUNED_SPEED.has(weapon_id):
+		return float(TUNED_SPEED[weapon_id])
+	var mod: String = mod_name(weapon_id)
+	if mod != "":
+		return muzzle(mod)
+	return 0.0
 
 ## Mod name for a Counterfire weapon id, or "" when the mod has no match.
 static func mod_name(weapon_id: String) -> String:

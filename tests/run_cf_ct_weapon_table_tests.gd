@@ -1,8 +1,8 @@
 extends SceneTree
-## Counter Terror small-arms table suite: fire rate, magazine, muzzle speed and
-## calibre come from the mod data, Counterfire keeps its damage, spread and
-## recoil. One test per weapon family reads the game table back against the
-## mod table.
+## Counter Terror small-arms table suite: fire rate, magazine and calibre come
+## from the mod data, Counterfire keeps its damage, spread, recoil and its own
+## tuned bullet travel speed. One test per weapon family reads the game table
+## back against the mod table.
 ## Run: godot --headless --path . -s res://tests/run_cf_ct_weapon_table_tests.gd
 
 var passed: int = 0
@@ -29,6 +29,7 @@ func _initialize() -> void:
 	test_family("smg", ["mp5"])
 	test_family("pistol", ["p229", "Glock 19"])
 	test_untouched_numbers()
+	test_tuned_speeds()
 	test_no_new_guns()
 	print("CHECKS: %d   FAILURES: %d" % [passed, failed])
 	if failed > 0:
@@ -69,7 +70,8 @@ func test_family(fam: String, ids: Array) -> void:
 			continue
 		var w: Dictionary = CFWeapons.get_weapon(id)
 		check(int(w["mag"]) == CFCtWeaponStats.mag(mod), "magazine of " + id + " matches " + mod, str(w["mag"]))
-		check(absf(float(w["speed"]) - CFCtWeaponStats.muzzle(mod)) < 0.5, "muzzle speed of " + id + " matches " + mod, str(w["speed"]))
+		check(absf(float(w["speed"]) - CFCtWeaponStats.travel_speed(id)) < 0.5, "bullet speed of " + id + " stays tuned", str(w["speed"]))
+		check(CFCtWeaponStats.muzzle(mod) > 0.0, "mod muzzle figure of " + id + " stays on the table", str(CFCtWeaponStats.muzzle(mod)))
 		check(absf(float(CFWeapons.rate_of_fire(id)) - float(CFCtWeaponStats.rof(mod))) <= RATE_SLACK, "fire rate of " + id + " matches " + mod, str(CFWeapons.rate_of_fire(id)))
 		var cal: String = CFCtWeaponStats.calibre(mod)
 		check(CFWeapons.calibre(id) == cal, "calibre of " + id + " matches " + mod, CFWeapons.calibre(id))
@@ -83,6 +85,23 @@ func test_untouched_numbers() -> void:
 	var wm: Dictionary = CFWeapons.get_weapon("pkm")
 	check(float(wm["suppress"]) == 1.2, "PKM suppression kept", str(wm["suppress"]))
 	check(float(wm["reload_time"]) == 5.0, "PKM reload time kept", str(wm["reload_time"]))
+
+func test_tuned_speeds() -> void:
+	# buffy-3 ruling: the mod muzzle figure is data only. The game keeps its own
+	# travel speed, so the wounded-and-aid fight in the 6v6 battle test holds.
+	var all_tuned: bool = true
+	var all_differ: bool = true
+	for id in CFCtWeaponStats.TUNED_SPEED:
+		var w: Dictionary = CFWeapons.get_weapon(String(id))
+		if absf(float(w["speed"]) - float(CFCtWeaponStats.TUNED_SPEED[id])) > 0.5:
+			all_tuned = false
+		var mod: String = CFCtWeaponStats.mod_name(String(id))
+		if absf(CFCtWeaponStats.muzzle(mod) - float(CFCtWeaponStats.TUNED_SPEED[id])) < 0.5:
+			all_differ = false
+	check(CFCtWeaponStats.TUNED_SPEED.size() == 8, "eight weapons carry a tuned bullet speed", str(CFCtWeaponStats.TUNED_SPEED.size()))
+	check(all_tuned, "every matched weapon keeps its tuned bullet speed")
+	check(all_differ, "the mod muzzle figure is held apart from the tuned speed")
+	check(absf(float(CFWeapons.get_weapon("carbine")["speed"]) - 1100.0) < 0.5, "M4 bullet speed is back at 1100")
 
 func test_no_new_guns() -> void:
 	check(CFWeapons.infantry_ids().size() == 10, "the ten infantry weapons are unchanged", str(CFWeapons.infantry_ids().size()))
