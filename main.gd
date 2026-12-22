@@ -94,6 +94,11 @@ var support_panel_open: bool = false
 var support_pending: Dictionary = {}
 var support_hover: Vector2 = Vector2.ZERO
 var support_hover_own: int = 0
+# Suicide bomber target pick: the square is the cell and the circle is the blast.
+var bomber_pick_open: bool = false
+var bomber_pick_unit: int = -1
+var bomber_pick_cell: Rect2 = Rect2()
+var bomber_pick_pos: Vector2 = Vector2.ZERO
 var _jet_sound_played: bool = false
 var _last_warn_banner_ms: int = 0
 var pointers: Dictionary = {}
@@ -772,7 +777,7 @@ func _process(delta: float) -> void:
 func _update_cursor() -> void:
 	var mode: String = "default"
 	if screen == "battle":
-		if fire_mode or support_mode != "" or engineer_mode != "":
+		if fire_mode or support_mode != "" or engineer_mode != "" or bomber_pick_open:
 			mode = "attack"
 		elif drag_active:
 			mode = "move"
@@ -812,6 +817,10 @@ func _overlay() -> Dictionary:
 		"fire_mode": fire_mode,
 		"support_mode": support_mode,
 		"engineer_mode": engineer_mode,
+		"bomber_pick_open": bomber_pick_open,
+		"bomber_pick_cell": bomber_pick_cell,
+		"bomber_pick_pos": bomber_pick_pos,
+		"bomber_pick_blast": CFBomberTarget.blast_radius(),
 		"support_hover": support_hover,
 		"support_hover_own": support_hover_own,
 		"support_panel_open": support_panel_open,
@@ -999,11 +1008,19 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 		"guide_close":
 			field_guide_open = false
 			play_ui_sound()
+		"order_bomber_target":
+			if screen == "battle":
+				if bomber_pick_open:
+					_cancel_bomber_pick()
+					play_ui_sound()
+				else:
+					_open_bomber_pick()
 		"cancel_order_mode":
 			if screen == "battle":
 				fire_mode = false
 				_cancel_support_mode()
 				_cancel_engineer_mode()
+				_cancel_bomber_pick()
 				play_ui_sound()
 		"pause":
 			_toggle_pause()
@@ -1266,6 +1283,16 @@ func _select_unit(uid: int) -> void:
 				break
 	else:
 		selected_man = -1
+	# A bomber with no picked target cannot be sent, so the pick opens with him.
+	if bomber_pick_open and bomber_pick_unit != uid:
+		bomber_pick_open = false
+		bomber_pick_unit = -1
+		bomber_pick_cell = Rect2()
+	if screen == "battle" and world.unit_bomber_waiting(uid):
+		bomber_pick_open = true
+		bomber_pick_unit = uid
+		bomber_pick_pos = world.unit_effective_centroid(uid)
+		_snap_bomber_pick()
 	play_ui_sound()
 
 func _toggle_prone() -> void:
@@ -1580,6 +1607,10 @@ func _pointer_down(id: int, pos: Vector2) -> void:
 		_handle_ui(hit2, pos)
 		return
 	var wp: Vector2 = _screen_to_world(pos)
+	if bomber_pick_open:
+		_confirm_bomber_pick(wp)
+		pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
+		return
 	if support_mode != "":
 		_refresh_support_hover(pos)
 		_issue_support_target(wp)
@@ -1823,6 +1854,8 @@ func _point_hits_marker_screen(spos: Vector2) -> bool:
 func _pointer_move(id: int, pos: Vector2) -> void:
 	if support_mode != "" and screen == "battle":
 		_refresh_support_hover(pos)
+	if bomber_pick_open and screen == "battle":
+		_refresh_bomber_pick(pos)
 	if not pointers.has(id):
 		return
 	var p: Dictionary = pointers[id]
@@ -1956,6 +1989,71 @@ func _issue_tank_fire(wp: Vector2) -> void:
 func _cancel_support_mode() -> void:
 	support_mode = ""
 	support_pending = {}
+
+# ---------------------------------------------------------------------------
+# Suicide bomber target pick
+# ---------------------------------------------------------------------------
+
+## Open the target pick for the selected squad. A player bomber stands where he
+## started until this pick lands, so the pick comes before he is sent anywhere.
+func _open_bomber_pick() -> void:
+	if screen != "battle" or world == null:
+		return
+	if not world.unit_bomber_ready(selected_unit):
+		_show_banner("NO BOMBER IN THIS SQUAD", CFTheme.COL_WARN, 2.0)
+		play_ui_sound("ui")
+		return
+	fire_mode = false
+	_cancel_support_mode()
+	_cancel_engineer_mode()
+	_cancel_drag()
+	support_panel_open = false
+	bomber_pick_open = true
+	bomber_pick_unit = selected_unit
+	bomber_pick_pos = world.unit_effective_centroid(selected_unit)
+	_snap_bomber_pick()
+	play_ui_sound("ui_confirm")
+
+## Snap the aim to the whole cell the point falls in.
+func _snap_bomber_pick() -> void:
+	if world == null:
+		return
+	var ws: Vector2 = Vector2(world.world_w, world.world_h)
+	bomber_pick_cell = CFBomberTarget.cell_rect(bomber_pick_pos, ws)
+	bomber_pick_pos = CFBomberTarget.cell_center(bomber_pick_pos, ws)
+
+## Move the aim to a screen point while the pick is open.
+func _refresh_bomber_pick(pos: Vector2 = Vector2.INF) -> void:
+	if not bomber_pick_open or world == null:
+		return
+	if pos != Vector2.INF:
+		bomber_pick_pos = world.clamp_world(_screen_to_world(pos), 12.0)
+	_snap_bomber_pick()
+
+## Escape, right click or a second tap on TARGET: the pick closes and no order
+## goes to the squad.
+func _cancel_bomber_pick() -> void:
+	bomber_pick_open = false
+	bomber_pick_unit = -1
+	bomber_pick_cell = Rect2()
+
+## Send the picked cell to the bomber. The cell centre is the spot he walks to.
+func _confirm_bomber_pick(wp: Vector2) -> void:
+	if not bomber_pick_open or world == null:
+		return
+	bomber_pick_pos = world.clamp_world(wp, 12.0)
+	_snap_bomber_pick()
+	var r: Dictionary = world.order_bomber_target(bomber_pick_unit, bomber_pick_pos)
+	if bool(r.get("ok", false)):
+		bomber_pick_open = false
+		bomber_pick_unit = -1
+		var c: Vector2i = CFBomberTarget.cell_index(bomber_pick_pos, Vector2(world.world_w, world.world_h))
+		bomber_pick_cell = Rect2()
+		_show_banner(CFBomberTarget.set_text(c), CFTheme.COL_AMBER, 2.4)
+		play_ui_sound("ui_confirm")
+	else:
+		_show_banner(String(r.get("reason", "NO BOMBER IN THIS SQUAD")), CFTheme.COL_WARN, 2.0)
+		play_ui_sound("ui")
 
 # ---------------------------------------------------------------------------
 # Phase 3C engineer targeting (place AV mine, place IED, mark, clear)
@@ -2195,6 +2293,9 @@ func _issue_support_target(wp: Vector2) -> void:
 				play_ui_sound("ui")
 
 func _right_click(pos: Vector2) -> void:
+	if bomber_pick_open:
+		_cancel_bomber_pick()
+		return
 	if engineer_mode != "":
 		_cancel_engineer_mode()
 		return
@@ -2260,7 +2361,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				KEY_SPACE:
 					_toggle_pause()
 				KEY_ESCAPE:
-					if tactical_map_open:
+					if bomber_pick_open:
+						_cancel_bomber_pick()
+					elif tactical_map_open:
 						tactical_map_open = false
 					elif command_menu_open:
 						command_menu_open = false

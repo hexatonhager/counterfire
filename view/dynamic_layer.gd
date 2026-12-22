@@ -41,6 +41,7 @@ func _draw() -> void:
 	_draw_effects()
 	if not _menu_mode():
 		_draw_support_overlays()
+		_draw_bomber_pick()
 		_draw_aim_lines()
 		_draw_markers()
 		_draw_enemy_hidden_markers()
@@ -1356,6 +1357,34 @@ func _support_label_for(mode: String) -> String:
 		"drone": return "DRONE PATROL"
 		_: return "SUPPORT"
 	return "SUPPORT"
+
+## Bomber target pick: the whole cell as a square, the blast as the circle the
+## sim uses, and the count of own men inside it.
+func _draw_bomber_pick() -> void:
+	if not bool(overlay.get("bomber_pick_open", false)):
+		return
+	var pos: Vector2 = overlay.get("bomber_pick_pos", Vector2.ZERO)
+	var cell: Rect2 = overlay.get("bomber_pick_cell", Rect2())
+	var rad: float = float(overlay.get("bomber_pick_blast", CFBomberTarget.BOMBER_BLAST_RADIUS_DEFAULT))
+	var own: int = 0
+	if world != null:
+		own = world.friendly_in_area(world.player_side, pos, rad + 10.0)
+	var col: Color = Color(1.0, 0.72, 0.32, 0.95)
+	if own > 0:
+		col = Color(1.0, 0.34, 0.24, 0.98)
+	# The blast, the same radius the charge uses.
+	draw_circle(pos, rad, Color(col.r, col.g, col.b, 0.10))
+	_draw_dashed_ring(pos, rad, col, 2.2)
+	# The whole cell, not just the point.
+	if cell.size.x > 0.0 and cell.size.y > 0.0:
+		draw_rect(cell, Color(col.r, col.g, col.b, 0.30), true)
+		draw_rect(cell, col, false, 2.0)
+	draw_line(pos + Vector2(-14, 0), pos + Vector2(14, 0), col, 1.8, true)
+	draw_line(pos + Vector2(0, -14), pos + Vector2(0, 14), col, 1.8, true)
+	var label: String = "%s  ·  R %d" % [CFBomberTarget.LABEL, int(rad)]
+	CFTheme.text(self, CFTheme.F_COND_BOLD, pos + Vector2(-110.0, -rad - 25.0), label, 13, Color(col.r, col.g, col.b, 1.0), HORIZONTAL_ALIGNMENT_CENTER, 220.0, true, Color(0, 0, 0, 0.9), 4)
+	if own > 0:
+		CFTheme.text(self, CFTheme.F_COND_BOLD, pos + Vector2(-120.0, 16.0), "OWN UNITS IN BLAST: %d" % own, 12, Color(1.0, 0.5, 0.4, 1.0), HORIZONTAL_ALIGNMENT_CENTER, 240.0, true, Color(0, 0, 0, 0.92), 4)
 
 func _draw_support_overlays() -> void:
 	_draw_mission_circles()

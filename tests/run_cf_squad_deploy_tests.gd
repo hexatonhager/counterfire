@@ -237,6 +237,8 @@ func test_tank_before_and_after() -> void:
 	var target: CFVehicle = w.vehicles[0]
 	var hp_before: float = target.hp
 	bomber.pos = target.pos + Vector2(0.0, 60.0)
+	# A player bomber walks to the picked cell, so the test picks the tank.
+	w.order_bomber_target(bomber.unit_id, target.pos)
 	var t: float = 0.0
 	var steps: int = 0
 	while target.alive and bomber.alive and steps < 3000:
