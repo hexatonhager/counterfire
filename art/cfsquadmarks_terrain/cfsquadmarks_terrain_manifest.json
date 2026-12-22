@@ -1,0 +1,250 @@
+{
+  "order": "room msg 1254 JOB 1",
+  "ground_sand": [
+    196,
+    173,
+    133
+  ],
+  "ground_asphalt": [
+    60,
+    64,
+    62
+  ],
+  "files": [
+    {
+      "file": "special_forces_48.png",
+      "state": "special_forces",
+      "size_px": 48,
+      "body": "#e8f0f6",
+      "key": "#14181a",
+      "ink_box": [
+        34,
+        32
+      ],
+      "offset": [
+        7,
+        12
+      ],
+      "stroke_px": 2,
+      "contrast": {
+        "sand": {
+          "body": 1.89,
+          "key": 8.22
+        },
+        "asphalt": {
+          "body": 9.14,
+          "key": 1.7
+        }
+      }
+    },
+    {
+      "file": "special_forces_32.png",
+      "state": "special_forces",
+      "size_px": 32,
+      "body": "#e8f0f6",
+      "key": "#14181a",
+      "ink_box": [
+        24,
+        22
+      ],
+      "offset": [
+        4,
+        8
+      ],
+      "stroke_px": 2,
+      "contrast": {
+        "sand": {
+          "body": 1.89,
+          "key": 8.22
+        },
+        "asphalt": {
+          "body": 9.14,
+          "key": 1.7
+        }
+      }
+    },
+    {
+      "file": "special_forces_16.png",
+      "state": "special_forces",
+      "size_px": 16,
+      "body": "#e8f0f6",
+      "key": "#14181a",
+      "ink_box": [
+        12,
+        11
+      ],
+      "offset": [
+        2,
+        4
+      ],
+      "stroke_px": 1,
+      "contrast": {
+        "sand": {
+          "body": 1.89,
+          "key": 8.22
+        },
+        "asphalt": {
+          "body": 9.14,
+          "key": 1.7
+        }
+      }
+    },
+    {
+      "file": "suicide_bomber_48.png",
+      "state": "suicide_bomber",
+      "size_px": 48,
+      "body": "#ffd54f",
+      "key": "#14181a",
+      "ink_box": [
+        31,
+        39
+      ],
+      "offset": [
+        10,
+        5
+      ],
+      "stroke_px": 2,
+      "contrast": {
+        "sand": {
+          "body": 1.54,
+          "key": 8.22
+        },
+        "asphalt": {
+          "body": 7.46,
+          "key": 1.7
+        }
+      }
+    },
+    {
+      "file": "suicide_bomber_32.png",
+      "state": "suicide_bomber",
+      "size_px": 32,
+      "body": "#ffd54f",
+      "key": "#14181a",
+      "ink_box": [
+        22,
+        27
+      ],
+      "offset": [
+        6,
+        3
+      ],
+      "stroke_px": 2,
+      "contrast": {
+        "sand": {
+          "body": 1.54,
+          "key": 8.22
+        },
+        "asphalt": {
+          "body": 7.46,
+          "key": 1.7
+        }
+      }
+    },
+    {
+      "file": "suicide_bomber_16.png",
+      "state": "suicide_bomber",
+      "size_px": 16,
+      "body": "#ffd54f",
+      "key": "#14181a",
+      "ink_box": [
+        11,
+        14
+      ],
+      "offset": [
+        3,
+        1
+      ],
+      "stroke_px": 1,
+      "contrast": {
+        "sand": {
+          "body": 1.54,
+          "key": 8.22
+        },
+        "asphalt": {
+          "body": 7.46,
+          "key": 1.7
+        }
+      }
+    },
+    {
+      "file": "suicide_bomber_spent_48.png",
+      "state": "suicide_bomber_spent",
+      "size_px": 48,
+      "body": "#7a1a13",
+      "key": "#f4f7f9",
+      "ink_box": [
+        28,
+        24
+      ],
+      "offset": [
+        10,
+        20
+      ],
+      "stroke_px": 2,
+      "contrast": {
+        "sand": {
+          "body": 4.87,
+          "key": 2.02
+        },
+        "asphalt": {
+          "body": 1.01,
+          "key": 9.78
+        }
+      }
+    },
+    {
+      "file": "suicide_bomber_spent_32.png",
+      "state": "suicide_bomber_spent",
+      "size_px": 32,
+      "body": "#7a1a13",
+      "key": "#f4f7f9",
+      "ink_box": [
+        20,
+        17
+      ],
+      "offset": [
+        6,
+        13
+      ],
+      "stroke_px": 2,
+      "contrast": {
+        "sand": {
+          "body": 4.87,
+          "key": 2.02
+        },
+        "asphalt": {
+          "body": 1.01,
+          "key": 9.78
+        }
+      }
+    },
+    {
+      "file": "suicide_bomber_spent_16.png",
+      "state": "suicide_bomber_spent",
+      "size_px": 16,
+      "body": "#7a1a13",
+      "key": "#f4f7f9",
+      "ink_box": [
+        10,
+        9
+      ],
+      "offset": [
+        3,
+        6
+      ],
+      "stroke_px": 1,
+      "contrast": {
+        "sand": {
+          "body": 4.87,
+          "key": 2.02
+        },
+        "asphalt": {
+          "body": 1.01,
+          "key": 9.78
+        }
+      }
+    }
+  ],
+  "failures": []
+}
