@@ -52,6 +52,11 @@ var nav_inf: CFNavGrid
 var nav_tank: CFNavGrid
 
 var soldiers: Array = []
+var civilians: Array = []
+var civilian_dead: int = 0
+var civilian_total: int = 0
+var civilian_limit: int = 0
+var civilian_failed: bool = false
 var vehicles: Array = []
 var units: Array = []
 var projectiles: Array = []
@@ -211,6 +216,7 @@ func _setup() -> void:
 	else:
 		_setup_large_map()
 	_setup_objectives()
+	_setup_civilians()
 	if mode == "defense":
 		_ai_defender_deploy()
 
@@ -1344,6 +1350,7 @@ func step() -> void:
 	for v in vehicles:
 		_update_vehicle_movement(v, CF.DT)
 	_update_bombers(CF.DT)
+	_update_civilians(CF.DT)
 	_update_buildings(CF.DT)
 	if battle_size >= CF.SIZE_GRAND and tick % 2 == 1:
 		_cover_skip_dt += CF.DT
@@ -5531,6 +5538,7 @@ func _update_bullet(p: CFProjectile, dt: float) -> void:
 		return
 	var prev: Vector2 = p.pos
 	var np: Vector2 = prev + p.dir * step_len
+	_check_civilian_bullet_path(prev, np, p.team)
 	var best_t: float = 2.0
 	var hit_kind: String = ""
 	var hit_soldier: CFSoldier = null
@@ -5760,6 +5768,7 @@ func _detonate(p: CFProjectile, pos: Vector2) -> void:
 		return
 	var is_shell: bool = p.kind == "shell"
 	var is_throw: bool = p.kind in ["grenade", "molotov"]
+	_kill_civilians_in_blast(pos, 70.0 if is_shell else (46.0 if not is_throw else 34.0))
 	var is_armor_hit: bool = p.kind in ["rocket", "shell", "atgm", "rocket_pod"]
 	var radius: float = 70.0 if is_shell else 46.0
 	var base_dmg: float = 84.0 if is_shell else 74.0
@@ -6932,10 +6941,96 @@ func _set_result(res: String, reason: String) -> void:
 	game_over_serial += 1
 	_emit_event({"type": "battle_end", "result": result})
 
+# ---------------------------------------------------------------------------
+# Civilians
+# ---------------------------------------------------------------------------
+
+## Spawn the civilians of this mission around the map buildings.
+func _setup_civilians() -> void:
+	civilians.clear()
+	civilian_dead = 0
+	civilian_failed = false
+	civilian_total = 0
+	civilian_limit = CFCivilians.mission_limit(mission_id)
+	var count: int = CFCivilians.mission_count(mission_id)
+	if count <= 0:
+		civilian_limit = 0
+		return
+	var points: Array = CFCivilians.spawn_points(map_id, count, buildings, func(p: Vector2, pad: float) -> Vector2: return clamp_world(p, pad))
+	for i in range(points.size()):
+		var p: Vector2 = points[i]
+		civilians.append({
+			"id": i,
+			"pos": p,
+			"home": p,
+			"alive": true,
+			"dir": Vector2.from_angle(rng.randf_range(0.0, TAU)),
+			"turn_timer": rng.randf_range(CFCivilians.WANDER_MIN_S, CFCivilians.WANDER_MAX_S),
+			"cause": "",
+		})
+	civilian_total = civilians.size()
+
+## Civilians walk slowly near their home. A bullet path or a blast can kill them.
+func _update_civilians(dt: float) -> void:
+	if civilians.is_empty():
+		return
+	for c in civilians:
+		if not bool(c["alive"]):
+			continue
+		c["turn_timer"] = float(c["turn_timer"]) - dt
+		if float(c["turn_timer"]) <= 0.0:
+			c["turn_timer"] = rng.randf_range(CFCivilians.WANDER_MIN_S, CFCivilians.WANDER_MAX_S)
+			c["dir"] = Vector2.from_angle(rng.randf_range(0.0, TAU))
+		var p: Vector2 = c["pos"]
+		var np: Vector2 = clamp_world(p + (c["dir"] as Vector2) * CFCivilians.WANDER_SPEED * dt, 16.0)
+		if np.distance_to(c["home"]) > CFCivilians.WANDER_RADIUS:
+			c["dir"] = ((c["home"] as Vector2) - p).normalized()
+			c["turn_timer"] = CFCivilians.WANDER_MIN_S
+		else:
+			c["pos"] = np
+
+## Any bullet from either side that passes close kills the civilian.
+func _check_civilian_bullet_path(from: Vector2, to: Vector2, _shooter_team: int) -> void:
+	for c in civilians:
+		if not bool(c["alive"]):
+			continue
+		if CFCivilians.bullet_passes(c["pos"], from, to):
+			_kill_civilian(c, "shot")
+
+## Any heavy blast kills every civilian inside its radius.
+func _kill_civilians_in_blast(pos: Vector2, radius: float) -> void:
+	for c in civilians:
+		if not bool(c["alive"]):
+			continue
+		if (c["pos"] as Vector2).distance_to(pos) <= radius:
+			_kill_civilian(c, "blast")
+
+func _kill_civilian(c: Dictionary, cause: String) -> void:
+	if not bool(c["alive"]):
+		return
+	c["alive"] = false
+	c["cause"] = cause
+	civilian_dead += 1
+	_add_decal({"type": "blood", "pos": c["pos"], "life": 999.0, "radius": 4.0})
+	_add_effect({"type": "hit", "pos": c["pos"], "vel": Vector2(0.0, -14.0), "life": 0.3, "max_life": 0.3, "radius": 4.0, "seed": _next_seed()})
+	_emit_event({"type": "civilian_killed", "pos": c["pos"], "id": int(c["id"]), "cause": cause, "dead": civilian_dead, "limit": civilian_limit})
+
+## Civilians past the mission limit fail the mission at once.
+func _check_civilian_fail() -> bool:
+	if civilian_failed or civilian_limit <= 0:
+		return civilian_failed
+	if civilian_dead <= civilian_limit:
+		return false
+	civilian_failed = true
+	_set_result(ai_result(), CFCivilians.fail_text(civilian_dead, civilian_limit))
+	return true
+
 func _check_end() -> void:
 	if has_meta("no_end"):
 		return
 	if result != "":
+		return
+	if _check_civilian_fail():
 		return
 	if battle_size >= CF.SIZE_GRAND:
 		_check_end_grand()
@@ -7067,6 +7162,8 @@ func compute_stars() -> int:
 	return 1
 
 func dispatch_headline() -> String:
+	if civilian_failed:
+		return "CIVILIANS LOST - %s FAILED" % (mission_name if mission_name != "" else map_name)
 	if map_id == CFMaps.TEST_ID and mode == "firefight" and player_side == CF.Team.US:
 		if result == "us":
 			if with_tank and has_us_vehicle_alive():
@@ -7084,6 +7181,8 @@ func dispatch_headline() -> String:
 	return "%s HELD AGAINST US" % map_name
 
 func dispatch_line() -> String:
+	if civilian_failed:
+		return "%d civilians were killed. The mission limit was %d. Indiscriminate fire, heavy weapons and blasts near civilians drove the count up." % [civilian_dead, civilian_limit]
 	if map_id == CFMaps.TEST_ID and mode == "firefight" and player_side == CF.Team.US:
 		if result == "us":
 			if int(stats[CF.Team.INS]["surrendered"]) > 0:
@@ -7635,6 +7734,7 @@ func _note_mission_landed(mid: int, hits: int, damage_mission: bool) -> void:
 ## Shell blast. It hurts BOTH teams, pushes buildings down stages and hits vehicles from the top.
 func _support_blast(pos: Vector2, team: int, source_kind: String, radius: float, base_damage: float, mission_id: int = -1) -> int:
 	stats[team]["shots"] += 1
+	_kill_civilians_in_blast(pos, radius)
 	_spawn_explosion_effects(pos, radius)
 	for j in range(8):
 		var ang: float = rng.randf_range(0.0, TAU)

@@ -927,6 +927,8 @@ func _draw_hud(w: float, h: float, interactive: bool) -> void:
 		obj_txt = "ATTACK  ·  CAPTURE  ·  %02d:%02d  ·  OBJECTIVES %d/%d" % [mins, secs, world.objectives_owned_by(world.player_side), world.objectives.size()]
 	elif world.mission_id != "":
 		obj_txt = "MISSION  ·  %s  ·  HOSTILES %d  ·  %02d:%02d" % [String(world.mission_objective).to_upper(), hostiles, mins, secs]
+	if int(world.civilian_total) > 0:
+		obj_txt += "  ·  CIVILIANS %d/%d" % [int(world.civilian_dead), int(world.civilian_limit)]
 	var obj_x: float = 330.0 if phone else 178.0
 	var obj_w: float = w - (290.0 if phone else 212.0) - obj_x
 	if obj_w > 120.0:
@@ -1168,6 +1170,8 @@ func _draw_hud_legacy(w: float, h: float, interactive: bool) -> void:
 			obj_txt = "ATTACK  ·  CAPTURE  ·  %02d:%02d  ·  OBJECTIVES %d/%d" % [mins, secs, world.objectives_owned_by(world.player_side), world.objectives.size()]
 		elif world.mission_id != "":
 			obj_txt = "MISSION  ·  %s  ·  HOSTILES %d  ·  %02d:%02d" % [world.mission_objective.to_upper(), hostiles, mins, secs]
+		if int(world.civilian_total) > 0:
+			obj_txt += "  ·  CIVILIANS %d/%d" % [int(world.civilian_dead), int(world.civilian_limit)]
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(mid_x, 14), obj_txt, 16, Color(0.9, 0.87, 0.79))
 	# Support panel button (US Army only).
 	if world.player_side == CF.Team.US:
@@ -2495,6 +2499,11 @@ func _draw_report(w: float, h: float) -> void:
 		if not _icon("rank_medals", medal_keys[i], mpos, 34.0, Color(1, 1, 1, 1.0 if i < stars else 0.32)):
 			CFTheme.draw_star(self, mpos, 16.0, CFTheme.COL_AMBER if i < stars else Color(0.3, 0.34, 0.37), i < stars)
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(r.end.x - 170, r.position.y + 122), "%d / 3 STARS" % stars, 13, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, 140)
+	if bool(world.get("civilian_failed")):
+		var cfr: Rect2 = Rect2(r.end.x - 330.0, r.position.y + 128.0, 300.0, 24.0)
+		draw_rect(cfr, Color(0.72, 0.22, 0.16, 0.22))
+		draw_rect(cfr, CFTheme.COL_BAD, false, 1.2)
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(cfr.position.x, cfr.position.y + 3), "CIVILIANS LOST  ·  %d DEAD  ·  LIMIT %d" % [int(world.get("civilian_dead")), int(world.get("civilian_limit"))], 14, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_CENTER, cfr.size.x)
 	# Dispatch line.
 	var dy: float = maxf(hy + 6.0, r.position.y + 112.0)
 	CFTheme.draw_wrapped(self, CFTheme.F_REG, world.dispatch_line(), Vector2(x0, dy), 15, Color(0.82, 0.82, 0.78), inner_w - 190.0, 19.0)
