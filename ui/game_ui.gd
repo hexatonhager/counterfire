@@ -459,11 +459,45 @@ func _draw_menu_custom_difficulty(w: float, h: float, top: float) -> void:
 		"32 vs 32 uses any big map: Old District, Twin Valley, Citadel Quarter or Grand Citadel. The Test map is changed to Old District for 32 vs 32."
 	])
 
+## How many picker rows fit the list at this canvas, at the smallest row height
+## the list uses. The short screen shows the chips side by side, so it never
+## scrolls and every chip stays on screen.
+static func loadout_visible_rows(viewport: Vector2) -> int:
+	if is_phone_wide(viewport):
+		return CFLoadoutNav.visible_rows(204.0, viewport.y - 104.0, 6.0, 70.0)
+	if viewport.y < 600.0:
+		return 9999
+	var top: float = 180.0 + 10.0
+	return CFLoadoutNav.visible_rows(top, viewport.y - 72.0, 6.0, 44.0)
+
+## The scroll track and thumb for the row list, drawn in the gap between the rows
+## and the detail panel so nothing to the right moves. Only shown when the
+## battle holds more rows than the list can show.
+static func loadout_scroll_track(viewport: Vector2, slot_count: int, focus: int) -> Dictionary:
+	var vis: int = mini(maxi(1, slot_count), loadout_visible_rows(viewport))
+	if slot_count <= vis or slot_count <= 0:
+		return {"show": false, "track": Rect2(), "thumb": Rect2(), "first": 0, "visible": vis}
+	var lay: Dictionary = loadout_layout(viewport, slot_count)
+	var cards: Array = lay["cards"]
+	if cards.is_empty():
+		return {"show": false, "track": Rect2(), "thumb": Rect2(), "first": 0, "visible": vis}
+	var first_card: Rect2 = cards[0]
+	var last_card: Rect2 = cards[cards.size() - 1]
+	var track: Rect2 = Rect2(first_card.end.x + 7.0, first_card.position.y, 4.0, last_card.end.y - first_card.position.y)
+	var first: int = CFLoadoutNav.window_first(focus, vis, slot_count)
+	var thumb_h: float = maxf(24.0, track.size.y * float(vis) / float(slot_count))
+	var span: float = maxf(1.0, float(slot_count - vis))
+	var thumb_y: float = track.position.y + (track.size.y - thumb_h) * float(first) / span
+	return {"show": true, "track": track, "thumb": Rect2(track.position.x, thumb_y, track.size.x, thumb_h), "first": first, "visible": vis}
+
 ## Pre-match force layout. Desktop and phone-web use a left slot list + right
 ## detail panel. Short logical screens (under 600 px tall) use a five-chip row
 ## and a compact detail panel so the picker still fits 844 x 390.
 static func loadout_layout(viewport: Vector2, slot_count: int) -> Dictionary:
-	var n: int = maxi(1, slot_count)
+	var count: int = maxi(1, slot_count)
+	# Only the rows the list can show get a rect. A battle that holds more squads
+	# than that scrolls the list, and the detail panel and the buttons stay put.
+	var n: int = mini(count, loadout_visible_rows(viewport))
 	var compact: bool = viewport.y < 600.0
 	var phone: bool = is_phone_wide(viewport)
 	if phone:
@@ -481,7 +515,7 @@ static func loadout_layout(viewport: Vector2, slot_count: int) -> Dictionary:
 		var start3: Rect2 = Rect2(viewport.x - 46.0 - start_w3, viewport.y - 96.0, start_w3, 84.0)
 		var save3: Rect2 = Rect2(start3.position.x - 10.0 - 250.0, viewport.y - 96.0, 250.0, 84.0)
 		var reset3: Rect2 = Rect2(save3.position.x - 8.0 - 200.0, viewport.y - 96.0, 200.0, 84.0)
-		return {"compact": false, "phone": true, "cards": cards3, "detail": detail3, "prev": Rect2(detail3.end.x - 190.0, detail3.position.y + 12.0, 80.0, 80.0), "next": Rect2(detail3.end.x - 100.0, detail3.position.y + 12.0, 80.0, 80.0), "back": back3, "reset": reset3, "save": save3, "start": start3}
+		return {"compact": false, "phone": true, "count": count, "visible": n, "cards": cards3, "detail": detail3, "prev": Rect2(detail3.end.x - 190.0, detail3.position.y + 12.0, 80.0, 80.0), "next": Rect2(detail3.end.x - 100.0, detail3.position.y + 12.0, 80.0, 80.0), "back": back3, "reset": reset3, "save": save3, "start": start3}
 	var top: float = 146.0 if compact else 180.0
 	var back: Rect2 = Rect2(46.0, viewport.y - 58.0, 160.0, 44.0)
 	var start_w: float = clampf(viewport.x * 0.30, 250.0, 380.0)
@@ -518,7 +552,7 @@ static func loadout_layout(viewport: Vector2, slot_count: int) -> Dictionary:
 		detail = Rect2(dx, cards_top, maxf(260.0, viewport.x - 46.0 - dx), maxf(150.0, cards_bottom - cards_top))
 	var prev: Rect2 = Rect2(detail.end.x - 208.0, detail.position.y + 10.0, 44.0, 44.0)
 	var next: Rect2 = Rect2(detail.end.x - 56.0, detail.position.y + 10.0, 44.0, 44.0)
-	return {"compact": compact, "phone": false, "cards": cards, "detail": detail, "prev": prev, "next": next, "back": back, "reset": reset, "save": save, "start": start}
+	return {"compact": compact, "phone": false, "count": count, "visible": n, "cards": cards, "detail": detail, "prev": prev, "next": next, "back": back, "reset": reset, "save": save, "start": start}
 
 ## The room the three row lines need, in row pixels, from the artist row sheets:
 ## 247 at font 1.0 and 301 at font 1.3. The row never goes under this width.
@@ -663,9 +697,14 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 	var font_scale: float = CFCivHud.font_scale(Vector2(w, h))
 	var phone_lay: bool = bool(lay.get("phone", false))
 	var cards: Array = lay["cards"]
-	for i in range(slots.size()):
+	# The list scrolls one row at a time so the focused row stays in view.
+	var first_row: int = CFLoadoutNav.window_first(sel_i, int(lay["visible"]), slots.size())
+	for vi in range(cards.size()):
+		var i: int = first_row + vi
+		if i >= slots.size():
+			break
 		var sd: Dictionary = slots[i]
-		var card: Rect2 = cards[i]
+		var card: Rect2 = cards[vi]
 		var chosen: String = String(choices[i]) if i < choices.size() else ""
 		var op: Dictionary = _loadout_option(sd, chosen)
 		var selected: bool = i == sel_i
@@ -697,6 +736,12 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(row["text_x"], row["name_y"]), String(op.get("name", "")), row["name_px"], Color(0.95, 0.92, 0.84), HORIZONTAL_ALIGNMENT_LEFT, row["text_w"])
 			CFTheme.text(self, CFTheme.F_COND, Vector2(row["text_x"], row["effect_y"]), effect_txt, row["effect_px"], CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, row["text_w"])
 		_hit(card, "loadout_slot", i)
+	# Scroll track, inside the row list only: a thin rail in the gap before the
+	# detail panel. The panel and the bottom buttons never move.
+	var st: Dictionary = loadout_scroll_track(Vector2(w, h), slots.size(), sel_i)
+	if bool(st["show"]):
+		draw_rect(st["track"], Color(0.10, 0.13, 0.16, 0.85))
+		draw_rect(st["thumb"], CFTheme.COL_AMBER)
 	# Detail panel for the selected slot and its option.
 	var detail: Rect2 = lay["detail"]
 	var sel_slot: Dictionary = slots[sel_i]

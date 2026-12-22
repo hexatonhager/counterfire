@@ -73,3 +73,18 @@ static func step(index: int, dir: int, count: int) -> int:
 ## end to end with no mouse.
 static func starts_battle(index: int, count: int) -> bool:
 	return count > 0 and index >= count - 1
+
+## How many rows of the picker list fit between two edges, at the smallest row
+## height the list uses. A list with more rows than this scrolls.
+static func visible_rows(list_top: float, list_bottom: float, gap: float, min_row_h: float) -> int:
+	var step: float = maxf(1.0, min_row_h + gap)
+	return maxi(1, int(floor((list_bottom - list_top + gap) / step)))
+
+## The first visible row for a focused row, so the focused row always stays
+## inside the visible rows. The window follows the focus one row at a time and
+## stops at both ends, so a wrapped focus lands back at the top of the list.
+static func window_first(focus: int, visible: int, count: int) -> int:
+	if count <= 0:
+		return 0
+	var vis: int = clampi(visible, 1, count)
+	return clampi(focus - vis + 1, 0, count - vis)
