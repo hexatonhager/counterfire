@@ -36,6 +36,7 @@ func _initialize() -> void:
 	test_squad_mark_hook()
 	test_rocket_fx_hooks()
 	test_wounded_aid_hooks()
+	test_special_squads_hooks()
 	test_fail_plate_layout()
 	test_fail_plate_drawn_path()
 	test_fail_plate_art_path()
@@ -62,7 +63,7 @@ func test_hook_names() -> void:
 	check(CFArtHooks.SQUAD_MARK_ART["suicide_bomber"][0] == "res://art/cfsquadsheet/marks/suicide_bomber_48.png", "the suicide bomber mark tries the squad sheet mark at 48")
 	check(CFArtHooks.is_squad_mark("special_forces") and not CFArtHooks.is_squad_mark("rifle_squad"), "only the two special squads carry a mark")
 	var report: Array = CFArtHooks.hook_report()
-	check(report.size() == 19, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets and the seven wounded aid sheets", str(report.size()))
+	check(report.size() == 26, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets, the seven wounded aid sheets and the seven special squad sheets", str(report.size()))
 	for row in report:
 		check(String((row as Dictionary)["name"]).begins_with("res://"), "the report names the art each hook tries: " + String((row as Dictionary)["hook"]))
 
@@ -143,6 +144,49 @@ func test_wounded_aid_hooks() -> void:
 	var big: Rect2 = CFArtHooks.aid_marker_rect(ground, 3.0)
 	check(big.size == Vector2(72, 72) and big.end.y == ground.y - CFArtHooks.AID_MARKER_LIFT * 3.0, "the marker scales with the zoom and keeps its lift", str(big))
 	check(CFArtHooks.load_wounded_aid("wounded_downed") != null, "the downed sheet is on this branch for the fallback probe")
+
+# --- special squads: rifleman, leader, bomber, burst, scorch, two icons -----
+
+func test_special_squads_hooks() -> void:
+	check(CFArtHooks.SPECIAL_SQUADS_ART.size() == 7, "seven special squad sheets are named hooks", str(CFArtHooks.SPECIAL_SQUADS_ART.size()))
+	for id in ["sf_rifleman", "sf_squad_leader", "rebel_bomber", "bomber_detonation", "bomber_scorch", "icon_special_forces", "icon_suicide_bomber"]:
+		check(CFArtHooks.is_special_squad_art(id), "the special squad hook exists: " + id)
+		check(String(CFArtHooks.special_squad_paths(id)[0]) == "res://art/special/" + id + ".png", "the special squad hook names its sheet: " + id)
+		check(CFArtHooks.load_special_squad_art(id) != null, "the special squad sheet loads: " + id)
+	check(not CFArtHooks.is_special_squad_art("wounded_downed"), "a wounded sheet is not a special squad sheet")
+	check(CFArtHooks.special_squad_paths("nope").is_empty(), "an unknown special squad name has no paths")
+	# Units: idle at 0, four walk frames from 1, the bomber's beat on frame 5.
+	check(CFArtHooks.SPECIAL_SQUADS_WALK_FIRST == 1, "the walk starts on frame 1 in every unit sheet")
+	var walk4: Dictionary = CFArt.fx_frame("sf_rifleman", 4)
+	check(not walk4.is_empty(), "the rifleman reads its fourth walk frame")
+	check(int(walk4["region"].position.x) == 384, "the fourth walk frame starts at column 4 (idle takes column 0)", str(walk4.get("region")))
+	check(walk4["anchor"] == Vector2(48, 72), "the rifleman's ground point is (48, 72)", str(walk4.get("anchor")))
+	check(CFArt.fx_frame("sf_rifleman", 5).get("region") == walk4.get("region"), "a frame past the end clamps to the last walk frame")
+	var lead: Dictionary = CFArt.fx_frame("sf_squad_leader", 0)
+	check(not lead.is_empty() and int(lead["cell"].x) == 96, "the squad leader keeps the soldier cell", str(lead.get("cell")))
+	var beat: Dictionary = CFArt.fx_frame("rebel_bomber", CFArtHooks.BOMBER_DETONATE_FRAME)
+	check(not beat.is_empty(), "the bomber reads the detonator beat")
+	check(CFArtHooks.BOMBER_DETONATE_FRAME == 5, "the detonator beat is the last of the bomber's six frames")
+	check(int(beat["region"].position.x) == 480, "the detonator beat starts at column 5", str(beat.get("region")))
+	var walker: Dictionary = CFArt.fx_frame("rebel_bomber", 2)
+	check(not walker.is_empty() and walker["anchor"] == Vector2(48, 72), "the bomber walks on the same ground point", str(walker.get("anchor")))
+	# The burst and the mark it leaves.
+	check(CFArtHooks.DETONATION_FPS == 14.0, "the burst plays at 14 frames a second")
+	var blast: Dictionary = CFArt.fx_frame("bomber_detonation", 1)
+	check(not blast.is_empty() and int(blast["cell"].x) == 96, "the detonation cell is 96x96", str(blast.get("cell")))
+	check(int(blast["region"].position.x) == 96, "the second burst frame starts at column 1", str(blast.get("region")))
+	check(CFArt.fx_frame("bomber_detonation", 7).get("region") == CFArt.fx_frame("bomber_detonation", 2).get("region"), "a frame past the end clamps to the smoke")
+	var mark: Dictionary = CFArt.fx_frame("bomber_scorch", 0)
+	check(not mark.is_empty() and int(mark["cell"].x) == 56 and int(mark["cell"].y) == 40, "the scorch decal is 56x40", str(mark.get("cell")))
+	check(CFArtHooks.SCORCH_ANCHOR == Vector2(28, 20), "the scorch mark centres on its cell")
+	check(String(CFArtHooks.bomber_scorch_path()) == "res://art/special/bomber_scorch.png", "the scorch hook names the sheet", CFArtHooks.bomber_scorch_path())
+	# Picker icons: 32x32, one per special squad, none for a plain squad.
+	for id in ["icon_special_forces", "icon_suicide_bomber"]:
+		var icon: Dictionary = CFArt.fx_frame(id, 0)
+		check(not icon.is_empty() and int(icon["cell"].x) == 32 and int(icon["cell"].y) == 32, "the picker icon is 32x32: " + id)
+	check(CFArtHooks.squad_picker_icon("special_forces") == "icon_special_forces", "the special forces squad takes its icon")
+	check(CFArtHooks.squad_picker_icon("suicide_bomber") == "icon_suicide_bomber", "the suicide bomber takes its icon")
+	check(CFArtHooks.squad_picker_icon("rifle_squad") == "", "a plain squad keeps its plain plate")
 
 # --- hook 2: the deploy picker squad marks ----------------------------------
 

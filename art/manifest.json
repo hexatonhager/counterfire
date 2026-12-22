@@ -167,12 +167,12 @@
     "seconds": 2.4
   },
   "summary": {
-    "sheet_entries": 322,
+    "sheet_entries": 329,
     "by_category": {
       "building": 13,
       "building_env": 14,
       "building_kit": 13,
-      "fx": 36,
+      "fx": 43,
       "soldier": 177,
       "terrain_decal": 7,
       "terrain_tile": 8,
@@ -187,8 +187,8 @@
       "vehicle_crew_overlay": 2,
       "weapon_sprite": 1
     },
-    "art_png_files": 310,
-    "all_png_files_incl_previews": 343,
+    "art_png_files": 317,
+    "all_png_files_incl_previews": 353,
     "tracked_files_in_assets_excl_venv": 421,
     "soldier_actors": 59,
     "soldier_sheets": 177,
@@ -25701,6 +25701,167 @@
       "anchor_px": [
         32,
         20
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "special/sf_rifleman.png",
+      "category": "fx",
+      "id": "sf_rifleman",
+      "label": "Special forces rifleman, idle plus four frame walk, light kit, goggles, short carbine, cell 96x96",
+      "size_px": [
+        480,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 5,
+      "rows": 1,
+      "anchor_px": [
+        48,
+        72
+      ],
+      "frames": 5,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "file": "special/sf_squad_leader.png",
+      "category": "fx",
+      "id": "sf_squad_leader",
+      "label": "Special forces squad leader, idle plus four frame walk, radio pack and raised hand, cell 96x96",
+      "size_px": [
+        480,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 5,
+      "rows": 1,
+      "anchor_px": [
+        48,
+        72
+      ],
+      "frames": 5,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "file": "special/rebel_bomber.png",
+      "category": "fx",
+      "id": "rebel_bomber",
+      "label": "Rebel suicide bomber, idle, four frame walk with the vest visible, and the hand on the detonator, cell 96x96",
+      "size_px": [
+        576,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 6,
+      "rows": 1,
+      "anchor_px": [
+        48,
+        72
+      ],
+      "frames": 6,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "file": "special/bomber_detonation.png",
+      "category": "fx",
+      "id": "bomber_detonation",
+      "label": "Detonation burst, three frames: flash, fireball and smoke, cell 96x96",
+      "size_px": [
+        288,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 3,
+      "rows": 1,
+      "anchor_px": [
+        48,
+        52
+      ],
+      "frames": 3,
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "file": "special/bomber_scorch.png",
+      "category": "fx",
+      "id": "bomber_scorch",
+      "label": "Scorch mark left by a detonation, 56x40, stays on the ground",
+      "size_px": [
+        56,
+        40
+      ],
+      "cell_px": [
+        56,
+        40
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        28,
+        20
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "special/icon_special_forces.png",
+      "category": "fx",
+      "id": "icon_special_forces",
+      "label": "Special forces picker icon, 32x32, goggles over a short carbine",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "special/icon_suicide_bomber.png",
+      "category": "fx",
+      "id": "icon_suicide_bomber",
+      "label": "Suicide bomber picker icon, 32x32, vest of three sticks and a lit fuse",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
       ],
       "frames": 1,
       "fps": 1,
