@@ -60,8 +60,8 @@ const DATA: Dictionary = {
 	},
 	"rpg": {
 		"name": "RPG-7", "short": "RPG-7", "class": "launcher", "factions": ["insurgents", "militia"],
-		"mag": 3, "reserve": 0, "rockets": true, "kind": "rocket",
-		"damage_min": 65.0, "damage_max": 80.0, "speed": 430.0, "range": 640.0,
+		"mag": 3, "reserve": 0, "rockets": true, "arming_m": 10.0, "kind": "rocket",
+		"damage_min": 65.0, "damage_max": 80.0, "speed": 330.0, "range": 640.0,
 		"spread": 1.7, "burst": 1, "burst_gap": 0.1, "cooldown": 6.0, "aim_time": 1.15,
 		"reload_time": 0.0, "suppress": 0.0, "tracer": 1, "sound": "rpg"
 	},
@@ -98,15 +98,15 @@ const DATA: Dictionary = {
 	# ------------------------------------------- Phase 3A anti-vehicle weapons
 	"recoilless": {
 		"name": "SPG-9 Recoilless Rifle", "short": "SPG-9", "class": "launcher", "factions": ["insurgents", "militia"],
-		"mag": 2, "reserve": 0, "rockets": true, "kind": "rocket",
+		"mag": 2, "reserve": 0, "rockets": true, "arming_m": 10.0, "kind": "rocket",
 		"damage_min": 68.0, "damage_max": 84.0, "speed": 460.0, "range": 700.0,
 		"spread": 1.4, "burst": 1, "burst_gap": 0.1, "cooldown": 7.0, "aim_time": 1.5,
 		"setup_time": 1.1, "reload_time": 0.0, "suppress": 0.0, "tracer": 1, "sound": "rpg"
 	},
 	"atgm": {
 		"name": "FGM-148 Javelin", "short": "JAVELIN", "class": "atgm", "factions": ["us_army", "contractors"],
-		"mag": 2, "reserve": 0, "rockets": true, "kind": "atgm",
-		"damage_min": 76.0, "damage_max": 84.0, "speed": 260.0, "range": 760.0,
+		"mag": 2, "reserve": 0, "rockets": true, "arming_m": 10.0, "kind": "atgm",
+		"damage_min": 76.0, "damage_max": 84.0, "speed": 100.0, "range": 760.0,
 		"spread": 0.6, "burst": 1, "burst_gap": 0.1, "cooldown": 8.0, "aim_time": 2.0,
 		"setup_time": 2.5, "reload_time": 0.0, "suppress": 0.0, "tracer": 0, "sound": "rpg",
 		"top_attack": true, "fire_and_forget": true
@@ -149,7 +149,7 @@ const DATA: Dictionary = {
 	},
 	"rocket_pod": {
 		"name": "Rocket Pod", "short": "ROCKETS", "class": "launcher", "factions": ["insurgents", "militia"],
-		"mag": 8, "reserve": 0, "rockets": true, "kind": "rocket_pod",
+		"mag": 8, "reserve": 0, "rockets": true, "arming_m": 10.0, "kind": "rocket_pod",
 		"damage_min": 28.0, "damage_max": 36.0, "speed": 380.0, "range": 440.0,
 		"spread": 4.5, "burst": 1, "burst_gap": 0.1, "cooldown": 2.6, "aim_time": 0.7,
 		"reload_time": 0.0, "suppress": 0.5, "tracer": 1, "sound": "rpg"

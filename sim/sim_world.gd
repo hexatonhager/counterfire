@@ -4835,6 +4835,7 @@ func _soldier_fire_one_shot(s: CFSoldier, w: Dictionary) -> void:
 		var throw_shot: bool = CFWeapons.is_throwable(s.weapon_id)
 		var origin_at: Vector2 = s.pos + dir * 12.0
 		var proj: CFProjectile = _make_projectile(wkind, s.team, origin_at, ang, float(w["speed"]), float(w["range"]), float(w["damage_min"]), float(w["damage_max"]), s.weapon_id, s.id, s.unit_id, -1, false, 0.0)
+		proj.arming_px = CFCtLauncherStats.arming_px(s.weapon_id)
 		if wkind == "atgm":
 			proj.target_vehicle_id = s.aim_vehicle_id if s.aim_vehicle_id >= 0 else 0
 			proj.target_pos = tpos
@@ -5375,7 +5376,8 @@ func _fire_light_main(v: CFVehicle, w: Dictionary) -> bool:
 	stats[v.team]["shots"] += 1
 	var wkind: String = String(w["kind"])
 	if wkind == "rocket_pod":
-		_make_projectile("rocket", v.team, origin, ang, float(w["speed"]), float(w["range"]), float(w["damage_min"]), float(w["damage_max"]), "rocket_pod", -1, v.unit_id, v.id, false, float(w["suppress"]))
+		var pod: CFProjectile = _make_projectile("rocket", v.team, origin, ang, float(w["speed"]), float(w["range"]), float(w["damage_min"]), float(w["damage_max"]), "rocket_pod", -1, v.unit_id, v.id, false, float(w["suppress"]))
+		pod.arming_px = CFCtLauncherStats.arming_px("rocket_pod")
 		_add_effect({"type": "muzzle", "pos": origin + dir * 4.0, "vel": Vector2.ZERO, "life": 0.12, "max_life": 0.12, "radius": 13.0, "angle": ang, "seed": _next_seed()})
 		_add_effect({"type": "backblast", "pos": v.pos - Vector2.from_angle(base_ang) * (v.radius + 4.0), "vel": Vector2(-dir.x * 26.0, -dir.y * 26.0), "life": 0.4, "max_life": 0.4, "radius": 7.0, "seed": _next_seed()})
 		_emit_event({"type": "shot", "sound": "rpg", "pos": v.pos, "team": v.team, "low": true})
@@ -5849,6 +5851,10 @@ func _update_explosive(p: CFProjectile, dt: float) -> void:
 	if best_t <= 1.0:
 		var hp: Vector2 = prev.lerp(np, clampf(best_t, 0.0, 1.0))
 		p.pos = hp
+		# A rocket that hits inside its arming distance is a dud: no blast, no damage.
+		if p.arming_px > 0.0 and p.traveled + best_t * step_len < p.arming_px:
+			_dud(p, hp)
+			return
 		_detonate(p, hp)
 		return
 	p.prev_pos = prev
@@ -5879,6 +5885,13 @@ func _on_local_damage(b: CFBuilding, res: Dictionary, pos: Vector2, team: int = 
 		_emit_event({"type": "breach", "pos": br["pos"], "building": _building_index(b), "inner": bool(br.get("inner", false)), "small_arms": true})
 		_rebuild_nav(Rect2((br["pos"] as Vector2) - Vector2(80.0, 80.0), Vector2(160.0, 160.0)), false)
 		_invalidate_los()
+
+## A rocket that has not armed yet: it falls to the ground and does nothing.
+func _dud(p: CFProjectile, pos: Vector2) -> void:
+	p.alive = false
+	p.pos = pos
+	_add_effect({"type": "dust", "pos": pos, "vel": Vector2(0.0, -6.0), "life": 0.5, "max_life": 0.5, "radius": 8.0, "seed": _next_seed()})
+	_emit_event({"type": "dud", "pos": pos, "team": p.team, "weapon": p.weapon_id})
 
 func _detonate(p: CFProjectile, pos: Vector2) -> void:
 	if not p.alive:

@@ -30,3 +30,4 @@ var top_attack: bool = false
 var fire_and_forget: bool = false
 var homing: bool = false
 var module_override: String = ""
+var arming_px: float = 0.0   # a rocket inside this distance does nothing
