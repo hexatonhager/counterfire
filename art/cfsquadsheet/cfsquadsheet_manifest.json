@@ -1,0 +1,474 @@
+{
+ "base": "e5e8f6f",
+ "rows": [
+  {
+   "tag": "1280_48",
+   "state": "special_forces",
+   "mark_px": 48,
+   "font_scale": 1.0,
+   "canvas": "1280x720",
+   "card_w": 589,
+   "card_h": 82,
+   "mark_box": 56,
+   "text_x_inset": 76,
+   "name_px": 20,
+   "what_px": 11,
+   "name_w": 118,
+   "what_w": 143,
+   "label_avail": 503,
+   "name_slack": 385,
+   "what_slack": 360,
+   "panel": [
+    22,
+    27,
+    31
+   ],
+   "name_contrast": 14.56,
+   "what_contrast": 5.36,
+   "edge_contrast": 7.27,
+   "mark_body": [
+    232,
+    240,
+    246
+   ],
+   "mark_keyline": [
+    20,
+    24,
+    26
+   ],
+   "body_contrast": 15.05,
+   "keyline_contrast": 1.03,
+   "body_ok": true
+  },
+  {
+   "tag": "1280_48",
+   "state": "suicide_bomber",
+   "mark_px": 48,
+   "font_scale": 1.0,
+   "canvas": "1280x720",
+   "card_w": 589,
+   "card_h": 82,
+   "mark_box": 56,
+   "text_x_inset": 76,
+   "name_px": 20,
+   "what_px": 11,
+   "name_w": 118,
+   "what_w": 157,
+   "label_avail": 503,
+   "name_slack": 385,
+   "what_slack": 346,
+   "panel": [
+    15,
+    20,
+    23
+   ],
+   "name_contrast": 15.56,
+   "what_contrast": 5.73,
+   "edge_contrast": null,
+   "mark_body": [
+    255,
+    213,
+    79
+   ],
+   "mark_keyline": [
+    20,
+    24,
+    26
+   ],
+   "body_contrast": 13.14,
+   "keyline_contrast": 1.04,
+   "body_ok": true
+  },
+  {
+   "tag": "1280_48",
+   "state": "suicide_bomber_spent",
+   "mark_px": 48,
+   "font_scale": 1.0,
+   "canvas": "1280x720",
+   "card_w": 589,
+   "card_h": 82,
+   "mark_box": 56,
+   "text_x_inset": 76,
+   "name_px": 20,
+   "what_px": 11,
+   "name_w": 118,
+   "what_w": 100,
+   "label_avail": 503,
+   "name_slack": 385,
+   "what_slack": 403,
+   "panel": [
+    15,
+    20,
+    23
+   ],
+   "name_contrast": 15.56,
+   "what_contrast": 5.73,
+   "edge_contrast": null,
+   "mark_body": [
+    122,
+    26,
+    19
+   ],
+   "mark_keyline": [
+    244,
+    247,
+    249
+   ],
+   "body_contrast": 1.75,
+   "keyline_contrast": 17.23,
+   "body_ok": true
+  },
+  {
+   "tag": "1280_32",
+   "state": "special_forces",
+   "mark_px": 32,
+   "font_scale": 1.0,
+   "canvas": "1280x720",
+   "card_w": 589,
+   "card_h": 82,
+   "mark_box": 40,
+   "text_x_inset": 60,
+   "name_px": 20,
+   "what_px": 11,
+   "name_w": 118,
+   "what_w": 143,
+   "label_avail": 519,
+   "name_slack": 401,
+   "what_slack": 376,
+   "panel": [
+    22,
+    27,
+    31
+   ],
+   "name_contrast": 14.56,
+   "what_contrast": 5.36,
+   "edge_contrast": 7.27,
+   "mark_body": [
+    232,
+    240,
+    246
+   ],
+   "mark_keyline": [
+    20,
+    24,
+    26
+   ],
+   "body_contrast": 15.05,
+   "keyline_contrast": 1.03,
+   "body_ok": true
+  },
+  {
+   "tag": "1280_32",
+   "state": "suicide_bomber",
+   "mark_px": 32,
+   "font_scale": 1.0,
+   "canvas": "1280x720",
+   "card_w": 589,
+   "card_h": 82,
+   "mark_box": 40,
+   "text_x_inset": 60,
+   "name_px": 20,
+   "what_px": 11,
+   "name_w": 118,
+   "what_w": 157,
+   "label_avail": 519,
+   "name_slack": 401,
+   "what_slack": 362,
+   "panel": [
+    15,
+    20,
+    23
+   ],
+   "name_contrast": 15.56,
+   "what_contrast": 5.73,
+   "edge_contrast": null,
+   "mark_body": [
+    255,
+    213,
+    79
+   ],
+   "mark_keyline": [
+    20,
+    24,
+    26
+   ],
+   "body_contrast": 13.14,
+   "keyline_contrast": 1.04,
+   "body_ok": true
+  },
+  {
+   "tag": "1280_32",
+   "state": "suicide_bomber_spent",
+   "mark_px": 32,
+   "font_scale": 1.0,
+   "canvas": "1280x720",
+   "card_w": 589,
+   "card_h": 82,
+   "mark_box": 40,
+   "text_x_inset": 60,
+   "name_px": 20,
+   "what_px": 11,
+   "name_w": 118,
+   "what_w": 100,
+   "label_avail": 519,
+   "name_slack": 401,
+   "what_slack": 419,
+   "panel": [
+    15,
+    20,
+    23
+   ],
+   "name_contrast": 15.56,
+   "what_contrast": 5.73,
+   "edge_contrast": null,
+   "mark_body": [
+    122,
+    26,
+    19
+   ],
+   "mark_keyline": [
+    244,
+    247,
+    249
+   ],
+   "body_contrast": 1.75,
+   "keyline_contrast": 17.23,
+   "body_ok": true
+  },
+  {
+   "tag": "1080_48",
+   "state": "special_forces",
+   "mark_px": 48,
+   "font_scale": 1.3,
+   "canvas": "1080x608",
+   "card_w": 497,
+   "card_h": 82,
+   "mark_box": 58,
+   "text_x_inset": 84,
+   "name_px": 26,
+   "what_px": 14,
+   "name_w": 153,
+   "what_w": 182,
+   "label_avail": 400,
+   "name_slack": 247,
+   "what_slack": 218,
+   "panel": [
+    22,
+    27,
+    31
+   ],
+   "name_contrast": 14.56,
+   "what_contrast": 5.36,
+   "edge_contrast": 7.27,
+   "mark_body": [
+    232,
+    240,
+    246
+   ],
+   "mark_keyline": [
+    20,
+    24,
+    26
+   ],
+   "body_contrast": 15.05,
+   "keyline_contrast": 1.03,
+   "body_ok": true
+  },
+  {
+   "tag": "1080_48",
+   "state": "suicide_bomber",
+   "mark_px": 48,
+   "font_scale": 1.3,
+   "canvas": "1080x608",
+   "card_w": 497,
+   "card_h": 82,
+   "mark_box": 58,
+   "text_x_inset": 84,
+   "name_px": 26,
+   "what_px": 14,
+   "name_w": 150,
+   "what_w": 203,
+   "label_avail": 400,
+   "name_slack": 250,
+   "what_slack": 197,
+   "panel": [
+    15,
+    20,
+    23
+   ],
+   "name_contrast": 15.56,
+   "what_contrast": 5.73,
+   "edge_contrast": null,
+   "mark_body": [
+    255,
+    213,
+    79
+   ],
+   "mark_keyline": [
+    20,
+    24,
+    26
+   ],
+   "body_contrast": 13.14,
+   "keyline_contrast": 1.04,
+   "body_ok": true
+  },
+  {
+   "tag": "1080_48",
+   "state": "suicide_bomber_spent",
+   "mark_px": 48,
+   "font_scale": 1.3,
+   "canvas": "1080x608",
+   "card_w": 497,
+   "card_h": 82,
+   "mark_box": 58,
+   "text_x_inset": 84,
+   "name_px": 26,
+   "what_px": 14,
+   "name_w": 150,
+   "what_w": 131,
+   "label_avail": 400,
+   "name_slack": 250,
+   "what_slack": 269,
+   "panel": [
+    15,
+    20,
+    23
+   ],
+   "name_contrast": 15.56,
+   "what_contrast": 5.73,
+   "edge_contrast": null,
+   "mark_body": [
+    122,
+    26,
+    19
+   ],
+   "mark_keyline": [
+    244,
+    247,
+    249
+   ],
+   "body_contrast": 1.75,
+   "keyline_contrast": 17.23,
+   "body_ok": true
+  },
+  {
+   "tag": "1080_32",
+   "state": "special_forces",
+   "mark_px": 32,
+   "font_scale": 1.3,
+   "canvas": "1080x608",
+   "card_w": 497,
+   "card_h": 82,
+   "mark_box": 40,
+   "text_x_inset": 66,
+   "name_px": 26,
+   "what_px": 14,
+   "name_w": 153,
+   "what_w": 182,
+   "label_avail": 418,
+   "name_slack": 265,
+   "what_slack": 236,
+   "panel": [
+    22,
+    27,
+    31
+   ],
+   "name_contrast": 14.56,
+   "what_contrast": 5.36,
+   "edge_contrast": 7.27,
+   "mark_body": [
+    232,
+    240,
+    246
+   ],
+   "mark_keyline": [
+    20,
+    24,
+    26
+   ],
+   "body_contrast": 15.05,
+   "keyline_contrast": 1.03,
+   "body_ok": true
+  },
+  {
+   "tag": "1080_32",
+   "state": "suicide_bomber",
+   "mark_px": 32,
+   "font_scale": 1.3,
+   "canvas": "1080x608",
+   "card_w": 497,
+   "card_h": 82,
+   "mark_box": 40,
+   "text_x_inset": 66,
+   "name_px": 26,
+   "what_px": 14,
+   "name_w": 150,
+   "what_w": 203,
+   "label_avail": 418,
+   "name_slack": 268,
+   "what_slack": 215,
+   "panel": [
+    15,
+    20,
+    23
+   ],
+   "name_contrast": 15.56,
+   "what_contrast": 5.73,
+   "edge_contrast": null,
+   "mark_body": [
+    255,
+    213,
+    79
+   ],
+   "mark_keyline": [
+    20,
+    24,
+    26
+   ],
+   "body_contrast": 13.14,
+   "keyline_contrast": 1.04,
+   "body_ok": true
+  },
+  {
+   "tag": "1080_32",
+   "state": "suicide_bomber_spent",
+   "mark_px": 32,
+   "font_scale": 1.3,
+   "canvas": "1080x608",
+   "card_w": 497,
+   "card_h": 82,
+   "mark_box": 40,
+   "text_x_inset": 66,
+   "name_px": 26,
+   "what_px": 14,
+   "name_w": 150,
+   "what_w": 131,
+   "label_avail": 418,
+   "name_slack": 268,
+   "what_slack": 287,
+   "panel": [
+    15,
+    20,
+    23
+   ],
+   "name_contrast": 15.56,
+   "what_contrast": 5.73,
+   "edge_contrast": null,
+   "mark_body": [
+    122,
+    26,
+    19
+   ],
+   "mark_keyline": [
+    244,
+    247,
+    249
+   ],
+   "body_contrast": 1.75,
+   "keyline_contrast": 17.23,
+   "body_ok": true
+  }
+ ],
+ "note": "marks copied bit for bit from 5fd4bdd art/cfsquadmarks_terrain; delete the copies when 5fd4bdd lands"
+}
