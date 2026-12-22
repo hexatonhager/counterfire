@@ -34,6 +34,7 @@ func _initialize() -> void:
 	test_hook_names()
 	test_chip_mark_hook()
 	test_squad_mark_hook()
+	test_rocket_fx_hooks()
 	test_fail_plate_layout()
 	test_fail_plate_drawn_path()
 	test_fail_plate_art_path()
@@ -60,7 +61,7 @@ func test_hook_names() -> void:
 	check(CFArtHooks.SQUAD_MARK_ART["suicide_bomber"][0] == "res://art/cfsquadsheet/marks/suicide_bomber_48.png", "the suicide bomber mark tries the squad sheet mark at 48")
 	check(CFArtHooks.is_squad_mark("special_forces") and not CFArtHooks.is_squad_mark("rifle_squad"), "only the two special squads carry a mark")
 	var report: Array = CFArtHooks.hook_report()
-	check(report.size() == 5, "the report lists both plates, the chip mark and both squad marks", str(report.size()))
+	check(report.size() == 12, "the report lists both plates, the chip mark, both squad marks and the seven rocket fx sheets", str(report.size()))
 	for row in report:
 		check(String((row as Dictionary)["name"]).begins_with("res://"), "the report names the art each hook tries: " + String((row as Dictionary)["hook"]))
 
@@ -83,6 +84,22 @@ func test_chip_mark_hook() -> void:
 	ci.free()
 	check(_show_art("art/cfcivilhud"), "the chip art set comes back after the probe")
 	check(CFCivHud.load_mark(CFCivHud.STATE_LIVE) != null, "the chip mark loads again after the probe")
+
+# --- rocket fx: the trail, backblast, arming and impact sheets --------------
+
+func test_rocket_fx_hooks() -> void:
+	check(CFArtHooks.ROCKET_FX_ART.size() == 7, "seven rocket fx sheets are named hooks", str(CFArtHooks.ROCKET_FX_ART.size()))
+	for id in ["rocket_smoke_trail", "rocket_steer_trail", "rocket_backblast", "rocket_arming_flash", "rocket_impact_small", "rocket_impact_medium", "rocket_impact_wall"]:
+		check(CFArtHooks.is_rocket_fx(id), "the rocket fx hook exists: " + id)
+		check(String(CFArtHooks.rocket_fx_paths(id)[0]) == "res://art/fx/" + id + ".png", "the rocket fx hook names its sheet: " + id)
+		check(CFArtHooks.load_rocket_fx(id) != null, "the rocket fx sheet loads: " + id)
+	check(CFArtHooks.rocket_trail_for(true) == "rocket_steer_trail" and CFArtHooks.rocket_trail_for(false) == "rocket_smoke_trail", "a guided missile gets the steering trail, a rocket the thin one")
+	check(CFArtHooks.rocket_impact_for("wall") == "rocket_impact_wall" and CFArtHooks.rocket_impact_for("vehicle") == "rocket_impact_medium" and CFArtHooks.rocket_impact_for("ground") == "rocket_impact_small", "the impact mark follows what the rocket hit")
+	var row: Dictionary = CFArt.fx_frame("rocket_smoke_trail", 5)
+	check(not row.is_empty() and int(row.get("fps", 0)) == 24, "the smoke trail sheet reads six frames at 24 fps")
+	var bb: Dictionary = CFArt.fx_frame("rocket_backblast", 3)
+	check(not bb.is_empty(), "the backblast reads its fourth frame")
+	check(CFArt.fx_frame("rocket_backblast", 9).is_empty() == false, "a frame past the end clamps to the last backblast frame")
 
 # --- hook 2: the deploy picker squad marks ----------------------------------
 
