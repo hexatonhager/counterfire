@@ -24,7 +24,7 @@ label shows the cell and the radius.
 | value | where it comes from |
 | --- | --- |
 | cell | `CFBomberTarget.CELL_PX` = 10 px, the fine nav grid cell |
-| blast radius | `CFSpecialSquads.BOMBER_BLAST_RADIUS_M` = 95 |
+| blast radius | `CFSpecialSquads.BOMBER_BLAST_RADIUS_PX` = 60 |
 | blast damage | `CFSpecialSquads.BOMBER_BLAST_DAMAGE` = 140 |
 | stop distance on the picked spot | `SimWorld.BOMBER_SPOT_REACH_M` = 20 px |
 

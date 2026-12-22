@@ -24,6 +24,12 @@ func _initialize() -> void:
 	test_special_move_and_accuracy()
 	test_bomber_walks_and_detonates()
 	test_bomber_stopped_by_fire()
+	test_cost()
+	test_bomber_reach()
+	test_blast_falloff()
+	test_no_friendly_detonation()
+	test_card_text()
+	test_elite_morale()
 	print("CHECKS: %d   FAILURES: %d" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
@@ -65,19 +71,48 @@ func test_options_present() -> void:
 func test_rosters() -> void:
 	for side in [CF.Team.US, CF.Team.INS]:
 		var fid: String = "us_army" if side == CF.Team.US else "insurgents"
-		var sf: Array = CFFactions.roster(fid, 6)
+		var sf: Array = CFFactions.roster(fid, 8)
 		CFLoadouts.apply_squad_option(sf, CFSpecialSquads.SPECIAL_FORCES_ID, side)
-		check(sf.size() == CFSpecialSquads.SPECIAL_FORCES_SIZE, "special forces roster is 4 men", str(sf.size()))
+		check(sf.size() == CFSpecialSquads.SPECIAL_FORCES_SIZE, "special forces roster is 8 men", str(sf.size()))
 		var all_flagged: bool = true
+		var all_elite: bool = true
 		for e in sf:
 			if not bool((e as Dictionary).get("special_forces", false)):
 				all_flagged = false
+			if not bool((e as Dictionary).get("elite", false)):
+				all_elite = false
 		check(all_flagged and float((sf[0] as Dictionary)["move_factor"]) > 1.0, "special forces men carry fast move and accuracy flags")
+		check(all_elite, "every special forces man is elite")
 		check(bool((sf[0] as Dictionary)["leader"]) and not bool((sf[1] as Dictionary)["leader"]), "special forces keep one leader")
+		# One machine gun, one marksman, one grenade role, and no launcher.
+		var mg: int = 0
+		var marks: int = 0
+		var nade: int = 0
+		var launcher: int = 0
+		for e in sf:
+			var w: String = String((e as Dictionary).get("weapon", ""))
+			if w in ["saw", "rpk", "pkm", "hmg"]:
+				mg += 1
+			if w in ["m14", "sks"]:
+				marks += 1
+			if int((e as Dictionary).get("grenades", 0)) > 0:
+				nade += 1
+			if w in ["rpg", "atgm", "recoilless"]:
+				launcher += 1
+		check(mg == 1 and marks == 1 and nade == 1 and launcher == 0, "special forces carry one machine gun, one marksman, one grenade role and no launcher", "mg=%d marks=%d nade=%d launcher=%d" % [mg, marks, nade, launcher])
+		# A small slot fills only the men it holds.
+		var sf6: Array = CFFactions.roster(fid, 6)
+		CFLoadouts.apply_squad_option(sf6, CFSpecialSquads.SPECIAL_FORCES_ID, side)
+		check(sf6.size() == 6, "a 6-man slot fills 6 elite men, not 8", str(sf6.size()))
 		var bomber: Array = CFFactions.roster(fid, 8)
 		CFLoadouts.apply_squad_option(bomber, CFSpecialSquads.SUICIDE_BOMBER_ID, side)
-		check(bomber.size() == 1 and bool((bomber[0] as Dictionary).get("bomber", false)), "bomber roster is one man")
-		check(float((bomber[0] as Dictionary)["move_factor"]) < 1.0, "bomber is slow")
+		check(bomber.size() == CFSpecialSquads.BOMBER_SIZE, "bomber roster is three men", str(bomber.size()))
+		var all_bombers: bool = true
+		for e in bomber:
+			if not bool((e as Dictionary).get("bomber", false)) or String((e as Dictionary).get("weapon", "")) != "":
+				all_bombers = false
+		check(all_bombers, "every bomber man carries the vest and no gun")
+		check(float((bomber[0] as Dictionary)["move_factor"]) > 1.0, "bomber is fast on foot")
 
 func test_cap() -> void:
 	check(CFSpecialSquads.SQUAD_CAP == 32, "squad cap is 32")
@@ -86,10 +121,10 @@ func test_cap() -> void:
 	check(CFSpecialSquads.total_men(CF.Team.US, CF.SIZE_GRAND, defaults) == 32, "a full rifle set is 32 men")
 	var special_choices: Array = defaults.duplicate()
 	special_choices[0] = CFSpecialSquads.SPECIAL_FORCES_ID
-	check(CFSpecialSquads.total_men(CF.Team.US, CF.SIZE_GRAND, special_choices) == 28, "a special forces squad costs 4 men of the 32 cap")
+	check(CFSpecialSquads.total_men(CF.Team.US, CF.SIZE_GRAND, special_choices) == 32, "a special forces squad is 8 men, so a full set stays at 32")
 	var bomber_choices: Array = defaults.duplicate()
 	bomber_choices[1] = CFSpecialSquads.SUICIDE_BOMBER_ID
-	check(CFSpecialSquads.total_men(CF.Team.US, CF.SIZE_GRAND, bomber_choices) == 25, "a bomber costs 1 man of the 32 cap")
+	check(CFSpecialSquads.total_men(CF.Team.US, CF.SIZE_GRAND, bomber_choices) == 27, "a bomber team of 3 men leaves 27 men of a full set")
 	# Every combination of the four tracked squad slots stays at or under the cap.
 	var all_ok: bool = true
 	var max_men: int = 0
@@ -229,7 +264,7 @@ func test_bomber_walks_and_detonates() -> void:
 	check(bomber != null, "bomber squad spawned")
 	if bomber == null:
 		return
-	check(bomber.weapon_class() != "lmg", "bomber carries a weapon slot but never fires")
+	check(bomber.weapon_id == "" and bomber.mag_size == 0, "bomber carries no gun, only the vest")
 	var enemy: CFSoldier = null
 	for s in w.soldiers:
 		if s.team == CF.Team.INS:
@@ -256,7 +291,7 @@ func test_bomber_walks_and_detonates() -> void:
 	w._update_bombers(CF.DT)
 	var blasted: bool = false
 	for i in range(events_before, w.events.size()):
-		if String((w.events[i] as Dictionary).get("type", "")) == "bomber_detonated":
+		if String((w.events[i] as Dictionary).get("type", "")) == "bomber_detonation":
 			blasted = true
 	check(blasted, "bomber detonates on contact")
 	check(not bomber.alive, "bomber dies in his own blast")
@@ -281,6 +316,133 @@ func test_bomber_stopped_by_fire() -> void:
 		w._update_bombers(CF.DT)
 	var blasted: bool = false
 	for i in range(events_before, w.events.size()):
-		if String((w.events[i] as Dictionary).get("type", "")) == "bomber_detonated":
+		if String((w.events[i] as Dictionary).get("type", "")) == "bomber_detonation":
 			blasted = true
 	check(not blasted, "a dead bomber does not detonate")
+
+## Each squad kind has a price, and special forces cost more than a rifle squad.
+func test_cost() -> void:
+	var rifle: int = CFSpecialSquads.cost_for("rifle")
+	check(rifle > 0, "a rifle squad has a price", str(rifle))
+	check(CFSpecialSquads.cost_for(CFSpecialSquads.SPECIAL_FORCES_ID) > rifle,
+		"special forces cost more than a rifle squad",
+		"%d vs %d" % [CFSpecialSquads.cost_for(CFSpecialSquads.SPECIAL_FORCES_ID), rifle])
+	check(CFSpecialSquads.costs_more_than_rifle(CFSpecialSquads.SPECIAL_FORCES_ID), "the special forces price rule reads from the table")
+	check(CFSpecialSquads.cost_for(CFSpecialSquads.SUICIDE_BOMBER_ID) > 0, "a bomber team has a price")
+	for size in [CF.SIZE_SKIRMISH, CF.SIZE_GRAND]:
+		for side in [CF.Team.US, CF.Team.INS]:
+			var unpriced: Array = []
+			for slot in CFLoadouts.slots(side, "firefight", size):
+				for op in (slot as Dictionary)["options"]:
+					var oid: String = String((op as Dictionary).get("id", ""))
+					if CFSpecialSquads.cost_for(oid) <= 0:
+						unpriced.append(oid)
+			check(unpriced.is_empty(), "every squad option of side %d size %d has a price" % [side, size], str(unpriced))
+
+## A bomber sets the vest off inside 40 px of an enemy man and not outside it.
+func test_bomber_reach() -> void:
+	check(CFSpecialSquads.BOMBER_REACH_PX == 40.0, "the bomber reach is 40 px", str(CFSpecialSquads.BOMBER_REACH_PX))
+	var w: SimWorld = _new_world([CFSpecialSquads.SUICIDE_BOMBER_ID])
+	var bomber: CFSoldier = _first(w, true, false)
+	if bomber == null:
+		check(false, "bomber reach test setup")
+		return
+	var enemy: CFSoldier = null
+	for s in w.soldiers:
+		if s.team == CF.Team.INS and not s.is_bomber:
+			enemy = s
+			break
+	if enemy == null:
+		check(false, "bomber reach test enemy")
+		return
+	# Every other man is kept far away, so only this pair can touch.
+	for s in w.soldiers:
+		if s != bomber and s != enemy:
+			s.pos = Vector2(20.0, 20.0 + 6.0 * s.id)
+	bomber.pos = Vector2(600.0, 400.0)
+	bomber.bomber_target = Vector2.ZERO
+	enemy.pos = bomber.pos + Vector2(60.0, 0.0)
+	check(not w._bomber_in_contact(bomber), "a bomber 60 px from an enemy does not blow up")
+	enemy.pos = bomber.pos + Vector2(38.0, 0.0)
+	check(w._bomber_in_contact(bomber), "a bomber 38 px from an enemy blows up")
+
+## The blast is strongest at the centre and weaker at the edge.
+func test_blast_falloff() -> void:
+	var w: SimWorld = _new_world([CFSpecialSquads.SUICIDE_BOMBER_ID])
+	var near: CFSoldier = null
+	var far: CFSoldier = null
+	var ins: Array = []
+	for s in w.soldiers:
+		if s.team == CF.Team.INS and not s.is_bomber:
+			ins.append(s)
+	if ins.size() < 2:
+		check(false, "blast falloff test setup")
+		return
+	near = ins[0]
+	far = ins[1]
+	var centre: Vector2 = Vector2(600.0, 400.0)
+	for s in w.soldiers:
+		s.pos = Vector2(20.0, 20.0 + 6.0 * s.id)
+	near.pos = centre + Vector2(4.0, 0.0)
+	far.pos = centre + Vector2(54.0, 0.0)
+	var near_before: float = near.health
+	var far_before: float = far.health
+	w._support_blast(centre, CF.Team.US, "bomber", CFSpecialSquads.BOMBER_BLAST_RADIUS_PX, CFSpecialSquads.BOMBER_BLAST_DAMAGE)
+	var near_hit: float = near_before - near.health
+	var far_hit: float = far_before - far.health
+	check(CFSpecialSquads.BOMBER_BLAST_RADIUS_PX == 60.0, "the blast radius is 60 px", str(CFSpecialSquads.BOMBER_BLAST_RADIUS_PX))
+	check(near_hit > 0.0 and far_hit > 0.0, "the blast hurts men near the centre and at the edge", "%0.1f / %0.1f" % [near_hit, far_hit])
+	check(near_hit > far_hit, "the blast is weaker at the edge", "%0.1f vs %0.1f" % [near_hit, far_hit])
+
+## Standing beside his own squad does not set a bomber off.
+func test_no_friendly_detonation() -> void:
+	var w: SimWorld = _new_world([CFSpecialSquads.SUICIDE_BOMBER_ID])
+	var bombers: Array = []
+	for s in w.soldiers:
+		if s.is_bomber:
+			bombers.append(s)
+	check(bombers.size() == CFSpecialSquads.BOMBER_SIZE, "three bomber men spawn", str(bombers.size()))
+	if bombers.is_empty():
+		return
+	# Own team packed together, every enemy far away.
+	for s in w.soldiers:
+		if s.team == CF.Team.US:
+			s.pos = Vector2(600.0, 400.0) + Vector2(0.0, 8.0 * s.id)
+		else:
+			s.pos = Vector2(120.0, 620.0)
+	var b: CFSoldier = bombers[0]
+	b.bomber_target = Vector2.ZERO
+	b.bomber_has_order = false
+	var before: int = w.events.size()
+	w._update_bombers(CF.DT)
+	var blasted: bool = false
+	for i in range(before, w.events.size()):
+		if String((w.events[i] as Dictionary).get("type", "")) == "bomber_detonation":
+			blasted = true
+	check(not blasted, "a bomber beside his own squad does not detonate")
+	check(b.alive, "the bomber lives while only his own men are near")
+
+## The picker card shows both special squads with the real men and the rule.
+func test_card_text() -> void:
+	var sf: String = CFSquadCard.card_line(CF.Team.US, CFSpecialSquads.SPECIAL_FORCES_ID, 8)
+	check(sf.begins_with("8 MEN"), "the special forces card says eight men", sf)
+	check(sf.contains("LMG") and sf.contains("MARKSMAN") and sf.contains("GRENADE"), "the special forces card shows its roles", sf)
+	check(not sf.contains("JAVELIN") and not sf.contains("RECOILLESS"), "the special forces card shows no launcher", sf)
+	var bm: String = CFSquadCard.card_line(CF.Team.INS, CFSpecialSquads.SUICIDE_BOMBER_ID, 8)
+	check(bm.begins_with("3 MEN"), "the bomber card says three men", bm)
+	check(bm.contains("BOMBER"), "the bomber card names the bomber", bm)
+	check(bm.contains("blows up within 40 px"), "the bomber card says what he does in one line", bm)
+
+## Elite men hold their nerve better than a rifle squad man.
+func test_elite_morale() -> void:
+	var w: SimWorld = _new_world([CFSpecialSquads.SPECIAL_FORCES_ID])
+	var sp: CFSoldier = _first(w, false, true)
+	var plain: CFSoldier = null
+	for s in w.soldiers:
+		if s.team == CF.Team.INS and not s.is_bomber:
+			plain = s
+			break
+	if sp == null or plain == null:
+		check(false, "elite morale test setup")
+		return
+	check(sp.base_morale > plain.base_morale, "elite men start with more morale than the enemy squad", "%0.1f vs %0.1f" % [sp.base_morale, plain.base_morale])

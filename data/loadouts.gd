@@ -180,8 +180,8 @@ const EFFECT_TEXT: Dictionary = {
 	"armored": "Full column: tank, MRAP, APC and support",
 	"tank_mrap": "Tank and one MRAP, a smaller column",
 	"tank_only": "One tank, fewer vehicles to manage",
-	"special_forces": "Faster, straighter, hidden until they fire",
-	"suicide_bomber": "Walks to the enemy and blows up on contact",
+	"special_forces": "Elite, faster, hidden until they fire, no launcher",
+	"suicide_bomber": "Vest men who blow up within 40 px of an enemy",
 }
 
 ## The one-line effect for an option id, or the first sentence of its own text

@@ -45,7 +45,7 @@ static func cell_center(pos: Vector2, world_size: Vector2) -> Vector2:
 
 ## Blast radius in metres, read from the charge the sim uses.
 static func blast_radius() -> float:
-	return CFSpecialSquads.BOMBER_BLAST_RADIUS_M
+	return CFSpecialSquads.BOMBER_BLAST_RADIUS_PX
 
 ## Blast damage, read from the charge the sim uses.
 static func blast_damage() -> float:

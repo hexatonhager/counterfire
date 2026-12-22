@@ -64,9 +64,9 @@ func test_picker_offers_both() -> void:
 		check(not sf.is_empty(), "side %d: the force picker offers SPECIAL FORCES" % side)
 		check(not bm.is_empty(), "side %d: the force picker offers SUICIDE BOMBER" % side)
 		check(String(sf.get("name", "")) == "SPECIAL FORCES", "side %d: the picker name is plain words" % side, String(sf.get("name", "")))
-		check(String(sf.get("roles", "")).contains("4 SOLDIERS"), "side %d: the picker says how many men special forces brings" % side)
-		check(String(bm.get("roles", "")).contains("1 SOLDIER"), "side %d: the picker says the bomber is one man" % side)
-		check(String(bm.get("roles", "")).contains("detonates on contact"), "side %d: the picker says the bomber detonates" % side)
+		check(String(sf.get("roles", "")).contains("%d SOLDIERS" % CFSpecialSquads.men_in_slot(CFSpecialSquads.SPECIAL_FORCES_ID, 6)), "side %d: the picker says how many men special forces brings" % side)
+		check(String(bm.get("roles", "")).contains("%d SOLDIERS" % CFSpecialSquads.BOMBER_SIZE), "side %d: the picker says the bomber team is three men" % side)
+		check(String(bm.get("roles", "")).contains("Bomber vest, no gun"), "side %d: the picker says what a bomber carries" % side)
 
 func test_world_places_special_forces() -> void:
 	var w: SimWorld = _world(_choices(CF.Team.US, CFSpecialSquads.SPECIAL_FORCES_ID))
@@ -81,10 +81,10 @@ func test_world_places_special_forces() -> void:
 			all_special = false
 		if absf(s.move_factor - CFSpecialSquads.SPECIAL_MOVE_FACTOR) > 0.001:
 			factor_ok = false
-	check(n == CFSpecialSquads.SPECIAL_FORCES_SIZE, "special forces places 4 men on the field", str(n))
+	check(n == CFSpecialSquads.men_in_slot(CFSpecialSquads.SPECIAL_FORCES_ID, 6), "special forces fills the squad slot", str(n))
 	check(all_special, "every placed man is a special forces soldier")
 	check(factor_ok, "the placed men carry the special forces move factor")
-	check(w.units[CF.UNIT_ALPHA]["member_ids"].size() == 4, "the squad slot holds all 4 men", str(w.units[CF.UNIT_ALPHA]["member_ids"].size()))
+	check(w.units[CF.UNIT_ALPHA]["member_ids"].size() == CFSpecialSquads.men_in_slot(CFSpecialSquads.SPECIAL_FORCES_ID, 6), "the squad slot holds every elite man", str(w.units[CF.UNIT_ALPHA]["member_ids"].size()))
 
 func test_world_places_bomber() -> void:
 	var w: SimWorld = _world(_choices(CF.Team.US, CFSpecialSquads.SUICIDE_BOMBER_ID))
@@ -95,7 +95,7 @@ func test_world_places_bomber() -> void:
 			n += 1
 			if s.is_bomber:
 				bomber = s
-	check(n == 1, "the bomber slot places one man on the field", str(n))
+	check(n == CFSpecialSquads.BOMBER_SIZE, "the bomber slot places three men on the field", str(n))
 	check(bomber != null, "the placed man is a bomber")
 	if bomber != null:
 		check(bomber.bomber_armed, "the placed bomber is armed")
@@ -112,11 +112,11 @@ func test_cap_with_special_squads() -> void:
 	for i in range(ch.size()):
 		ch[i] = CFSpecialSquads.SPECIAL_FORCES_ID
 	var men: int = CFSpecialSquads.total_men(CF.Team.INS, CF.SIZE_GRAND, ch, "firefight")
-	check(men == 16 and men <= CFSpecialSquads.SQUAD_CAP, "four special forces slots fit under the 32-man cap", str(men))
+	check(men == 32 and men <= CFSpecialSquads.SQUAD_CAP, "four special forces slots fit under the 32-man cap", str(men))
 	check(CFSpecialSquads.cap_ok(CF.Team.INS, CF.SIZE_GRAND, ch, "firefight"), "the cap check passes for four special forces slots")
 	var ch2: Array = ch.duplicate()
 	ch2[0] = CFSpecialSquads.SUICIDE_BOMBER_ID
-	check(CFSpecialSquads.total_men(CF.Team.INS, CF.SIZE_GRAND, ch2, "firefight") == 13, "a bomber slot counts 1 man")
+	check(CFSpecialSquads.total_men(CF.Team.INS, CF.SIZE_GRAND, ch2, "firefight") == 27, "a bomber slot counts 3 men")
 
 # --- the building bonus ----------------------------------------------------
 
