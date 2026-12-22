@@ -145,6 +145,10 @@ static func chip_rect(viewport: Vector2, total: int, dead: int, scale: float) ->
 # Art, loaded by name
 # ---------------------------------------------------------------------------
 
+## The first name the mark hook tries, whether it loaded or not.
+static func first_path(paths: Array) -> String:
+	return "" if paths.is_empty() else String(paths[0])
+
 static func mark_paths(state: String) -> Array:
 	return MARK_ART.get(state, [])
 
