@@ -69,6 +69,13 @@ var deploy_active: bool = false
 var deploy_man: int = -1
 var deploy_saved_plan: Array = []
 var deploy_saved_key: String = ""
+# Planning step that follows the deploy step: one scope and one attachment slot
+# for each of the player's squads that can carry them. The picks are kept with
+# the plan for the match setup, like the deploy plan.
+var plan_gear: CFPlanGear = null
+var plan_gear_active: bool = false
+var plan_gear_saved_plan: Array = []
+var plan_gear_saved_key: String = ""
 
 var screen: String = "menu"
 var selected_unit: int = 0
@@ -334,6 +341,8 @@ func defense_start_battle() -> void:
 	defense_deploy_man = -1
 	defense_undo_entry = {}
 	tick_accum = 0.0
+	if _begin_plan_gear():
+		return
 	_show_banner("DEFENSE  ·  HOLD THE LINE", CFTheme.COL_AMBER, 2.4)
 func deploy_cycle_man() -> void:
 	if deploy_phase == null:
@@ -375,6 +384,51 @@ func deploy_start_battle() -> void:
 	deploy_active = false
 	deploy_man = -1
 	tick_accum = 0.0
+	play_ui_sound("ui_confirm")
+	if _begin_plan_gear():
+		return
+	_show_banner("%s  ·  %s" % [CFMaps.mode_name(battle_mode), CFMaps.map_name(battle_map_id)], CFTheme.COL_AMBER, 2.4)
+
+## Planning step: a scope slot and an attachment slot for each of the player's
+## squads. It follows the deploy step or the defense placement step, and the
+## first tick waits until START. Missions keep their briefing.
+func _begin_plan_gear() -> bool:
+	plan_gear = null
+	plan_gear_active = false
+	if world == null or shot_mode or _benchmark_mode:
+		return false
+	# Missions with no placement step keep their briefing. A defense mission has
+	# a placement step, so it gets the gear step like any other battle.
+	if battle_mission_id != "" and not world.player_defends():
+		return false
+	var slots: int = CFPlanGear.slot_count_for(world.units, world.player_side)
+	plan_gear = CFPlanGear.new(slots)
+	if plan_gear_saved_key == _deploy_key() and not plan_gear_saved_plan.is_empty():
+		plan_gear.apply_plan(plan_gear_saved_plan)
+	plan_gear_active = true
+	_show_banner("PLAN  ·  SCOPES AND ATTACHMENTS", CFTheme.COL_AMBER, 4.0)
+	return true
+
+## Arrow press on the planning screen: kind is "scope" or "attach".
+func plan_gear_cycle(slot: int, kind: String, step: int = 1) -> void:
+	if plan_gear == null or not plan_gear_active:
+		return
+	if kind == "scope":
+		plan_gear.cycle_scope(slot, step)
+	else:
+		plan_gear.cycle_attachment(slot, step)
+	play_ui_sound()
+
+## START pressed on the planning screen: the picks go into the battle world and
+## are kept with the plan for the same match setup.
+func plan_gear_start_battle() -> void:
+	if not plan_gear_active or plan_gear == null or world == null:
+		return
+	plan_gear_saved_plan = plan_gear.plan()
+	plan_gear_saved_key = _deploy_key()
+	plan_gear.apply_to_world(world)
+	plan_gear_active = false
+	tick_accum = 0.0
 	_show_banner("%s  ·  %s" % [CFMaps.mode_name(battle_mode), CFMaps.map_name(battle_map_id)], CFTheme.COL_AMBER, 2.4)
 	play_ui_sound("ui_confirm")
 
@@ -383,6 +437,8 @@ func _to_menu() -> void:
 	deploy_active = false
 	deploy_man = -1
 	deploy_phase = null
+	plan_gear_active = false
+	plan_gear = null
 	settings_open = false
 	menu_page = "main"
 	_sync_battle_from_settings()
@@ -645,6 +701,8 @@ func _finish_battle() -> void:
 	defense_deploy_man = -1
 	deploy_active = false
 	deploy_man = -1
+	plan_gear_active = false
+	plan_gear = null
 	settings_open = false
 	_cancel_drag()
 	fire_mode = false
@@ -788,7 +846,7 @@ func _process(delta: float) -> void:
 		tick_accum += minf(delta, 0.08) * float(speed)
 		var steps: int = 0
 		var max_steps: int = 5 * speed
-		while tick_accum >= CF.DT and steps < max_steps and not shot_freeze and not defense_deploy_active and not deploy_active and world.result == "":
+		while tick_accum >= CF.DT and steps < max_steps and not plan_gear_active and not shot_freeze and not defense_deploy_active and not deploy_active and world.result == "":
 			world.step()
 			tick_accum -= CF.DT
 			steps += 1
@@ -1037,6 +1095,16 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 				var why: String = deploy_place_at(int(dd.get("sid", -1)), dd.get("pos", Vector2.ZERO))
 				if why != "":
 					_show_banner("CANNOT PLACE  ·  " + why, CFTheme.COL_BAD, 1.6)
+		"gear_scope":
+			if data is Dictionary:
+				var gs: Dictionary = data
+				plan_gear_cycle(int(gs.get("slot", 0)), "scope", int(gs.get("step", 1)))
+		"gear_attach":
+			if data is Dictionary:
+				var ga: Dictionary = data
+				plan_gear_cycle(int(ga.get("slot", 0)), "attach", int(ga.get("step", 1)))
+		"gear_start":
+			plan_gear_start_battle()
 		"menu_back":
 			if menu_page == "custom_loadout":
 				menu_page = "custom_difficulty" if loadout_context == "custom" else "existing"
@@ -1639,6 +1707,9 @@ func _pointer_down(id: int, pos: Vector2) -> void:
 		return
 	if deploy_active:
 		_deploy_click(pos)
+		pointers[id] = {"kind": "ignore", "start": pos, "last": pos, "moved": false}
+		return
+	if plan_gear_active:
 		pointers[id] = {"kind": "ignore", "start": pos, "last": pos, "moved": false}
 		return
 	var wp: Vector2 = _screen_to_world(pos)
