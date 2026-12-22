@@ -3,10 +3,15 @@ extends SceneTree
 ## civilian chip mark each load their art by name and fall back to a drawn
 ## stand-in when the art is not on the branch.
 ## Run: godot --headless --path . -s tests/run_cf_art_hooks_tests.gd
+##
+## The art sets can be present or absent in any mix. Each fallback probe moves
+## the art directory aside for the duration of the probe and puts it back after.
 
 var passed: int = 0
 var failed: int = 0
 var failures: Array = []
+
+const HIDDEN_ROOT: String = "res://_art_hidden"
 
 func check(cond: bool, name: String, detail: String = "") -> void:
 	if cond:
@@ -15,7 +20,14 @@ func check(cond: bool, name: String, detail: String = "") -> void:
 	else:
 		failed += 1
 		failures.append(name)
-		print("FAIL  ", name, ("  [" + detail + "]") if detail != "" else "")
+		print("FAIL  ", name, ("  [" + detail + "]" if detail != "" else ""))
+
+func _hide_art(rel: String) -> bool:
+	DirAccess.make_dir_recursive_absolute(HIDDEN_ROOT)
+	return DirAccess.rename_absolute("res://" + rel, HIDDEN_ROOT + "/" + rel.get_file()) == OK
+
+func _show_art(rel: String) -> bool:
+	return DirAccess.rename_absolute(HIDDEN_ROOT + "/" + rel.get_file(), "res://" + rel) == OK
 
 func _initialize() -> void:
 	print("=== Counterfire art hook tests ===")
@@ -56,23 +68,26 @@ func test_hook_names() -> void:
 
 func test_chip_mark_hook() -> void:
 	# The chip mark hook lives in CFCivHud and is reused here: art first, then the
-	# drawn mark. The art ships now, so this run may take either path.
+	# drawn mark. Test the mix with the chip set present and then moved aside.
 	var paths: Array = CFCivHud.mark_paths(CFCivHud.STATE_LIVE)
 	check(String(paths[0]) == "res://art/cfcivilhud/civilian_32.png", "the chip mark tries the chip set first")
 	check(String(paths[1]) == "res://art/cfcivilmarker/civilian_32.png", "the chip mark falls to the marker set")
 	var on_branch: bool = ResourceLoader.exists(String(paths[0])) or ResourceLoader.exists(String(paths[1]))
 	var loaded: Texture2D = CFCivHud.load_mark(CFCivHud.STATE_LIVE)
 	check((loaded != null) == on_branch, "the chip mark loads when the art is present and stays null when it is not")
-	if loaded == null:
-		var ci: Control = Control.new()
-		CFCivHud.draw_mark(ci, Vector2(16, 16), CFCivHud.STATE_LIVE, CFCivHud.COL_LIVE)
-		check(true, "the drawn chip mark runs when no art is on the branch")
-		ci.free()
+	check(_hide_art("art/cfcivilhud"), "the chip art set moves aside for the fallback probe")
+	check(CFCivHud.load_mark(CFCivHud.STATE_LOST) == null, "the chip mark is null when the chip set is gone")
+	var ci: Control = Control.new()
+	CFCivHud.draw_mark(ci, Vector2(16, 16), CFCivHud.STATE_LOST, CFCivHud.COL_LOST)
+	check(true, "the drawn chip mark runs when no art is on the branch")
+	ci.free()
+	check(_show_art("art/cfcivilhud"), "the chip art set comes back after the probe")
+	check(CFCivHud.load_mark(CFCivHud.STATE_LIVE) != null, "the chip mark loads again after the probe")
 
 # --- hook 2: the deploy picker squad marks ----------------------------------
 
 func test_squad_mark_hook() -> void:
-	check(CFArtHooks.load_squad_mark("special_forces") == null, "the squad mark is null on a branch without the art set")
+	check(CFArtHooks.load_squad_mark("special_forces") != null, "the squad mark loads when the art set is on the branch")
 	var row: Rect2 = Rect2(46.0, 100.0, 589.0, 82.0)
 	var ci: Control = Control.new()
 	var inset: float = CFArtHooks.draw_squad_mark(ci, row, "special_forces")
@@ -82,7 +97,12 @@ func test_squad_mark_hook() -> void:
 	check(CFArtHooks.draw_squad_mark(ci, row, "rifle_squad") == 0.0, "a plain squad row is not inset")
 	check(CFArtHooks.draw_squad_mark(ci, Rect2(46, 100, 589, 40), "special_forces") == 0.0, "a row too short for the 56 well gets no mark")
 	check(CFArtHooks.draw_squad_mark(ci, Rect2(46, 100, 120, 82), "special_forces") == 0.0, "a row too narrow for the mark and its text gets no mark")
+	check(_hide_art("art/cfsquadsheet"), "the squad art set moves aside for the fallback probe")
+	check(CFArtHooks.load_squad_mark("special_forces") == null, "the squad mark is null on a branch without the art set")
+	check(CFArtHooks.draw_squad_mark(ci, row, "special_forces") == 76.0, "a special squad row keeps its inset with the art gone")
 	ci.free()
+	check(_show_art("art/cfsquadsheet"), "the squad art set comes back after the probe")
+	check(CFArtHooks.load_squad_mark("special_forces") != null, "the squad mark loads again after the probe")
 
 # --- hook 3: the fail plate layout ------------------------------------------
 
@@ -120,18 +140,16 @@ func test_fail_plate_layout() -> void:
 	# The live reason line names the count and the limit.
 	check(CFArtHooks.reason_line(3, 2) == "TOO MANY CIVILIANS DIED  ·  3 LOST, LIMIT 2", "the reason line carries the live count and limit", CFArtHooks.reason_line(3, 2))
 
-# --- hook 3: the drawn plate when a plate file is not there -----------------
+# --- hook 3: the drawn plate when the art is not there ----------------------
 
 func test_fail_plate_drawn_path() -> void:
-	# The fail plate art now ships on this branch, so the drawn stand-in is
-	# asked for by handing the plate a name that is not there.
-	var missing: String = "res://art/cfcivfailbanner/none_on_this_branch.png"
-	check(CFArtHooks.load_texture([missing]) == null, "a missing plate name loads no texture")
+	check(_hide_art("art/cfcivfailbanner"), "the plate art set moves aside for the fallback probe")
+	check(CFArtHooks.load_texture(CFArtHooks.FAIL_PLATE_ART[1.0]) == null, "the plate art is null on a branch without the art set")
 	var ci: Control = Control.new()
-	var out: Dictionary = CFArtHooks._draw_plate(ci, Vector2(1280, 720), 1.0, [missing], CFArtHooks.PLATE_FILL, CFArtHooks.PLATE_EDGE, CFArtHooks.MARK_WELL, CFArtHooks.TITLE_TEXT, CFArtHooks.COL_TITLE, CFArtHooks.reason_line(12, 10), CFArtHooks.PLATE_EDGE, CFCivHud.STATE_LOST)
+	var out: Dictionary = CFArtHooks.draw_fail_plate(ci, Vector2(1280, 720), 12, 10)
 	check(String(out["drew"]) == "drawn", "with no art the drawn plate runs", String(out["drew"]))
 	check(bool(out["loaded"]) == false, "the report says the plate art did not load")
-	check(String(out["name"]) == missing, "the report names the plate art it tried")
+	check(String(out["name"]) == "res://art/cfcivfailbanner/failbanner_1280_font100_m48.png", "the report names the plate art it tried")
 	var plate: Rect2 = out["plate"]
 	var reason: Rect2 = out["reason"]
 	check(plate.size == Vector2(880, 98), "the drawn plate takes the art size")
@@ -139,14 +157,14 @@ func test_fail_plate_drawn_path() -> void:
 	check(reason.position.y > plate.position.y + 18.0, "the drawn plate puts the reason line under the title")
 	check(bool(out["plate"] is Rect2), "the drawn plate returns the plate rect")
 	ci.free()
+	check(_show_art("art/cfcivfailbanner"), "the plate art set comes back after the probe")
+	check(CFArtHooks.load_texture(CFArtHooks.FAIL_PLATE_ART[1.3]) != null, "the plate art loads again after the probe")
 
 # --- hook 3: the art plate when the art is there ----------------------------
-## The fail plate art ships on this branch, so this run draws from the real
-## sheet and never writes over it or deletes it.
 
 func test_fail_plate_art_path() -> void:
+	# The merged plate art set is present: the plate loads and draws from art.
 	var path: String = "res://art/cfcivfailbanner/failbanner_1280_font100_m48.png"
-	check(FileAccess.file_exists(path), "the plate art file is on the branch", path)
 	var tex: Texture2D = CFArtHooks.load_texture(CFArtHooks.FAIL_PLATE_ART[1.0])
 	check(tex != null, "the plate art loads when it is on the branch")
 	if tex != null:
@@ -157,23 +175,26 @@ func test_fail_plate_art_path() -> void:
 	check(bool(out["loaded"]), "the report says the plate art loaded")
 	check(String(out["name"]) == path, "the report names the art that loaded")
 	ci.free()
-	check(CFArtHooks.load_texture(CFArtHooks.FAIL_PLATE_ART[1.0]) != null, "the plate art stays on the branch after the probe")
 
 # --- one run with all three art sets removed --------------------------------
 
 func test_all_art_removed() -> void:
-	check(CFArtHooks.load_texture(["res://art/cfcivfailbanner/none_on_this_branch.png"]) == null, "no plate art name: the drawn plate runs")
-	# The chip mark art ships now, so probe the no-art path with a name that is not on
-	# the branch, the way the plate probe above does: the drawn mark runs on a null load.
-	check(CFCivHud.load_texture(["res://art/cfcivilhud/no_mark_on_this_branch.png"]) == null, "no chip mark art: the drawn mark runs")
+	check(_hide_art("art/cfcivfailbanner"), "plate art moved aside for the all-gone probe")
+	check(_hide_art("art/cfsquadsheet"), "squad art moved aside for the all-gone probe")
+	check(_hide_art("art/cfcivilhud"), "chip art moved aside for the all-gone probe")
+	check(CFArtHooks.load_texture(CFArtHooks.FAIL_PLATE_ART[1.0]) == null, "no plate art: the drawn plate runs")
+	check(CFCivHud.load_mark(CFCivHud.STATE_LOST) == null, "no chip mark art: the drawn mark runs")
 	check(CFArtHooks.load_squad_mark("special_forces") == null and CFArtHooks.load_squad_mark("suicide_bomber") == null, "no squad marks: the drawn marks run")
 	var ci: Control = Control.new()
-	var plate_out: Dictionary = CFArtHooks._draw_plate(ci, Vector2(1080, 608), 1.3, ["res://art/cfcivfailbanner/none_on_this_branch.png"], CFArtHooks.PLATE_FILL, CFArtHooks.PLATE_EDGE, CFArtHooks.MARK_WELL, CFArtHooks.TITLE_TEXT, CFArtHooks.COL_TITLE, CFArtHooks.reason_line(4, 2), CFArtHooks.PLATE_EDGE, CFCivHud.STATE_LOST)
-	check(String(plate_out["drew"]) == "drawn", "with no art for the name the plate falls back to the drawn one")
+	var plate_out: Dictionary = CFArtHooks.draw_fail_plate(ci, Vector2(1080, 608), 4, 2)
+	check(String(plate_out["drew"]) == "drawn", "with all three art sets gone the plate falls back to the drawn one")
 	check(CFArtHooks.draw_squad_mark(ci, Rect2(46, 100, 589, 82), "special_forces") == 76.0, "with all three art sets gone the squad row still reserves the mark slot")
 	CFCivHud.draw_mark(ci, Vector2(16, 16), CFCivHud.STATE_LOST, CFCivHud.COL_LOST)
 	check(true, "with all three art sets gone the drawn chip mark still runs")
 	ci.free()
+	check(_show_art("art/cfcivfailbanner"), "plate art restored after the all-gone probe")
+	check(_show_art("art/cfsquadsheet"), "squad art restored after the all-gone probe")
+	check(_show_art("art/cfcivilhud"), "chip art restored after the all-gone probe")
 
 # --- the UI calls the hooks -------------------------------------------------
 
@@ -243,10 +264,12 @@ func test_safe_plate_drawn_path() -> void:
 func test_safe_plate_art_path() -> void:
 	var dir: String = "res://art/cfcivsafebanner"
 	var path: String = dir + "/safebanner_1280_font100.png"
-	DirAccess.make_dir_recursive_absolute(dir)
-	var img: Image = Image.create(880, 98, false, Image.FORMAT_RGBA8)
-	img.fill(CFArtHooks.SAFE_FILL)
-	check(img.save_png(path) == OK, "a stand-in safe plate PNG saves for the art present run")
+	var had_art: bool = FileAccess.file_exists(path)
+	if not had_art:
+		DirAccess.make_dir_recursive_absolute(dir)
+		var img: Image = Image.create(880, 98, false, Image.FORMAT_RGBA8)
+		img.fill(CFArtHooks.SAFE_FILL)
+		check(img.save_png(path) == OK, "a stand-in safe plate PNG saves for the art present run")
 	var tex: Texture2D = CFArtHooks.load_texture(CFArtHooks.safe_plate_paths(1.0, true))
 	check(tex != null, "the safe plate art loads when it is on the branch")
 	if tex != null:
@@ -258,8 +281,11 @@ func test_safe_plate_art_path() -> void:
 	check(String(out["name"]) == path, "the report names the safe plate art", String(out["name"]))
 	check(bool((out["plate"] as Rect2).encloses(out["reason"])), "the art safe plate keeps its live line inside")
 	ci.free()
-	DirAccess.remove_absolute(path)
-	check(CFArtHooks.load_texture(CFArtHooks.safe_plate_paths(1.0, true)) == null, "the safe plate art is gone again after the probe")
+	if not had_art:
+		DirAccess.remove_absolute(path)
+		check(CFArtHooks.load_texture(CFArtHooks.safe_plate_paths(1.0, true)) == null, "the safe plate art is gone again after the probe")
+	else:
+		check(FileAccess.file_exists(path), "the real safe plate art stays in place after the probe")
 
 func test_safe_plate_hidden() -> void:
 	var ci: Control = Control.new()
