@@ -51,6 +51,8 @@ var loadout_slot_index: int = 0
 var pending_existing_mode: String = "classic"
 var battle_loadout: Array = []
 var tactical_map_open: bool = false
+## The small civilian panel under the top bar chip. Plain boxes and text.
+var civ_detail_open: bool = false
 var command_menu_open: bool = false
 var orders_more_open: bool = false
 var field_guide_open: bool = false
@@ -614,6 +616,9 @@ func _process(delta: float) -> void:
 		ui.size = screen_size
 		zoom = clampf(zoom, _min_zoom(), 2.25)
 		_clamp_camera()
+	# The civilian panel only lives on the battle screen.
+	if screen != "battle" and civ_detail_open:
+		civ_detail_open = false
 	if screen == "battle":
 		var t0: int = Time.get_ticks_usec()
 		tick_accum += minf(delta, 0.08) * float(speed)
@@ -910,6 +915,13 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			pending_existing_mode = String(data) if data != null else "classic"
 			_open_loadout("existing")
 			play_ui_sound("ui_confirm")
+		"civ_detail_toggle":
+			if screen == "battle":
+				civ_detail_open = not civ_detail_open
+				play_ui_sound("ui_confirm" if civ_detail_open else "ui")
+		"civ_detail_body":
+			# A tap on the panel does nothing, so it never reaches the battle.
+			pass
 		"tactical_map_toggle":
 			if screen == "battle":
 				tactical_map_open = not tactical_map_open
@@ -1391,6 +1403,14 @@ func _change_frontage(delta_f: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Pad B closes the civilian panel too, and the button goes no further.
+	if civ_detail_open and event is InputEventJoypadButton:
+		var jb: InputEventJoypadButton = event
+		if jb.pressed and CFCivDetail.pad_closes(jb.button_index):
+			civ_detail_open = false
+			play_ui_sound()
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_pointer_down(event.index, event.position)
@@ -1428,6 +1448,12 @@ func _pointer_down(id: int, pos: Vector2) -> void:
 	if not hit2.is_empty():
 		pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
 		_handle_ui(hit2, pos)
+		return
+	# A tap outside the civilian panel closes it, and never becomes an order.
+	if civ_detail_open:
+		civ_detail_open = false
+		play_ui_sound()
+		pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
 		return
 	var wp: Vector2 = _screen_to_world(pos)
 	if support_mode != "":
@@ -2072,6 +2098,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if settings_open:
 		if key == KEY_ESCAPE or key == KEY_ENTER or key == KEY_KP_ENTER:
 			settings_open = false
+			play_ui_sound()
+		return
+	# While the civilian panel is open no key reaches the battle.
+	if civ_detail_open:
+		if CFCivDetail.key_closes(key):
+			civ_detail_open = false
 			play_ui_sound()
 		return
 	match screen:
