@@ -37,6 +37,11 @@ func _initialize() -> void:
 	test_fail_plate_layout()
 	test_fail_plate_drawn_path()
 	test_fail_plate_art_path()
+	test_safe_plate_names()
+	test_safe_plate_rules()
+	test_safe_plate_drawn_path()
+	test_safe_plate_art_path()
+	test_safe_plate_hidden()
 	test_all_art_removed()
 	test_ui_wiring()
 	print("CHECKS: %d   FAILURES: %d" % [passed, failed])
@@ -55,7 +60,7 @@ func test_hook_names() -> void:
 	check(CFArtHooks.SQUAD_MARK_ART["suicide_bomber"][0] == "res://art/cfsquadsheet/marks/suicide_bomber_48.png", "the suicide bomber mark tries the squad sheet mark at 48")
 	check(CFArtHooks.is_squad_mark("special_forces") and not CFArtHooks.is_squad_mark("rifle_squad"), "only the two special squads carry a mark")
 	var report: Array = CFArtHooks.hook_report()
-	check(report.size() == 4, "the report lists the plate, the chip mark and both squad marks", str(report.size()))
+	check(report.size() == 5, "the report lists both plates, the chip mark and both squad marks", str(report.size()))
 	for row in report:
 		check(String((row as Dictionary)["name"]).begins_with("res://"), "the report names the art each hook tries: " + String((row as Dictionary)["hook"]))
 
@@ -202,3 +207,92 @@ func test_ui_wiring() -> void:
 	check(src.contains("CFArtHooks.draw_fail_plate(self"), "the fail plate goes through the art hook")
 	check(src.contains("CFArtHooks.draw_squad_mark(self, card, chosen)"), "the deploy picker rows go through the squad mark hook")
 	check(src.contains("mark_inset"), "the picker row text moves right by the mark inset")
+
+# --- hook 4: the win-side civilian plate ------------------------------------
+
+func test_safe_plate_names() -> void:
+	var all10: Array = CFArtHooks.safe_plate_paths(1.0, true)
+	var some10: Array = CFArtHooks.safe_plate_paths(1.0, false)
+	var all13: Array = CFArtHooks.safe_plate_paths(1.3, true)
+	var some13: Array = CFArtHooks.safe_plate_paths(1.3, false)
+	check(String(all10[0]) == "res://art/cfcivsafebanner/safebanner_1280_font100.png", "the 1.0 all-kept plate tries the safe banner set first", String(all10[0]))
+	check(String(some10[0]) == "res://art/cfcivsafebanner/safebanner_1280_font100_somekept_m48.png", "the 1.0 some-kept plate tries its own file", String(some10[0]))
+	check(String(all13[0]) == "res://art/cfcivsafebanner/safebanner_1080_font130.png", "the 1.3 all-kept plate tries the safe banner set first", String(all13[0]))
+	check(String(some13[0]) == "res://art/cfcivsafebanner/safebanner_1080_font130_somekept_m48.png", "the 1.3 some-kept plate tries its own file", String(some13[0]))
+	for p in all10 + some10 + all13 + some13:
+		check(String(p).begins_with("res://art/cfcivsafebanner/"), "every safe plate name is under the art set: " + String(p))
+	check(CFArtHooks.SAFE_PLATE_ART[1.0]["all"][0] != CFArtHooks.SAFE_PLATE_ART[1.0]["some"][0], "the two states do not share the first file")
+	var r: Array = CFArtHooks.hook_report()
+	var found: bool = false
+	for row in r:
+		if String((row as Dictionary)["hook"]) == "safe plate":
+			found = true
+			check(String((row as Dictionary)["name"]).begins_with("res://art/cfcivsafebanner/"), "the report names the safe plate art")
+	check(found, "the report lists the safe plate")
+
+func test_safe_plate_rules() -> void:
+	check(CFArtHooks.safe_state(0, 0) == "none", "a mission with no civilians has no plate")
+	check(CFArtHooks.safe_state(6, 0) == "all", "civilians kept and none lost is the all-kept plate")
+	check(CFArtHooks.safe_state(6, 2) == "some", "civilians lost under the limit is the some-kept plate")
+	check(not CFArtHooks.safe_visible(0, 0), "no civilians: the plate stays hidden")
+	check(CFArtHooks.safe_visible(6, 0), "civilians and none lost: the plate shows")
+	check(not CFArtHooks.safe_visible(6, 1), "one civilian lost: the plate stays hidden")
+	check(CFArtHooks.safe_line(10, 0) == "10 SAVED OF 10 ALLOWED", "the all-kept line matches the art", CFArtHooks.safe_line(10, 0))
+	check(CFArtHooks.safe_line(10, 3) == "7 SAVED OF 10 ALLOWED", "the some-kept line matches the art", CFArtHooks.safe_line(10, 3))
+	check(CFArtHooks.safe_line(6, 0) == "6 SAVED OF 6 ALLOWED", "the live line follows the mission count", CFArtHooks.safe_line(6, 0))
+	check(CFArtHooks.SAFE_EDGE.r > CFArtHooks.SAFE_EDGE.b, "the safe edge is green-amber, not red")
+	check(CFArtHooks.SAFE_FILL != CFArtHooks.PLATE_FILL, "the safe plate keeps its own fill so a repaint matches its art")
+
+func test_safe_plate_drawn_path() -> void:
+	if CFArtHooks.load_texture(CFArtHooks.safe_plate_paths(1.0, true)) != null:
+		return
+	var ci: Control = Control.new()
+	var out: Dictionary = CFArtHooks.draw_safe_plate(ci, Vector2(1280, 720), 6, 0)
+	check(String(out["drew"]) == "drawn", "with no safe banner art the plate is drawn", String(out["drew"]))
+	check(String(out["state"]) == "all", "the drawn plate reports the all-kept state")
+	check(String(out["line"]) == "6 SAVED OF 6 ALLOWED", "the drawn plate draws the live line", String(out["line"]))
+	var plate: Rect2 = out["plate"]
+	check(plate == CFArtHooks.plate_rect(Vector2(1280, 720), 1.0), "the safe plate sits where the fail plate sits")
+	check(bool(plate.encloses(out["reason"])), "the drawn safe plate keeps its line inside")
+	var out13: Dictionary = CFArtHooks.draw_safe_plate(ci, Vector2(1558, 720), 4, 0)
+	check(bool((out13["plate"] as Rect2).encloses(out13["reason"])), "the 1.3 drawn safe plate keeps its line inside")
+	check((out13["plate"] as Rect2).size == Vector2(880, 127), "the 1.3 safe plate is the taller art size", str((out13["plate"] as Rect2).size))
+	var rep: Rect2 = CFArtHooks.repaint_rect(Vector2(1280, 720), 1.0)
+	check(rep.position.y > CFArtHooks.BANNER_STRIP_BOTTOM, "the safe repaint row never reaches the banner strip", str(rep.position.y))
+	ci.free()
+
+func test_safe_plate_art_path() -> void:
+	var dir: String = "res://art/cfcivsafebanner"
+	var path: String = dir + "/safebanner_1280_font100.png"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var img: Image = Image.create(880, 98, false, Image.FORMAT_RGBA8)
+	img.fill(CFArtHooks.SAFE_FILL)
+	check(img.save_png(path) == OK, "a stand-in safe plate PNG saves for the art present run")
+	var tex: Texture2D = CFArtHooks.load_texture(CFArtHooks.safe_plate_paths(1.0, true))
+	check(tex != null, "the safe plate art loads when it is on the branch")
+	if tex != null:
+		check(tex.get_width() == 880 and tex.get_height() == 98, "the safe plate art is the art size", str(tex.get_size()))
+	var ci: Control = Control.new()
+	var out: Dictionary = CFArtHooks.draw_safe_plate(ci, Vector2(1280, 720), 6, 0)
+	check(String(out["drew"]) == "art", "with the art present the safe plate draws from art", String(out["drew"]))
+	check(bool(out["loaded"]), "the report says the safe plate art loaded")
+	check(String(out["name"]) == path, "the report names the safe plate art", String(out["name"]))
+	check(bool((out["plate"] as Rect2).encloses(out["reason"])), "the art safe plate keeps its live line inside")
+	ci.free()
+	DirAccess.remove_absolute(path)
+	check(CFArtHooks.load_texture(CFArtHooks.safe_plate_paths(1.0, true)) == null, "the safe plate art is gone again after the probe")
+
+func test_safe_plate_hidden() -> void:
+	var ci: Control = Control.new()
+	var out: Dictionary = CFArtHooks.draw_safe_plate(ci, Vector2(1280, 720), 0, 0)
+	check(String(out["drew"]) == "none", "a mission with no civilians draws nothing", String(out["drew"]))
+	check((out["plate"] as Rect2).size == Vector2.ZERO, "the hidden plate has no rect")
+	var src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	check(src.contains("_draw_civ_safe_plate(w, h)"), "the battle screen calls the safe plate draw")
+	check(src.contains("CFArtHooks.draw_safe_plate(self"), "the safe plate goes through the art hook")
+	check(src.contains("CFArtHooks.safe_visible(total, dead)"), "the battle screen hides the safe plate with the hook rule")
+	check(src.contains("civilian_failed"), "the battle screen never draws the safe plate over a failed mission")
+	var ui: CFGameUI = CFGameUI.new()
+	check(ui.has_method("_draw_civ_safe_plate"), "the battle screen has the safe plate draw")
+	ui.free()
+	ci.free()

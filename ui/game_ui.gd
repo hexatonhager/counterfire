@@ -119,6 +119,7 @@ func _draw() -> void:
 		_draw_hud(w, h, true)
 		_draw_banner(w, h)
 		_draw_civ_fail_plate(w, h)
+		_draw_civ_safe_plate(w, h)
 	elif screen == "paused":
 		_draw_hud(w, h, false)
 		_draw_pause(w, h)
@@ -2486,6 +2487,21 @@ func _draw_civ_fail_plate(w: float, h: float) -> void:
 	if world == null or String(world.result) == "" or not bool(world.get("civilian_failed")):
 		return
 	CFArtHooks.draw_fail_plate(self, Vector2(w, h), int(world.get("civilian_dead")), int(world.get("civilian_limit")))
+
+## The win-side plate: the mission ended, the mission has civilians and none
+## were lost. Same place and repaint row as the fail plate. A mission with no
+## civilians draws nothing.
+func _draw_civ_safe_plate(w: float, h: float) -> void:
+	var world: RefCounted = game.world
+	if world == null or String(world.result) == "":
+		return
+	if bool(world.get("civilian_failed")):
+		return
+	var total: int = int(world.get("civilian_total"))
+	var dead: int = int(world.get("civilian_dead"))
+	if not CFArtHooks.safe_visible(total, dead):
+		return
+	CFArtHooks.draw_safe_plate(self, Vector2(w, h), total, dead)
 
 func _draw_pause(w: float, h: float) -> void:
 	draw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.045, 0.72))

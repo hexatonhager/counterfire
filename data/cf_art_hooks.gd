@@ -1,7 +1,7 @@
 class_name CFArtHooks
 extends RefCounted
-## Art hooks for the civilian HUD chip, the deploy picker squad marks and the
-## mission-fail banner plate.
+## Art hooks for the civilian HUD chip, the deploy picker squad marks, the
+## mission-fail banner plate and the mission-safe civilian plate.
 ##
 ## Each hook loads the art by name and falls back to a drawn stand-in when the
 ## art is not on the branch. The art sets are built on their own branches
@@ -63,6 +63,44 @@ const FAIL_PLATE_ART: Dictionary = {
 		"res://art/cfcivfailbanner/failbanner_1080_font130_m32.png",
 	],
 }
+
+## The win-side plate art, the first name that exists wins. The title is baked
+## into the plate, so the all-kept and some-kept sets are separate files: the
+## live line is the only row the code repaints.
+const SAFE_PLATE_ART: Dictionary = {
+	1.0: {
+		"all": [
+			"res://art/cfcivsafebanner/safebanner_1280_font100.png",
+			"res://art/cfcivsafebanner/safebanner_1280_font100_allkept_m48.png",
+			"res://art/cfcivsafebanner/safebanner_1280_font100_allkept_m32.png",
+		],
+		"some": [
+			"res://art/cfcivsafebanner/safebanner_1280_font100_somekept_m48.png",
+			"res://art/cfcivsafebanner/safebanner_1280_font100_somekept_m32.png",
+		],
+	},
+	1.3: {
+		"all": [
+			"res://art/cfcivsafebanner/safebanner_1080_font130.png",
+			"res://art/cfcivsafebanner/safebanner_1080_font130_allkept_m48.png",
+			"res://art/cfcivsafebanner/safebanner_1080_font130_allkept_m32.png",
+		],
+		"some": [
+			"res://art/cfcivsafebanner/safebanner_1080_font130_somekept_m48.png",
+			"res://art/cfcivsafebanner/safebanner_1080_font130_somekept_m32.png",
+		],
+	},
+}
+
+## The safe plate carries its own quiet colours: a green-amber edge, a green live
+## line and a green-dark well. No red anywhere. The fill is the one the art set
+## baked, so a repaint of the live line cannot show as a patch.
+const SAFE_FILL: Color = Color(0.05, 0.062, 0.08, 0.965)
+const SAFE_EDGE: Color = Color(150.0 / 255.0, 161.0 / 255.0, 115.0 / 255.0)
+const SAFE_LINE: Color = Color("#8aa37a")
+const SAFE_WELL: Color = Color(14.0 / 255.0, 16.0 / 255.0, 12.0 / 255.0)
+const SAFE_TITLE_ALL: String = "NO CIVILIANS LOST"
+const SAFE_TITLE_SOME: String = "CIVILIANS KEPT"
 
 ## The deploy picker squad marks at 48, by option id.
 const SQUAD_MARK_ART: Dictionary = {
@@ -169,30 +207,52 @@ static func reason_line(dead: int, limit: int) -> String:
 ##  "plate": Rect2, "reason": Rect2}.
 static func draw_fail_plate(ci: CanvasItem, vp: Vector2, dead: int, limit: int) -> Dictionary:
 	var scale: float = scale_for(vp)
+	var paths: Array = FAIL_PLATE_ART[scale]
+	var line: String = reason_line(dead, limit)
+	var out: Dictionary = _draw_plate(ci, vp, scale, paths, PLATE_FILL, PLATE_EDGE, MARK_WELL, TITLE_TEXT, COL_TITLE, line, PLATE_EDGE, CFCivHud.STATE_LOST)
+	return out
+
+## Draw the win-side plate: the mission ended, the mission has civilians and none
+## were lost. Same plate, same place and the same repaint row as the fail plate,
+## in the quiet green-amber colours of the art set. Returns a report like the fail
+## plate one, plus "state" and "line": "none" when the plate stays hidden.
+static func draw_safe_plate(ci: CanvasItem, vp: Vector2, total: int, dead: int) -> Dictionary:
+	var state: String = safe_state(total, dead)
+	if state == "none":
+		return {"name": "", "loaded": false, "drew": "none", "plate": Rect2(), "reason": Rect2(), "state": state, "line": ""}
+	var scale: float = scale_for(vp)
+	var paths: Array = safe_plate_paths(scale, state == "all")
+	var title: String = SAFE_TITLE_ALL if state == "all" else SAFE_TITLE_SOME
+	var line: String = safe_line(total, dead)
+	var out: Dictionary = _draw_plate(ci, vp, scale, paths, SAFE_FILL, SAFE_EDGE, SAFE_WELL, title, COL_TITLE, line, SAFE_LINE, CFCivHud.STATE_LIVE)
+	out["state"] = state
+	out["line"] = line
+	return out
+
+## The plate either draws from its art and repaints only the live line, or draws
+## the whole plate in code with the same geometry and colours.
+static func _draw_plate(ci: CanvasItem, vp: Vector2, scale: float, paths: Array, fill: Color, edge: Color, well_col: Color, title: String, title_col: Color, line: String, line_col: Color, mark_state: String) -> Dictionary:
 	var plate: Rect2 = plate_rect(vp, scale)
 	var reason_r: Rect2 = reason_rect(vp, scale)
-	var paths: Array = FAIL_PLATE_ART[scale]
 	var tex: Texture2D = load_texture(paths)
-	var line: String = reason_line(dead, limit)
 	var node_scale: float = plate_fit(vp, scale)
 	if tex != null:
 		ci.draw_texture_rect(tex, plate, false)
 		# The plate art carries sample numbers, so repaint that one strip in the
 		# plate fill and draw the live line where the baked one sat.
-		ci.draw_rect(repaint_rect(vp, scale), PLATE_FILL)
-		_draw_line_text(ci, reason_r, scale, node_scale, line)
+		ci.draw_rect(repaint_rect(vp, scale), fill)
+		_draw_line_text(ci, reason_r, scale, node_scale, line, line_col)
 		return {"name": first_path(paths), "loaded": true, "drew": "art", "plate": plate, "reason": reason_r}
-	# Drawn stand-in: the same plate, well, mark, title and reason line.
-	ci.draw_rect(plate, PLATE_FILL)
-	ci.draw_rect(plate, PLATE_EDGE, false, 2.0)
+	# Drawn stand-in: the same plate, well, mark, title and live line.
+	ci.draw_rect(plate, fill)
+	ci.draw_rect(plate, edge, false, 2.0)
 	var pad: float = PLATE_PAD[scale] * node_scale
 	var well: float = PLATE_WELL[scale] * node_scale
 	var gap: float = PLATE_TEXT_GAP[scale] * node_scale
-	var mark: float = PLATE_MARK_PX[scale] * node_scale
 	var inner_h: float = plate.size.y - 2.0 * pad
 	var well_r: Rect2 = Rect2(plate.position.x + pad, plate.position.y + (plate.size.y - well) * 0.5, well, well)
-	ci.draw_rect(well_r, MARK_WELL)
-	CFCivHud.draw_mark(ci, well_r.get_center(), CFCivHud.STATE_LOST, PLATE_EDGE)
+	ci.draw_rect(well_r, well_col)
+	CFCivHud.draw_mark(ci, well_r.get_center(), mark_state, edge)
 	var title_px: int = maxi(10, int(round(float(PLATE_TITLE_PX[scale]) * node_scale)))
 	var line_px: int = maxi(8, int(round(float(PLATE_LINE_PX[scale]) * node_scale)))
 	var tx: float = well_r.end.x + gap
@@ -200,17 +260,47 @@ static func draw_fail_plate(ci: CanvasItem, vp: Vector2, dead: int, limit: int) 
 	var title_h: float = CFTheme.F_COND_BOLD.get_height(title_px)
 	var line_h: float = CFTheme.F_COND.get_height(line_px)
 	var top: float = plate.position.y + (inner_h - (title_h + 6.0 * node_scale + line_h)) * 0.5
-	CFTheme.text(ci, CFTheme.F_COND_BOLD, Vector2(tx, top), TITLE_TEXT, title_px, COL_TITLE, HORIZONTAL_ALIGNMENT_LEFT, text_w)
-	CFTheme.text(ci, CFTheme.F_COND, Vector2(tx, top + title_h + 6.0 * node_scale), line, line_px, PLATE_EDGE, HORIZONTAL_ALIGNMENT_LEFT, text_w)
+	CFTheme.text(ci, CFTheme.F_COND_BOLD, Vector2(tx, top), title, title_px, title_col, HORIZONTAL_ALIGNMENT_LEFT, text_w)
+	CFTheme.text(ci, CFTheme.F_COND, Vector2(tx, top + title_h + 6.0 * node_scale), line, line_px, line_col, HORIZONTAL_ALIGNMENT_LEFT, text_w)
 	return {"name": first_path(paths), "loaded": false, "drew": "drawn", "plate": plate, "reason": Rect2(Vector2(tx, top + title_h + 6.0 * node_scale), Vector2(text_w, line_h))}
 
-## Draw the live reason line centred on the baked line box, so it lands where
-## the art set it and stays inside the plate.
-static func _draw_line_text(ci: CanvasItem, r: Rect2, scale: float, node_scale: float, line: String) -> void:
+## Draw the live line centred on the baked line box, so it lands where the art
+## set it and stays inside the plate.
+static func _draw_line_text(ci: CanvasItem, r: Rect2, scale: float, node_scale: float, line: String, col: Color = PLATE_EDGE) -> void:
 	var px: int = maxi(8, int(round(float(PLATE_LINE_PX[scale]) * node_scale)))
 	var h: float = CFTheme.F_COND.get_height(px)
 	var box_center: float = r.position.y + r.size.y * 0.5 + float(LINE_INK_OFFSET[scale]) * node_scale * 0.5
-	CFTheme.text(ci, CFTheme.F_COND, Vector2(r.position.x, box_center - h * 0.5), line, px, PLATE_EDGE, HORIZONTAL_ALIGNMENT_LEFT, r.size.x)
+	CFTheme.text(ci, CFTheme.F_COND, Vector2(r.position.x, box_center - h * 0.5), line, px, col, HORIZONTAL_ALIGNMENT_LEFT, r.size.x)
+
+# ---------------------------------------------------------------------------
+# Safe plate rules
+# ---------------------------------------------------------------------------
+
+## "none" when the mission has no civilians or any were lost, "all" when none
+## were lost, "some" when the mission kept the civilians under the limit but the
+## plate is shown by the end screen only for the all-kept case. The end screen
+## asks for "all"; "some" keeps the art set and the drawn title ready for a
+## mission that ends with lost civilians that stay under the limit.
+static func safe_state(total: int, dead: int) -> String:
+	if total <= 0:
+		return "none"
+	if dead <= 0:
+		return "all"
+	return "some"
+
+## The plate shows only when the mission has civilians and none were lost.
+static func safe_visible(total: int, dead: int) -> bool:
+	return total > 0 and dead <= 0
+
+## The live line: the saved count and the civilians the mission started with.
+static func safe_line(total: int, dead: int) -> String:
+	var t: int = maxi(0, total)
+	return "%d SAVED OF %d ALLOWED" % [maxi(0, t - maxi(0, dead)), t]
+
+## The art names for this font scale and state, first name first.
+static func safe_plate_paths(scale: float, all_kept: bool) -> Array:
+	var set: Dictionary = SAFE_PLATE_ART.get(scale, SAFE_PLATE_ART[1.0])
+	return set["all"] if all_kept else set["some"]
 
 # ---------------------------------------------------------------------------
 # Deploy picker squad marks
@@ -271,6 +361,8 @@ static func hook_report(vp: Vector2 = Vector2(1280, 720)) -> Array:
 	var out: Array = []
 	var plate_paths: Array = FAIL_PLATE_ART[scale]
 	out.append({"hook": "fail plate", "name": first_path(plate_paths), "loaded": load_texture(plate_paths) != null})
+	var safe_paths: Array = safe_plate_paths(scale, true)
+	out.append({"hook": "safe plate", "name": first_path(safe_paths), "loaded": load_texture(safe_paths) != null})
 	out.append({"hook": "civilian chip mark", "name": CFCivHud.first_path(CFCivHud.mark_paths(CFCivHud.STATE_LIVE)), "loaded": CFCivHud.load_mark(CFCivHud.STATE_LIVE) != null})
 	for id in SQUAD_MARK_ART.keys():
 		out.append({"hook": "squad mark " + String(id), "name": first_path(SQUAD_MARK_ART[id]), "loaded": load_squad_mark(String(id)) != null})
