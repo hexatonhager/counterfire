@@ -1,0 +1,102 @@
+{
+  "set": "Counterfire squad marks",
+  "colour": {
+    "name": "amber",
+    "hex": "#e0a030",
+    "tintable": true
+  },
+  "sizes": [
+    96,
+    48,
+    32
+  ],
+  "grid": 96,
+  "notes": "Both sizes are drawn from the one 96 design grid at their own size, so 32 is a real 32 master and not a shrink. Flat fill, alpha 0 or 255 only, no dither. Smallest part 2 px.",
+  "stroke_floor_px": 2,
+  "min_run_px": "the thinnest run of ink on any row, both sizes. A pointed tip of an arrow or a check can be 1 px wide at its end; every bar and ring line is at least 2 px at 32.",
+  "worst_soft_px": 0,
+  "device_scale": {
+    "canvas": 1280,
+    "phone_wide_px": 720,
+    "per_canvas_px": 0.5625
+  },
+  "contrast": {
+    "panel": {
+      "ground": "#0d0f0d",
+      "value": 8.47
+    },
+    "background": {
+      "ground": "#0c0e0d",
+      "value": 8.52
+    }
+  },
+  "icons": [
+    {
+      "name": "special_forces",
+      "label": "Special forces",
+      "use": "helmet with the visor up, short blade",
+      "files": {
+        "96": "special_forces_96.png",
+        "48": "special_forces_48.png",
+        "32": "special_forces_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 3082,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 54.0
+        },
+        "48": {
+          "inked_px": 777,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 27.0
+        },
+        "32": {
+          "inked_px": 346,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "suicide_bomber",
+      "label": "Suicide bomber",
+      "use": "figure with a strapped box of charge",
+      "files": {
+        "96": "suicide_bomber_96.png",
+        "48": "suicide_bomber_48.png",
+        "32": "suicide_bomber_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 1555,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 54.0
+        },
+        "48": {
+          "inked_px": 400,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 27.0
+        },
+        "32": {
+          "inked_px": 182,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    }
+  ],
+  "sheets": {
+    "96": "previews/contact-sheet_squad_96_panel_background.png",
+    "48": "previews/contact-sheet_squad_48_panel_background.png",
+    "32": "previews/contact-sheet_squad_32_panel_background.png",
+    "device": "previews/contact-sheet_squad_32_and_device.png",
+    "device_1080": "previews/contact-sheet_squad_1080_wide.png"
+  }
+}
