@@ -1,0 +1,716 @@
+{
+ "base": "2e653d8",
+ "note": "Civilian count chip looks for zero, lost and over-limit, at 1280x720 font 1.0 and 1080x608 font 1.3, each in normal, pressed and hot. Size follows the live chip only, so the top bar never moves. Marks are the accepted civilian_32 and civilian_lost_32 from art/cfcivilhud.",
+ "hooks": {
+  "civ_chip_zero_normal": "civchip_zero_normal_1080.png",
+  "civ_chip_zero_pressed": "civchip_zero_pressed_1080.png",
+  "civ_chip_zero_hot": "civchip_zero_hot_1080.png",
+  "civ_chip_lost_normal": "civchip_lost_normal_1080.png",
+  "civ_chip_lost_pressed": "civchip_lost_pressed_1080.png",
+  "civ_chip_lost_hot": "civchip_lost_hot_1080.png",
+  "civ_chip_over_normal": "civchip_over_normal_1080.png",
+  "civ_chip_over_pressed": "civchip_over_pressed_1080.png",
+  "civ_chip_over_hot": "civchip_over_hot_1080.png"
+ },
+ "states": {
+  "normal": "bar look, plate #10120f at 219, edge per count, label per count",
+  "pressed": "panel open: plate #221e16 at 240, amber edge #c9a25a full, label amber",
+  "hot": "count just changed, 300 ms: plate #1e1e1a at 240, bone edge #f4f7f9 full, label bone #f4f7f9"
+ },
+ "counts": {
+  "zero": "CIVILIANS 0, muted label #948f7e 6.02:1 on bar",
+  "lost": "CIVILIANS 5, red label #c96a5c and red edge full, civilian_lost mark",
+  "over": "CIVILIANS 9/6, red label and red edge full, civilian_lost mark"
+ },
+ "files": [
+  "civchip_zero_normal_1280.png",
+  "civchip_zero_pressed_1280.png",
+  "civchip_zero_hot_1280.png",
+  "civchip_lost_normal_1280.png",
+  "civchip_lost_pressed_1280.png",
+  "civchip_lost_hot_1280.png",
+  "civchip_over_normal_1280.png",
+  "civchip_over_pressed_1280.png",
+  "civchip_over_hot_1280.png",
+  "civbar_over_normal_1280.png",
+  "civbar_zero_pressed_1280.png",
+  "civbar_lost_hot_1280.png",
+  "contact_civchip_zero_1280.png",
+  "civchip_zero_normal_1080.png",
+  "civchip_zero_pressed_1080.png",
+  "civchip_zero_hot_1080.png",
+  "civchip_lost_normal_1080.png",
+  "civchip_lost_pressed_1080.png",
+  "civchip_lost_hot_1080.png",
+  "civchip_over_normal_1080.png",
+  "civchip_over_pressed_1080.png",
+  "civchip_over_hot_1080.png",
+  "civbar_over_normal_1080.png",
+  "civbar_zero_pressed_1080.png",
+  "civbar_lost_hot_1080.png",
+  "contact_civchip_zero_1080.png"
+ ],
+ "runs": [
+  {
+   "hook": "civ_chip_zero_normal",
+   "file": "civchip_zero_normal_1280.png",
+   "canvas": 1280,
+   "font_scale": 1.0,
+   "count": "zero",
+   "state": "normal",
+   "chip_w": 120,
+   "chip_h": 40,
+   "label": "CIVILIANS 0",
+   "text_rgb": [
+    148,
+    143,
+    126
+   ],
+   "fill_rgba": [
+    16,
+    18,
+    15,
+    219
+   ],
+   "edge_rgba": [
+    110,
+    107,
+    87,
+    150
+   ],
+   "text_on_bar": 6.02,
+   "mark": "civilian_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_zero_pressed",
+   "file": "civchip_zero_pressed_1280.png",
+   "canvas": 1280,
+   "font_scale": 1.0,
+   "count": "zero",
+   "state": "pressed",
+   "chip_w": 120,
+   "chip_h": 40,
+   "label": "CIVILIANS 0",
+   "text_rgb": [
+    201,
+    162,
+    90
+   ],
+   "fill_rgba": [
+    34,
+    30,
+    22,
+    240
+   ],
+   "edge_rgba": [
+    201,
+    162,
+    90,
+    255
+   ],
+   "text_on_bar": 8.17,
+   "mark": "civilian_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_zero_hot",
+   "file": "civchip_zero_hot_1280.png",
+   "canvas": 1280,
+   "font_scale": 1.0,
+   "count": "zero",
+   "state": "hot",
+   "chip_w": 120,
+   "chip_h": 40,
+   "label": "CIVILIANS 0",
+   "text_rgb": [
+    244,
+    247,
+    249
+   ],
+   "fill_rgba": [
+    30,
+    30,
+    26,
+    240
+   ],
+   "edge_rgba": [
+    244,
+    247,
+    249,
+    255
+   ],
+   "text_on_bar": 18.12,
+   "mark": "civilian_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_lost_normal",
+   "file": "civchip_lost_normal_1280.png",
+   "canvas": 1280,
+   "font_scale": 1.0,
+   "count": "lost",
+   "state": "normal",
+   "chip_w": 119,
+   "chip_h": 40,
+   "label": "CIVILIANS 5",
+   "text_rgb": [
+    201,
+    106,
+    92
+   ],
+   "fill_rgba": [
+    16,
+    18,
+    15,
+    219
+   ],
+   "edge_rgba": [
+    201,
+    106,
+    92,
+    255
+   ],
+   "text_on_bar": 5.29,
+   "mark": "civilian_lost_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_lost_pressed",
+   "file": "civchip_lost_pressed_1280.png",
+   "canvas": 1280,
+   "font_scale": 1.0,
+   "count": "lost",
+   "state": "pressed",
+   "chip_w": 119,
+   "chip_h": 40,
+   "label": "CIVILIANS 5",
+   "text_rgb": [
+    201,
+    162,
+    90
+   ],
+   "fill_rgba": [
+    34,
+    30,
+    22,
+    240
+   ],
+   "edge_rgba": [
+    201,
+    162,
+    90,
+    255
+   ],
+   "text_on_bar": 8.17,
+   "mark": "civilian_lost_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_lost_hot",
+   "file": "civchip_lost_hot_1280.png",
+   "canvas": 1280,
+   "font_scale": 1.0,
+   "count": "lost",
+   "state": "hot",
+   "chip_w": 119,
+   "chip_h": 40,
+   "label": "CIVILIANS 5",
+   "text_rgb": [
+    244,
+    247,
+    249
+   ],
+   "fill_rgba": [
+    30,
+    30,
+    26,
+    240
+   ],
+   "edge_rgba": [
+    244,
+    247,
+    249,
+    255
+   ],
+   "text_on_bar": 18.12,
+   "mark": "civilian_lost_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_over_normal",
+   "file": "civchip_over_normal_1280.png",
+   "canvas": 1280,
+   "font_scale": 1.0,
+   "count": "over",
+   "state": "normal",
+   "chip_w": 131,
+   "chip_h": 40,
+   "label": "CIVILIANS 9/6",
+   "text_rgb": [
+    201,
+    106,
+    92
+   ],
+   "fill_rgba": [
+    16,
+    18,
+    15,
+    219
+   ],
+   "edge_rgba": [
+    201,
+    106,
+    92,
+    255
+   ],
+   "text_on_bar": 5.29,
+   "mark": "civilian_lost_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_over_pressed",
+   "file": "civchip_over_pressed_1280.png",
+   "canvas": 1280,
+   "font_scale": 1.0,
+   "count": "over",
+   "state": "pressed",
+   "chip_w": 131,
+   "chip_h": 40,
+   "label": "CIVILIANS 9/6",
+   "text_rgb": [
+    201,
+    162,
+    90
+   ],
+   "fill_rgba": [
+    34,
+    30,
+    22,
+    240
+   ],
+   "edge_rgba": [
+    201,
+    162,
+    90,
+    255
+   ],
+   "text_on_bar": 8.17,
+   "mark": "civilian_lost_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_over_hot",
+   "file": "civchip_over_hot_1280.png",
+   "canvas": 1280,
+   "font_scale": 1.0,
+   "count": "over",
+   "state": "hot",
+   "chip_w": 131,
+   "chip_h": 40,
+   "label": "CIVILIANS 9/6",
+   "text_rgb": [
+    244,
+    247,
+    249
+   ],
+   "fill_rgba": [
+    30,
+    30,
+    26,
+    240
+   ],
+   "edge_rgba": [
+    244,
+    247,
+    249,
+    255
+   ],
+   "text_on_bar": 18.12,
+   "mark": "civilian_lost_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_bar_over_normal",
+   "file": "civbar_over_normal_1280.png",
+   "canvas": 1280,
+   "font_scale": 1.0,
+   "count": "over",
+   "state": "normal",
+   "kind": "bar",
+   "chip_x": 941,
+   "chip_w": 131,
+   "chip_h": 40,
+   "gap_to_map": 12,
+   "clear_of_objective": 763
+  },
+  {
+   "hook": "civ_bar_zero_pressed",
+   "file": "civbar_zero_pressed_1280.png",
+   "canvas": 1280,
+   "font_scale": 1.0,
+   "count": "zero",
+   "state": "pressed",
+   "kind": "bar",
+   "chip_x": 952,
+   "chip_w": 120,
+   "chip_h": 40,
+   "gap_to_map": 12,
+   "clear_of_objective": 774
+  },
+  {
+   "hook": "civ_bar_lost_hot",
+   "file": "civbar_lost_hot_1280.png",
+   "canvas": 1280,
+   "font_scale": 1.0,
+   "count": "lost",
+   "state": "hot",
+   "kind": "bar",
+   "chip_x": 953,
+   "chip_w": 119,
+   "chip_h": 40,
+   "gap_to_map": 12,
+   "clear_of_objective": 775
+  },
+  {
+   "hook": "civ_chip_zero_normal",
+   "file": "civchip_zero_normal_1080.png",
+   "canvas": 1080,
+   "font_scale": 1.3,
+   "count": "zero",
+   "state": "normal",
+   "chip_w": 146,
+   "chip_h": 42,
+   "label": "CIVILIANS 0",
+   "text_rgb": [
+    148,
+    143,
+    126
+   ],
+   "fill_rgba": [
+    16,
+    18,
+    15,
+    219
+   ],
+   "edge_rgba": [
+    110,
+    107,
+    87,
+    150
+   ],
+   "text_on_bar": 6.02,
+   "mark": "civilian_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_zero_pressed",
+   "file": "civchip_zero_pressed_1080.png",
+   "canvas": 1080,
+   "font_scale": 1.3,
+   "count": "zero",
+   "state": "pressed",
+   "chip_w": 146,
+   "chip_h": 42,
+   "label": "CIVILIANS 0",
+   "text_rgb": [
+    201,
+    162,
+    90
+   ],
+   "fill_rgba": [
+    34,
+    30,
+    22,
+    240
+   ],
+   "edge_rgba": [
+    201,
+    162,
+    90,
+    255
+   ],
+   "text_on_bar": 8.17,
+   "mark": "civilian_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_zero_hot",
+   "file": "civchip_zero_hot_1080.png",
+   "canvas": 1080,
+   "font_scale": 1.3,
+   "count": "zero",
+   "state": "hot",
+   "chip_w": 146,
+   "chip_h": 42,
+   "label": "CIVILIANS 0",
+   "text_rgb": [
+    244,
+    247,
+    249
+   ],
+   "fill_rgba": [
+    30,
+    30,
+    26,
+    240
+   ],
+   "edge_rgba": [
+    244,
+    247,
+    249,
+    255
+   ],
+   "text_on_bar": 18.12,
+   "mark": "civilian_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_lost_normal",
+   "file": "civchip_lost_normal_1080.png",
+   "canvas": 1080,
+   "font_scale": 1.3,
+   "count": "lost",
+   "state": "normal",
+   "chip_w": 146,
+   "chip_h": 42,
+   "label": "CIVILIANS 5",
+   "text_rgb": [
+    201,
+    106,
+    92
+   ],
+   "fill_rgba": [
+    16,
+    18,
+    15,
+    219
+   ],
+   "edge_rgba": [
+    201,
+    106,
+    92,
+    255
+   ],
+   "text_on_bar": 5.29,
+   "mark": "civilian_lost_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_lost_pressed",
+   "file": "civchip_lost_pressed_1080.png",
+   "canvas": 1080,
+   "font_scale": 1.3,
+   "count": "lost",
+   "state": "pressed",
+   "chip_w": 146,
+   "chip_h": 42,
+   "label": "CIVILIANS 5",
+   "text_rgb": [
+    201,
+    162,
+    90
+   ],
+   "fill_rgba": [
+    34,
+    30,
+    22,
+    240
+   ],
+   "edge_rgba": [
+    201,
+    162,
+    90,
+    255
+   ],
+   "text_on_bar": 8.17,
+   "mark": "civilian_lost_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_lost_hot",
+   "file": "civchip_lost_hot_1080.png",
+   "canvas": 1080,
+   "font_scale": 1.3,
+   "count": "lost",
+   "state": "hot",
+   "chip_w": 146,
+   "chip_h": 42,
+   "label": "CIVILIANS 5",
+   "text_rgb": [
+    244,
+    247,
+    249
+   ],
+   "fill_rgba": [
+    30,
+    30,
+    26,
+    240
+   ],
+   "edge_rgba": [
+    244,
+    247,
+    249,
+    255
+   ],
+   "text_on_bar": 18.12,
+   "mark": "civilian_lost_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_over_normal",
+   "file": "civchip_over_normal_1080.png",
+   "canvas": 1080,
+   "font_scale": 1.3,
+   "count": "over",
+   "state": "normal",
+   "chip_w": 162,
+   "chip_h": 42,
+   "label": "CIVILIANS 9/6",
+   "text_rgb": [
+    201,
+    106,
+    92
+   ],
+   "fill_rgba": [
+    16,
+    18,
+    15,
+    219
+   ],
+   "edge_rgba": [
+    201,
+    106,
+    92,
+    255
+   ],
+   "text_on_bar": 5.29,
+   "mark": "civilian_lost_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_over_pressed",
+   "file": "civchip_over_pressed_1080.png",
+   "canvas": 1080,
+   "font_scale": 1.3,
+   "count": "over",
+   "state": "pressed",
+   "chip_w": 162,
+   "chip_h": 42,
+   "label": "CIVILIANS 9/6",
+   "text_rgb": [
+    201,
+    162,
+    90
+   ],
+   "fill_rgba": [
+    34,
+    30,
+    22,
+    240
+   ],
+   "edge_rgba": [
+    201,
+    162,
+    90,
+    255
+   ],
+   "text_on_bar": 8.17,
+   "mark": "civilian_lost_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_chip_over_hot",
+   "file": "civchip_over_hot_1080.png",
+   "canvas": 1080,
+   "font_scale": 1.3,
+   "count": "over",
+   "state": "hot",
+   "chip_w": 162,
+   "chip_h": 42,
+   "label": "CIVILIANS 9/6",
+   "text_rgb": [
+    244,
+    247,
+    249
+   ],
+   "fill_rgba": [
+    30,
+    30,
+    26,
+    240
+   ],
+   "edge_rgba": [
+    244,
+    247,
+    249,
+    255
+   ],
+   "text_on_bar": 18.12,
+   "mark": "civilian_lost_32.png",
+   "sizes_equal_across_states": true,
+   "all_states_same_size": true
+  },
+  {
+   "hook": "civ_bar_over_normal",
+   "file": "civbar_over_normal_1080.png",
+   "canvas": 1080,
+   "font_scale": 1.3,
+   "count": "over",
+   "state": "normal",
+   "kind": "bar",
+   "chip_x": 710,
+   "chip_w": 162,
+   "chip_h": 42,
+   "gap_to_map": 12,
+   "clear_of_objective": 532
+  },
+  {
+   "hook": "civ_bar_zero_pressed",
+   "file": "civbar_zero_pressed_1080.png",
+   "canvas": 1080,
+   "font_scale": 1.3,
+   "count": "zero",
+   "state": "pressed",
+   "kind": "bar",
+   "chip_x": 726,
+   "chip_w": 146,
+   "chip_h": 42,
+   "gap_to_map": 12,
+   "clear_of_objective": 548
+  },
+  {
+   "hook": "civ_bar_lost_hot",
+   "file": "civbar_lost_hot_1080.png",
+   "canvas": 1080,
+   "font_scale": 1.3,
+   "count": "lost",
+   "state": "hot",
+   "kind": "bar",
+   "chip_x": 726,
+   "chip_w": 146,
+   "chip_h": 42,
+   "gap_to_map": 12,
+   "clear_of_objective": 548
+  }
+ ],
+ "one_size_per_count": true
+}
