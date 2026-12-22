@@ -113,6 +113,8 @@ func _draw() -> void:
 		_draw_hud(w, h, true)
 		if bool(game.defense_deploy_active):
 			_draw_defense_deploy(w, h, true)
+		if bool(game.deploy_active):
+			_draw_deploy_phase(w, h, true)
 		_draw_banner(w, h)
 	elif screen == "paused":
 		_draw_hud(w, h, false)
@@ -1105,6 +1107,33 @@ func _draw_defense_deploy(w: float, h: float, interactive: bool) -> void:
 	var start_r: Rect2 = Rect2(r.position.x + r.size.x - 96.0, r.position.y + 10.0, 86.0, 42.0)
 	_draw_text_button(undo_r, "UNDO", 14, false, interactive and bool(game.defense_undo_ready), "defense_undo")
 	_draw_text_button(start_r, "START", 16, true, interactive, "defense_start")
+
+## Placement step: the ground units may be placed on, and the bar with UNDO
+## and START. Taps on the map move the selected unit.
+func _draw_deploy_phase(w: float, h: float, interactive: bool) -> void:
+	var wp: RefCounted = game.world
+	if wp == null:
+		return
+	var zone: Rect2 = CFDeployPhase.zone_rect(wp)
+	var a: Vector2 = game._world_to_screen(zone.position)
+	var b: Vector2 = game._world_to_screen(zone.position + zone.size)
+	var zr: Rect2 = Rect2(a, b - a)
+	draw_rect(zr, Color(0.20, 0.72, 0.45, 0.12))
+	draw_rect(zr, Color(0.20, 0.72, 0.45, 0.70), false, 2.0)
+	var bw: float = minf(600.0, w - 20.0)
+	var r: Rect2 = Rect2((w - bw) * 0.5, 6.0, bw, 60.0)
+	CFTheme.panel(self, r, Color(0.035, 0.055, 0.07, 0.96), CFTheme.COL_AMBER_DARK, CFTheme.COL_AMBER)
+	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x + 12, r.position.y + 6), "DEPLOY  ·  PLACE YOUR UNITS", 15, CFTheme.COL_AMBER)
+	var man: String = ""
+	if int(game.deploy_man) >= 0 and int(game.deploy_man) < wp.soldiers.size():
+		var s: CFSoldier = wp.soldiers[int(game.deploy_man)]
+		man = String(s.name) if s.name != "" else "UNIT"
+	var hint: String = "GREEN AREA ONLY  ·  TAP A SPOT FOR %s" % man if man != "" else "TAP A UNIT, THEN A SPOT IN THE GREEN AREA"
+	CFTheme.text(self, CFTheme.F_REG, Vector2(r.position.x + 12, r.position.y + 26), hint, 12, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, bw - 210.0)
+	var undo_r: Rect2 = Rect2(r.position.x + r.size.x - 190.0, r.position.y + 9.0, 84.0, 42.0)
+	var start_r: Rect2 = Rect2(r.position.x + r.size.x - 98.0, r.position.y + 9.0, 88.0, 42.0)
+	_draw_text_button(undo_r, "UNDO", 14, false, interactive and bool(game.deploy_undo_ready()), "deploy_undo")
+	_draw_text_button(start_r, "START", 16, true, interactive, "deploy_start")
 
 func _draw_tactical_overlay(world: RefCounted, w: float, h: float, interactive: bool) -> void:
 	var aspect: float = world.world_w / maxf(1.0, world.world_h)
