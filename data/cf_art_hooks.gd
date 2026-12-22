@@ -114,6 +114,19 @@ const SQUAD_MARK_ART: Dictionary = {
 	],
 }
 
+## Rocket FX sheets by hook name. gameplay-dev matched launcher speeds to the
+## original, so rockets are faster and some steer; each effect is found by name
+## here and the view draws it with CFArt.fx_frame().
+const ROCKET_FX_ART: Dictionary = {
+	"rocket_smoke_trail": ["res://art/fx/rocket_smoke_trail.png"],
+	"rocket_steer_trail": ["res://art/fx/rocket_steer_trail.png"],
+	"rocket_backblast": ["res://art/fx/rocket_backblast.png"],
+	"rocket_arming_flash": ["res://art/fx/rocket_arming_flash.png"],
+	"rocket_impact_small": ["res://art/fx/rocket_impact_small.png"],
+	"rocket_impact_medium": ["res://art/fx/rocket_impact_medium.png"],
+	"rocket_impact_wall": ["res://art/fx/rocket_impact_wall.png"],
+}
+
 ## The well colour the art uses behind each squad mark.
 const MARK_WELL: Color = Color(16.0 / 255.0, 12.0 / 255.0, 12.0 / 255.0)
 const MARK_WELL_PAD: float = 4.0
@@ -355,6 +368,35 @@ static func _draw_squad_stand_in(ci: CanvasItem, r: Rect2, option_id: String) ->
 		ci.draw_line(Vector2(x0 + w * 0.5, y), Vector2(x0 + w, y + r.size.y * 0.16), ink, 5.0, true)
 
 # ---------------------------------------------------------------------------
+# Rocket FX
+# ---------------------------------------------------------------------------
+
+static func is_rocket_fx(fx_id: String) -> bool:
+	return ROCKET_FX_ART.has(fx_id)
+
+static func rocket_fx_paths(fx_id: String) -> Array:
+	return ROCKET_FX_ART.get(fx_id, [])
+
+## The sheet for one rocket effect, or null when the art is not on this branch.
+## The view falls back to its drawn trail when this is null.
+static func load_rocket_fx(fx_id: String) -> Texture2D:
+	return load_texture(rocket_fx_paths(fx_id))
+
+## The effect name for a shot: a guided missile gets the heavier steering trail,
+## an unguided rocket the thin one.
+static func rocket_trail_for(guided: bool) -> String:
+	return "rocket_steer_trail" if guided else "rocket_smoke_trail"
+
+## The impact mark name for what the rocket hit: a building wall, a big blast or
+## a small one.
+static func rocket_impact_for(kind: String) -> String:
+	if kind == "wall" or kind == "building":
+		return "rocket_impact_wall"
+	if kind == "medium" or kind == "vehicle":
+		return "rocket_impact_medium"
+	return "rocket_impact_small"
+
+# ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
 
@@ -370,4 +412,6 @@ static func hook_report(vp: Vector2 = Vector2(1280, 720)) -> Array:
 	out.append({"hook": "civilian chip mark", "name": CFCivHud.first_path(CFCivHud.mark_paths(CFCivHud.STATE_LIVE)), "loaded": CFCivHud.load_mark(CFCivHud.STATE_LIVE) != null})
 	for id in SQUAD_MARK_ART.keys():
 		out.append({"hook": "squad mark " + String(id), "name": first_path(SQUAD_MARK_ART[id]), "loaded": load_squad_mark(String(id)) != null})
+	for id in ROCKET_FX_ART.keys():
+		out.append({"hook": "rocket fx " + String(id), "name": first_path(ROCKET_FX_ART[id]), "loaded": load_rocket_fx(String(id)) != null})
 	return out

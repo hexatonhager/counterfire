@@ -25383,6 +25383,167 @@
         "rocket_pod",
         "hmg"
       ]
+    },
+    {
+      "file": "fx/rocket_smoke_trail.png",
+      "category": "fx",
+      "id": "rocket_smoke_trail",
+      "label": "Unguided rocket smoke trail, thin, 6 frames, loopable",
+      "size_px": [
+        384,
+        64
+      ],
+      "cell_px": [
+        64,
+        64
+      ],
+      "columns": 6,
+      "rows": 1,
+      "anchor_px": [
+        34,
+        32
+      ],
+      "frames": 6,
+      "fps": 24,
+      "loop": true
+    },
+    {
+      "file": "fx/rocket_steer_trail.png",
+      "category": "fx",
+      "id": "rocket_steer_trail",
+      "label": "Guided missile smoke trail, heavier with steering jets, 6 frames, loopable",
+      "size_px": [
+        384,
+        64
+      ],
+      "cell_px": [
+        64,
+        64
+      ],
+      "columns": 6,
+      "rows": 1,
+      "anchor_px": [
+        34,
+        32
+      ],
+      "frames": 6,
+      "fps": 24,
+      "loop": true
+    },
+    {
+      "file": "fx/rocket_backblast.png",
+      "category": "fx",
+      "id": "rocket_backblast",
+      "label": "Launcher backblast dust cone, 4 frames, one per shot",
+      "size_px": [
+        512,
+        96
+      ],
+      "cell_px": [
+        128,
+        96
+      ],
+      "columns": 4,
+      "rows": 1,
+      "anchor_px": [
+        14,
+        48
+      ],
+      "frames": 4,
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "file": "fx/rocket_arming_flash.png",
+      "category": "fx",
+      "id": "rocket_arming_flash",
+      "label": "Rocket arming spark for the first 10 m, 2 frames",
+      "size_px": [
+        128,
+        64
+      ],
+      "cell_px": [
+        64,
+        64
+      ],
+      "columns": 2,
+      "rows": 1,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "frames": 2,
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "file": "fx/rocket_impact_small.png",
+      "category": "fx",
+      "id": "rocket_impact_small",
+      "label": "Small rocket impact mark: soot crater, sand lip, cracks",
+      "size_px": [
+        48,
+        48
+      ],
+      "cell_px": [
+        48,
+        48
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "fx/rocket_impact_medium.png",
+      "category": "fx",
+      "id": "rocket_impact_medium",
+      "label": "Medium rocket impact mark: wider crater and rubble",
+      "size_px": [
+        72,
+        72
+      ],
+      "cell_px": [
+        72,
+        72
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        36,
+        36
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "fx/rocket_impact_wall.png",
+      "category": "fx",
+      "id": "rocket_impact_wall",
+      "label": "Rocket hit on a building wall: concrete spall, hole, rebar, rubble",
+      "size_px": [
+        128,
+        96
+      ],
+      "cell_px": [
+        128,
+        96
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
     }
   ],
   "indexes": {
