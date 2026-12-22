@@ -55,6 +55,9 @@ var loadout_key_now: String = ""
 var loadout_dirty: bool = false
 ## The left stick gives one step per push, not one per frame.
 var _stick_armed: bool = true
+## One battle start only: the picker confirm and the START button can both land
+## in the same frame. The guard is armed again by _open_loadout().
+var battle_start_guard: CFBattleStartGuard = CFBattleStartGuard.new()
 var pending_existing_mode: String = "classic"
 var battle_loadout: Array = []
 var tactical_map_open: bool = false
@@ -227,6 +230,8 @@ func _new_world() -> void:
 
 func _to_menu() -> void:
 	screen = "menu"
+	# A fresh menu visit clears the start guard, so the next battle can start.
+	battle_start_guard.arm()
 	settings_open = false
 	menu_page = "main"
 	_sync_battle_from_settings()
@@ -301,6 +306,8 @@ func _open_loadout(context: String) -> void:
 		loadout_last_index = 0
 	loadout_key_now = key
 	loadout_slot_index = clampi(loadout_last_index, 0, maxi(0, loadout_slots.size() - 1))
+	# A fresh picker open clears the start guard, so the next battle can start.
+	battle_start_guard.arm()
 	menu_page = "custom_loadout"
 	tactical_map_open = false
 	command_menu_open = false
@@ -922,13 +929,14 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			loadout_dirty = true
 			play_ui_sound()
 		"custom_start":
-			if menu_page == "custom_loadout":
-				if loadout_context == "existing":
-					_start_existing_from_loadout()
+			if battle_start_guard.take():
+				if menu_page == "custom_loadout":
+					if loadout_context == "existing":
+						_start_existing_from_loadout()
+					else:
+						_start_custom_game()
 				else:
 					_start_custom_game()
-			else:
-				_start_custom_game()
 		"start_existing_mode":
 			pending_existing_mode = String(data) if data != null else "classic"
 			_open_loadout("existing")
@@ -1451,6 +1459,9 @@ func _picker_input(event: InputEvent) -> bool:
 	if action == "":
 		if event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) < CFLoadoutNav.STICK_DEADZONE:
 			_stick_armed = true
+		return false
+	if event is InputEventKey and (event as InputEventKey).echo:
+		# A held key repeats: the second copy would confirm or start again.
 		return false
 	if event is InputEventJoypadMotion:
 		# One step per stick push: the stick arms again only after it centres.
