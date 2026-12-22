@@ -81,15 +81,15 @@ alone. Delete the two copies when 68adeb7 has landed, and point the tool at
 
 ## Previews
 
-    previews/hud_row_1280_font100_live.png
-    previews/hud_row_1280_font100_lost.png
-    previews/hud_row_1280_font100_zero.png
-    previews/hud_row_1280_font100_longest.png
-    previews/hud_row_1080_font130_live.png
-    previews/hud_row_1080_font130_lost.png
-    previews/hud_row_1080_font130_zero.png
-    previews/hud_row_1080_font130_longest.png
-    previews/chip_sizes_1to1.png
+    tools/art_cf_civil_hud/previews/hud_row_1280_font100_live.png
+    tools/art_cf_civil_hud/previews/hud_row_1280_font100_lost.png
+    tools/art_cf_civil_hud/previews/hud_row_1280_font100_zero.png
+    tools/art_cf_civil_hud/previews/hud_row_1280_font100_longest.png
+    tools/art_cf_civil_hud/previews/hud_row_1080_font130_live.png
+    tools/art_cf_civil_hud/previews/hud_row_1080_font130_lost.png
+    tools/art_cf_civil_hud/previews/hud_row_1080_font130_zero.png
+    tools/art_cf_civil_hud/previews/hud_row_1080_font130_longest.png
+    tools/art_cf_civil_hud/previews/chip_sizes_1to1.png
 
 The row previews are the real top bar: the bar, its amber line, the emblem slot,
 `COUNTERFIRE`, the objective line at the size `_draw_hud` picks for that width,
