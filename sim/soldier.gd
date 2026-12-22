@@ -127,6 +127,7 @@ var cover_protected: bool = false
 var stuck_time: float = 0.0
 var death_facing: float = 0.0
 var death_pos: Vector2 = Vector2.ZERO
+var death_time: float = -1.0
 var discovered_by_us: bool = false
 
 # Phase 2 building and hazard state.
