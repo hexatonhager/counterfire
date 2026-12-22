@@ -93,10 +93,10 @@
     }
   ],
   "sheets": {
-    "96": "previews/contact-sheet_squad_96_panel_background.png",
-    "48": "previews/contact-sheet_squad_48_panel_background.png",
-    "32": "previews/contact-sheet_squad_32_panel_background.png",
-    "device": "previews/contact-sheet_squad_32_and_device.png",
-    "device_1080": "previews/contact-sheet_squad_1080_wide.png"
+    "96": "docs/art-previews/cfsquadmarks/contact-sheet_squad_96_panel_background.png",
+    "48": "docs/art-previews/cfsquadmarks/contact-sheet_squad_48_panel_background.png",
+    "32": "docs/art-previews/cfsquadmarks/contact-sheet_squad_32_panel_background.png",
+    "device": "docs/art-previews/cfsquadmarks/contact-sheet_squad_32_and_device.png",
+    "device_1080": "docs/art-previews/cfsquadmarks/contact-sheet_squad_1080_wide.png"
   }
 }
