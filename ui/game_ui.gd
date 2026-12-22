@@ -8,12 +8,18 @@ signal action(id: String, data: Variant)
 var game: Node = null
 var _hits: Array = []
 var _hits_start: int = 0
+## Civilian count chip: the count comes from the sim every frame, and the lost
+## hold is the chip's own 4 s timer.
+var civ_hud: CFCivHud = CFCivHud.new()
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_process(true)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if game != null and game.world != null:
+		var w: RefCounted = game.world
+		civ_hud.update(int(w.civilian_total), int(w.civilian_dead), delta)
 	queue_redraw()
 
 func hit_test(pos: Vector2) -> Dictionary:
@@ -112,6 +118,7 @@ func _draw() -> void:
 	elif screen == "battle":
 		_draw_hud(w, h, true)
 		_draw_banner(w, h)
+		_draw_civ_fail_plate(w, h)
 	elif screen == "paused":
 		_draw_hud(w, h, false)
 		_draw_pause(w, h)
@@ -452,11 +459,45 @@ func _draw_menu_custom_difficulty(w: float, h: float, top: float) -> void:
 		"32 vs 32 uses any big map: Old District, Twin Valley, Citadel Quarter or Grand Citadel. The Test map is changed to Old District for 32 vs 32."
 	])
 
+## How many picker rows fit the list at this canvas, at the smallest row height
+## the list uses. The short screen shows the chips side by side, so it never
+## scrolls and every chip stays on screen.
+static func loadout_visible_rows(viewport: Vector2) -> int:
+	if is_phone_wide(viewport):
+		return CFLoadoutNav.visible_rows(204.0, viewport.y - 104.0, 6.0, 70.0)
+	if viewport.y < 600.0:
+		return 9999
+	var top: float = 180.0 + 10.0
+	return CFLoadoutNav.visible_rows(top, viewport.y - 72.0, 6.0, 44.0)
+
+## The scroll track and thumb for the row list, drawn in the gap between the rows
+## and the detail panel so nothing to the right moves. Only shown when the
+## battle holds more rows than the list can show.
+static func loadout_scroll_track(viewport: Vector2, slot_count: int, focus: int) -> Dictionary:
+	var vis: int = mini(maxi(1, slot_count), loadout_visible_rows(viewport))
+	if slot_count <= vis or slot_count <= 0:
+		return {"show": false, "track": Rect2(), "thumb": Rect2(), "first": 0, "visible": vis}
+	var lay: Dictionary = loadout_layout(viewport, slot_count)
+	var cards: Array = lay["cards"]
+	if cards.is_empty():
+		return {"show": false, "track": Rect2(), "thumb": Rect2(), "first": 0, "visible": vis}
+	var first_card: Rect2 = cards[0]
+	var last_card: Rect2 = cards[cards.size() - 1]
+	var track: Rect2 = Rect2(first_card.end.x + 7.0, first_card.position.y, 4.0, last_card.end.y - first_card.position.y)
+	var first: int = CFLoadoutNav.window_first(focus, vis, slot_count)
+	var thumb_h: float = maxf(24.0, track.size.y * float(vis) / float(slot_count))
+	var span: float = maxf(1.0, float(slot_count - vis))
+	var thumb_y: float = track.position.y + (track.size.y - thumb_h) * float(first) / span
+	return {"show": true, "track": track, "thumb": Rect2(track.position.x, thumb_y, track.size.x, thumb_h), "first": first, "visible": vis}
+
 ## Pre-match force layout. Desktop and phone-web use a left slot list + right
 ## detail panel. Short logical screens (under 600 px tall) use a five-chip row
 ## and a compact detail panel so the picker still fits 844 x 390.
 static func loadout_layout(viewport: Vector2, slot_count: int) -> Dictionary:
-	var n: int = maxi(1, slot_count)
+	var count: int = maxi(1, slot_count)
+	# Only the rows the list can show get a rect. A battle that holds more squads
+	# than that scrolls the list, and the detail panel and the buttons stay put.
+	var n: int = mini(count, loadout_visible_rows(viewport))
 	var compact: bool = viewport.y < 600.0
 	var phone: bool = is_phone_wide(viewport)
 	if phone:
@@ -474,7 +515,7 @@ static func loadout_layout(viewport: Vector2, slot_count: int) -> Dictionary:
 		var start3: Rect2 = Rect2(viewport.x - 46.0 - start_w3, viewport.y - 96.0, start_w3, 84.0)
 		var save3: Rect2 = Rect2(start3.position.x - 10.0 - 250.0, viewport.y - 96.0, 250.0, 84.0)
 		var reset3: Rect2 = Rect2(save3.position.x - 8.0 - 200.0, viewport.y - 96.0, 200.0, 84.0)
-		return {"compact": false, "phone": true, "cards": cards3, "detail": detail3, "prev": Rect2(detail3.end.x - 190.0, detail3.position.y + 12.0, 80.0, 80.0), "next": Rect2(detail3.end.x - 100.0, detail3.position.y + 12.0, 80.0, 80.0), "back": back3, "reset": reset3, "save": save3, "start": start3}
+		return {"compact": false, "phone": true, "count": count, "visible": n, "cards": cards3, "detail": detail3, "prev": Rect2(detail3.end.x - 190.0, detail3.position.y + 12.0, 80.0, 80.0), "next": Rect2(detail3.end.x - 100.0, detail3.position.y + 12.0, 80.0, 80.0), "back": back3, "reset": reset3, "save": save3, "start": start3}
 	var top: float = 146.0 if compact else 180.0
 	var back: Rect2 = Rect2(46.0, viewport.y - 58.0, 160.0, 44.0)
 	var start_w: float = clampf(viewport.x * 0.30, 250.0, 380.0)
@@ -496,7 +537,12 @@ static func loadout_layout(viewport: Vector2, slot_count: int) -> Dictionary:
 	else:
 		var gap2: float = 6.0
 		var x1: float = 46.0
+		# The row must hold the squad name, the men count and the one-line effect
+		# whole, so it never goes under the fitted width the sheets measured.
 		var cards_w: float = minf(600.0, viewport.x * 0.46)
+		var row_need: float = loadout_row_min_width(CFCivHud.font_scale(viewport), CFArtHooks.MARK_TEXT_INSET)
+		var cards_room: float = maxf(240.0, viewport.x - 46.0 - 18.0 - 260.0)
+		cards_w = minf(maxf(cards_w, row_need), cards_room)
 		var cards_top: float = top + 10.0
 		var cards_bottom: float = viewport.y - 72.0
 		var ch: float = clampf((cards_bottom - cards_top - gap2 * float(n - 1)) / float(n), 44.0, 82.0)
@@ -506,7 +552,100 @@ static func loadout_layout(viewport: Vector2, slot_count: int) -> Dictionary:
 		detail = Rect2(dx, cards_top, maxf(260.0, viewport.x - 46.0 - dx), maxf(150.0, cards_bottom - cards_top))
 	var prev: Rect2 = Rect2(detail.end.x - 208.0, detail.position.y + 10.0, 44.0, 44.0)
 	var next: Rect2 = Rect2(detail.end.x - 56.0, detail.position.y + 10.0, 44.0, 44.0)
-	return {"compact": compact, "phone": false, "cards": cards, "detail": detail, "prev": prev, "next": next, "back": back, "reset": reset, "save": save, "start": start}
+	return {"compact": compact, "phone": false, "count": count, "visible": n, "cards": cards, "detail": detail, "prev": prev, "next": next, "back": back, "reset": reset, "save": save, "start": start}
+
+## The room the three row lines need, in row pixels, from the artist row sheets:
+## 247 at font 1.0 and 301 at font 1.3. The row never goes under this width.
+const ROW_TEXT_MIN_100: float = 247.0
+const ROW_TEXT_MIN_130: float = 301.0
+## Row padding at each side and the gap between the men count and the squad name.
+const ROW_PAD: float = 14.0
+const ROW_COUNT_GAP: float = 10.0
+## Floor sizes, so a row never shrinks text below the readable size.
+const ROW_FLOOR_TITLE: int = 10
+const ROW_FLOOR_NAME: int = 12
+const ROW_FLOOR_EFFECT: int = 8
+const ROW_FLOOR_COUNT: int = 8
+
+## The narrowest row that holds the three lines at this font scale, with the mark
+## well inset left of the text.
+static func loadout_row_min_width(font_scale: float, mark_inset: float) -> float:
+	var need: float = ROW_TEXT_MIN_130 if font_scale >= 1.3 else ROW_TEXT_MIN_100
+	return need + ROW_PAD * 2.0 + mark_inset
+
+static func _text_w(font: Font, text: String, px: int) -> float:
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+
+static func _fit_px(font: Font, text: String, px: int, room: float, floor_px: int) -> int:
+	var out: int = maxi(floor_px, px)
+	while out > floor_px and _text_w(font, text, out) > room:
+		out -= 1
+	return out
+
+## The deploy picker row at one font scale. Line 1 is the squad name with the men
+## count on its right, line 2 the picked option name, line 3 the one-line effect.
+## Every line is measured and shrunk only as far as its floor, so the returned
+## "cut" flag says whether anything still overruns its room.
+static func loadout_row_measure(card: Rect2, font_scale: float, mark_inset: float, squad_name: String, option_name: String, men_txt: String, effect: String) -> Dictionary:
+	var fs: float = maxf(0.6, font_scale)
+	var pad: float = ROW_PAD
+	var text_x: float = card.position.x + pad + mark_inset
+	var text_w: float = maxf(60.0, card.size.x - pad * 2.0 - mark_inset)
+	var title_px0: int = maxi(ROW_FLOOR_TITLE, int(round(14.0 * fs)))
+	var name_px0: int = maxi(ROW_FLOOR_NAME, int(round((20.0 if card.size.y >= 60.0 else 16.0) * fs)))
+	var effect_px0: int = maxi(ROW_FLOOR_EFFECT, int(round(11.0 * fs)))
+	var count_px0: int = maxi(ROW_FLOOR_COUNT, int(round(11.0 * fs)))
+	var count_px: int = _fit_px(CFTheme.F_COND_SEMI, men_txt, count_px0, text_w * 0.45, ROW_FLOOR_COUNT)
+	var count_w: float = _text_w(CFTheme.F_COND_SEMI, men_txt, count_px)
+	var title_room: float = maxf(60.0, text_w - count_w - ROW_COUNT_GAP)
+	var title_px: int = _fit_px(CFTheme.F_COND_SEMI, squad_name, title_px0, title_room, ROW_FLOOR_TITLE)
+	var name_px: int = _fit_px(CFTheme.F_COND_BOLD, option_name, name_px0, text_w, ROW_FLOOR_NAME)
+	var effect_px: int = _fit_px(CFTheme.F_COND, effect, effect_px0, text_w, ROW_FLOOR_EFFECT)
+	var title_w: float = _text_w(CFTheme.F_COND_SEMI, squad_name, title_px)
+	var name_w: float = _text_w(CFTheme.F_COND_BOLD, option_name, name_px)
+	var effect_w: float = _text_w(CFTheme.F_COND, effect, effect_px)
+	var th: float = CFTheme.F_COND_SEMI.get_height(title_px)
+	var nh: float = CFTheme.F_COND_BOLD.get_height(name_px)
+	var eh: float = CFTheme.F_COND.get_height(effect_px)
+	var ch: float = CFTheme.F_COND_SEMI.get_height(count_px)
+	var gap1: float = 4.0
+	var gap2: float = 3.0
+	var line1: float = maxf(th, ch)
+	var total: float = line1 + gap1 + nh + gap2 + eh
+	# A short row (a 64 px row at font 1.3) closes its gaps first, then the name
+	# and the effect step down to their floors, so the three lines always fit.
+	var avail: float = card.size.y - 8.0
+	if total > avail:
+		gap1 = 2.0
+		gap2 = 1.0
+		total = line1 + gap1 + nh + gap2 + eh
+	while total > avail:
+		if effect_px > ROW_FLOOR_EFFECT:
+			effect_px -= 1
+		elif name_px > ROW_FLOOR_NAME:
+			name_px -= 1
+		else:
+			break
+		nh = CFTheme.F_COND_BOLD.get_height(name_px)
+		eh = CFTheme.F_COND.get_height(effect_px)
+		total = line1 + gap1 + nh + gap2 + eh
+	name_w = _text_w(CFTheme.F_COND_BOLD, option_name, name_px)
+	effect_w = _text_w(CFTheme.F_COND, effect, effect_px)
+	var top: float = card.position.y + maxf(4.0, (card.size.y - total) * 0.5)
+	var title_cut: bool = title_w > title_room + 0.5
+	var effect_cut: bool = effect_w > text_w + 0.5
+	var margins: Array = [title_room - title_w, text_w - name_w, text_w - effect_w, text_w - count_w]
+	var tightest: float = float(margins[0])
+	for m in margins:
+		tightest = minf(tightest, float(m))
+	return {
+		"text_x": text_x, "text_w": text_w, "title_room": title_room,
+		"title_px": title_px, "count_px": count_px, "name_px": name_px, "effect_px": effect_px,
+		"title_w": title_w, "count_w": count_w, "effect_w": effect_w,
+		"title_y": top + (line1 - th) * 0.5, "count_y": top + (line1 - ch) * 0.5,
+		"name_y": top + line1 + gap1, "effect_y": top + line1 + gap1 + nh + gap2,
+		"cut": title_cut or effect_cut or name_w > text_w + 0.5, "tightest": tightest,
+	}
 
 func _loadout_option(slot: Dictionary, option_id: String) -> Dictionary:
 	var opts: Array = slot.get("options", [])
@@ -555,31 +694,54 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(50, top - (1.0 if phone else 3.0)), summary, 15 if phone else (12 if not compact else 11), CFTheme.COL_MUTED)
 	_draw_menu_back(w, h)
 	var lay: Dictionary = loadout_layout(Vector2(w, h), slots.size())
+	var font_scale: float = CFCivHud.font_scale(Vector2(w, h))
 	var phone_lay: bool = bool(lay.get("phone", false))
 	var cards: Array = lay["cards"]
-	for i in range(slots.size()):
+	# The list scrolls one row at a time so the focused row stays in view.
+	var first_row: int = CFLoadoutNav.window_first(sel_i, int(lay["visible"]), slots.size())
+	for vi in range(cards.size()):
+		var i: int = first_row + vi
+		if i >= slots.size():
+			break
 		var sd: Dictionary = slots[i]
-		var card: Rect2 = cards[i]
+		var card: Rect2 = cards[vi]
 		var chosen: String = String(choices[i]) if i < choices.size() else ""
 		var op: Dictionary = _loadout_option(sd, chosen)
 		var selected: bool = i == sel_i
 		draw_rect(card, Color(0.085, 0.105, 0.12, 0.98) if selected else Color(0.06, 0.078, 0.095, 0.94))
-		draw_rect(card, CFTheme.COL_AMBER if selected else CFTheme.COL_BORDER, false, 1.5 if selected else 1.0)
+		# The focused row carries the lit border: a 2 px amber edge, a soft inner
+		# line and the amber bar on the left.
+		draw_rect(card, CFTheme.COL_AMBER if selected else CFTheme.COL_BORDER, false, 2.0 if selected else 1.0)
 		if selected:
+			draw_rect(card.grow(-3.5), Color(CFTheme.COL_AMBER.r, CFTheme.COL_AMBER.g, CFTheme.COL_AMBER.b, 0.38), false, 1.0)
 			draw_rect(Rect2(card.position.x, card.position.y, 4.0, card.size.y), CFTheme.COL_AMBER)
+		# Special squad mark from the art set, at 48 in its well, and the row text
+		# moves right by the mark inset. Rows without a special squad keep 0.
+		var mark_inset: float = CFArtHooks.draw_squad_mark(self, card, chosen)
 		if phone_lay:
-			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 16, card.position.y + 7), String(sd.get("title", "")), 19, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
-			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 16, card.position.y + 27), String(op.get("name", "")), 30, Color(0.95, 0.92, 0.84))
-			CFTheme.text(self, CFTheme.F_COND, Vector2(card.position.x + 16, card.position.y + 59), String(sd.get("subtitle", "")), 17, CFTheme.COL_MUTED)
+			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 16.0 + mark_inset, card.position.y + 7), String(sd.get("title", "")), 19, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
+			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 16.0 + mark_inset, card.position.y + 27), String(op.get("name", "")), 30, Color(0.95, 0.92, 0.84))
+			CFTheme.text(self, CFTheme.F_COND, Vector2(card.position.x + 16.0 + mark_inset, card.position.y + 59), String(sd.get("subtitle", "")), 17, CFTheme.COL_MUTED)
 		elif bool(lay["compact"]):
-			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 8, card.position.y + 4), "SLOT %d" % (i + 1), 11, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
-			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 8, card.position.y + 20), String(op.get("name", "")), 12, Color(0.95, 0.92, 0.84))
+			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 8.0 + mark_inset, card.position.y + 4), "SLOT %d" % (i + 1), 11, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
+			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 8.0 + mark_inset, card.position.y + 20), String(op.get("name", "")), 12, Color(0.95, 0.92, 0.84))
 		else:
-			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 14, card.position.y + 8), String(sd.get("title", "")), 14, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
-			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 14, card.position.y + 27), String(op.get("name", "")), 20 if card.size.y >= 60.0 else 16, Color(0.95, 0.92, 0.84))
-			if card.size.y >= 54.0:
-				CFTheme.text(self, CFTheme.F_COND, Vector2(card.position.x + 14, card.position.y + card.size.y - 21.0), String(sd.get("subtitle", "")), 11, CFTheme.COL_MUTED)
+			# Three measured lines: squad name, the picked option, and the one-line
+			# effect, with the men count on the right of the name line.
+			var men_txt: String = String(sd.get("subtitle", "")).to_upper()
+			var effect_txt: String = CFLoadouts.effect_for(chosen, String(op.get("desc", "")))
+			var row: Dictionary = loadout_row_measure(card, font_scale, mark_inset, String(sd.get("title", "")), String(op.get("name", "")), men_txt, effect_txt)
+			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(row["text_x"], row["title_y"]), String(sd.get("title", "")), row["title_px"], CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, row["title_room"])
+			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(float(row["text_x"]) + float(row["text_w"]) - float(row["count_w"]), row["count_y"]), men_txt, row["count_px"], CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, float(row["count_w"]) + 2.0)
+			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(row["text_x"], row["name_y"]), String(op.get("name", "")), row["name_px"], Color(0.95, 0.92, 0.84), HORIZONTAL_ALIGNMENT_LEFT, row["text_w"])
+			CFTheme.text(self, CFTheme.F_COND, Vector2(row["text_x"], row["effect_y"]), effect_txt, row["effect_px"], CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, row["text_w"])
 		_hit(card, "loadout_slot", i)
+	# Scroll track, inside the row list only: a thin rail in the gap before the
+	# detail panel. The panel and the bottom buttons never move.
+	var st: Dictionary = loadout_scroll_track(Vector2(w, h), slots.size(), sel_i)
+	if bool(st["show"]):
+		draw_rect(st["track"], Color(0.10, 0.13, 0.16, 0.85))
+		draw_rect(st["thumb"], CFTheme.COL_AMBER)
 	# Detail panel for the selected slot and its option.
 	var detail: Rect2 = lay["detail"]
 	var sel_slot: Dictionary = slots[sel_i]
@@ -894,6 +1056,28 @@ func _draw_hud_button(r: Rect2, label: String, active: bool, interactive: bool, 
 	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + ly), label, fsz, Color("#1b1410") if active else CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 	_hit(r, id, null, interactive)
 
+## Civilian count chip in the top bar. The count is the sim count, the lost
+## state runs for 4 s in red after a death, and at 0 alive the chip goes muted
+## and stays in place. The mark comes from the art sets by name; a drawn person
+## shape stands in when neither art set is on the branch.
+func _draw_civ_chip(vp: Vector2) -> void:
+	if civ_hud.state == CFCivHud.STATE_OFF:
+		return
+	var scale: float = CFCivHud.font_scale(vp)
+	var r: Rect2 = CFCivHud.chip_rect(vp, civ_hud.total, civ_hud.dead, scale)
+	var col: Color = CFCivHud.color_for(civ_hud.state)
+	draw_rect(r, CFTheme.COL_PANEL_SOFT)
+	draw_rect(r, CFCivHud.border_for(civ_hud.state), false, 1.0)
+	var center: Vector2 = Vector2(r.position.x + CFCivHud.pad_left(scale) + CFCivHud.MARK_PX * 0.5, r.position.y + r.size.y * 0.5)
+	var tex: Texture2D = CFCivHud.load_mark(civ_hud.state)
+	if tex != null:
+		draw_texture_rect(tex, Rect2(center - Vector2(CFCivHud.MARK_PX, CFCivHud.MARK_PX) * 0.5, Vector2(CFCivHud.MARK_PX, CFCivHud.MARK_PX)), false)
+	else:
+		CFCivHud.draw_mark(self, center, civ_hud.state, col)
+	var fs: int = CFCivHud.font_px(scale)
+	var tx: float = center.x + CFCivHud.MARK_PX * 0.5 + CFCivHud.gap_text(scale)
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(tx, r.position.y + (r.size.y - float(fs) * 1.15) * 0.5), CFCivHud.label(civ_hud.total, civ_hud.dead), fs, col)
+
 ## Slim main battle HUD:
 ## top bar = emblem, objective, MAP toggle, MENU;
 ## left = persistent squad picker; right = selected unit (roster, ammo, health);
@@ -935,6 +1119,9 @@ func _draw_hud(w: float, h: float, interactive: bool) -> void:
 	_draw_hud_button(map_r, "MAP", bool(game.get("tactical_map_open")), interactive, "tactical_map_toggle")
 	var menu_r: Rect2 = Rect2(w - 140.0, 6.0, 128.0, 74.0) if phone else Rect2(w - 100.0, 3.0, 92.0, 44.0)
 	_draw_hud_button(menu_r, "MENU", bool(game.get("command_menu_open")), interactive, "command_menu")
+	# Civilian chip: right of the objective line, 12 px left of MAP. Only shown
+	# in a battle that has civilians.
+	_draw_civ_chip(vp)
 	# Persistent squad picker on the left: always visible, never covered.
 	var card_uids: Array = []
 	if game.has_method("_player_card_units"):
@@ -1168,6 +1355,8 @@ func _draw_hud_legacy(w: float, h: float, interactive: bool) -> void:
 			obj_txt = "ATTACK  ·  CAPTURE  ·  %02d:%02d  ·  OBJECTIVES %d/%d" % [mins, secs, world.objectives_owned_by(world.player_side), world.objectives.size()]
 		elif world.mission_id != "":
 			obj_txt = "MISSION  ·  %s  ·  HOSTILES %d  ·  %02d:%02d" % [world.mission_objective.to_upper(), hostiles, mins, secs]
+		if int(world.civilian_total) > 0:
+			obj_txt += "  ·  CIVILIANS %d/%d" % [int(world.civilian_dead), int(world.civilian_limit)]
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(mid_x, 14), obj_txt, 16, Color(0.9, 0.87, 0.79))
 	# Support panel button (US Army only).
 	if world.player_side == CF.Team.US:
@@ -2332,6 +2521,17 @@ func _draw_banner(w: float, h: float) -> void:
 	draw_rect(Rect2(r.end.x - 4, r.position.y, 4, r.size.y), Color(game.banner_color.r, game.banner_color.g, game.banner_color.b, alpha))
 	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 7), txt, 25, Color(game.banner_color.r, game.banner_color.g, game.banner_color.b, alpha), HORIZONTAL_ALIGNMENT_CENTER, bw)
 
+## Mission-fail plate for too many civilians lost. It shows in the battle
+## screen while the result holds, over the map, clear of the transient banner
+## strip at the top. The plate art carries the border, the well, the mark and
+## the title; the reason line carries the live count and limit. When the art is
+## not on the branch the drawn stand-in draws the same plate.
+func _draw_civ_fail_plate(w: float, h: float) -> void:
+	var world: RefCounted = game.world
+	if world == null or String(world.result) == "" or not bool(world.get("civilian_failed")):
+		return
+	CFArtHooks.draw_fail_plate(self, Vector2(w, h), int(world.get("civilian_dead")), int(world.get("civilian_limit")))
+
 func _draw_pause(w: float, h: float) -> void:
 	draw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.045, 0.72))
 	var pw: float = minf(470.0, w - 60.0)
@@ -2495,6 +2695,11 @@ func _draw_report(w: float, h: float) -> void:
 		if not _icon("rank_medals", medal_keys[i], mpos, 34.0, Color(1, 1, 1, 1.0 if i < stars else 0.32)):
 			CFTheme.draw_star(self, mpos, 16.0, CFTheme.COL_AMBER if i < stars else Color(0.3, 0.34, 0.37), i < stars)
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(r.end.x - 170, r.position.y + 122), "%d / 3 STARS" % stars, 13, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, 140)
+	if bool(world.get("civilian_failed")):
+		var cfr: Rect2 = Rect2(r.end.x - 330.0, r.position.y + 128.0, 300.0, 24.0)
+		draw_rect(cfr, Color(0.72, 0.22, 0.16, 0.22))
+		draw_rect(cfr, CFTheme.COL_BAD, false, 1.2)
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(cfr.position.x, cfr.position.y + 3), "CIVILIANS LOST  ·  %d DEAD  ·  LIMIT %d" % [int(world.get("civilian_dead")), int(world.get("civilian_limit"))], 14, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_CENTER, cfr.size.x)
 	# Dispatch line.
 	var dy: float = maxf(hy + 6.0, r.position.y + 112.0)
 	CFTheme.draw_wrapped(self, CFTheme.F_REG, world.dispatch_line(), Vector2(x0, dy), 15, Color(0.82, 0.82, 0.78), inner_w - 190.0, 19.0)

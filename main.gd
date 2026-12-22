@@ -48,6 +48,16 @@ var loadout_size: int = CF.SIZE_SKIRMISH
 var loadout_slots: Array = []
 var loadout_choices: Array = []
 var loadout_slot_index: int = 0
+## The picker remembers its row and its unsaved picks for this pre-match
+## session, so opening it again returns to the same squad.
+var loadout_last_index: int = 0
+var loadout_key_now: String = ""
+var loadout_dirty: bool = false
+## The left stick gives one step per push, not one per frame.
+var _stick_armed: bool = true
+## One battle start only: the picker confirm and the START button can both land
+## in the same frame. The guard is armed again by _open_loadout().
+var battle_start_guard: CFBattleStartGuard = CFBattleStartGuard.new()
 var pending_existing_mode: String = "classic"
 var battle_loadout: Array = []
 var tactical_map_open: bool = false
@@ -220,6 +230,8 @@ func _new_world() -> void:
 
 func _to_menu() -> void:
 	screen = "menu"
+	# A fresh menu visit clears the start guard, so the next battle can start.
+	battle_start_guard.arm()
 	settings_open = false
 	menu_page = "main"
 	_sync_battle_from_settings()
@@ -280,9 +292,22 @@ func _open_loadout(context: String) -> void:
 		loadout_side = clampi(custom_side, 0, 1)
 		loadout_mode = custom_mode if custom_mode in ["firefight", "attack", "defense"] else "firefight"
 		loadout_size = CF.normalize_battle_size(custom_battle_size)
+	var key: String = CFLoadouts.loadout_key(loadout_side, loadout_mode, loadout_size)
+	# Coming back to the same force in the same pre-match session keeps the picks
+	# made here and the row they were made on. A new force starts from the saved
+	# loadout on row one.
+	var keep: bool = loadout_dirty and key == loadout_key_now and not loadout_choices.is_empty()
 	loadout_slots = CFLoadouts.slots(loadout_side, loadout_mode, loadout_size)
-	loadout_choices = CFLoadouts.saved_choices(settings, loadout_side, loadout_mode, loadout_size)
-	loadout_slot_index = 0
+	if keep:
+		loadout_choices = CFLoadouts.validate_choices(loadout_slots, loadout_choices, CFLoadouts.default_choices(loadout_side, loadout_mode, loadout_size))
+	else:
+		loadout_choices = CFLoadouts.saved_choices(settings, loadout_side, loadout_mode, loadout_size)
+		loadout_dirty = false
+		loadout_last_index = 0
+	loadout_key_now = key
+	loadout_slot_index = clampi(loadout_last_index, 0, maxi(0, loadout_slots.size() - 1))
+	# A fresh picker open clears the start guard, so the next battle can start.
+	battle_start_guard.arm()
 	menu_page = "custom_loadout"
 	tactical_map_open = false
 	command_menu_open = false
@@ -716,6 +741,8 @@ func _process(delta: float) -> void:
 				"map_id": world.map_id if world != null else "", "mode": world.mode if world != null else "",
 				"battle_size": world.battle_size if world != null else 0, "player_side": world.player_side if world != null else -1,
 				"soldiers": world.soldiers.size() if world != null else 0, "vehicles": world.vehicles.size() if world != null else 0, "speed": speed,
+				"civilian_total": world.civilian_total if world != null else 0, "civilian_dead": world.civilian_dead if world != null else 0,
+				"civilian_limit": world.civilian_limit if world != null else 0, "civilian_failed": world.civilian_failed if world != null else false,
 				"world_loadout": world.player_loadout.duplicate() if world != null else [],
 				"fit_zoom": _fit_zoom() if world != null else 1.0, "zoom": zoom, "min_zoom": _min_zoom() if world != null else 1.0,
 				"hits": hit_list
@@ -870,6 +897,7 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			play_ui_sound("ui_confirm")
 		"loadout_slot":
 			loadout_slot_index = clampi(int(data) if data != null else 0, 0, maxi(0, loadout_slots.size() - 1))
+			loadout_last_index = loadout_slot_index
 			play_ui_sound()
 		"loadout_step":
 			if data is Array and (data as Array).size() >= 2 and not loadout_slots.is_empty():
@@ -884,7 +912,9 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 				var ni: int = posmod(ci + int((data as Array)[1]), opts.size())
 				if si < loadout_choices.size():
 					loadout_choices[si] = String((opts[ni] as Dictionary)["id"])
+					loadout_dirty = true
 				loadout_slot_index = si
+				loadout_last_index = si
 				play_ui_sound()
 		"loadout_save":
 			if not loadout_slots.is_empty():
@@ -895,15 +925,18 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			settings.save_to()
 			loadout_choices = CFLoadouts.default_choices(loadout_side, loadout_mode, loadout_size)
 			loadout_slot_index = 0
+			loadout_last_index = 0
+			loadout_dirty = true
 			play_ui_sound()
 		"custom_start":
-			if menu_page == "custom_loadout":
-				if loadout_context == "existing":
-					_start_existing_from_loadout()
+			if battle_start_guard.take():
+				if menu_page == "custom_loadout":
+					if loadout_context == "existing":
+						_start_existing_from_loadout()
+					else:
+						_start_custom_game()
 				else:
 					_start_custom_game()
-			else:
-				_start_custom_game()
 		"start_existing_mode":
 			pending_existing_mode = String(data) if data != null else "classic"
 			_open_loadout("existing")
@@ -1411,6 +1444,62 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion:
 		if pointers.has(1000):
 			_pointer_move(1000, event.position)
+	elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		# The pre-match force picker works with no mouse.
+		if _picker_input(event):
+			get_viewport().set_input_as_handled()
+
+## The pre-match force picker takes keys, pad buttons and the left stick, so a
+## player on a phone with a pad can pick a force and start with no mouse.
+## Returns true when the picker used the event.
+func _picker_input(event: InputEvent) -> bool:
+	if screen != "menu" or menu_page != "custom_loadout":
+		return false
+	var action: String = CFLoadoutNav.action_for(event)
+	if action == "":
+		if event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) < CFLoadoutNav.STICK_DEADZONE:
+			_stick_armed = true
+		return false
+	if event is InputEventKey and (event as InputEventKey).echo:
+		# A held key repeats: the second copy would confirm or start again.
+		return false
+	if event is InputEventJoypadMotion:
+		# One step per stick push: the stick arms again only after it centres.
+		if not _stick_armed:
+			return false
+		_stick_armed = false
+	return picker_action(action)
+
+## One picker action: up and down move the row focus and wrap, left and right
+## change the focused squad and wrap, confirm takes the squad and starts the
+## battle from the last row, back leaves the picker and keeps the old choice.
+func picker_action(action: String) -> bool:
+	if loadout_slots.is_empty():
+		return false
+	var count: int = loadout_slots.size()
+	match action:
+		"up":
+			loadout_slot_index = CFLoadoutNav.step(loadout_slot_index, -1, count)
+			play_ui_sound()
+		"down":
+			loadout_slot_index = CFLoadoutNav.step(loadout_slot_index, 1, count)
+			play_ui_sound()
+		"left", "right":
+			var dir: int = -1 if action == "left" else 1
+			_handle_ui({"action": "loadout_step", "data": [loadout_slot_index, dir], "rect": Rect2()}, Vector2.ZERO)
+		"confirm":
+			loadout_dirty = true
+			play_ui_sound("ui_confirm")
+			if CFLoadoutNav.starts_battle(loadout_slot_index, count):
+				_handle_ui({"action": "custom_start", "data": null, "rect": Rect2()}, Vector2.ZERO)
+				return true
+		"back":
+			menu_page = "custom_difficulty" if loadout_context == "custom" else "existing"
+			play_ui_sound()
+		_:
+			return false
+	loadout_last_index = loadout_slot_index
+	return true
 
 func _pointer_down(id: int, pos: Vector2) -> void:
 	_audio_unlocked = true
@@ -2465,6 +2554,17 @@ func _handle_events(events: Array) -> void:
 				play_world_sound("collapse", pos, -8.0)
 			"hit":
 				play_world_sound("hit", pos, -12.0)
+			"civilian_killed":
+				# A civilian death is news in plain words. Past the mission limit the
+				# sim ends the battle and its reason is the line the player reads.
+				var civ_dead: int = int(e.get("dead", 0))
+				var civ_limit: int = int(e.get("limit", 0))
+				play_radio_sound("radio", -6.0)
+				if civ_limit > 0 and civ_dead > civ_limit:
+					var why: String = world.result_reason if world != null and world.result_reason != "" else CFCivilians.fail_text(civ_dead, civ_limit)
+					_show_banner(why.to_upper(), CFTheme.COL_BAD, 3.4)
+				else:
+					_show_banner("CIVILIAN KILLED  ·  %d OF %d ALLOWED" % [civ_dead, civ_limit], CFTheme.COL_WARN, 2.6)
 			"battle_end":
 				pass
 

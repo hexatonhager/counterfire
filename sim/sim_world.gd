@@ -52,6 +52,11 @@ var nav_inf: CFNavGrid
 var nav_tank: CFNavGrid
 
 var soldiers: Array = []
+var civilians: Array = []
+var civilian_dead: int = 0
+var civilian_total: int = 0
+var civilian_limit: int = 0
+var civilian_failed: bool = false
 var vehicles: Array = []
 var units: Array = []
 var projectiles: Array = []
@@ -211,6 +216,7 @@ func _setup() -> void:
 	else:
 		_setup_large_map()
 	_setup_objectives()
+	_setup_civilians()
 	if mode == "defense":
 		_ai_defender_deploy()
 
@@ -745,6 +751,18 @@ func _spawn_soldier(team: int, unit_id: int, entry: Dictionary, pos: Vector2, fa
 	s.grenades_left = int(entry.get("grenades", 0))
 	s.molotovs_left = int(entry.get("molotovs", 0))
 	s.smokes_left = int(entry.get("smokes", 1 if s.is_leader else 0))
+	s.is_special_forces = bool(entry.get("special_forces", false))
+	s.is_bomber = bool(entry.get("bomber", false))
+	s.move_factor = float(entry.get("move_factor", 1.0))
+	s.accuracy_factor = float(entry.get("accuracy_factor", 1.0))
+	if entry.has("health"):
+		s.max_health = float(entry["health"])
+		s.health = s.max_health
+	if s.is_bomber:
+		s.bomber_armed = true
+		s.grenades_left = 0
+		s.molotovs_left = 0
+		s.smokes_left = 0
 	s.is_engineer = bool(entry.get("engineer", false)) or s.role.to_lower().contains("engineer")
 	if s.is_engineer:
 		s.engineer_av_mines_left = int(entry.get("av_mines", CFMines.AV_MINES_PER_ENGINEER))
@@ -1331,6 +1349,8 @@ func step() -> void:
 			_update_soldier_movement(s, _mov_dt)
 	for v in vehicles:
 		_update_vehicle_movement(v, CF.DT)
+	_update_civilians(CF.DT)
+	_update_bombers(CF.DT)
 	_update_buildings(CF.DT)
 	if battle_size >= CF.SIZE_GRAND and tick % 2 == 1:
 		_cover_skip_dt += CF.DT
@@ -1933,6 +1953,8 @@ func _can_soldier_spot_target(o: CFSoldier, t: CFSoldier, base: float, fwd: Vect
 	var dist: float = to.length()
 	if dist > base * 1.55:
 		return false
+	if t.is_special_forces and dist > CFSpecialSquads.SPECIAL_HIDE_RANGE_M and time - t.last_shot_time > CFSpecialSquads.SPECIAL_REVEAL_S:
+		return false
 	var conceal: float = 1.0
 	if t.in_cover:
 		conceal *= 0.78
@@ -1968,6 +1990,8 @@ func _can_soldier_spot_tank(o: CFSoldier, v: CFVehicle, base: float, fwd: Vector
 
 func _tank_can_spot_soldier(v: CFVehicle, t: CFSoldier) -> bool:
 	var dist: float = v.pos.distance_to(t.pos)
+	if t.is_special_forces and dist > CFSpecialSquads.SPECIAL_HIDE_RANGE_M and time - t.last_shot_time > CFSpecialSquads.SPECIAL_REVEAL_S:
+		return false
 	var conceal: float = 1.0
 	if t.in_cover:
 		conceal *= 0.78
@@ -2407,6 +2431,99 @@ func _nearest_spotted_enemy_pos(team: int, origin: Vector2) -> Vector2:
 # Movement, stance and cover
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Special squads: suicide bomber movement and blast
+# ---------------------------------------------------------------------------
+
+## Walk every live bomber to his target and blow him up on contact.
+func _update_bombers(dt: float) -> void:
+	for s in soldiers:
+		if not s.alive or not s.is_bomber or not s.bomber_armed or not s.is_effective():
+			continue
+		# Contact with any enemy squad or building ends the walk.
+		if _bomber_in_contact(s):
+			_detonate_bomber(s)
+			continue
+		s.bomber_retarget -= dt
+		if s.bomber_retarget <= 0.0 or s.path.is_empty():
+			s.bomber_retarget = CFSpecialSquads.BOMBER_RETARGET_S
+			var target: Vector2 = _bomber_target(s)
+			s.bomber_target = target
+			s.move_target = target
+			s.has_move_target = true
+			s.path = nav_inf.find_path(s.pos, target)
+			if s.path.is_empty():
+				s.path = PackedVector2Array([target])
+			s.path_index = 0
+		s.moving = true
+
+## Nearest enemy squad centre or enemy vehicle, else the nearest standing building.
+func _bomber_target(s: CFSoldier) -> Vector2:
+	var enemy_team: int = CF.Team.INS if s.team == CF.Team.US else CF.Team.US
+	var best: Vector2 = Vector2.ZERO
+	var best_d: float = INF
+	# Armour is a target too: a tank beside the bomber is closer than any squad.
+	for v in vehicles:
+		if not v.alive or v.team == s.team:
+			continue
+		var dv: float = s.pos.distance_to(v.pos)
+		if dv < best_d:
+			best_d = dv
+			best = v.pos
+	for uid in team_squad_ids(enemy_team):
+		var cen: Vector2 = unit_center_pos(int(uid))
+		var d: float = s.pos.distance_to(cen)
+		if d < best_d:
+			best_d = d
+			best = cen
+	if best_d < INF:
+		return best
+	for b in buildings:
+		if b.state >= CF.BuildingState.RUINED:
+			continue
+		var bc: Vector2 = (b.rect as Rect2).get_center()
+		var bd: float = s.pos.distance_to(bc)
+		if bd < best_d:
+			best_d = bd
+			best = bc
+	return best
+
+## True when the bomber touches an enemy soldier, an enemy squad centre, or a building.
+func _bomber_in_contact(s: CFSoldier) -> bool:
+	var reach: float = CFSpecialSquads.BOMBER_CONTACT_M
+	for t in soldiers:
+		if not t.is_effective() or t.team == s.team:
+			continue
+		if s.pos.distance_to(t.pos) <= reach:
+			return true
+	if s.bomber_target != Vector2.ZERO and s.pos.distance_to(s.bomber_target) <= reach:
+		return true
+	# A charge goes off against the hull of an enemy vehicle as well.
+	for v in vehicles:
+		if not v.alive or v.team == s.team:
+			continue
+		if s.pos.distance_to(v.pos) <= reach + v.radius * 0.6:
+			return true
+	for b in buildings:
+		if b.state >= CF.BuildingState.RUINED:
+			continue
+		if (b.rect as Rect2).grow(6.0).has_point(s.pos):
+			return true
+	return false
+
+## Heavy blast at the bomber's feet. He dies in it; both sides take damage.
+func _detonate_bomber(s: CFSoldier) -> void:
+	s.bomber_armed = false
+	s.moving = false
+	s.has_move_target = false
+	s.path = PackedVector2Array()
+	var blast_pos: Vector2 = s.pos
+	var team: int = s.team
+	_support_blast(blast_pos, team, "bomber", CFSpecialSquads.BOMBER_BLAST_RADIUS_M, CFSpecialSquads.BOMBER_BLAST_DAMAGE)
+	if s.alive:
+		apply_damage_to_soldier(s, 999.0, -1, -1, -1, "blast")
+	_emit_event({"type": "bomber_detonated", "team": team, "pos": blast_pos, "unit": s.unit_id})
+
 func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 	if not s.is_effective():
 		s.medic_moving = false
@@ -2549,6 +2666,7 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 	if s.blind_timer > 0.0:
 		spd *= 0.78
 	spd *= _soldier_terrain_slow(s.pos)
+	spd *= s.move_factor
 	var wp: Vector2 = s.path[s.path_index]
 	var to: Vector2 = wp - s.pos
 	var dist: float = to.length()
@@ -4283,6 +4401,13 @@ func _update_soldier_combat(s: CFSoldier, dt: float) -> void:
 		s.reload_timer = 0.0
 		s.area_fire_active = false
 		return
+	if s.is_bomber:
+		# A bomber carries no weapon. He only walks and detonates.
+		s.aim_target_id = -1
+		s.aim_vehicle_id = -1
+		s.burst_left = 0
+		s.area_fire_active = false
+		return
 	s.fire_cooldown = maxf(0.0, s.fire_cooldown - dt)
 	s.retarget_timer = maxf(0.0, s.retarget_timer - dt)
 	var w: Dictionary = CFWeapons.get_weapon(s.weapon_id)
@@ -4588,6 +4713,7 @@ func _soldier_fire_one_shot(s: CFSoldier, w: Dictionary) -> void:
 			acc *= 0.80
 		if s.aim_target_id == -3:
 			acc *= 0.35
+		acc = minf(0.98, acc * s.accuracy_factor)
 		if rng.randf() > acc:
 			ang += deg_to_rad(rng.randf_range(14.0, 36.0) * (1.0 if rng.randf() < 0.5 else -1.0))
 	var dir: Vector2 = Vector2.from_angle(ang)
@@ -5426,6 +5552,7 @@ func _update_bullet(p: CFProjectile, dt: float) -> void:
 		return
 	var prev: Vector2 = p.pos
 	var np: Vector2 = prev + p.dir * step_len
+	_check_civilian_bullet_path(prev, np, p.team)
 	var best_t: float = 2.0
 	var hit_kind: String = ""
 	var hit_soldier: CFSoldier = null
@@ -5513,7 +5640,11 @@ func _update_bullet(p: CFProjectile, dt: float) -> void:
 			"building":
 				_add_effect({"type": "impact", "pos": hp, "vel": Vector2(-p.dir.x * 16.0, -p.dir.y * 16.0), "life": 0.22, "max_life": 0.22, "radius": 4.0, "seed": _next_seed()})
 				if hit_bld != null and not hit_part.is_empty() and hit_bld.state < CF.BuildingState.RUINED:
-					var sres: Dictionary = hit_bld.apply_small_arms_hit(hp, p.weapon_id)
+					# Special forces shoot a building apart faster than a line squad.
+					var bfac: float = 1.0
+					if p.owner_soldier_id >= 0 and p.owner_soldier_id < soldiers.size():
+						bfac = CFSpecialSquads.building_damage_factor(soldiers[p.owner_soldier_id].is_special_forces)
+					var sres: Dictionary = hit_bld.apply_small_arms_hit(hp, p.weapon_id, {"damage_factor": bfac})
 					_on_local_damage(hit_bld, sres, hp, p.team)
 				if rng.randf() < 0.45:
 					_emit_event({"type": "ricochet", "pos": hp, "surface": "wall", "team": p.team})
@@ -5655,6 +5786,7 @@ func _detonate(p: CFProjectile, pos: Vector2) -> void:
 		return
 	var is_shell: bool = p.kind == "shell"
 	var is_throw: bool = p.kind in ["grenade", "molotov"]
+	_kill_civilians_in_blast(pos, 70.0 if is_shell else (46.0 if not is_throw else 34.0))
 	var is_armor_hit: bool = p.kind in ["rocket", "shell", "atgm", "rocket_pod"]
 	var radius: float = 70.0 if is_shell else 46.0
 	var base_dmg: float = 84.0 if is_shell else 74.0
@@ -6827,10 +6959,96 @@ func _set_result(res: String, reason: String) -> void:
 	game_over_serial += 1
 	_emit_event({"type": "battle_end", "result": result})
 
+# ---------------------------------------------------------------------------
+# Civilians
+# ---------------------------------------------------------------------------
+
+## Spawn the civilians of this mission around the map buildings.
+func _setup_civilians() -> void:
+	civilians.clear()
+	civilian_dead = 0
+	civilian_failed = false
+	civilian_total = 0
+	civilian_limit = CFCivilians.mission_limit(mission_id)
+	var count: int = CFCivilians.mission_count(mission_id)
+	if count <= 0:
+		civilian_limit = 0
+		return
+	var points: Array = CFCivilians.spawn_points(map_id, count, buildings, func(p: Vector2, pad: float) -> Vector2: return clamp_world(p, pad))
+	for i in range(points.size()):
+		var p: Vector2 = points[i]
+		civilians.append({
+			"id": i,
+			"pos": p,
+			"home": p,
+			"alive": true,
+			"dir": Vector2.from_angle(rng.randf_range(0.0, TAU)),
+			"turn_timer": rng.randf_range(CFCivilians.WANDER_MIN_S, CFCivilians.WANDER_MAX_S),
+			"cause": "",
+		})
+	civilian_total = civilians.size()
+
+## Civilians walk slowly near their home. A bullet path or a blast can kill them.
+func _update_civilians(dt: float) -> void:
+	if civilians.is_empty():
+		return
+	for c in civilians:
+		if not bool(c["alive"]):
+			continue
+		c["turn_timer"] = float(c["turn_timer"]) - dt
+		if float(c["turn_timer"]) <= 0.0:
+			c["turn_timer"] = rng.randf_range(CFCivilians.WANDER_MIN_S, CFCivilians.WANDER_MAX_S)
+			c["dir"] = Vector2.from_angle(rng.randf_range(0.0, TAU))
+		var p: Vector2 = c["pos"]
+		var np: Vector2 = clamp_world(p + (c["dir"] as Vector2) * CFCivilians.WANDER_SPEED * dt, 16.0)
+		if np.distance_to(c["home"]) > CFCivilians.WANDER_RADIUS:
+			c["dir"] = ((c["home"] as Vector2) - p).normalized()
+			c["turn_timer"] = CFCivilians.WANDER_MIN_S
+		else:
+			c["pos"] = np
+
+## Any bullet from either side that passes close kills the civilian.
+func _check_civilian_bullet_path(from: Vector2, to: Vector2, _shooter_team: int) -> void:
+	for c in civilians:
+		if not bool(c["alive"]):
+			continue
+		if CFCivilians.bullet_passes(c["pos"], from, to):
+			_kill_civilian(c, "shot")
+
+## Any heavy blast kills every civilian inside its radius.
+func _kill_civilians_in_blast(pos: Vector2, radius: float) -> void:
+	for c in civilians:
+		if not bool(c["alive"]):
+			continue
+		if (c["pos"] as Vector2).distance_to(pos) <= radius:
+			_kill_civilian(c, "blast")
+
+func _kill_civilian(c: Dictionary, cause: String) -> void:
+	if not bool(c["alive"]):
+		return
+	c["alive"] = false
+	c["cause"] = cause
+	civilian_dead += 1
+	_add_decal({"type": "blood", "pos": c["pos"], "life": 999.0, "radius": 4.0})
+	_add_effect({"type": "hit", "pos": c["pos"], "vel": Vector2(0.0, -14.0), "life": 0.3, "max_life": 0.3, "radius": 4.0, "seed": _next_seed()})
+	_emit_event({"type": "civilian_killed", "pos": c["pos"], "id": int(c["id"]), "cause": cause, "dead": civilian_dead, "limit": civilian_limit})
+
+## Civilians past the mission limit fail the mission at once.
+func _check_civilian_fail() -> bool:
+	if civilian_failed or civilian_limit <= 0:
+		return civilian_failed
+	if civilian_dead <= civilian_limit:
+		return false
+	civilian_failed = true
+	_set_result(ai_result(), CFCivilians.fail_text(civilian_dead, civilian_limit))
+	return true
+
 func _check_end() -> void:
 	if has_meta("no_end"):
 		return
 	if result != "":
+		return
+	if _check_civilian_fail():
 		return
 	if battle_size >= CF.SIZE_GRAND:
 		_check_end_grand()
@@ -6962,6 +7180,8 @@ func compute_stars() -> int:
 	return 1
 
 func dispatch_headline() -> String:
+	if civilian_failed:
+		return "CIVILIANS LOST - %s FAILED" % (mission_name if mission_name != "" else map_name)
 	if map_id == CFMaps.TEST_ID and mode == "firefight" and player_side == CF.Team.US:
 		if result == "us":
 			if with_tank and has_us_vehicle_alive():
@@ -6979,6 +7199,8 @@ func dispatch_headline() -> String:
 	return "%s HELD AGAINST US" % map_name
 
 func dispatch_line() -> String:
+	if civilian_failed:
+		return "%d civilians were killed. The mission limit was %d. Indiscriminate fire, heavy weapons and blasts near civilians drove the count up." % [civilian_dead, civilian_limit]
 	if map_id == CFMaps.TEST_ID and mode == "firefight" and player_side == CF.Team.US:
 		if result == "us":
 			if int(stats[CF.Team.INS]["surrendered"]) > 0:
@@ -7530,6 +7752,7 @@ func _note_mission_landed(mid: int, hits: int, damage_mission: bool) -> void:
 ## Shell blast. It hurts BOTH teams, pushes buildings down stages and hits vehicles from the top.
 func _support_blast(pos: Vector2, team: int, source_kind: String, radius: float, base_damage: float, mission_id: int = -1) -> int:
 	stats[team]["shots"] += 1
+	_kill_civilians_in_blast(pos, radius)
 	_spawn_explosion_effects(pos, radius)
 	for j in range(8):
 		var ang: float = rng.randf_range(0.0, TAU)

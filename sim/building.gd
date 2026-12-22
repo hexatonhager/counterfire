@@ -698,8 +698,10 @@ func apply_small_arms_hit(hit_pos: Vector2, weapon_class: String, opts: Dictiona
 	if state == CF.BuildingState.GROUND_CLEARED:
 		return result
 	var wclass: String = weapon_class if SMALL_PART_DMG.has(weapon_class) else "rifle"
-	var base_dmg: float = float(SMALL_PART_DMG.get(wclass, 1.0))
-	var struct_dmg: float = float(SMALL_STRUCT_DMG.get(wclass, 0.1))
+	# opts: {"damage_factor": float} lets a shooter hit harder on the same wall.
+	var factor: float = maxf(0.1, float(opts.get("damage_factor", 1.0)))
+	var base_dmg: float = float(SMALL_PART_DMG.get(wclass, 1.0)) * factor
+	var struct_dmg: float = float(SMALL_STRUCT_DMG.get(wclass, 0.1)) * factor
 	# Find what was hit: wall/window/core at or near the impact.
 	var part: Dictionary = nearest_hit_part(hit_pos)
 	var touched: bool = false
