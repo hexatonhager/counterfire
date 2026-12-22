@@ -204,12 +204,16 @@ static func reason_line(dead: int, limit: int) -> String:
 
 ## Draw the fail plate. Returns a small report of what it drew:
 ## {"name": the first art name it tried, "loaded": bool, "drew": "art" or "drawn",
-##  "plate": Rect2, "reason": Rect2}.
-static func draw_fail_plate(ci: CanvasItem, vp: Vector2, dead: int, limit: int) -> Dictionary:
+##  "plate": Rect2, "reason": Rect2, "line": String}.
+## line is the live line the plate carries; the empty string takes the plain
+## reason line with the count and the limit.
+static func draw_fail_plate(ci: CanvasItem, vp: Vector2, dead: int, limit: int, line: String = "") -> Dictionary:
 	var scale: float = scale_for(vp)
 	var paths: Array = FAIL_PLATE_ART[scale]
-	var line: String = reason_line(dead, limit)
+	if line == "":
+		line = reason_line(dead, limit)
 	var out: Dictionary = _draw_plate(ci, vp, scale, paths, PLATE_FILL, PLATE_EDGE, MARK_WELL, TITLE_TEXT, COL_TITLE, line, PLATE_EDGE, CFCivHud.STATE_LOST)
+	out["line"] = line
 	return out
 
 ## Draw the win-side plate: the mission ended, the mission has civilians and none

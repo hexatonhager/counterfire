@@ -1,0 +1,378 @@
+{
+ "base": "e5e8f6f",
+ "runs": [
+  {
+   "tag": "1280_m48",
+   "ground": "sand",
+   "ground_rgb": [
+    195,
+    172,
+    132
+   ],
+   "plate": [
+    19,
+    22,
+    24
+   ],
+   "w": 880,
+   "h": 98,
+   "mark_px": 48,
+   "font_scale": 1.0,
+   "title_px": 26,
+   "line_px": 15,
+   "title_w": 145,
+   "line_w": 227,
+   "text_avail": 227,
+   "inner_h": 58,
+   "title_contrast": 15.26,
+   "line_contrast": 4.93,
+   "mark_inks": [
+    [
+     122,
+     26,
+     19
+    ],
+    [
+     244,
+     247,
+     249
+    ]
+   ],
+   "mark_ink_contrast": [
+    1.72,
+    16.89
+   ],
+   "mark_ok": true,
+   "plate_vs_ground": 8.27
+  },
+  {
+   "tag": "1280_m48",
+   "ground": "asphalt",
+   "ground_rgb": [
+    60,
+    64,
+    62
+   ],
+   "plate": [
+    15,
+    18,
+    21
+   ],
+   "w": 880,
+   "h": 98,
+   "mark_px": 48,
+   "font_scale": 1.0,
+   "title_px": 26,
+   "line_px": 15,
+   "title_w": 145,
+   "line_w": 227,
+   "text_avail": 227,
+   "inner_h": 58,
+   "title_contrast": 15.77,
+   "line_contrast": 5.1,
+   "mark_inks": [
+    [
+     122,
+     26,
+     19
+    ],
+    [
+     244,
+     247,
+     249
+    ]
+   ],
+   "mark_ink_contrast": [
+    1.78,
+    17.46
+   ],
+   "mark_ok": true,
+   "plate_vs_ground": 1.79
+  },
+  {
+   "tag": "1280_m32",
+   "ground": "sand",
+   "ground_rgb": [
+    195,
+    172,
+    132
+   ],
+   "plate": [
+    19,
+    22,
+    24
+   ],
+   "w": 880,
+   "h": 98,
+   "mark_px": 32,
+   "font_scale": 1.0,
+   "title_px": 26,
+   "line_px": 15,
+   "title_w": 145,
+   "line_w": 227,
+   "text_avail": 227,
+   "inner_h": 58,
+   "title_contrast": 15.26,
+   "line_contrast": 4.93,
+   "mark_inks": [
+    [
+     122,
+     26,
+     19
+    ],
+    [
+     244,
+     247,
+     249
+    ]
+   ],
+   "mark_ink_contrast": [
+    1.72,
+    16.89
+   ],
+   "mark_ok": true,
+   "plate_vs_ground": 8.27
+  },
+  {
+   "tag": "1280_m32",
+   "ground": "asphalt",
+   "ground_rgb": [
+    60,
+    64,
+    62
+   ],
+   "plate": [
+    15,
+    18,
+    21
+   ],
+   "w": 880,
+   "h": 98,
+   "mark_px": 32,
+   "font_scale": 1.0,
+   "title_px": 26,
+   "line_px": 15,
+   "title_w": 145,
+   "line_w": 227,
+   "text_avail": 227,
+   "inner_h": 58,
+   "title_contrast": 15.77,
+   "line_contrast": 5.1,
+   "mark_inks": [
+    [
+     122,
+     26,
+     19
+    ],
+    [
+     244,
+     247,
+     249
+    ]
+   ],
+   "mark_ink_contrast": [
+    1.78,
+    17.46
+   ],
+   "mark_ok": true,
+   "plate_vs_ground": 1.79
+  },
+  {
+   "tag": "1080_m48",
+   "ground": "sand",
+   "ground_rgb": [
+    195,
+    172,
+    132
+   ],
+   "plate": [
+    19,
+    22,
+    24
+   ],
+   "w": 880,
+   "h": 127,
+   "mark_px": 48,
+   "font_scale": 1.3,
+   "title_px": 34,
+   "line_px": 20,
+   "title_w": 189,
+   "line_w": 300,
+   "text_avail": 300,
+   "inner_h": 75,
+   "title_contrast": 15.26,
+   "line_contrast": 4.93,
+   "mark_inks": [
+    [
+     122,
+     26,
+     19
+    ],
+    [
+     244,
+     247,
+     249
+    ]
+   ],
+   "mark_ink_contrast": [
+    1.72,
+    16.89
+   ],
+   "mark_ok": true,
+   "plate_vs_ground": 8.27
+  },
+  {
+   "tag": "1080_m48",
+   "ground": "asphalt",
+   "ground_rgb": [
+    60,
+    64,
+    62
+   ],
+   "plate": [
+    15,
+    18,
+    21
+   ],
+   "w": 880,
+   "h": 127,
+   "mark_px": 48,
+   "font_scale": 1.3,
+   "title_px": 34,
+   "line_px": 20,
+   "title_w": 189,
+   "line_w": 300,
+   "text_avail": 300,
+   "inner_h": 75,
+   "title_contrast": 15.77,
+   "line_contrast": 5.1,
+   "mark_inks": [
+    [
+     122,
+     26,
+     19
+    ],
+    [
+     244,
+     247,
+     249
+    ]
+   ],
+   "mark_ink_contrast": [
+    1.78,
+    17.46
+   ],
+   "mark_ok": true,
+   "plate_vs_ground": 1.79
+  },
+  {
+   "tag": "1080_m32",
+   "ground": "sand",
+   "ground_rgb": [
+    195,
+    172,
+    132
+   ],
+   "plate": [
+    19,
+    22,
+    24
+   ],
+   "w": 880,
+   "h": 127,
+   "mark_px": 32,
+   "font_scale": 1.3,
+   "title_px": 34,
+   "line_px": 20,
+   "title_w": 189,
+   "line_w": 300,
+   "text_avail": 300,
+   "inner_h": 75,
+   "title_contrast": 15.26,
+   "line_contrast": 4.93,
+   "mark_inks": [
+    [
+     122,
+     26,
+     19
+    ],
+    [
+     244,
+     247,
+     249
+    ]
+   ],
+   "mark_ink_contrast": [
+    1.72,
+    16.89
+   ],
+   "mark_ok": true,
+   "plate_vs_ground": 8.27
+  },
+  {
+   "tag": "1080_m32",
+   "ground": "asphalt",
+   "ground_rgb": [
+    60,
+    64,
+    62
+   ],
+   "plate": [
+    15,
+    18,
+    21
+   ],
+   "w": 880,
+   "h": 127,
+   "mark_px": 32,
+   "font_scale": 1.3,
+   "title_px": 34,
+   "line_px": 20,
+   "title_w": 189,
+   "line_w": 300,
+   "text_avail": 300,
+   "inner_h": 75,
+   "title_contrast": 15.77,
+   "line_contrast": 5.1,
+   "mark_inks": [
+    [
+     122,
+     26,
+     19
+    ],
+    [
+     244,
+     247,
+     249
+    ]
+   ],
+   "mark_ink_contrast": [
+    1.78,
+    17.46
+   ],
+   "mark_ok": true,
+   "plate_vs_ground": 1.79
+  }
+ ],
+ "note": "mark copied bit for bit from 68adeb7 art/cfcivilmarker; delete the copy when 68adeb7 lands",
+ "screens": [
+  {
+   "name": "after-action report (_draw_report, line 2463)",
+   "size": "920x580 panel, centred, full-screen dim",
+   "parts": "VICTORY/DEFEAT chip top right, 3 stars, headline 34, dispatch line, 2 stat columns, building line",
+   "differs": "the banner is 880 wide and about 100 tall in the upper third, has no chip, no stars, no stats and no buttons, and it is the only red-edged plate"
+  },
+  {
+   "name": "transient banner (_draw_banner, line 2323)",
+   "size": "auto width x 42 strip, y 56, centred",
+   "parts": "one line of text 25, two 4 px side bars, fades out in 0.45 s",
+   "differs": "the fail banner is about 100 tall, has a full border, a mark and two text lines, and stays until the player leaves"
+  },
+  {
+   "name": "pause panel (_draw_pause, line 2335)",
+   "size": "470x468 panel, centred",
+   "parts": "PAUSED 48 centred, 4 buttons",
+   "differs": "the fail banner has no big centred word and no buttons, sits above the middle and spans 880 wide over the map"
+  }
+ ]
+}
