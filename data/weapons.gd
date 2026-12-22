@@ -12,14 +12,14 @@ const DATA: Dictionary = {
 		"name": "M4A1 Carbine", "short": "M4A1", "class": "rifle", "factions": ["us_army", "contractors"],
 		"mag": 30, "reserve": 150, "rockets": false, "kind": "bullet", "calibre": "5.56",
 		"damage_min": 26.0, "damage_max": 36.0, "speed": 1100.0, "range": 510.0,
-		"spread": 3.6, "burst": 3, "burst_gap": 0.075, "cooldown": 1.05, "aim_time": 0.28,
+		"spread": 3.6, "burst": 3, "burst_gap": 0.080, "cooldown": 1.05, "aim_time": 0.28,
 		"reload_time": 2.0, "suppress": 0.45, "tracer": 0, "sound": "shot_rifle"
 	},
 	"saw": {
 		"name": "M249 SAW", "short": "M249", "class": "lmg", "factions": ["us_army", "contractors"],
 		"mag": 250, "reserve": 160, "rockets": false, "kind": "bullet",
 		"damage_min": 20.0, "damage_max": 29.0, "speed": 1100.0, "range": 530.0,
-		"spread": 6.2, "burst": 7, "burst_gap": 0.075, "cooldown": 1.45, "aim_time": 0.52,
+		"spread": 6.2, "burst": 7, "burst_gap": 0.065, "cooldown": 1.45, "aim_time": 0.52,
 		"reload_time": 4.0, "suppress": 1.0, "tracer": 0, "sound": "shot_lmg"
 	},
 	"m14": {
@@ -33,7 +33,7 @@ const DATA: Dictionary = {
 		"name": "MP5A3", "short": "MP5", "class": "smg", "factions": ["us_army", "contractors"],
 		"mag": 30, "reserve": 150, "rockets": false, "kind": "bullet", "calibre": "9",
 		"damage_min": 19.0, "damage_max": 27.0, "speed": 1000.0, "range": 370.0,
-		"spread": 4.6, "burst": 3, "burst_gap": 0.075, "cooldown": 0.85, "aim_time": 0.24,
+		"spread": 4.6, "burst": 3, "burst_gap": 0.060, "cooldown": 0.85, "aim_time": 0.24,
 		"reload_time": 1.8, "suppress": 0.35, "tracer": 0, "sound": "shot_smg"
 	},
 	# -------------------------------------------------------------- Insurgents
@@ -41,21 +41,21 @@ const DATA: Dictionary = {
 		"name": "AKM", "short": "AKM", "class": "rifle", "factions": ["insurgents", "militia"],
 		"mag": 30, "reserve": 150, "rockets": false, "kind": "bullet", "calibre": "7.62",
 		"damage_min": 26.0, "damage_max": 37.0, "speed": 1050.0, "range": 470.0,
-		"spread": 5.0, "burst": 3, "burst_gap": 0.08, "cooldown": 1.15, "aim_time": 0.42,
+		"spread": 5.0, "burst": 3, "burst_gap": 0.084, "cooldown": 1.15, "aim_time": 0.42,
 		"reload_time": 2.3, "suppress": 0.5, "tracer": 1, "sound": "shot_rifle"
 	},
 	"rpk": {
 		"name": "RPK", "short": "RPK", "class": "lmg", "factions": ["insurgents", "militia"],
 		"mag": 75, "reserve": 180, "rockets": false, "kind": "bullet",
 		"damage_min": 20.0, "damage_max": 29.0, "speed": 1050.0, "range": 500.0,
-		"spread": 6.0, "burst": 5, "burst_gap": 0.1, "cooldown": 1.50, "aim_time": 0.62,
+		"spread": 6.0, "burst": 5, "burst_gap": 0.075, "cooldown": 1.50, "aim_time": 0.62,
 		"reload_time": 3.6, "suppress": 0.85, "tracer": 1, "sound": "shot_lmg"
 	},
 	"pkm": {
 		"name": "PKM", "short": "PKM", "class": "lmg", "factions": ["insurgents"],
 		"mag": 100, "reserve": 200, "rockets": false, "kind": "bullet",
 		"damage_min": 24.0, "damage_max": 34.0, "speed": 1080.0, "range": 540.0,
-		"spread": 6.6, "burst": 7, "burst_gap": 0.0923, "cooldown": 1.70, "aim_time": 0.78,
+		"spread": 6.6, "burst": 7, "burst_gap": 0.06, "cooldown": 1.70, "aim_time": 0.78,
 		"reload_time": 5.0, "suppress": 1.2, "tracer": 1, "sound": "shot_lmg"
 	},
 	"rpg": {
@@ -77,7 +77,7 @@ const DATA: Dictionary = {
 		"name": "G3A3", "short": "G3", "class": "dmr", "factions": ["militia"],
 		"mag": 30, "reserve": 100, "rockets": false, "kind": "bullet", "calibre": "7.62",
 		"damage_min": 38.0, "damage_max": 52.0, "speed": 1150.0, "range": 560.0,
-		"spread": 3.8, "burst": 2, "burst_gap": 0.1091, "cooldown": 0.95, "aim_time": 0.50,
+		"spread": 3.8, "burst": 2, "burst_gap": 0.11, "cooldown": 0.95, "aim_time": 0.50,
 		"reload_time": 2.4, "suppress": 0.55, "tracer": 1, "sound": "shot_dmr"
 	},
 	# ------------------------------------------------------- Tank weapons (extra)
@@ -137,7 +137,7 @@ const DATA: Dictionary = {
 		"name": "M2 Heavy MG", "short": "M2", "class": "lmg", "factions": ["us_army"],
 		"mag": 100, "reserve": 0, "rockets": false, "calibre": "12.7", "kind": "hmg",
 		"damage_min": 20.0, "damage_max": 28.0, "speed": 1120.0, "range": 500.0,
-		"spread": 3.0, "burst": 5, "burst_gap": 0.0945, "cooldown": 0.9, "aim_time": 0.36,
+		"spread": 3.0, "burst": 5, "burst_gap": 0.07, "cooldown": 0.9, "aim_time": 0.36,
 		"reload_time": 0.0, "suppress": 1.0, "tracer": 0, "sound": "shot_lmg"
 	},
 	"autocannon": {

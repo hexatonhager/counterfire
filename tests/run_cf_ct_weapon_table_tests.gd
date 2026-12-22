@@ -1,8 +1,8 @@
 extends SceneTree
-## Counter Terror small-arms table suite: fire rate, magazine and calibre come
-## from the mod data, Counterfire keeps its damage, spread, recoil and its own
-## tuned bullet travel speed. One test per weapon family reads the game table
-## back against the mod table.
+## Counter Terror small-arms table suite: magazine and calibre come from the mod
+## data. Counterfire keeps its damage, spread, recoil, its own burst gaps and
+## its own tuned bullet travel speed. One test per weapon family reads the game
+## table back against the mod table.
 ## Run: godot --headless --path . -s res://tests/run_cf_ct_weapon_table_tests.gd
 
 var passed: int = 0
@@ -10,6 +10,12 @@ var failed: int = 0
 var failures: Array = []
 
 const RATE_SLACK: int = 2
+
+## The game's own burst gaps, as they stood on cf-next (buffy-3 ruling: kept).
+const GAME_GAP: Dictionary = {
+	"carbine": 0.080, "saw": 0.065, "mp5": 0.060, "ak": 0.084,
+	"rpk": 0.075, "pkm": 0.06, "g3": 0.11, "hmg": 0.07,
+}
 
 func check(cond: bool, name: String, detail: String = "") -> void:
 	if cond:
@@ -72,7 +78,7 @@ func test_family(fam: String, ids: Array) -> void:
 		check(int(w["mag"]) == CFCtWeaponStats.mag(mod), "magazine of " + id + " matches " + mod, str(w["mag"]))
 		check(absf(float(w["speed"]) - CFCtWeaponStats.travel_speed(id)) < 0.5, "bullet speed of " + id + " stays tuned", str(w["speed"]))
 		check(CFCtWeaponStats.muzzle(mod) > 0.0, "mod muzzle figure of " + id + " stays on the table", str(CFCtWeaponStats.muzzle(mod)))
-		check(absf(float(CFWeapons.rate_of_fire(id)) - float(CFCtWeaponStats.rof(mod))) <= RATE_SLACK, "fire rate of " + id + " matches " + mod, str(CFWeapons.rate_of_fire(id)))
+		check(absf(float(w["burst_gap"]) - float(GAME_GAP[id])) < 0.0005, "burst gap of " + id + " stays the game's own", str(w["burst_gap"]))
 		var cal: String = CFCtWeaponStats.calibre(mod)
 		check(CFWeapons.calibre(id) == cal, "calibre of " + id + " matches " + mod, CFWeapons.calibre(id))
 
