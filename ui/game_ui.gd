@@ -1061,7 +1061,7 @@ func _draw_hud_button(r: Rect2, label: String, active: bool, interactive: bool, 
 ## state runs for 4 s in red after a death, and at 0 alive the chip goes muted
 ## and stays in place. The mark comes from the art sets by name; a drawn person
 ## shape stands in when neither art set is on the branch.
-func _draw_civ_chip(vp: Vector2) -> void:
+func _draw_civ_chip(vp: Vector2, interactive: bool = true) -> void:
 	if civ_hud.state == CFCivHud.STATE_OFF:
 		return
 	var scale: float = CFCivHud.font_scale(vp)
@@ -1078,6 +1078,39 @@ func _draw_civ_chip(vp: Vector2) -> void:
 	var fs: int = CFCivHud.font_px(scale)
 	var tx: float = center.x + CFCivHud.MARK_PX * 0.5 + CFCivHud.gap_text(scale)
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(tx, r.position.y + (r.size.y - float(fs) * 1.15) * 0.5), CFCivHud.label(civ_hud.total, civ_hud.dead), fs, col)
+	# A tap on the chip opens the small panel with the mission numbers.
+	_hit(r, "civ_detail_toggle", null, interactive)
+
+## The small civilian panel under the chip: saved, lost and allowed for this
+## mission, and the mission limit. Plain boxes and text, drawn fallback only.
+## A tap on the panel does nothing, and a tap outside it closes it.
+func _draw_civ_detail(vp: Vector2, interactive: bool = true) -> void:
+	if not bool(game.get("civ_detail_open")):
+		return
+	if civ_hud.state == CFCivHud.STATE_OFF:
+		return
+	var world: RefCounted = game.world
+	var scale: float = CFCivDetail.scale_for(vp)
+	var chip: Rect2 = CFCivHud.chip_rect(vp, civ_hud.total, civ_hud.dead, scale)
+	var limit: int = int(world.get("civilian_limit")) if world != null else 0
+	var rows: Array = CFCivDetail.rows(civ_hud.total, civ_hud.dead, limit)
+	var panel: Rect2 = CFCivDetail.panel_rect(vp, chip, rows.size(), scale)
+	draw_rect(Rect2(panel.position + Vector2(3, 4), panel.size), Color(0, 0, 0, 0.34))
+	draw_rect(panel, Color(0.05, 0.07, 0.09, 0.98))
+	draw_rect(panel, CFTheme.COL_AMBER, false, 1.2)
+	var tr: Rect2 = CFCivDetail.title_rect(panel, scale)
+	CFTheme.text(self, CFTheme.F_COND_SEMI, tr.position, CFCivDetail.TITLE, CFCivDetail.title_px(scale), CFTheme.COL_AMBER, HORIZONTAL_ALIGNMENT_LEFT, tr.size.x)
+	var rr: Array = CFCivDetail.row_rects(panel, rows.size(), scale)
+	var px: int = CFCivDetail.row_px(scale)
+	for i in range(mini(rr.size(), rows.size())):
+		var row: Rect2 = rr[i]
+		var rd: Dictionary = rows[i]
+		var vcol: Color = CFCivHud.COL_LOST if String(rd["label"]) == "LOST" and int(civ_hud.dead) > 0 else CFTheme.COL_TEXT
+		var ly: float = row.position.y + (row.size.y - float(px) * 1.15) * 0.5
+		CFTheme.text(self, CFTheme.F_COND, Vector2(row.position.x, ly), String(rd["label"]), px, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, row.size.x)
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(row.position.x, ly), String(rd["value"]), px, vcol, HORIZONTAL_ALIGNMENT_RIGHT, row.size.x)
+	# The panel takes its own taps so they never reach the battle behind it.
+	_hit(CFCivDetail.touch_rect(panel), "civ_detail_body", null, interactive)
 
 ## Slim main battle HUD:
 ## top bar = emblem, objective, MAP toggle, MENU;
@@ -1122,7 +1155,8 @@ func _draw_hud(w: float, h: float, interactive: bool) -> void:
 	_draw_hud_button(menu_r, "MENU", bool(game.get("command_menu_open")), interactive, "command_menu")
 	# Civilian chip: right of the objective line, 12 px left of MAP. Only shown
 	# in a battle that has civilians.
-	_draw_civ_chip(vp)
+	_draw_civ_chip(vp, interactive)
+	_draw_civ_detail(vp, interactive)
 	# Persistent squad picker on the left: always visible, never covered.
 	var card_uids: Array = []
 	if game.has_method("_player_card_units"):
