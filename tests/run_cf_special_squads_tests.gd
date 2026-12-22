@@ -235,6 +235,8 @@ func test_bomber_walks_and_detonates() -> void:
 		if s.team == CF.Team.INS:
 			enemy = s
 			break
+	# The player bomber now takes a picked target first (CFBomberTarget).
+	w.order_bomber_target(bomber.unit_id, enemy.pos)
 	var start: Vector2 = bomber.pos
 	for i in range(180):
 		w._update_bombers(CF.DT)

@@ -37,6 +37,10 @@ var accuracy_factor: float = 1.0
 var bomber_target: Vector2 = Vector2.ZERO
 var bomber_retarget: float = 0.0
 var bomber_armed: bool = false
+# The player picked the spot this bomber walks to and blows up. Until then a
+# player bomber waits where he started (CFBomberTarget).
+var bomber_has_order: bool = false
+var bomber_order: Vector2 = Vector2.ZERO
 
 # Phase 4 defender AI state.
 var defender_objective: int = -1

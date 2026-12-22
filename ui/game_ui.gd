@@ -1210,7 +1210,7 @@ func _slim_primary_orders(world: RefCounted) -> Array:
 		return []
 	var pids: Array[String] = _primary_order_ids(world)
 	var out: Array = []
-	if String(game.support_mode) != "" or String(game.engineer_mode) != "":
+	if String(game.support_mode) != "" or String(game.engineer_mode) != "" or bool(game.bomber_pick_open):
 		out.append({"id": "cancel_order_mode", "label": "CANCEL", "sub": "TARGETING", "active": false, "emph": true, "icon_sheet": "", "icon_key": ""})
 	for pid in pids:
 		for b in full:
@@ -1854,6 +1854,10 @@ func _order_buttons(world: RefCounted) -> Array:
 		return out
 	if world.units[uid]["kind"] != "infantry":
 		return out
+	# A bomber takes a picked target before he is sent anywhere.
+	if world.unit_bomber_ready(uid):
+		out.append({"id": "order_bomber_target", "label": "TARGET", "sub": "BLAST %d m" % int(CFBomberTarget.blast_radius()), "active": bool(game.bomber_pick_open), "emph": true, "row": 0, "icon_sheet": "order_icons", "icon_key": "fire_at_will"})
+		return out
 	var drag: bool = bool(game.drag_active)
 	var hold: bool = bool(unit["hold_fire"])
 	var holding: bool = bool(unit["holding"])
@@ -2050,6 +2054,8 @@ func _is_roster_unit(world: RefCounted, uid: int) -> bool:
 	return uid == CF.UNIT_ALPHA or uid == CF.UNIT_RED_CELL or (world.player_side == CF.Team.INS and uid == CF.UNIT_HORNET)
 
 func _hint_text() -> String:
+	if bool(game.bomber_pick_open):
+		return CFBomberTarget.hint()
 	if typeof(game.support_pending) == TYPE_DICTIONARY and not (game.support_pending as Dictionary).is_empty():
 		return "FRIENDLY UNITS IN TARGET AREA. Tap the map again to confirm, or right click to cancel."
 	if String(game.support_mode) != "":

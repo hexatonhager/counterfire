@@ -2435,10 +2435,21 @@ func _nearest_spotted_enemy_pos(team: int, origin: Vector2) -> Vector2:
 # Special squads: suicide bomber movement and blast
 # ---------------------------------------------------------------------------
 
+## A bomber walks to the last path node and stops about half a step short of
+## it, so his picked spot counts as reached inside this many px.
+const BOMBER_SPOT_REACH_M: float = 20.0
+
 ## Walk every live bomber to his target and blow him up on contact.
 func _update_bombers(dt: float) -> void:
 	for s in soldiers:
 		if not s.alive or not s.is_bomber or not s.bomber_armed or not s.is_effective():
+			continue
+		# A player bomber waits where he started until the player picks the
+		# spot he will blow up. No pick, no walk, no order.
+		if CFBomberTarget.REQUIRES_PICK and s.team == player_side and not s.bomber_has_order:
+			s.moving = false
+			s.has_move_target = false
+			s.path = PackedVector2Array()
 			continue
 		# Contact with any enemy squad or building ends the walk.
 		if _bomber_in_contact(s):
@@ -2457,8 +2468,14 @@ func _update_bombers(dt: float) -> void:
 			s.path_index = 0
 		s.moving = true
 
-## Nearest enemy squad centre or enemy vehicle, else the nearest standing building.
+## The player picked spot wins over the nearest enemy.
 func _bomber_target(s: CFSoldier) -> Vector2:
+	if s.bomber_has_order:
+		return s.bomber_order
+	return _nearest_bomber_target(s)
+
+## Nearest enemy squad centre or enemy vehicle, else the nearest standing building.
+func _nearest_bomber_target(s: CFSoldier) -> Vector2:
 	var enemy_team: int = CF.Team.INS if s.team == CF.Team.US else CF.Team.US
 	var best: Vector2 = Vector2.ZERO
 	var best_d: float = INF
@@ -2496,7 +2513,10 @@ func _bomber_in_contact(s: CFSoldier) -> bool:
 			continue
 		if s.pos.distance_to(t.pos) <= reach:
 			return true
-	if s.bomber_target != Vector2.ZERO and s.pos.distance_to(s.bomber_target) <= reach:
+	# He stops a half step short of the last path node, so a picked cell counts
+	# as reached at his body width: the charge goes off on the cell either way.
+	var spot_reach: float = maxf(reach, BOMBER_SPOT_REACH_M)
+	if s.bomber_target != Vector2.ZERO and s.pos.distance_to(s.bomber_target) <= spot_reach:
 		return true
 	# A charge goes off against the hull of an enemy vehicle as well.
 	for v in vehicles:
@@ -2510,6 +2530,49 @@ func _bomber_in_contact(s: CFSoldier) -> bool:
 		if (b.rect as Rect2).grow(6.0).has_point(s.pos):
 			return true
 	return false
+
+## True while this squad still has a live, armed bomber to send.
+func unit_bomber_ready(unit_id: int) -> bool:
+	if unit_id < 0 or unit_id >= units.size():
+		return false
+	if String(units[unit_id]["kind"]) != "infantry":
+		return false
+	for mid in units[unit_id]["member_ids"]:
+		var s: CFSoldier = soldiers[int(mid)]
+		if s != null and s.alive and s.is_bomber and s.bomber_armed:
+			return true
+	return false
+
+## True while a player bomber has no picked target, so he stands and waits.
+## Only the player side takes a pick; the AI side walks on its own.
+func unit_bomber_waiting(unit_id: int) -> bool:
+	if not CFBomberTarget.REQUIRES_PICK or not unit_bomber_ready(unit_id):
+		return false
+	if int(units[unit_id]["team"]) != player_side:
+		return false
+	for mid in units[unit_id]["member_ids"]:
+		var s: CFSoldier = soldiers[int(mid)]
+		if s != null and s.alive and s.is_bomber and s.bomber_armed and s.bomber_has_order:
+			return false
+	return true
+
+## The spot a player bomber walks to. The pick is clamped inside the map, and
+## the bomber drops the path he had so he turns at once.
+func order_bomber_target(unit_id: int, target_pos: Vector2) -> Dictionary:
+	if not unit_bomber_ready(unit_id):
+		return {"ok": false, "reason": "NO BOMBER IN THIS SQUAD", "pos": Vector2.ZERO}
+	var pos: Vector2 = clamp_world(target_pos, 12.0)
+	for mid in units[unit_id]["member_ids"]:
+		var s: CFSoldier = soldiers[int(mid)]
+		if s == null or not s.alive or not s.is_bomber or not s.bomber_armed:
+			continue
+		s.bomber_order = pos
+		s.bomber_has_order = true
+		s.bomber_target = pos
+		s.bomber_retarget = 0.0
+		s.path = PackedVector2Array()
+		s.path_index = 0
+	return {"ok": true, "reason": "", "pos": pos}
 
 ## Heavy blast at the bomber's feet. He dies in it; both sides take damage.
 func _detonate_bomber(s: CFSoldier) -> void:
