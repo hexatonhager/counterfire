@@ -125,6 +125,8 @@ func _draw() -> void:
 		_draw_pause(w, h)
 	elif screen == "report":
 		_draw_report(w, h)
+	elif screen == "civ_fail":
+		_draw_civ_fail(w, h)
 	_hits_start = _hits.size()
 	if bool(game.settings_open):
 		_draw_settings(w, h)
@@ -2583,6 +2585,22 @@ func _draw_civ_safe_plate(w: float, h: float) -> void:
 	if not CFArtHooks.safe_visible(total, dead):
 		return
 	CFArtHooks.draw_safe_plate(self, Vector2(w, h), total, dead)
+
+## The civilian fail end panel: the fail plate art with the lost count and the
+## limit, the reason under it, and one way out. No stars, no stats, no reward.
+func _draw_civ_fail(w: float, h: float) -> void:
+	var world: RefCounted = game.world
+	if world == null:
+		return
+	draw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.045, 0.62))
+	var out: Dictionary = CFArtHooks.draw_fail_plate(self, Vector2(w, h), int(world.get("civilian_dead")), int(world.get("civilian_limit")))
+	var plate: Rect2 = out.get("plate", Rect2())
+	if plate.size.y > 0.0:
+		var scale: float = CFCivHud.font_scale(Vector2(w, h))
+		var px: int = 15 if scale < 1.2 else 19
+		var ry: float = plate.end.y + 12.0
+		CFTheme.text(self, CFTheme.F_COND, Vector2(0, ry), CFCivFail.reason_line(), px, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_CENTER, w)
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(0, ry + float(px) + 12.0), CFCivFail.HINT, px, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, w)
 
 func _draw_pause(w: float, h: float) -> void:
 	draw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.045, 0.72))
