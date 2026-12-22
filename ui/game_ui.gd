@@ -462,6 +462,15 @@ func _draw_menu_custom_difficulty(w: float, h: float, top: float) -> void:
 		"32 vs 32 uses any big map: Old District, Twin Valley, Citadel Quarter or Grand Citadel. The Test map is changed to Old District for 32 vs 32."
 	])
 
+## The smallest row the desktop picker list gives. A narrow canvas (1080x608)
+## only has room for about seven short rows, and the three lines at font 1.3
+## need 45.0 px of block plus the 4 px top and bottom inset: a 53 px row holds
+## them. A wide canvas (1280x720) keeps the 44 px floor and its nine rows.
+static func loadout_row_min_height(viewport: Vector2) -> float:
+	if is_phone_wide(viewport):
+		return 70.0
+	return 53.0 if viewport.x <= 1100.0 else 44.0
+
 ## How many picker rows fit the list at this canvas, at the smallest row height
 ## the list uses. The short screen shows the chips side by side, so it never
 ## scrolls and every chip stays on screen.
@@ -471,7 +480,7 @@ static func loadout_visible_rows(viewport: Vector2) -> int:
 	if viewport.y < 600.0:
 		return 9999
 	var top: float = 180.0 + 10.0
-	return CFLoadoutNav.visible_rows(top, viewport.y - 72.0, 6.0, 44.0)
+	return CFLoadoutNav.visible_rows(top, viewport.y - 72.0, 6.0, loadout_row_min_height(viewport))
 
 ## The scroll track and thumb for the row list, drawn in the gap between the rows
 ## and the detail panel so nothing to the right moves. Only shown when the
@@ -548,7 +557,7 @@ static func loadout_layout(viewport: Vector2, slot_count: int) -> Dictionary:
 		cards_w = minf(maxf(cards_w, row_need), cards_room)
 		var cards_top: float = top + 10.0
 		var cards_bottom: float = viewport.y - 72.0
-		var ch: float = clampf((cards_bottom - cards_top - gap2 * float(n - 1)) / float(n), 44.0, 82.0)
+		var ch: float = clampf((cards_bottom - cards_top - gap2 * float(n - 1)) / float(n), loadout_row_min_height(viewport), 82.0)
 		for i in range(n):
 			cards.append(Rect2(x1, cards_top + float(i) * (ch + gap2), cards_w, ch))
 		var dx: float = x1 + cards_w + 18.0
