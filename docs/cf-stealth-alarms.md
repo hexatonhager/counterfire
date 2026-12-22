@@ -86,3 +86,16 @@ The full suite `tests/run_tests.gd` is 1452 passed, 0 failed on the branch.
 ## Branch head
 
 `freebuff/cf-stealth-alarms`, off Counterfire main `70e240a`. Held for buffy.
+
+## The alarm clears when its squad is wiped
+
+The alarm belongs to the squad that called it: `CFStealthAlarms.alarm_squad`
+keeps the squad id per team. Every tick the world hands the living soldiers to
+`update_alarm_squads()`. If the squad that called the alarm has no living man
+left, the alarm clears for that side and the world sends one `alarm_clear`
+event. The count in `stats[team]["alarms_called"]` keeps the alarm that
+happened. Another squad of the same side can call a new alarm later; a later
+clear happens only if a known squad is wiped.
+
+In the battle this means a side stays loud only while the squad that found the
+body still stands. Wipe that squad and the side goes quiet again.

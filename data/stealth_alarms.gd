@@ -43,6 +43,8 @@ var shots: Array = []
 var bodies: Array = []
 ## Team -> true once that side's alarm has been called.
 var loud: Dictionary = {}
+## Team -> the squad that called the alarm, so a wiped squad can clear it.
+var alarm_squad: Dictionary = {}
 
 func _init() -> void:
 	reset()
@@ -51,6 +53,7 @@ func reset() -> void:
 	shots.clear()
 	bodies.clear()
 	loud = {CF.Team.US: false, CF.Team.INS: false}
+	alarm_squad = {}
 
 # --- Rule one: bodies and the alarm -------------------------------------------
 
@@ -144,18 +147,42 @@ func update(dt: float, t: float, enemies: Array) -> Array:
 			b["found_by"] = int(found["id"])
 			if not bool(loud.get(team, false)):
 				loud[team] = true
+				alarm_squad[team] = int(found["squad"])
 				raised.append(team)
 	return raised
+
+## A squad with no living man left cannot keep its alarm up. enemies is every
+## living soldier as {"pos": Vector2, "team": int, "squad": int, "id": int}.
+## Returns the teams whose alarm was cleared on this tick, in order.
+func update_alarm_squads(enemies: Array) -> Array:
+	var cleared: Array = []
+	for team in [CF.Team.US, CF.Team.INS]:
+		if not bool(loud.get(team, false)):
+			continue
+		var squad: int = int(alarm_squad.get(team, -1))
+		if squad < 0:
+			continue
+		var alive: bool = false
+		for e in enemies:
+			if int(e["team"]) == int(team) and int(e["squad"]) == squad:
+				alive = true
+				break
+		if not alive:
+			loud[int(team)] = false
+			alarm_squad.erase(team)
+			cleared.append(int(team))
+	return cleared
 
 ## Is this side loud now?
 func is_loud(team: int) -> bool:
 	return bool(loud.get(team, false))
 
 ## Call an alarm outright, for a loud act other than a found body.
-func call_alarm(team: int) -> bool:
+func call_alarm(team: int, squad: int = -1) -> bool:
 	if bool(loud.get(team, false)):
 		return false
 	loud[team] = true
+	alarm_squad[team] = squad
 	return true
 
 # --- Rule two: shots through a thin wall --------------------------------------

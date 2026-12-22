@@ -7260,12 +7260,15 @@ func _check_end_grand() -> void:
 ## 8 m, is found after 3 s and that enemy's squad calls the alarm. The side is
 ## loud from then on, and every head on that side hears it.
 func _update_stealth(dt: float) -> void:
-	if stealth.bodies.is_empty():
-		return
 	var living: Array = []
 	for s in soldiers:
 		if s.alive and not s.surrendered:
 			living.append({"pos": s.pos, "team": s.team, "squad": s.unit_id, "id": s.id})
+	# The squad that called an alarm cannot keep it up once every man is gone.
+	for team in stealth.update_alarm_squads(living):
+		_emit_event({"type": "alarm_clear", "team": int(team), "pos": Vector2.ZERO})
+	if stealth.bodies.is_empty():
+		return
 	var raised: Array = stealth.update(dt, time, living)
 	for team in raised:
 		var at: Vector2 = Vector2.ZERO
@@ -7282,8 +7285,8 @@ func team_is_loud(team: int) -> bool:
 
 ## A loud act other than a found body, for example a tripped alarm or a demo
 ## charge. Calls the alarm once and returns true when it was quiet before.
-func call_alarm(team: int) -> bool:
-	var raised: bool = stealth.call_alarm(team)
+func call_alarm(team: int, squad: int = -1) -> bool:
+	var raised: bool = stealth.call_alarm(team, squad)
 	if raised:
 		_emit_event({"type": "alarm", "team": int(team), "pos": Vector2.ZERO})
 		stats[int(team)]["alarms_called"] += 1
