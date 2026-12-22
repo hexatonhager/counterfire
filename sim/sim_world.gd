@@ -124,6 +124,9 @@ var _smoke_epoch: int = 1
 var support_shells_fired: int = 0
 var support_waste_count: int = 0
 
+## The last cell an AI bomber picked, with why it took it (CFBomberAiPick).
+var bomber_ai_pick: Dictionary = {}
+
 # Phase 3C mines, IEDs and engineers state.
 var mines: Array = []
 var _next_mine_id: int = 1
@@ -2468,13 +2471,53 @@ func _update_bombers(dt: float) -> void:
 			s.path_index = 0
 		s.moving = true
 
-## The player picked spot wins over the nearest enemy.
+## The player picked spot wins over the AI pick.
 func _bomber_target(s: CFSoldier) -> Vector2:
 	if s.bomber_has_order:
 		return s.bomber_order
-	return _nearest_bomber_target(s)
+	return _ai_bomber_target(s)
+
+## Where the AI bomber walks to: an enemy cell, picked with the same rules the
+## player has, so the charge goes off on a cell centre and never through a wall.
+func _ai_bomber_target(s: CFSoldier) -> Vector2:
+	var friends: Array = []
+	for t in soldiers:
+		if t == s or not t.is_effective() or t.team != s.team:
+			continue
+		friends.append(t.pos)
+	var bomber_pos: Vector2 = s.pos
+	var pick: Dictionary = CFBomberAiPick.choose(bomber_pos, _bomber_candidates(s),
+		Vector2(world_w, world_h),
+		func(cell: Vector2) -> bool: return _bomber_cell_reachable(bomber_pos, cell),
+		friends, CFSpecialSquads.BOMBER_BLAST_RADIUS_M)
+	bomber_ai_pick = pick
+	return pick.get("cell", Vector2.ZERO)
+
+## True when a walk from the bomber to this cell exists and ends on the cell.
+func _bomber_cell_reachable(from: Vector2, cell: Vector2) -> bool:
+	var path: PackedVector2Array = nav_inf.find_path(from, cell)
+	if path.is_empty():
+		return false
+	return path[path.size() - 1].distance_to(cell) <= BOMBER_SPOT_REACH_M
+
+## Every enemy point the AI bomber may pick: squad centres, vehicles, buildings.
+func _bomber_candidates(s: CFSoldier) -> Array:
+	var enemy_team: int = CF.Team.INS if s.team == CF.Team.US else CF.Team.US
+	var out: Array = []
+	for uid in team_squad_ids(enemy_team):
+		out.append(unit_center_pos(int(uid)))
+	for v in vehicles:
+		if not v.alive or v.team == s.team:
+			continue
+		out.append(v.pos)
+	for b in buildings:
+		if b.state >= CF.BuildingState.RUINED:
+			continue
+		out.append((b.rect as Rect2).get_center())
+	return out
 
 ## Nearest enemy squad centre or enemy vehicle, else the nearest standing building.
+## Kept as the plain distance rule, for reads that do not run a path search.
 func _nearest_bomber_target(s: CFSoldier) -> Vector2:
 	var enemy_team: int = CF.Team.INS if s.team == CF.Team.US else CF.Team.US
 	var best: Vector2 = Vector2.ZERO
