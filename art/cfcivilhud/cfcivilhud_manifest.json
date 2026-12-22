@@ -1,0 +1,81 @@
+{
+  "set": "Counterfire civilian HUD chip",
+  "order": "room msg 1254 JOB 2",
+  "ground": "HUD top bar #090d11 at 245 alpha",
+  "files": [
+    {
+      "file": "chip_live_100.png",
+      "state": "live",
+      "font_scale": 1.0,
+      "size_px": [
+        119,
+        40
+      ]
+    },
+    {
+      "file": "chip_live_130.png",
+      "state": "live",
+      "font_scale": 1.3,
+      "size_px": [
+        146,
+        42
+      ]
+    },
+    {
+      "file": "chip_lost_100.png",
+      "state": "lost",
+      "font_scale": 1.0,
+      "size_px": [
+        119,
+        40
+      ]
+    },
+    {
+      "file": "chip_lost_130.png",
+      "state": "lost",
+      "font_scale": 1.3,
+      "size_px": [
+        146,
+        42
+      ]
+    },
+    {
+      "file": "chip_zero_100.png",
+      "state": "zero",
+      "font_scale": 1.0,
+      "size_px": [
+        120,
+        40
+      ]
+    },
+    {
+      "file": "chip_zero_130.png",
+      "state": "zero",
+      "font_scale": 1.3,
+      "size_px": [
+        146,
+        42
+      ]
+    }
+  ],
+  "mark": "civilian_32.png and civilian_lost_32.png, copies of art/cfcivilmarker (68adeb7)",
+  "text": {
+    "font": "BarlowCondensed-SemiBold",
+    "size_px": {
+      "1.0": 15,
+      "1.3": 20
+    },
+    "live": "#e2dccb",
+    "lost": "#c96a5c",
+    "zero": "#948f7e"
+  },
+  "contrast_on_top_bar": {
+    "live": 14.23,
+    "lost": 5.29,
+    "zero": 6.02
+  },
+  "placement": {
+    "right_edge": "MAP rect x minus 12",
+    "vertically_centred_in_top_bar": true
+  }
+}
