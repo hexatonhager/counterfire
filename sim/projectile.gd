@@ -30,3 +30,7 @@ var top_attack: bool = false
 var fire_and_forget: bool = false
 var homing: bool = false
 var module_override: String = ""
+## True once this round has passed one thin wall. A second wall stops it.
+var passed_wall: bool = false
+## True when the round came through a wall, so its impact is quieter.
+var quiet_impact: bool = false
