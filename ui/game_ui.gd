@@ -111,6 +111,8 @@ func _draw() -> void:
 		_draw_menu(w, h)
 	elif screen == "battle":
 		_draw_hud(w, h, true)
+		if bool(game.defense_deploy_active):
+			_draw_defense_deploy(w, h, true)
 		_draw_banner(w, h)
 	elif screen == "paused":
 		_draw_hud(w, h, false)
@@ -1080,6 +1082,27 @@ func _draw_order_bar(world: RefCounted, w: float, h: float, interactive: bool) -
 	var btns: Array = lay["buttons"]
 	for bi in range(prim.size()):
 		_draw_order_button(btns[bi], prim[bi], bs.x, bs.y, interactive)
+
+## Defense mode: the placement bar before the first tick. The player taps a spot
+## on the map to move the selected defender, may undo one move, then starts.
+func _draw_defense_deploy(w: float, h: float, interactive: bool) -> void:
+	var bw: float = minf(560.0, w - 24.0)
+	var bh: float = 62.0
+	var r: Rect2 = Rect2((w - bw) * 0.5, 6.0, bw, bh)
+	CFTheme.panel(self, r, Color(0.035, 0.055, 0.07, 0.96), CFTheme.COL_AMBER_DARK, CFTheme.COL_AMBER)
+	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x + 12, r.position.y + 6), "DEFENSE  ·  PLACE YOUR UNITS", 16, CFTheme.COL_AMBER)
+	var man: String = ""
+	if game.world != null and int(game.defense_deploy_man) >= 0 and int(game.defense_deploy_man) < game.world.soldiers.size():
+		var s: CFSoldier = game.world.soldiers[int(game.defense_deploy_man)]
+		man = String(s.name) if s.name != "" else "RIFLEMAN"
+	var hint: String = "%s  ·  TAP A SPOT IN YOUR AREA TO MOVE HIM" % man
+	if man == "":
+		hint = "TAP A MAN, THEN TAP A SPOT IN YOUR AREA"
+	CFTheme.text(self, CFTheme.F_REG, Vector2(r.position.x + 12, r.position.y + 28), hint, 12, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, bw - 200.0)
+	var undo_r: Rect2 = Rect2(r.position.x + r.size.x - 184.0, r.position.y + 10.0, 80.0, 42.0)
+	var start_r: Rect2 = Rect2(r.position.x + r.size.x - 96.0, r.position.y + 10.0, 86.0, 42.0)
+	_draw_text_button(undo_r, "UNDO", 14, false, interactive and bool(game.defense_undo_ready), "defense_undo")
+	_draw_text_button(start_r, "START", 16, true, interactive, "defense_start")
 
 func _draw_tactical_overlay(world: RefCounted, w: float, h: float, interactive: bool) -> void:
 	var aspect: float = world.world_w / maxf(1.0, world.world_h)
