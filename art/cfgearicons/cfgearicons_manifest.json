@@ -1,0 +1,312 @@
+{
+  "set": "Counterfire planning-screen gear marks",
+  "colour": {
+    "name": "amber",
+    "hex": "#e0a030",
+    "tintable": true
+  },
+  "sizes": [
+    96,
+    48,
+    32
+  ],
+  "grid": 96,
+  "notes": "Both sizes are drawn from the one 96 design grid at their own size, so 32 is a real 32 master and not a shrink. Flat fill, alpha 0 or 255 only, no dither. Smallest part 2 px.",
+  "stroke_floor_px": 2,
+  "min_run_px": "the thinnest run of ink on any row, both sizes. A pointed tip of an arrow or a check can be 1 px wide at its end; every bar and ring line is at least 2 px at 32.",
+  "worst_soft_px": 0,
+  "device_scale": {
+    "canvas": 1280,
+    "phone_wide_px": 720,
+    "per_canvas_px": 0.5625
+  },
+  "contrast": {
+    "panel": {
+      "ground": "#0d0f0d",
+      "value": 8.47
+    },
+    "background": {
+      "ground": "#0c0e0d",
+      "value": 8.52
+    }
+  },
+  "icons": [
+    {
+      "name": "scope_2x",
+      "label": "2x scope",
+      "use": "the low-power optic on the plan screen",
+      "files": {
+        "96": "scope_2x_96.png",
+        "48": "scope_2x_48.png",
+        "32": "scope_2x_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 2071,
+          "soft_px": 0,
+          "min_run_px": 6,
+          "device_px_at_0.5625": 54.0
+        },
+        "48": {
+          "inked_px": 503,
+          "soft_px": 0,
+          "min_run_px": 4,
+          "device_px_at_0.5625": 27.0
+        },
+        "32": {
+          "inked_px": 228,
+          "soft_px": 0,
+          "min_run_px": 3,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "scope_4x",
+      "label": "4x scope",
+      "use": "the high-power optic on the plan screen",
+      "files": {
+        "96": "scope_4x_96.png",
+        "48": "scope_4x_48.png",
+        "32": "scope_4x_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 2195,
+          "soft_px": 0,
+          "min_run_px": 4,
+          "device_px_at_0.5625": 54.0
+        },
+        "48": {
+          "inked_px": 563,
+          "soft_px": 0,
+          "min_run_px": 4,
+          "device_px_at_0.5625": 27.0
+        },
+        "32": {
+          "inked_px": 248,
+          "soft_px": 0,
+          "min_run_px": 2,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "suppressor",
+      "label": "Suppressor",
+      "use": "quiet muzzle, cuts the alarm range",
+      "files": {
+        "96": "suppressor_96.png",
+        "48": "suppressor_48.png",
+        "32": "suppressor_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 2856,
+          "soft_px": 0,
+          "min_run_px": 7,
+          "device_px_at_0.5625": 54.0
+        },
+        "48": {
+          "inked_px": 704,
+          "soft_px": 0,
+          "min_run_px": 3,
+          "device_px_at_0.5625": 27.0
+        },
+        "32": {
+          "inked_px": 332,
+          "soft_px": 0,
+          "min_run_px": 3,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "ext_mag",
+      "label": "Extended magazine",
+      "use": "more rounds before the reload",
+      "files": {
+        "96": "ext_mag_96.png",
+        "48": "ext_mag_48.png",
+        "32": "ext_mag_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 1688,
+          "soft_px": 0,
+          "min_run_px": 4,
+          "device_px_at_0.5625": 54.0
+        },
+        "48": {
+          "inked_px": 410,
+          "soft_px": 0,
+          "min_run_px": 2,
+          "device_px_at_0.5625": 27.0
+        },
+        "32": {
+          "inked_px": 194,
+          "soft_px": 0,
+          "min_run_px": 2,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "grip",
+      "label": "Foregrip",
+      "use": "steadier hold on the weapon",
+      "files": {
+        "96": "grip_96.png",
+        "48": "grip_48.png",
+        "32": "grip_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 2111,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 54.0
+        },
+        "48": {
+          "inked_px": 562,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 27.0
+        },
+        "32": {
+          "inked_px": 237,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "laser",
+      "label": "Laser",
+      "use": "beam and dot, aim without the optic",
+      "files": {
+        "96": "laser_96.png",
+        "48": "laser_48.png",
+        "32": "laser_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 1340,
+          "soft_px": 0,
+          "min_run_px": 6,
+          "device_px_at_0.5625": 54.0
+        },
+        "48": {
+          "inked_px": 350,
+          "soft_px": 0,
+          "min_run_px": 4,
+          "device_px_at_0.5625": 27.0
+        },
+        "32": {
+          "inked_px": 150,
+          "soft_px": 0,
+          "min_run_px": 2,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "stance_stand",
+      "label": "Standing",
+      "use": "full height, fastest move, no cover bonus",
+      "files": {
+        "96": "stance_stand_96.png",
+        "48": "stance_stand_48.png",
+        "32": "stance_stand_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 2225,
+          "soft_px": 0,
+          "min_run_px": 4,
+          "device_px_at_0.5625": 54.0
+        },
+        "48": {
+          "inked_px": 520,
+          "soft_px": 0,
+          "min_run_px": 2,
+          "device_px_at_0.5625": 27.0
+        },
+        "32": {
+          "inked_px": 250,
+          "soft_px": 0,
+          "min_run_px": 2,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "stance_crouch",
+      "label": "Crouching",
+      "use": "lower silhouette, better cover",
+      "files": {
+        "96": "stance_crouch_96.png",
+        "48": "stance_crouch_48.png",
+        "32": "stance_crouch_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 2022,
+          "soft_px": 0,
+          "min_run_px": 4,
+          "device_px_at_0.5625": 54.0
+        },
+        "48": {
+          "inked_px": 478,
+          "soft_px": 0,
+          "min_run_px": 2,
+          "device_px_at_0.5625": 27.0
+        },
+        "32": {
+          "inked_px": 226,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "stance_prone",
+      "label": "Prone",
+      "use": "flat on the ground, best cover, slowest",
+      "files": {
+        "96": "stance_prone_96.png",
+        "48": "stance_prone_48.png",
+        "32": "stance_prone_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 1947,
+          "soft_px": 0,
+          "min_run_px": 4,
+          "device_px_at_0.5625": 54.0
+        },
+        "48": {
+          "inked_px": 443,
+          "soft_px": 0,
+          "min_run_px": 2,
+          "device_px_at_0.5625": 27.0
+        },
+        "32": {
+          "inked_px": 215,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    }
+  ],
+  "sheets": {
+    "96": "previews/contact-sheet_gear_96_panel_background.png",
+    "48": "previews/contact-sheet_gear_48_panel_background.png",
+    "32": "previews/contact-sheet_gear_32_panel_background.png",
+    "device": "previews/contact-sheet_gear_32_and_device.png",
+    "device_1080": "previews/contact-sheet_gear_1080_wide.png"
+  }
+}
