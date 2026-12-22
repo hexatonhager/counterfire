@@ -107,6 +107,7 @@ func test_min_width() -> void:
 		# The text room after the mark well and the padding is the fitted width.
 		var room: float = card.size.x - CFGameUI.ROW_PAD * 2.0 - MARK
 		check(room >= (301.0 if fs >= 1.3 else 247.0), "the row text room reaches the fitted width at %s" % str(v), str(room))
+		check(card.size.y >= CFGameUI.loadout_row_min_height(v), "the row is at least the canvas floor tall at %s" % str(v), str(card.size.y))
 
 func test_mark_well_inset() -> void:
 	var card: Rect2 = Rect2(46, 190, 588.8, 82)
