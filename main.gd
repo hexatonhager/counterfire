@@ -90,6 +90,10 @@ var rotate_pointer_id: int = -1
 var fire_mode: bool = false
 var civ_fail_banner_shown: bool = false
 var civ_fail_banner_count: int = 0
+## The civilian fail end runs once per battle: the plate takes the screen, the
+## battle ends there and nothing runs a second time.
+var civ_fail_ended: bool = false
+var civ_fail_end_count: int = 0
 var support_mode: String = ""
 var engineer_mode: String = ""
 var support_panel_open: bool = false
@@ -262,6 +266,8 @@ func _to_menu() -> void:
 	end_delay = -1.0
 	banner_text = ""
 	banner_time = 0.0
+	civ_fail_ended = false
+	civ_fail_end_count = 0
 	shot_freeze = false
 	tactical_map_open = false
 	command_menu_open = false
@@ -427,6 +433,8 @@ func _start_battle() -> void:
 	support_panel_open = false
 	civ_fail_banner_shown = false
 	civ_fail_banner_count = 0
+	civ_fail_ended = false
+	civ_fail_end_count = 0
 	_jet_sound_played = false
 	speed = 1
 	tick_accum = 0.0
@@ -542,6 +550,12 @@ func _finish_battle() -> void:
 ## The civilian fail holds on the map, on the fail plate, until the player
 ## leaves for the menu.
 func _finish_civ_fail() -> void:
+	if civ_fail_ended:
+		# The end already ran. Keep the plate up and change nothing.
+		screen = "civ_fail"
+		return
+	civ_fail_ended = true
+	civ_fail_end_count += 1
 	screen = "civ_fail"
 	settings_open = false
 	_cancel_drag()

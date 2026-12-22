@@ -2575,7 +2575,7 @@ func _draw_civ_fail_plate(w: float, h: float) -> void:
 	var world: RefCounted = game.world
 	if world == null or String(world.result) == "" or not bool(world.get("civilian_failed")):
 		return
-	CFArtHooks.draw_fail_plate(self, Vector2(w, h), int(world.get("civilian_dead")), int(world.get("civilian_limit")))
+	CFArtHooks.draw_fail_plate(self, Vector2(w, h), int(world.get("civilian_dead")), int(world.get("civilian_limit")), CFCivFail.summary_line(int(world.get("civilian_dead")), int(world.get("civilian_limit"))))
 
 ## The win-side plate: the mission ended, the mission has civilians and none
 ## were lost. Same place and repaint row as the fail plate. A mission with no
@@ -2599,14 +2599,21 @@ func _draw_civ_fail(w: float, h: float) -> void:
 	if world == null:
 		return
 	draw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.045, 0.62))
-	var out: Dictionary = CFArtHooks.draw_fail_plate(self, Vector2(w, h), int(world.get("civilian_dead")), int(world.get("civilian_limit")))
+	var dead: int = int(world.get("civilian_dead"))
+	var limit: int = int(world.get("civilian_limit"))
+	# The same plate and the same line as the plate over the map, so the fail
+	# reads the same the moment it lands and on the end panel.
+	var out: Dictionary = CFArtHooks.draw_fail_plate(self, Vector2(w, h), dead, limit, CFCivFail.summary_line(dead, limit))
 	var plate: Rect2 = out.get("plate", Rect2())
 	if plate.size.y > 0.0:
 		var scale: float = CFCivHud.font_scale(Vector2(w, h))
 		var px: int = 15 if scale < 1.2 else 19
 		var ry: float = plate.end.y + 12.0
-		CFTheme.text(self, CFTheme.F_COND, Vector2(0, ry), CFCivFail.reason_line(), px, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_CENTER, w)
-		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(0, ry + float(px) + 12.0), CFCivFail.HINT, px, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, w)
+		# The summary under the plate: the reason in plain words, then one way out.
+		var lines: Array = CFCivFail.summary_lines(dead, limit)
+		CFTheme.text(self, CFTheme.F_COND, Vector2(0, ry), String(lines[0]), px, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_CENTER, w)
+		CFTheme.text(self, CFTheme.F_COND, Vector2(0, ry + float(px) + 7.0), CFCivFail.reason_line(), px, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, w)
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(0, ry + 2.0 * (float(px) + 7.0)), CFCivFail.HINT, px, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, w)
 
 func _draw_pause(w: float, h: float) -> void:
 	draw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.045, 0.72))
