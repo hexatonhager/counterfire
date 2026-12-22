@@ -466,6 +466,19 @@ func _draw_menu_custom_difficulty(w: float, h: float, top: float) -> void:
 ## only has room for about seven short rows, and the three lines at font 1.3
 ## need 45.0 px of block plus the 4 px top and bottom inset: a 53 px row holds
 ## them. A wide canvas (1280x720) keeps the 44 px floor and its nine rows.
+## Men in the squad a picker slot holds, read from its own subtitle: "6
+## soldiers", "8 soldiers", "1 soldier", or 0 for the armour slot fleet.
+static func loadout_slot_men(slot: Dictionary) -> int:
+	var s: String = String(slot.get("subtitle", "")).strip_edges()
+	var digits: String = ""
+	for i in range(s.length()):
+		var ch: String = s.substr(i, 1)
+		if ch >= "0" and ch <= "9":
+			digits += ch
+		elif digits != "":
+			break
+	return int(digits) if digits != "" else 0
+
 static func loadout_row_min_height(viewport: Vector2) -> float:
 	if is_phone_wide(viewport):
 		return 70.0
@@ -783,6 +796,11 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 	var ty: float = detail.position.y + (108.0 if phone_lay else (60.0 if compact else 72.0))
 	var body_w: float = detail.size.x - (40.0 if phone_lay else 28.0)
 	ty = CFTheme.draw_wrapped(self, CFTheme.F_REG, String(sel_op.get("desc", "")), Vector2(dx, ty), 22 if phone_lay else (11 if compact else 14), Color(0.88, 0.86, 0.8), body_w, 27.0 if phone_lay else (14.0 if compact else 18.0)) + (10.0 if phone_lay else (2.0 if compact else 8.0))
+	# Squad card readout: men, roles, the launcher and the armour class, read
+	# from the roster this option builds before a match.
+	var card_txt: String = CFSquadCard.card_line(side, sel_id, loadout_slot_men(sel_slot), sel_i)
+	if ty < detail.end.y - 14.0:
+		ty = CFTheme.draw_wrapped(self, CFTheme.F_COND_BOLD, card_txt, Vector2(dx, ty), 18 if phone_lay else (10 if compact else 12), CFTheme.COL_AMBER, body_w, 23.0 if phone_lay else (12.5 if compact else 16.0)) + (6.0 if phone_lay else 3.0)
 	if ty < detail.end.y - 14.0:
 		ty = CFTheme.draw_wrapped(self, CFTheme.F_COND_SEMI, "UNITS:  " + String(sel_op.get("roles", "")), Vector2(dx, ty), 18 if phone_lay else (10 if compact else 12), Color(0.86, 0.74, 0.5), body_w, 23.0 if phone_lay else (12.5 if compact else 16.0)) + 6.0
 	if not compact:
