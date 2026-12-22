@@ -56,7 +56,7 @@ func test_hook_names() -> void:
 
 func test_chip_mark_hook() -> void:
 	# The chip mark hook lives in CFCivHud and is reused here: art first, then the
-	# drawn mark. The art is not on this branch, so the null path must run.
+	# drawn mark. The art ships now, so this run may take either path.
 	var paths: Array = CFCivHud.mark_paths(CFCivHud.STATE_LIVE)
 	check(String(paths[0]) == "res://art/cfcivilhud/civilian_32.png", "the chip mark tries the chip set first")
 	check(String(paths[1]) == "res://art/cfcivilmarker/civilian_32.png", "the chip mark falls to the marker set")
@@ -163,7 +163,9 @@ func test_fail_plate_art_path() -> void:
 
 func test_all_art_removed() -> void:
 	check(CFArtHooks.load_texture(["res://art/cfcivfailbanner/none_on_this_branch.png"]) == null, "no plate art name: the drawn plate runs")
-	check(CFCivHud.load_mark(CFCivHud.STATE_LOST) == null, "no chip mark art: the drawn mark runs")
+	# The chip mark art ships now, so probe the no-art path with a name that is not on
+	# the branch, the way the plate probe above does: the drawn mark runs on a null load.
+	check(CFCivHud.load_texture(["res://art/cfcivilhud/no_mark_on_this_branch.png"]) == null, "no chip mark art: the drawn mark runs")
 	check(CFArtHooks.load_squad_mark("special_forces") == null and CFArtHooks.load_squad_mark("suicide_bomber") == null, "no squad marks: the drawn marks run")
 	var ci: Control = Control.new()
 	var plate_out: Dictionary = CFArtHooks._draw_plate(ci, Vector2(1080, 608), 1.3, ["res://art/cfcivfailbanner/none_on_this_branch.png"], CFArtHooks.PLATE_FILL, CFArtHooks.PLATE_EDGE, CFArtHooks.MARK_WELL, CFArtHooks.TITLE_TEXT, CFArtHooks.COL_TITLE, CFArtHooks.reason_line(4, 2), CFArtHooks.PLATE_EDGE, CFCivHud.STATE_LOST)
