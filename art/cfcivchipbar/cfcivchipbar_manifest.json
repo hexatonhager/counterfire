@@ -1,0 +1,120 @@
+{
+ "base": "e5e8f6f",
+ "checks": [
+  {
+   "width": 1280,
+   "scale": 1.0,
+   "state": "live",
+   "objective_end": 469,
+   "chip_x": 953,
+   "chip_w": 119,
+   "chip_h": 40,
+   "chip_y": 5,
+   "map_x": 1084,
+   "clear_objective": 484,
+   "clear_map": 12
+  },
+  {
+   "width": 1280,
+   "scale": 1.0,
+   "state": "lost",
+   "objective_end": 469,
+   "chip_x": 953,
+   "chip_w": 119,
+   "chip_h": 40,
+   "chip_y": 5,
+   "map_x": 1084,
+   "clear_objective": 484,
+   "clear_map": 12
+  },
+  {
+   "width": 1280,
+   "scale": 1.0,
+   "state": "zero",
+   "objective_end": 469,
+   "chip_x": 952,
+   "chip_w": 120,
+   "chip_h": 40,
+   "chip_y": 5,
+   "map_x": 1084,
+   "clear_objective": 483,
+   "clear_map": 12
+  },
+  {
+   "width": 1280,
+   "scale": 1.0,
+   "state": "live",
+   "objective_end": 437,
+   "chip_x": 953,
+   "chip_w": 119,
+   "chip_h": 40,
+   "chip_y": 5,
+   "map_x": 1084,
+   "clear_objective": 516,
+   "clear_map": 12
+  },
+  {
+   "width": 1080,
+   "scale": 1.3,
+   "state": "live",
+   "objective_end": 566,
+   "chip_x": 726,
+   "chip_w": 146,
+   "chip_h": 42,
+   "chip_y": 4,
+   "map_x": 884,
+   "clear_objective": 160,
+   "clear_map": 12
+  },
+  {
+   "width": 1080,
+   "scale": 1.3,
+   "state": "lost",
+   "objective_end": 566,
+   "chip_x": 726,
+   "chip_w": 146,
+   "chip_h": 42,
+   "chip_y": 4,
+   "map_x": 884,
+   "clear_objective": 160,
+   "clear_map": 12
+  },
+  {
+   "width": 1080,
+   "scale": 1.3,
+   "state": "zero",
+   "objective_end": 566,
+   "chip_x": 726,
+   "chip_w": 146,
+   "chip_h": 42,
+   "chip_y": 4,
+   "map_x": 884,
+   "clear_objective": 160,
+   "clear_map": 12
+  },
+  {
+   "width": 1080,
+   "scale": 1.3,
+   "state": "live",
+   "objective_end": 526,
+   "chip_x": 726,
+   "chip_w": 146,
+   "chip_h": 42,
+   "chip_y": 4,
+   "map_x": 884,
+   "clear_objective": 200,
+   "clear_map": 12
+  }
+ ],
+ "contrast": {
+  "live": 14.23,
+  "lost": 5.29,
+  "zero": 6.02
+ },
+ "bar": [
+  9,
+  13,
+  17
+ ],
+ "note": "marks read from art/cfcivilhud on base e5e8f6f"
+}
