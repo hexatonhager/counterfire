@@ -571,8 +571,11 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 		var op: Dictionary = _loadout_option(sd, chosen)
 		var selected: bool = i == sel_i
 		draw_rect(card, Color(0.085, 0.105, 0.12, 0.98) if selected else Color(0.06, 0.078, 0.095, 0.94))
-		draw_rect(card, CFTheme.COL_AMBER if selected else CFTheme.COL_BORDER, false, 1.5 if selected else 1.0)
+		# The focused row carries the lit border: a 2 px amber edge, a soft inner
+		# line and the amber bar on the left.
+		draw_rect(card, CFTheme.COL_AMBER if selected else CFTheme.COL_BORDER, false, 2.0 if selected else 1.0)
 		if selected:
+			draw_rect(card.grow(-3.5), Color(CFTheme.COL_AMBER.r, CFTheme.COL_AMBER.g, CFTheme.COL_AMBER.b, 0.38), false, 1.0)
 			draw_rect(Rect2(card.position.x, card.position.y, 4.0, card.size.y), CFTheme.COL_AMBER)
 		# Special squad mark from the art set, at 48 in its well, and the row text
 		# moves right by the mark inset. Rows without a special squad keep 0.
