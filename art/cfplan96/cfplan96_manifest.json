@@ -93,7 +93,201 @@
         "48": "stock_heavy_locked_48.png",
         "32": "stock_heavy_locked_32.png"
       }
+    },
+    {
+      "slot": "optic",
+      "name": "optic_iron",
+      "files": {
+        "96": "optic_iron_96.png",
+        "48": "optic_iron_48.png",
+        "32": "optic_iron_32.png"
+      }
+    },
+    {
+      "slot": "optic",
+      "name": "optic_reddot",
+      "files": {
+        "96": "optic_reddot_96.png",
+        "48": "optic_reddot_48.png",
+        "32": "optic_reddot_32.png"
+      }
+    },
+    {
+      "slot": "optic",
+      "name": "optic_scope2",
+      "files": {
+        "96": "optic_scope2_96.png",
+        "48": "optic_scope2_48.png",
+        "32": "optic_scope2_32.png"
+      }
+    },
+    {
+      "slot": "optic",
+      "name": "optic_scope4",
+      "files": {
+        "96": "optic_scope4_96.png",
+        "48": "optic_scope4_48.png",
+        "32": "optic_scope4_32.png"
+      }
+    },
+    {
+      "slot": "muzzle",
+      "name": "muzzle_none",
+      "files": {
+        "96": "muzzle_none_96.png",
+        "48": "muzzle_none_48.png",
+        "32": "muzzle_none_32.png"
+      }
+    },
+    {
+      "slot": "muzzle",
+      "name": "muzzle_suppressor",
+      "files": {
+        "96": "muzzle_suppressor_96.png",
+        "48": "muzzle_suppressor_48.png",
+        "32": "muzzle_suppressor_32.png"
+      }
+    },
+    {
+      "slot": "muzzle",
+      "name": "muzzle_brake",
+      "files": {
+        "96": "muzzle_brake_96.png",
+        "48": "muzzle_brake_48.png",
+        "32": "muzzle_brake_32.png"
+      }
+    },
+    {
+      "slot": "muzzle",
+      "name": "muzzle_comp",
+      "files": {
+        "96": "muzzle_comp_96.png",
+        "48": "muzzle_comp_48.png",
+        "32": "muzzle_comp_32.png"
+      }
+    },
+    {
+      "slot": "under",
+      "name": "under_grip",
+      "files": {
+        "96": "under_grip_96.png",
+        "48": "under_grip_48.png",
+        "32": "under_grip_32.png"
+      }
+    },
+    {
+      "slot": "under",
+      "name": "under_bipod",
+      "files": {
+        "96": "under_bipod_96.png",
+        "48": "under_bipod_48.png",
+        "32": "under_bipod_32.png"
+      }
+    },
+    {
+      "slot": "under",
+      "name": "under_laser",
+      "files": {
+        "96": "under_laser_96.png",
+        "48": "under_laser_48.png",
+        "32": "under_laser_32.png"
+      }
+    },
+    {
+      "slot": "under",
+      "name": "under_launcher",
+      "files": {
+        "96": "under_launcher_96.png",
+        "48": "under_launcher_48.png",
+        "32": "under_launcher_32.png"
+      }
+    },
+    {
+      "slot": "mag",
+      "name": "mag_std",
+      "files": {
+        "96": "mag_std_96.png",
+        "48": "mag_std_48.png",
+        "32": "mag_std_32.png"
+      }
+    },
+    {
+      "slot": "mag",
+      "name": "mag_ext",
+      "files": {
+        "96": "mag_ext_96.png",
+        "48": "mag_ext_48.png",
+        "32": "mag_ext_32.png"
+      }
+    },
+    {
+      "slot": "mag",
+      "name": "mag_drum",
+      "files": {
+        "96": "mag_drum_96.png",
+        "48": "mag_drum_48.png",
+        "32": "mag_drum_32.png"
+      }
+    },
+    {
+      "slot": "stock",
+      "name": "stock_none",
+      "files": {
+        "96": "stock_none_96.png",
+        "48": "stock_none_48.png",
+        "32": "stock_none_32.png"
+      }
+    },
+    {
+      "slot": "stock",
+      "name": "stock_light",
+      "files": {
+        "96": "stock_light_96.png",
+        "48": "stock_light_48.png",
+        "32": "stock_light_32.png"
+      }
+    },
+    {
+      "slot": "stock",
+      "name": "stock_heavy",
+      "files": {
+        "96": "stock_heavy_96.png",
+        "48": "stock_heavy_48.png",
+        "32": "stock_heavy_32.png"
+      }
+    },
+    {
+      "slot": "rail",
+      "name": "rail_none",
+      "files": {
+        "96": "rail_none_96.png",
+        "48": "rail_none_48.png",
+        "32": "rail_none_32.png"
+      }
+    },
+    {
+      "slot": "rail",
+      "name": "rail_light",
+      "files": {
+        "96": "rail_light_96.png",
+        "48": "rail_light_48.png",
+        "32": "rail_light_32.png"
+      }
+    },
+    {
+      "slot": "rail",
+      "name": "rail_laser",
+      "files": {
+        "96": "rail_laser_96.png",
+        "48": "rail_laser_48.png",
+        "32": "rail_laser_32.png"
+      }
     }
   ],
-  "sheet": "previews/contact-sheet_locked_96_48_32.png"
+  "sheet": "previews/contact-sheet_locked_96_48_32.png",
+  "plain": "21 plain marks at 96, 48 and 32, same shapes as the cfplan set, no slash cut, so plain and locked line up",
+  "sheets": {
+    "locked": "previews/contact-sheet_locked_96_48_32.png",
+    "all": "previews/contact-sheet_all_96_48_32.png"
+  }
 }
