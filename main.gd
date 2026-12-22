@@ -716,6 +716,8 @@ func _process(delta: float) -> void:
 				"map_id": world.map_id if world != null else "", "mode": world.mode if world != null else "",
 				"battle_size": world.battle_size if world != null else 0, "player_side": world.player_side if world != null else -1,
 				"soldiers": world.soldiers.size() if world != null else 0, "vehicles": world.vehicles.size() if world != null else 0, "speed": speed,
+				"civilian_total": world.civilian_total if world != null else 0, "civilian_dead": world.civilian_dead if world != null else 0,
+				"civilian_limit": world.civilian_limit if world != null else 0, "civilian_failed": world.civilian_failed if world != null else false,
 				"world_loadout": world.player_loadout.duplicate() if world != null else [],
 				"fit_zoom": _fit_zoom() if world != null else 1.0, "zoom": zoom, "min_zoom": _min_zoom() if world != null else 1.0,
 				"hits": hit_list

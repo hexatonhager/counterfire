@@ -9,28 +9,32 @@ const LIST: Array = [
 		"desc": "Clear the Al-Salam block on the Test map. Break the insurgent cell before it breaks Alpha Squad.",
 		"map": CFMaps.TEST_ID, "mode": "firefight", "side": CF.Team.US, "difficulty": 1,
 		"combined_arms": false, "support": false, "destruction": false,
-		"objective": "eliminate", "defend_time": 0.0
+		"objective": "eliminate", "defend_time": 0.0,
+		"civilians": 6, "civilian_limit": 2
 	},
 	{
 		"id": "hold_the_line", "name": "HOLD THE LINE",
 		"desc": "Defend the Old District clinic for 75 seconds. The insurgent cell attacks with vehicles and fire support.",
 		"map": CFMaps.DISTRICT_ID, "mode": "attack", "side": CF.Team.US, "difficulty": 1,
 		"combined_arms": true, "support": false, "destruction": false,
-		"objective": "defend", "defend_time": 75.0
+		"objective": "defend", "defend_time": 75.0,
+		"civilians": 8, "civilian_limit": 3
 	},
 	{
 		"id": "valley_push", "name": "TWIN VALLEY PUSH",
 		"desc": "Attack the Twin Valley ridge positions. Capture every objective or break the defending cell.",
 		"map": CFMaps.VALLEY_ID, "mode": "defense", "side": CF.Team.US, "difficulty": 1,
 		"combined_arms": false, "support": false, "destruction": false,
-		"objective": "capture", "defend_time": 0.0
+		"objective": "capture", "defend_time": 0.0,
+		"civilians": 4, "civilian_limit": 1
 	},
 	{
 		"id": "valley_ambush", "name": "VALLEY AMBUSH",
 		"desc": "As the insurgent cell, hold Twin Valley against a US Army attack for 60 seconds.",
 		"map": CFMaps.VALLEY_ID, "mode": "attack", "side": CF.Team.INS, "difficulty": 2,
 		"combined_arms": false, "support": false, "destruction": false,
-		"objective": "defend", "defend_time": 60.0
+		"objective": "defend", "defend_time": 60.0,
+		"civilians": 5, "civilian_limit": 2
 	}
 ]
 
