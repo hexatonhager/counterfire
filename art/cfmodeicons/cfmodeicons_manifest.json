@@ -1,0 +1,200 @@
+{
+  "set": "Counterfire mode and placement-step icons",
+  "colour": {
+    "name": "amber",
+    "hex": "#e0a030",
+    "tintable": true
+  },
+  "sizes": [
+    96,
+    32
+  ],
+  "grid": 96,
+  "notes": "Both sizes are drawn from the one 96 design grid at their own size, so 32 is a real 32 master and not a shrink. Flat fill, alpha 0 or 255 only, no dither. Smallest part 2 px.",
+  "stroke_floor_px": 2,
+  "min_run_px": "the thinnest run of ink on any row, both sizes. A pointed tip of an arrow or a check can be 1 px wide at its end; every bar and ring line is at least 2 px at 32.",
+  "worst_soft_px": 0,
+  "device_scale": {
+    "canvas": 1280,
+    "phone_wide_px": 720,
+    "per_canvas_px": 0.5625
+  },
+  "contrast": {
+    "panel": {
+      "ground": "#0d0f0d",
+      "value": 8.47
+    },
+    "background": {
+      "ground": "#0c0e0d",
+      "value": 8.52
+    }
+  },
+  "icons": [
+    {
+      "name": "mode_attack",
+      "label": "Attack",
+      "use": "the player attacks: push forward",
+      "files": {
+        "96": "mode_attack_96.png",
+        "32": "mode_attack_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 2014,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 54.0
+        },
+        "32": {
+          "inked_px": 216,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "mode_defense",
+      "label": "Defense",
+      "use": "the player defends: hold the ground",
+      "files": {
+        "96": "mode_defense_96.png",
+        "32": "mode_defense_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 2064,
+          "soft_px": 0,
+          "min_run_px": 2,
+          "device_px_at_0.5625": 54.0
+        },
+        "32": {
+          "inked_px": 230,
+          "soft_px": 0,
+          "min_run_px": 2,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "mode_firefight",
+      "label": "Firefight",
+      "use": "both sides shoot, no ground changes hands",
+      "files": {
+        "96": "mode_firefight_96.png",
+        "32": "mode_firefight_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 1272,
+          "soft_px": 0,
+          "min_run_px": 4,
+          "device_px_at_0.5625": 54.0
+        },
+        "32": {
+          "inked_px": 152,
+          "soft_px": 0,
+          "min_run_px": 2,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "mode_deploy",
+      "label": "Deploy",
+      "use": "place the unit on the ground before Start",
+      "files": {
+        "96": "mode_deploy_96.png",
+        "32": "mode_deploy_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 1640,
+          "soft_px": 0,
+          "min_run_px": 2,
+          "device_px_at_0.5625": 54.0
+        },
+        "32": {
+          "inked_px": 188,
+          "soft_px": 0,
+          "min_run_px": 2,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "action_undo",
+      "label": "Undo",
+      "use": "take the last placement off again",
+      "files": {
+        "96": "action_undo_96.png",
+        "32": "action_undo_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 1432,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 54.0
+        },
+        "32": {
+          "inked_px": 161,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "ground_blocked",
+      "label": "Blocked ground",
+      "use": "enemy ground, out of area or too close",
+      "files": {
+        "96": "ground_blocked_96.png",
+        "32": "ground_blocked_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 4528,
+          "soft_px": 0,
+          "min_run_px": 7,
+          "device_px_at_0.5625": 54.0
+        },
+        "32": {
+          "inked_px": 492,
+          "soft_px": 0,
+          "min_run_px": 2,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    },
+    {
+      "name": "ground_valid",
+      "label": "Valid ground",
+      "use": "the ground takes a placement",
+      "files": {
+        "96": "ground_valid_96.png",
+        "32": "ground_valid_32.png"
+      },
+      "stats": {
+        "96": {
+          "inked_px": 4476,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 54.0
+        },
+        "32": {
+          "inked_px": 503,
+          "soft_px": 0,
+          "min_run_px": 1,
+          "device_px_at_0.5625": 18.0
+        }
+      }
+    }
+  ],
+  "sheets": {
+    "96": "previews/contact-sheet_mode_96_panel_background.png",
+    "32": "previews/contact-sheet_mode_32_panel_background.png",
+    "device": "previews/contact-sheet_mode_32_and_device.png"
+  }
+}
