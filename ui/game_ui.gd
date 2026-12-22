@@ -118,6 +118,7 @@ func _draw() -> void:
 	elif screen == "battle":
 		_draw_hud(w, h, true)
 		_draw_banner(w, h)
+		_draw_civ_fail_plate(w, h)
 	elif screen == "paused":
 		_draw_hud(w, h, false)
 		_draw_pause(w, h)
@@ -573,16 +574,19 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 		draw_rect(card, CFTheme.COL_AMBER if selected else CFTheme.COL_BORDER, false, 1.5 if selected else 1.0)
 		if selected:
 			draw_rect(Rect2(card.position.x, card.position.y, 4.0, card.size.y), CFTheme.COL_AMBER)
+		# Special squad mark from the art set, at 48 in its well, and the row text
+		# moves right by the mark inset. Rows without a special squad keep 0.
+		var mark_inset: float = CFArtHooks.draw_squad_mark(self, card, chosen)
 		if phone_lay:
-			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 16, card.position.y + 7), String(sd.get("title", "")), 19, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
-			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 16, card.position.y + 27), String(op.get("name", "")), 30, Color(0.95, 0.92, 0.84))
-			CFTheme.text(self, CFTheme.F_COND, Vector2(card.position.x + 16, card.position.y + 59), String(sd.get("subtitle", "")), 17, CFTheme.COL_MUTED)
+			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 16.0 + mark_inset, card.position.y + 7), String(sd.get("title", "")), 19, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
+			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 16.0 + mark_inset, card.position.y + 27), String(op.get("name", "")), 30, Color(0.95, 0.92, 0.84))
+			CFTheme.text(self, CFTheme.F_COND, Vector2(card.position.x + 16.0 + mark_inset, card.position.y + 59), String(sd.get("subtitle", "")), 17, CFTheme.COL_MUTED)
 		elif bool(lay["compact"]):
-			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 8, card.position.y + 4), "SLOT %d" % (i + 1), 11, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
-			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 8, card.position.y + 20), String(op.get("name", "")), 12, Color(0.95, 0.92, 0.84))
+			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 8.0 + mark_inset, card.position.y + 4), "SLOT %d" % (i + 1), 11, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
+			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 8.0 + mark_inset, card.position.y + 20), String(op.get("name", "")), 12, Color(0.95, 0.92, 0.84))
 		else:
-			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 14, card.position.y + 8), String(sd.get("title", "")), 14, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
-			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 14, card.position.y + 27), String(op.get("name", "")), 20 if card.size.y >= 60.0 else 16, Color(0.95, 0.92, 0.84))
+			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 14.0 + mark_inset, card.position.y + 8), String(sd.get("title", "")), 14, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
+			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 14.0 + mark_inset, card.position.y + 27), String(op.get("name", "")), 20 if card.size.y >= 60.0 else 16, Color(0.95, 0.92, 0.84))
 			if card.size.y >= 54.0:
 				CFTheme.text(self, CFTheme.F_COND, Vector2(card.position.x + 14, card.position.y + card.size.y - 21.0), String(sd.get("subtitle", "")), 11, CFTheme.COL_MUTED)
 		_hit(card, "loadout_slot", i)
@@ -2364,6 +2368,17 @@ func _draw_banner(w: float, h: float) -> void:
 	draw_rect(Rect2(r.position.x, r.position.y, 4, r.size.y), Color(game.banner_color.r, game.banner_color.g, game.banner_color.b, alpha))
 	draw_rect(Rect2(r.end.x - 4, r.position.y, 4, r.size.y), Color(game.banner_color.r, game.banner_color.g, game.banner_color.b, alpha))
 	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 7), txt, 25, Color(game.banner_color.r, game.banner_color.g, game.banner_color.b, alpha), HORIZONTAL_ALIGNMENT_CENTER, bw)
+
+## Mission-fail plate for too many civilians lost. It shows in the battle
+## screen while the result holds, over the map, clear of the transient banner
+## strip at the top. The plate art carries the border, the well, the mark and
+## the title; the reason line carries the live count and limit. When the art is
+## not on the branch the drawn stand-in draws the same plate.
+func _draw_civ_fail_plate(w: float, h: float) -> void:
+	var world: RefCounted = game.world
+	if world == null or String(world.result) == "" or not bool(world.get("civilian_failed")):
+		return
+	CFArtHooks.draw_fail_plate(self, Vector2(w, h), int(world.get("civilian_dead")), int(world.get("civilian_limit")))
 
 func _draw_pause(w: float, h: float) -> void:
 	draw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.045, 0.72))
