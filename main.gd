@@ -2467,6 +2467,17 @@ func _handle_events(events: Array) -> void:
 				play_world_sound("collapse", pos, -8.0)
 			"hit":
 				play_world_sound("hit", pos, -12.0)
+			"civilian_killed":
+				# A civilian death is news in plain words. Past the mission limit the
+				# sim ends the battle and its reason is the line the player reads.
+				var civ_dead: int = int(e.get("dead", 0))
+				var civ_limit: int = int(e.get("limit", 0))
+				play_radio_sound("radio", -6.0)
+				if civ_limit > 0 and civ_dead > civ_limit:
+					var why: String = world.result_reason if world != null and world.result_reason != "" else CFCivilians.fail_text(civ_dead, civ_limit)
+					_show_banner(why.to_upper(), CFTheme.COL_BAD, 3.4)
+				else:
+					_show_banner("CIVILIAN KILLED  ·  %d OF %d ALLOWED" % [civ_dead, civ_limit], CFTheme.COL_WARN, 2.6)
 			"battle_end":
 				pass
 

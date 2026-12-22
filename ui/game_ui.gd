@@ -8,12 +8,18 @@ signal action(id: String, data: Variant)
 var game: Node = null
 var _hits: Array = []
 var _hits_start: int = 0
+## Civilian count chip: the count comes from the sim every frame, and the lost
+## hold is the chip's own 4 s timer.
+var civ_hud: CFCivHud = CFCivHud.new()
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_process(true)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if game != null and game.world != null:
+		var w: RefCounted = game.world
+		civ_hud.update(int(w.civilian_total), int(w.civilian_dead), delta)
 	queue_redraw()
 
 func hit_test(pos: Vector2) -> Dictionary:
@@ -894,6 +900,28 @@ func _draw_hud_button(r: Rect2, label: String, active: bool, interactive: bool, 
 	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + ly), label, fsz, Color("#1b1410") if active else CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 	_hit(r, id, null, interactive)
 
+## Civilian count chip in the top bar. The count is the sim count, the lost
+## state runs for 4 s in red after a death, and at 0 alive the chip goes muted
+## and stays in place. The mark comes from the art sets by name; a drawn person
+## shape stands in when neither art set is on the branch.
+func _draw_civ_chip(vp: Vector2) -> void:
+	if civ_hud.state == CFCivHud.STATE_OFF:
+		return
+	var scale: float = CFCivHud.font_scale(vp)
+	var r: Rect2 = CFCivHud.chip_rect(vp, civ_hud.total, civ_hud.dead, scale)
+	var col: Color = CFCivHud.color_for(civ_hud.state)
+	draw_rect(r, CFTheme.COL_PANEL_SOFT)
+	draw_rect(r, CFCivHud.border_for(civ_hud.state), false, 1.0)
+	var center: Vector2 = Vector2(r.position.x + CFCivHud.pad_left(scale) + CFCivHud.MARK_PX * 0.5, r.position.y + r.size.y * 0.5)
+	var tex: Texture2D = CFCivHud.load_mark(civ_hud.state)
+	if tex != null:
+		draw_texture_rect(tex, Rect2(center - Vector2(CFCivHud.MARK_PX, CFCivHud.MARK_PX) * 0.5, Vector2(CFCivHud.MARK_PX, CFCivHud.MARK_PX)), false)
+	else:
+		CFCivHud.draw_mark(self, center, civ_hud.state, col)
+	var fs: int = CFCivHud.font_px(scale)
+	var tx: float = center.x + CFCivHud.MARK_PX * 0.5 + CFCivHud.gap_text(scale)
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(tx, r.position.y + (r.size.y - float(fs) * 1.15) * 0.5), CFCivHud.label(civ_hud.total, civ_hud.dead), fs, col)
+
 ## Slim main battle HUD:
 ## top bar = emblem, objective, MAP toggle, MENU;
 ## left = persistent squad picker; right = selected unit (roster, ammo, health);
@@ -927,8 +955,6 @@ func _draw_hud(w: float, h: float, interactive: bool) -> void:
 		obj_txt = "ATTACK  ·  CAPTURE  ·  %02d:%02d  ·  OBJECTIVES %d/%d" % [mins, secs, world.objectives_owned_by(world.player_side), world.objectives.size()]
 	elif world.mission_id != "":
 		obj_txt = "MISSION  ·  %s  ·  HOSTILES %d  ·  %02d:%02d" % [String(world.mission_objective).to_upper(), hostiles, mins, secs]
-	if int(world.civilian_total) > 0:
-		obj_txt += "  ·  CIVILIANS %d/%d" % [int(world.civilian_dead), int(world.civilian_limit)]
 	var obj_x: float = 330.0 if phone else 178.0
 	var obj_w: float = w - (290.0 if phone else 212.0) - obj_x
 	if obj_w > 120.0:
@@ -937,6 +963,9 @@ func _draw_hud(w: float, h: float, interactive: bool) -> void:
 	_draw_hud_button(map_r, "MAP", bool(game.get("tactical_map_open")), interactive, "tactical_map_toggle")
 	var menu_r: Rect2 = Rect2(w - 140.0, 6.0, 128.0, 74.0) if phone else Rect2(w - 100.0, 3.0, 92.0, 44.0)
 	_draw_hud_button(menu_r, "MENU", bool(game.get("command_menu_open")), interactive, "command_menu")
+	# Civilian chip: right of the objective line, 12 px left of MAP. Only shown
+	# in a battle that has civilians.
+	_draw_civ_chip(vp)
 	# Persistent squad picker on the left: always visible, never covered.
 	var card_uids: Array = []
 	if game.has_method("_player_card_units"):
