@@ -1759,6 +1759,8 @@ func _refresh_spotting() -> void:
 		var fwd: Vector2 = Vector2.from_angle(o.facing)
 		if o.blind_timer > 0.0:
 			base *= 0.48
+		# A planned scope: the 4x sight sees further than iron.
+		base *= o.sight_factor
 		var max_r: float = base * 1.55
 		var max_r2: float = max_r * max_r
 		var tank_r: float = maxf(135.0, base * 0.95)
@@ -1898,6 +1900,8 @@ func _refresh_spotting_grand() -> void:
 		var fwd: Vector2 = Vector2.from_angle(o.facing)
 		if o.blind_timer > 0.0:
 			base *= 0.48
+		# A planned scope: the 4x sight sees further than iron.
+		base *= o.sight_factor
 		var max_r: float = base * 1.55
 		var max_r2: float = max_r * max_r
 		var tank_r: float = maxf(135.0, base * 0.95)
@@ -4787,7 +4791,10 @@ func _soldier_fire_one_shot(s: CFSoldier, w: Dictionary) -> void:
 	s.ammo_in_mag -= 1
 	s.shots_fired += 1
 	s.last_shot_time = time
-	stealth.note_shot(s.pos, s.team, time)
+	# A suppressor keeps the shot out of the alarm rule: no body near this
+	# fire is found, so no alarm is called from it.
+	if not s.silenced or s.weapon_id in ["rpg", "recoilless", "atgm"]:
+		stealth.note_shot(s.pos, s.team, time)
 	s.muzzle_timer = 0.07
 	s.shoot_anim_timer = 0.16
 	stats[s.team]["shots"] += 1

@@ -115,6 +115,8 @@ func _draw() -> void:
 			_draw_defense_deploy(w, h, true)
 		if bool(game.deploy_active):
 			_draw_deploy_phase(w, h, true)
+		if bool(game.plan_gear_active):
+			_draw_plan_gear(w, h, true)
 		_draw_banner(w, h)
 	elif screen == "paused":
 		_draw_hud(w, h, false)
@@ -1134,6 +1136,42 @@ func _draw_deploy_phase(w: float, h: float, interactive: bool) -> void:
 	var start_r: Rect2 = Rect2(r.position.x + r.size.x - 98.0, r.position.y + 9.0, 88.0, 42.0)
 	_draw_text_button(undo_r, "UNDO", 14, false, interactive and bool(game.deploy_undo_ready()), "deploy_undo")
 	_draw_text_button(start_r, "START", 16, true, interactive, "deploy_start")
+
+## Planning step: a scope slot and an attachment slot for each squad that can
+## carry one. Tap a pick to change it, then START to begin the battle.
+func _draw_plan_gear(w: float, h: float, interactive: bool) -> void:
+	var gear: RefCounted = game.plan_gear
+	var wp: RefCounted = game.world
+	if gear == null or wp == null:
+		return
+	var slots: int = int(gear.slot_count)
+	var squads: Array = CFPlanGear.squad_units(wp.units, wp.player_side)
+	var bw: float = minf(640.0, w - 16.0)
+	var row_h: float = 52.0
+	var head_h: float = 62.0
+	var foot_h: float = 60.0
+	var bh: float = head_h + row_h * float(slots) + foot_h
+	var r: Rect2 = Rect2((w - bw) * 0.5, 6.0, bw, bh)
+	draw_rect(Rect2(r.position + Vector2(4, 5), r.size), Color(0, 0, 0, 0.35))
+	CFTheme.panel(self, r, Color(0.035, 0.055, 0.07, 0.97), CFTheme.COL_AMBER_DARK, CFTheme.COL_AMBER)
+	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x + 14, r.position.y + 8), "PLAN  \u00b7  SCOPES AND ATTACHMENTS", 16, CFTheme.COL_AMBER)
+	CFTheme.text(self, CFTheme.F_REG, Vector2(r.position.x + 14, r.position.y + 32), "TAP A PICK TO CHANGE IT  \u00b7  EACH PICK CHANGES THE BATTLE", 11, CFTheme.COL_MUTED)
+	var py: float = r.position.y + head_h
+	for i in range(slots):
+		var uid: String = "SQUAD %d" % (i + 1)
+		if i < squads.size():
+			uid = String((squads[i] as Dictionary).get("short", uid))
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x + 14, py + 6), uid, 13, Color(0.95, 0.92, 0.84))
+		var sc_txt: String = "SCOPE  %s" % String(CFPlanGear.scope_option(gear.scope_of(i))["name"])
+		var at_txt: String = "ATTACH  %s" % String(CFPlanGear.attachment_option(gear.attachment_of(i))["name"])
+		var bw2: float = (bw - 34.0) * 0.5
+		var sr: Rect2 = Rect2(r.position.x + 14.0, py + 22.0, bw2, 26.0)
+		var ar: Rect2 = Rect2(r.position.x + 14.0 + bw2 + 6.0, py + 22.0, bw2, 26.0)
+		_draw_text_button(sr, sc_txt, 12, false, interactive, "gear_scope", {"slot": i, "step": 1})
+		_draw_text_button(ar, at_txt, 12, false, interactive, "gear_attach", {"slot": i, "step": 1})
+		py += row_h
+	var start_r: Rect2 = Rect2(r.end.x - 116.0, py + 10.0, 104.0, 42.0)
+	_draw_text_button(start_r, "START", 16, true, interactive, "gear_start")
 
 func _draw_tactical_overlay(world: RefCounted, w: float, h: float, interactive: bool) -> void:
 	var aspect: float = world.world_w / maxf(1.0, world.world_h)

@@ -37,6 +37,10 @@ var accuracy_factor: float = 1.0
 var bomber_target: Vector2 = Vector2.ZERO
 var bomber_retarget: float = 0.0
 var bomber_armed: bool = false
+# Mission plan gear: a 4x scope sees further, a suppressor keeps the man's
+# shots out of the stealth alarm rule.
+var sight_factor: float = 1.0
+var silenced: bool = false
 
 # Phase 4 defender AI state.
 var defender_objective: int = -1
