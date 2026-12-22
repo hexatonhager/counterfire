@@ -51,6 +51,7 @@ static func _us_squad_options(count: int, include_at: bool = true) -> Array:
 		out.append(_opt("at", "ANTI-ARMOR SQUAD",
 			"Adds an ATGM and a recoilless gun to stop tanks and vehicles. Lighter small-arms fire.",
 			"%s · Leader carbine · SAW gunner · Medic MP5 · Engineer carbine · Marksman M14 · ATGM gunner · Recoilless gunner · Rifleman carbine" % size_txt))
+	out.append_array(CFSpecialSquads.options(CF.Team.US, count))
 	return out
 
 static func _ins_squad_options(count: int, include_at: bool = true) -> Array:
@@ -73,6 +74,7 @@ static func _ins_squad_options(count: int, include_at: bool = true) -> Array:
 		out.append(_opt("at", "RPG CELL",
 			"Carries a recoilless gun and extra RPGs to threaten tanks and vehicles.",
 			"%s · Leader AK · PKM gunner · RPG gunner · Recoilless gunner · Medic AK · Sapper AK" % size_txt))
+	out.append_array(CFSpecialSquads.options(CF.Team.INS, count))
 	return out
 
 static func _duel_options(side: int) -> Array:
@@ -227,6 +229,8 @@ static func _is_ordinary(e: Dictionary) -> bool:
 ## option_id "rifle" keeps the canonical roster exactly as the game builds it.
 static func apply_squad_option(roster: Array, option_id: String, side: int, squad_index: int = 0) -> void:
 	if option_id == "" or option_id == "rifle":
+		return
+	if CFSpecialSquads.apply_to_roster(roster, option_id, side):
 		return
 	var us: bool = side == CF.Team.US
 	if option_id == "assault":
