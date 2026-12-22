@@ -31,49 +31,109 @@ static func loadout_key(side: int, mode: String, size: int) -> String:
 static func _opt(id: String, name: String, desc: String, roles: String) -> Dictionary:
 	return {"id": id, "name": name, "desc": desc, "roles": roles}
 
+## The picker line for a squad option, read from the roster the game builds.
+## The roster holds the specialist in slot 7 and has no room for one in a
+## 6-man squad, so a line written by hand claimed marksmen and RPG gunners a
+## small squad never carries. This line names only the men who deploy.
+static var _roles_text_cache: Dictionary = {}
+
+static func squad_roles_text(side: int, option_id: String, count: int) -> String:
+	var key: String = "%d|%s|%d" % [side, option_id, count]
+	if _roles_text_cache.has(key):
+		return String(_roles_text_cache[key])
+	var roster: Array = CFSquadCard.roster_for(side, option_id, count)
+	var heads: String = "1 SOLDIER" if roster.size() == 1 else "%d SOLDIERS" % roster.size()
+	var text: String = heads + " · " + _men_summary(roster)
+	_roles_text_cache[key] = text
+	return text
+
+## Men in the roster, grouped by what each man does, in the order they stand.
+static func _men_summary(roster: Array) -> String:
+	var labels: Array = []
+	var counts: Array = []
+	for e0 in roster:
+		var label: String = _man_label(e0 as Dictionary)
+		var at: int = labels.find(label)
+		if at < 0:
+			labels.append(label)
+			counts.append(1)
+		else:
+			counts[at] = int(counts[at]) + 1
+	var parts: Array = []
+	for i in range(labels.size()):
+		var n: int = int(counts[i])
+		parts.append(String(labels[i]) if n == 1 else "%s x%d" % [String(labels[i]), n])
+	return " · ".join(parts)
+
+static func _man_label(e: Dictionary) -> String:
+	var weapon: String = String(e.get("weapon", ""))
+	var short: String = weapon.to_upper()
+	if weapon != "" and CFWeapons.has_weapon(weapon):
+		short = String(CFWeapons.get_weapon(weapon).get("short", weapon)).to_upper()
+	var grenade: String = " + grenade" if int(e.get("grenades", 0)) > 0 else ""
+	var role: String = CFSquadCard.role_of(e)
+	match role:
+		"BOMBER":
+			return "Bomber vest, no gun"
+		"LEADER":
+			return "Leader " + short + grenade
+		"LMG":
+			return short + " gunner"
+		"MARKSMAN":
+			return "Marksman " + short
+		"RPG", "LAUNCHER":
+			return short + " gunner"
+		"GRENADE":
+			return "Grenadier " + short + " + grenade"
+		"MEDIC":
+			return "Medic " + short
+		"ENGINEER":
+			return "Engineer " + short
+	return "Rifleman " + short + grenade
+
 static func _us_squad_options(count: int, include_at: bool = true) -> Array:
-	var size_txt: String = "%d SOLDIERS" % count
+	var us: int = CF.Team.US
 	var out: Array = [
 		_opt("rifle", "RIFLE SQUAD",
 			"Balanced US Army squad. Standard setup with one machine gun, a medic, an engineer and riflemen.",
-			"%s · Leader carbine · SAW gunner · Medic MP5 · Engineer carbine · Marksman M14 · Riflemen carbine" % size_txt),
+			squad_roles_text(us, "rifle", count)),
 		_opt("assault", "ASSAULT SQUAD",
 			"Close-range breachers with MP5s and extra smoke. Best for buildings, alleys and short streets.",
-			"%s · Assault Leader MP5 + smoke · SAW gunner · Combat Medic MP5 · Engineer MP5 · Breacher MP5 + grenade · Assault riflemen MP5" % size_txt),
+			squad_roles_text(us, "assault", count)),
 		_opt("heavy", "HEAVY WEAPONS SQUAD",
 			"Extra SAW machine guns and ammo. Pins enemies at range and covers open streets.",
-			"%s · Leader carbine · 2-3 SAW gunners · Medic MP5 · Engineer carbine · Marksman M14 · Rifleman carbine" % size_txt),
+			squad_roles_text(us, "heavy", count)),
 		_opt("recon", "RECON SQUAD",
 			"Marksmen and scouts with extra smoke. Good for spotting, flanking and long sight lines.",
-			"%s · Leader carbine + 2 smoke · Marksman M14 · Scout carbine · Medic MP5 · Engineer carbine · Rifleman M14" % size_txt),
+			squad_roles_text(us, "recon", count)),
 	]
 	if include_at:
 		out.append(_opt("at", "ANTI-ARMOR SQUAD",
 			"Adds an ATGM and a recoilless gun to stop tanks and vehicles. Lighter small-arms fire.",
-			"%s · Leader carbine · SAW gunner · Medic MP5 · Engineer carbine · Marksman M14 · ATGM gunner · Recoilless gunner · Rifleman carbine" % size_txt))
+			squad_roles_text(us, "at", count)))
 	out.append_array(CFSpecialSquads.options(CF.Team.US, count))
 	return out
 
 static func _ins_squad_options(count: int, include_at: bool = true) -> Array:
-	var size_txt: String = "%d SOLDIERS" % count
+	var ins: int = CF.Team.INS
 	var out: Array = [
 		_opt("rifle", "RIFLE CELL",
 			"Balanced Insurgent Cell. Standard setup with a PKM gunner, RPG gunner, sapper and medic.",
-			"%s · Cell Leader AK · PKM gunner · RPG gunner · Sapper AK · Medic AK · Rifleman AK" % size_txt),
+			squad_roles_text(ins, "rifle", count)),
 		_opt("assault", "ASSAULT CELL",
 			"Close-range fighters with AKs and extra smoke. Good for alleys, courtyards and buildings.",
-			"%s · Assault Leader AK + smoke · PKM gunner · RPG gunner · Sapper AK + grenade · Medic AK · Assault fighters AK" % size_txt),
+			squad_roles_text(ins, "assault", count)),
 		_opt("heavy", "MG CELL",
 			"Extra PKM and RPK machine guns. Pins defenders from range and holds crossing points.",
-			"%s · Leader AK · 2-3 PKM/RPK gunners · RPG gunner · Sapper AK · Medic AK · Riflemen AK" % size_txt),
+			squad_roles_text(ins, "heavy", count)),
 		_opt("recon", "RECON CELL",
 			"SKS marksmen and scouts with extra smoke. Good for flanking and spotting in the city.",
-			"%s · Leader AK + 2 smoke · Marksman SKS · Scout AK · RPG gunner · Medic AK · Sapper AK" % size_txt),
+			squad_roles_text(ins, "recon", count)),
 	]
 	if include_at:
 		out.append(_opt("at", "RPG CELL",
 			"Carries a recoilless gun and extra RPGs to threaten tanks and vehicles.",
-			"%s · Leader AK · PKM gunner · RPG gunner · Recoilless gunner · Medic AK · Sapper AK" % size_txt))
+			squad_roles_text(ins, "at", count)))
 	out.append_array(CFSpecialSquads.options(CF.Team.INS, count))
 	return out
 

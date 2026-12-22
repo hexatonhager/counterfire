@@ -56,3 +56,26 @@ No new gun, no new squad, no change to a player rule.
   roles, launcher and text against the roster the option builds.
 - Main suite: 1455 passed, 0 failed. One new check says the picker card draws
   the readout.
+
+## The deploy line is read from the roster
+
+`CFLoadouts.squad_roles_text(side, option, men)` builds the `roles` line of
+every squad option from the roster the game deploys, not by hand. It counts
+the men, names each one by the job he does and the gun he carries, and folds
+repeats into `x2` or `x3`.
+
+Why: the base roster puts the specialist (marksman, RPG gunner, sapper) in
+slot 7. A 6-man squad has slots 1 to 6, so it carries no specialist. The old
+hand-written lines still claimed a Marksman M14 on the US side and an RPG
+gunner on the insurgent side. Now the line drops both, and puts them back on
+a squad that has 8 men.
+
+Read with `CFSquadCard.role_of`, so the picker line and the squad card above
+never disagree.
+
+## Tests
+
+- New suite `tests/run_cf_roster_text_tests.gd`: every squad option of both
+  sides at 6 and 8 men. Each check reads the real roster and asks the line to
+  match it: head count, marksman only when one deploys, launcher only when one
+  deploys. It also pins the two cases buffy-3 named.
