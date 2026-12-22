@@ -37,6 +37,7 @@ func _initialize() -> void:
 	test_rocket_fx_hooks()
 	test_wounded_aid_hooks()
 	test_special_squads_hooks()
+	test_civ_hooks()
 	test_fail_plate_layout()
 	test_fail_plate_drawn_path()
 	test_fail_plate_art_path()
@@ -63,7 +64,7 @@ func test_hook_names() -> void:
 	check(CFArtHooks.SQUAD_MARK_ART["suicide_bomber"][0] == "res://art/cfsquadsheet/marks/suicide_bomber_48.png", "the suicide bomber mark tries the squad sheet mark at 48")
 	check(CFArtHooks.is_squad_mark("special_forces") and not CFArtHooks.is_squad_mark("rifle_squad"), "only the two special squads carry a mark")
 	var report: Array = CFArtHooks.hook_report()
-	check(report.size() == 26, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets, the seven wounded aid sheets and the seven special squad sheets", str(report.size()))
+	check(report.size() == 33, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets and the seven civilian sheets", str(report.size()))
 	for row in report:
 		check(String((row as Dictionary)["name"]).begins_with("res://"), "the report names the art each hook tries: " + String((row as Dictionary)["hook"]))
 
@@ -187,6 +188,49 @@ func test_special_squads_hooks() -> void:
 	check(CFArtHooks.squad_picker_icon("special_forces") == "icon_special_forces", "the special forces squad takes its icon")
 	check(CFArtHooks.squad_picker_icon("suicide_bomber") == "icon_suicide_bomber", "the suicide bomber takes its icon")
 	check(CFArtHooks.squad_picker_icon("rifle_squad") == "", "a plain squad keeps its plain plate")
+
+# --- civilians: three standers, the runaway, the person down, two icons -----
+
+func test_civ_hooks() -> void:
+	check(CFArtHooks.CIV_ART.size() == 7, "seven civilian sheets are named hooks", str(CFArtHooks.CIV_ART.size()))
+	for id in ["civ_man", "civ_woman", "civ_elder", "civ_flee", "civ_down", "icon_civ_safe", "icon_civ_lost"]:
+		check(CFArtHooks.is_civ_art(id), "the civilian hook exists: " + id)
+		check(String(CFArtHooks.civ_paths(id)[0]) == "res://art/civilian/" + id + ".png", "the civilian hook names its sheet: " + id)
+		check(CFArtHooks.load_civ_art(id) != null, "the civilian sheet loads: " + id)
+	check(not CFArtHooks.is_civ_art("sf_rifleman"), "a special squad sheet is not a civilian sheet")
+	check(CFArtHooks.civ_paths("nope").is_empty(), "an unknown civilian name has no paths")
+	check(CFArtHooks.CIV_CELL.size() == 7, "every civilian sheet has a cell", str(CFArtHooks.CIV_CELL.size()))
+	# The three standing sheets: idle at 0, walk from 1, hands up on the last.
+	check(CFArtHooks.CIV_WALK_FIRST == 1, "the civilian walk starts on frame 1")
+	for id in ["civ_man", "civ_woman"]:
+		var walk4: Dictionary = CFArt.fx_frame(id, 4)
+		check(not walk4.is_empty(), "the fourth walk frame reads: " + id)
+		check(int(walk4["region"].position.x) == 384, "the fourth walk frame starts at column 4: " + id, str(walk4.get("region")))
+		check(walk4["anchor"] == Vector2(48, 72), "the ground point is (48, 72): " + id, str(walk4.get("anchor")))
+		var up: Dictionary = CFArt.fx_frame(id, 5)
+		check(not up.is_empty() and int(up["region"].position.x) == 480, "the hands up pose is the sixth frame: " + id, str(up.get("region")))
+		check(CFArt.fx_frame(id, 9).get("region") == up.get("region"), "a frame past the end clamps to the hands up pose: " + id)
+		var cell: Vector2 = CFArtHooks.CIV_CELL[id]
+		check(cell == Vector2(96, 96), "the standing cell is 96x96: " + id, str(cell))
+	var elder: Dictionary = CFArt.fx_frame("civ_elder", 3)
+	check(not elder.is_empty() and int(elder["region"].position.x) == 288, "the elder walks three frames, so frame 3 is the last step", str(elder.get("region")))
+	check(int(CFArt.fx_frame("civ_elder", 4).get("region", Rect2()).position.x) == 384, "the elder's hands up pose sits on frame 4")
+	# The flight.
+	check(CFArtHooks.CIV_FLEE_FRAMES == 6, "the flight is six frames")
+	check(not CFArt.fx_frame("civ_flee", 5).is_empty(), "the last flight frame reads")
+	check(int(CFArt.fx_frame("civ_flee", 5)["region"].position.x) == 480, "the last flight frame starts at column 5")
+	check(CFArt.fx_frame("civ_flee", 0)["anchor"] == Vector2(48, 72), "the runaway keeps the ground point", str(CFArt.fx_frame("civ_flee", 0)["anchor"]))
+	# Down, no gore.
+	check(CFArtHooks.CIV_DOWN_FRAMES == 3, "a person down is three frames")
+	check(int(CFArt.fx_frame("civ_down", 2)["region"].position.x) == 192, "the still frame starts at column 2")
+	# Icons.
+	for id in ["icon_civ_safe", "icon_civ_lost"]:
+		check(CFArtHooks.CIV_CELL[id] == Vector2(32, 32), "the state icon is 32x32: " + id, str(CFArtHooks.CIV_CELL[id]))
+		var icon: Dictionary = CFArt.fx_frame(id, 0)
+		check(not icon.is_empty() and int(icon["cell"].x) == 32, "the state icon reads: " + id, str(icon.get("cell")))
+	check(CFArtHooks.civ_icon("safe") == "icon_civ_safe", "a safe civilian takes the safe icon")
+	check(CFArtHooks.civ_icon("lost") == "icon_civ_lost", "a lost civilian takes the lost icon")
+	check(CFArtHooks.civ_icon("unknown") == "", "an unknown state keeps the plain plate")
 
 # --- hook 2: the deploy picker squad marks ----------------------------------
 

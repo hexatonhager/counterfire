@@ -167,12 +167,12 @@
     "seconds": 2.4
   },
   "summary": {
-    "sheet_entries": 329,
+    "sheet_entries": 336,
     "by_category": {
       "building": 13,
       "building_env": 14,
       "building_kit": 13,
-      "fx": 43,
+      "fx": 50,
       "soldier": 177,
       "terrain_decal": 7,
       "terrain_tile": 8,
@@ -187,8 +187,8 @@
       "vehicle_crew_overlay": 2,
       "weapon_sprite": 1
     },
-    "art_png_files": 317,
-    "all_png_files_incl_previews": 353,
+    "art_png_files": 324,
+    "all_png_files_incl_previews": 363,
     "tracked_files_in_assets_excl_venv": 421,
     "soldier_actors": 59,
     "soldier_sheets": 177,
@@ -25849,6 +25849,167 @@
       "category": "fx",
       "id": "icon_suicide_bomber",
       "label": "Suicide bomber picker icon, 32x32, vest of three sticks and a lit fuse",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "civilian/civ_man.png",
+      "category": "fx",
+      "id": "civ_man",
+      "label": "Civilian man, idle, four frame walk and hands up, muted shirt, cell 96x96",
+      "size_px": [
+        576,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 6,
+      "rows": 1,
+      "anchor_px": [
+        48,
+        72
+      ],
+      "frames": 6,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "file": "civilian/civ_woman.png",
+      "category": "fx",
+      "id": "civ_woman",
+      "label": "Civilian woman, idle, four frame walk and hands up, shawl and long hair, cell 96x96",
+      "size_px": [
+        576,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 6,
+      "rows": 1,
+      "anchor_px": [
+        48,
+        72
+      ],
+      "frames": 6,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "file": "civilian/civ_elder.png",
+      "category": "fx",
+      "id": "civ_elder",
+      "label": "Civilian elder, idle, three short walk frames and hands up, skull cap and white hair, cell 96x96",
+      "size_px": [
+        480,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 5,
+      "rows": 1,
+      "anchor_px": [
+        48,
+        72
+      ],
+      "frames": 5,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "file": "civilian/civ_flee.png",
+      "category": "fx",
+      "id": "civ_flee",
+      "label": "Civilian in flight, six frames: hands up startle, four fast steps with the head turned back, last step, cell 96x96",
+      "size_px": [
+        576,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 6,
+      "rows": 1,
+      "anchor_px": [
+        48,
+        72
+      ],
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "file": "civilian/civ_down.png",
+      "category": "fx",
+      "id": "civ_down",
+      "label": "Civilian going down, three frames: falling, on the ground, still. No gore, cell 96x96",
+      "size_px": [
+        288,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 3,
+      "rows": 1,
+      "anchor_px": [
+        48,
+        72
+      ],
+      "frames": 3,
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "file": "civilian/icon_civ_safe.png",
+      "category": "fx",
+      "id": "icon_civ_safe",
+      "label": "Civilian safe icon, 32x32, a standing figure with both arms up, amber rim, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "civilian/icon_civ_lost.png",
+      "category": "fx",
+      "id": "icon_civ_lost",
+      "label": "Civilian lost icon, 32x32, a figure on the ground under a red cross, red rim",
       "size_px": [
         32,
         32
