@@ -35,6 +35,8 @@ var battle_map_id: String = CFMaps.TEST_ID
 var battle_mode: String = "firefight"
 var battle_side: int = CF.Team.US
 var battle_mission_id: String = ""
+## True while a custom game is the battle in play, so its end opens the debrief.
+var battle_custom: bool = false
 var battle_difficulty: int = 1
 var battle_combined_arms: bool = false
 var battle_support: bool = false
@@ -239,6 +241,7 @@ func _sync_battle_from_settings() -> void:
 	battle_mode = "firefight"
 	battle_side = CF.Team.US
 	battle_mission_id = ""
+	battle_custom = false
 	battle_size = CF.SIZE_SKIRMISH
 	battle_difficulty = settings.ai_difficulty
 	battle_combined_arms = settings.tank_enabled()
@@ -297,6 +300,7 @@ func _start_mission(mission_id: String) -> void:
 	if m.is_empty():
 		return
 	battle_mission_id = mission_id
+	battle_custom = false
 	battle_map_id = String(m["map"])
 	battle_mode = String(m["mode"])
 	battle_side = int(m["side"])
@@ -391,6 +395,7 @@ func _loadout_budget() -> int:
 
 func _start_custom_game() -> void:
 	battle_mission_id = ""
+	battle_custom = true
 	battle_size = CF.normalize_battle_size(custom_battle_size)
 	battle_map_id = custom_map_id
 	if battle_size >= CF.SIZE_GRAND and battle_map_id == CFMaps.TEST_ID:
@@ -437,11 +442,15 @@ func _start_existing_mode(mode_name: String) -> void:
 			settings.support_battle = false
 	settings.save_to()
 	_sync_battle_from_settings()
+	battle_mission_id = ""
+	battle_custom = false
 	battle_loadout = CFLoadouts.saved_choices(settings, CF.Team.US, "firefight", CF.SIZE_SKIRMISH)
 	battle_attachments = CFSquadAttachments.validate_all(CFLoadouts.slots(CF.Team.US, "firefight", CF.SIZE_SKIRMISH), battle_loadout, [])
 	_start_battle()
 
 func _start_existing_from_loadout() -> void:
+	battle_mission_id = ""
+	battle_custom = false
 	var slots_now: Array = CFLoadouts.slots(CF.Team.US, "firefight", CF.SIZE_SKIRMISH)
 	var chosen: Array = CFLoadouts.validate_choices(slots_now, loadout_choices, CFLoadouts.default_choices(CF.Team.US, "firefight", CF.SIZE_SKIRMISH))
 	var picks: Array = CFSquadAttachments.validate_all(slots_now, chosen, _loadout_attachments_now())
@@ -612,6 +621,10 @@ func _finish_battle() -> void:
 			settings.mark_mission_done(world.mission_id)
 			if not shot_mode:
 				settings.save_to()
+	# A campaign mission and a custom game end on the short debrief. The other
+	# battles keep the after-action report.
+	if world != null and (world.mission_id != "" or battle_custom):
+		screen = "debrief"
 	play_ui_sound("alert")
 	if _benchmark_mode and not _benchmark_done:
 		_benchmark_finish()
@@ -638,6 +651,20 @@ func _finish_civ_fail() -> void:
 	field_guide_open = false
 	pointers.clear()
 	play_ui_sound("alert")
+
+## CONTINUE on the debrief: the next mission of the campaign opens its brief.
+## After the last mission, or after a custom game, the mission list opens.
+func _debrief_continue() -> void:
+	var next_id: String = ""
+	if world != null and String(world.mission_id) != "":
+		next_id = CFDebrief.next_mission_id(String(world.mission_id))
+	_to_menu()
+	if next_id != "":
+		selected_mission_id = next_id
+		menu_page = "mission_detail"
+	else:
+		menu_page = "missions"
+	play_ui_sound("ui_confirm")
 
 func _is_huge_map() -> bool:
 	return world != null and world.map_id == CFMaps.GRAND_ID
@@ -1462,6 +1489,12 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			_start_battle()
 		"report_menu":
 			_to_menu()
+		"debrief_continue":
+			_debrief_continue()
+		"debrief_back":
+			_to_menu()
+			menu_page = "missions"
+			play_ui_sound()
 
 func _jump_from_minimap(r: Rect2, pos: Vector2) -> void:
 	var pad: float = 5.0
@@ -2603,6 +2636,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		"civ_fail":
 			if key == KEY_ENTER or key == KEY_KP_ENTER or key == KEY_ESCAPE or key == KEY_SPACE:
 				_to_menu()
+		"debrief":
+			if key == KEY_ENTER or key == KEY_KP_ENTER:
+				_debrief_continue()
+			elif key == KEY_ESCAPE:
+				_to_menu()
+				menu_page = "missions"
 		"battle":
 			match key:
 				KEY_SPACE:

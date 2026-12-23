@@ -127,6 +127,8 @@ func _draw() -> void:
 		_draw_report(w, h)
 	elif screen == "civ_fail":
 		_draw_civ_fail(w, h)
+	elif screen == "debrief":
+		_draw_debrief(w, h)
 	_hits_start = _hits.size()
 	if bool(game.settings_open):
 		_draw_settings(w, h)
@@ -3164,3 +3166,107 @@ func _draw_stat_column(world: RefCounted, team: int, title: String, pos: Vector2
 		CFTheme.text(self, CFTheme.F_COND, Vector2(pos.x, y), String(row[0]), 13, CFTheme.COL_MUTED)
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(pos.x + width - 150, y), String(row[1]), 14, Color(0.90, 0.87, 0.79), HORIZONTAL_ALIGNMENT_RIGHT, 150)
 		y += 18.0
+
+# ---------------------------------------------------------------------------
+# End of mission debrief
+# ---------------------------------------------------------------------------
+
+## The debrief panel and its two buttons, in one place. The panel keeps the
+## 320 x 200 art shape at 2x on 1280 x 720 and 1.5x on 1080 x 608, so the whole
+## screen is one canvas tall with no scroll. The art frame is picked from the
+## same scaled width, so the narrow canvas takes the 240 frame.
+static func debrief_layout(viewport: Vector2) -> Dictionary:
+	var compact: bool = viewport.y < 640.0
+	var pw: float = 480.0 if compact else 640.0
+	var ph: float = pw * 0.625
+	var pad: float = 14.0 if compact else 18.0
+	var panel: Rect2 = Rect2((viewport.x - pw) * 0.5, 34.0 if compact else 56.0, pw, ph)
+	var bar_h: float = round(ph * 0.11)
+	var title_y: float = panel.position.y + bar_h + (8.0 if compact else 10.0)
+	var title_h: float = 22.0 if compact else 28.0
+	var reason_y: float = title_y + title_h
+	var reason_step: float = 15.0 if compact else 18.0
+	var col_top: float = reason_y + reason_step * 2.0 + (6.0 if compact else 8.0)
+	var col_w: float = (pw - pad * 2.0 - 14.0) * 0.5
+	var obj_x: float = panel.position.x + pad
+	var stat_x: float = obj_x + col_w + 14.0
+	var obj_row_h: float = 15.0 if compact else 20.0
+	var stat_row_h: float = 18.0 if compact else 24.0
+	var btn_h: float = 48.0 if compact else 54.0
+	var btn_w: float = 168.0 if compact else 200.0
+	var btn_y: float = panel.end.y + 10.0
+	var cont: Rect2 = Rect2(panel.end.x - btn_w, btn_y, btn_w, btn_h)
+	var back: Rect2 = Rect2(panel.position.x, btn_y, btn_w, btn_h)
+	return {
+		"compact": compact, "panel": panel, "pad": pad, "bar_h": bar_h,
+		"title_y": title_y, "title_h": title_h, "reason_y": reason_y,
+		"reason_step": reason_step, "col_top": col_top, "col_w": col_w,
+		"obj_x": obj_x, "stat_x": stat_x, "obj_row_h": obj_row_h,
+		"stat_row_h": stat_row_h, "continue": cont, "back": back,
+	}
+
+func _draw_debrief(w: float, h: float) -> void:
+	var world: RefCounted = game.world
+	var d: Dictionary = CFDebrief.build(world)
+	draw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.045, 0.86))
+	if d.is_empty():
+		return
+	var lay: Dictionary = debrief_layout(Vector2(w, h))
+	var compact: bool = bool(lay["compact"])
+	var panel: Rect2 = lay["panel"]
+	var pad: float = float(lay["pad"])
+	var state: String = String(d["state"])
+	var won: bool = bool(d["won"])
+	# The frame from the art hooks, scaled to the panel, with a plain plate of
+	# the same state colours when the sheet is not on the branch.
+	var frame_name: String = CFArtHooks.debrief_panel(int(panel.size.x * 0.5), state)
+	var frame: Texture2D = CFArtHooks.load_debrief_art(frame_name)
+	if frame != null:
+		draw_texture_rect(frame, panel, false)
+	else:
+		var edge: Color = CFTheme.COL_AMBER if won else (CFTheme.COL_BAD if state == "civ_fail" else CFTheme.COL_MUTED)
+		CFTheme.panel(self, panel, Color(0.055, 0.05, 0.045, 0.98), edge, edge)
+	# The result word sits in the top bar of the frame.
+	var bar_text: Color = Color("#1b1410") if won else (CFTheme.COL_BAD if state == "civ_fail" else CFTheme.COL_TEXT)
+	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(panel.position.x + pad, panel.position.y + float(lay["bar_h"]) * 0.16), String(d["result"]), 20 if compact else 26, bar_text)
+	# Mission name and the side.
+	var title_y: float = lay["title_y"]
+	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(panel.position.x + pad, title_y), String(d["title"]), 17 if compact else 22, Color(0.96, 0.93, 0.85))
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(panel.position.x + pad, title_y + (3.0 if compact else 5.0)), String(d["side"]), 12 if compact else 14, CFTheme.COL_AMBER, HORIZONTAL_ALIGNMENT_RIGHT, panel.size.x - pad * 2.0)
+	# The one plain reason line, wrapped to two lines at most.
+	CFTheme.draw_wrapped(self, CFTheme.F_REG, String(d["reason"]), Vector2(panel.position.x + pad, lay["reason_y"]), 12 if compact else 14, Color(0.86, 0.84, 0.78), panel.size.x - pad * 2.0, float(lay["reason_step"]))
+	# Objective rows: each marked done or failed with its word.
+	var rows: Array = d["rows"]
+	var obj_x: float = lay["obj_x"]
+	var col_w: float = lay["col_w"]
+	var y: float = lay["col_top"]
+	var obj_row_h: float = lay["obj_row_h"]
+	for r in rows:
+		var row: Dictionary = r
+		var done: bool = bool(row.get("done", false))
+		var ocol: Color = CFTheme.COL_GOOD if done else CFTheme.COL_BAD
+		var dot: float = 3.0 if compact else 4.0
+		draw_rect(Rect2(obj_x, y + (obj_row_h * 0.5 - dot), dot * 2.0, dot * 2.0), ocol)
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(obj_x + dot * 2.0 + 6.0, y), String(row.get("name", "")), 12 if compact else 14, Color(0.92, 0.9, 0.84))
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(obj_x, y), "DONE" if done else "FAILED", 11 if compact else 13, ocol, HORIZONTAL_ALIGNMENT_RIGHT, col_w)
+		y += obj_row_h
+	# Four stat lines with their art marks, plain text when a mark is missing.
+	var stats: Array = d["stats"]
+	var stat_x: float = lay["stat_x"]
+	var stat_row_h: float = lay["stat_row_h"]
+	var sy: float = lay["col_top"]
+	for s in stats:
+		var st: Dictionary = s
+		var mark_name: String = String(st.get("mark", ""))
+		var mark_tex: Texture2D = CFArtHooks.load_debrief_art(mark_name) if mark_name != "" else null
+		var lx: float = stat_x
+		if mark_tex != null:
+			var msz: float = 16.0
+			draw_texture_rect(mark_tex, Rect2(stat_x, sy + (stat_row_h - msz) * 0.5, msz, msz), false)
+			lx += msz + 6.0
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(lx, sy + (2.0 if compact else 4.0)), String(st.get("label", "")), 11 if compact else 13, CFTheme.COL_MUTED)
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(stat_x, sy + (2.0 if compact else 4.0)), String(st.get("value", "")), 13 if compact else 15, Color(0.96, 0.93, 0.85), HORIZONTAL_ALIGNMENT_RIGHT, col_w)
+		sy += stat_row_h
+	# One CONTINUE to the next mission and one BACK to the mission list.
+	_draw_menu_button(lay["back"], "BACK", false, "debrief_back")
+	_draw_menu_button(lay["continue"], "CONTINUE", true, "debrief_continue")
