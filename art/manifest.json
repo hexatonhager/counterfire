@@ -167,12 +167,12 @@
     "seconds": 2.4
   },
   "summary": {
-    "sheet_entries": 369,
+    "sheet_entries": 396,
     "by_category": {
       "building": 13,
       "building_env": 14,
       "building_kit": 13,
-      "fx": 68,
+      "fx": 91,
       "soldier": 177,
       "terrain_decal": 7,
       "terrain_tile": 8,
@@ -181,14 +181,14 @@
       "ui_emblem_sheet": 1,
       "ui_icon_sheet": 11,
       "ui_keyart_raw": 2,
-      "ui_runtime": 19,
+      "ui_runtime": 23,
       "ui_screen": 3,
       "vehicle": 17,
       "vehicle_crew_overlay": 2,
       "weapon_sprite": 1
     },
-    "art_png_files": 357,
-    "all_png_files_incl_previews": 404,
+    "art_png_files": 384,
+    "all_png_files_incl_previews": 436,
     "tracked_files_in_assets_excl_venv": 421,
     "soldier_actors": 59,
     "soldier_sheets": 177,
@@ -26782,6 +26782,627 @@
       "anchor_px": [
         16,
         16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/scope_iron_32.png",
+      "category": "fx",
+      "id": "scope_iron_32",
+      "label": "Scope icon, iron sights: a small notch and post, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/scope_acog_32.png",
+      "category": "fx",
+      "id": "scope_acog_32",
+      "label": "Scope icon, ACOG: a short tube with a wide front lens, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/scope_thermal_32.png",
+      "category": "fx",
+      "id": "scope_thermal_32",
+      "label": "Scope icon, thermal: a tube with a cold blue lens and a heat blob, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/scope_none_32.png",
+      "category": "fx",
+      "id": "scope_none_32",
+      "label": "Scope icon, none: an empty mount rail, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/gear_sling_32.png",
+      "category": "fx",
+      "id": "gear_sling_32",
+      "label": "Gear icon, sling: a strap loop on two hooks, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/gear_laser_32.png",
+      "category": "fx",
+      "id": "gear_laser_32",
+      "label": "Gear icon, laser: a small pod with a thin red beam, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/gear_suppressor_32.png",
+      "category": "fx",
+      "id": "gear_suppressor_32",
+      "label": "Gear icon, suppressor: a fat tube with a ring, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/gear_bipod_32.png",
+      "category": "fx",
+      "id": "gear_bipod_32",
+      "label": "Gear icon, bipod: a hinge block with two legs down, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/gear_mount_32.png",
+      "category": "fx",
+      "id": "gear_mount_32",
+      "label": "Gear icon, mount: a rail plate with two bolts, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/gear_none_32.png",
+      "category": "fx",
+      "id": "gear_none_32",
+      "label": "Gear icon, none: a bare bracket, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/scope_iron_16.png",
+      "category": "fx",
+      "id": "scope_iron_16",
+      "label": "Scope icon, iron sights: a small notch and post, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/scope_acog_16.png",
+      "category": "fx",
+      "id": "scope_acog_16",
+      "label": "Scope icon, ACOG: a short tube with a wide front lens, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/scope_thermal_16.png",
+      "category": "fx",
+      "id": "scope_thermal_16",
+      "label": "Scope icon, thermal: a tube with a cold blue lens and a heat blob, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/scope_none_16.png",
+      "category": "fx",
+      "id": "scope_none_16",
+      "label": "Scope icon, none: an empty mount rail, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/gear_sling_16.png",
+      "category": "fx",
+      "id": "gear_sling_16",
+      "label": "Gear icon, sling: a strap loop on two hooks, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/gear_laser_16.png",
+      "category": "fx",
+      "id": "gear_laser_16",
+      "label": "Gear icon, laser: a small pod with a thin red beam, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/gear_suppressor_16.png",
+      "category": "fx",
+      "id": "gear_suppressor_16",
+      "label": "Gear icon, suppressor: a fat tube with a ring, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/gear_bipod_16.png",
+      "category": "fx",
+      "id": "gear_bipod_16",
+      "label": "Gear icon, bipod: a hinge block with two legs down, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/gear_mount_16.png",
+      "category": "fx",
+      "id": "gear_mount_16",
+      "label": "Gear icon, mount: a rail plate with two bolts, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/gear_none_16.png",
+      "category": "fx",
+      "id": "gear_none_16",
+      "label": "Gear icon, none: a bare bracket, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/slot_96_empty.png",
+      "category": "ui_runtime",
+      "id": "slot_96_empty",
+      "label": "Slot frame 96 wide, empty: a dashed well",
+      "size_px": [
+        96,
+        32
+      ],
+      "cell_px": [
+        96,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/slot_96_filled.png",
+      "category": "ui_runtime",
+      "id": "slot_96_filled",
+      "label": "Slot frame 96 wide, filled: a solid well with a bone rim",
+      "size_px": [
+        96,
+        32
+      ],
+      "cell_px": [
+        96,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/slot_128_empty.png",
+      "category": "ui_runtime",
+      "id": "slot_128_empty",
+      "label": "Slot frame 128 wide, empty: a dashed well",
+      "size_px": [
+        128,
+        32
+      ],
+      "cell_px": [
+        128,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/slot_128_filled.png",
+      "category": "ui_runtime",
+      "id": "slot_128_filled",
+      "label": "Slot frame 128 wide, filled: a solid well with a bone rim",
+      "size_px": [
+        128,
+        32
+      ],
+      "cell_px": [
+        128,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/eff_range.png",
+      "category": "fx",
+      "id": "eff_range",
+      "label": "Effect mark, range: two arrows apart, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/eff_accuracy.png",
+      "category": "fx",
+      "id": "eff_accuracy",
+      "label": "Effect mark, accuracy: a crosshair with a centre dot, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "attach/eff_spot.png",
+      "category": "fx",
+      "id": "eff_spot",
+      "label": "Effect mark, spotting: an eye, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
       ],
       "frames": 1,
       "fps": 1,

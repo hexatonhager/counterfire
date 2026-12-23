@@ -804,6 +804,90 @@ static func budget_icon(state: String) -> String:
 	return ""
 
 # ---------------------------------------------------------------------------
+# Attachment icons, slot frames and effect marks
+# ---------------------------------------------------------------------------
+
+## The mission planning attachment art: four scope icons and six gear icons at
+## 32 and at 16, two slot frames at 96 and 128 wide, and three 16x16 effect
+## marks that sit before the effect numbers. Same plate and rim as the HUD set.
+const ATTACH_ART: Dictionary = {
+	"scope_iron_32": ["res://art/attach/scope_iron_32.png"],
+	"scope_iron_16": ["res://art/attach/scope_iron_16.png"],
+	"scope_acog_32": ["res://art/attach/scope_acog_32.png"],
+	"scope_acog_16": ["res://art/attach/scope_acog_16.png"],
+	"scope_thermal_32": ["res://art/attach/scope_thermal_32.png"],
+	"scope_thermal_16": ["res://art/attach/scope_thermal_16.png"],
+	"scope_none_32": ["res://art/attach/scope_none_32.png"],
+	"scope_none_16": ["res://art/attach/scope_none_16.png"],
+	"gear_sling_32": ["res://art/attach/gear_sling_32.png"],
+	"gear_sling_16": ["res://art/attach/gear_sling_16.png"],
+	"gear_laser_32": ["res://art/attach/gear_laser_32.png"],
+	"gear_laser_16": ["res://art/attach/gear_laser_16.png"],
+	"gear_suppressor_32": ["res://art/attach/gear_suppressor_32.png"],
+	"gear_suppressor_16": ["res://art/attach/gear_suppressor_16.png"],
+	"gear_bipod_32": ["res://art/attach/gear_bipod_32.png"],
+	"gear_bipod_16": ["res://art/attach/gear_bipod_16.png"],
+	"gear_mount_32": ["res://art/attach/gear_mount_32.png"],
+	"gear_mount_16": ["res://art/attach/gear_mount_16.png"],
+	"gear_none_32": ["res://art/attach/gear_none_32.png"],
+	"gear_none_16": ["res://art/attach/gear_none_16.png"],
+	"slot_96_empty": ["res://art/attach/slot_96_empty.png"],
+	"slot_96_filled": ["res://art/attach/slot_96_filled.png"],
+	"slot_128_empty": ["res://art/attach/slot_128_empty.png"],
+	"slot_128_filled": ["res://art/attach/slot_128_filled.png"],
+	"eff_range": ["res://art/attach/eff_range.png"],
+	"eff_accuracy": ["res://art/attach/eff_accuracy.png"],
+	"eff_spot": ["res://art/attach/eff_spot.png"],
+}
+
+## The two icon sizes, the two frame widths and the frame height.
+const ATTACH_SIZES: Array = [16, 32]
+const ATTACH_FRAME_WIDTHS: Array = [96, 128]
+const ATTACH_FRAME_H: int = 32
+const EFFECT_MARKS: Array = ["eff_range", "eff_accuracy", "eff_spot"]
+
+static func is_attach_art(art_id: String) -> bool:
+	return ATTACH_ART.has(art_id)
+
+static func attach_paths(art_id: String) -> Array:
+	return ATTACH_ART.get(art_id, [])
+
+## One attachment sheet, or null when the art is not on this branch and the UI
+## keeps its drawn plate.
+static func load_attach_art(art_id: String) -> Texture2D:
+	return load_texture(attach_paths(art_id))
+
+## The icon name for a slot and a choice: slot is "scope" or "gear", name is
+## the choice id (iron, acog, thermal, none, sling, laser, suppressor, bipod,
+## mount), size is 16 or 32. An unknown choice falls to the none icon of its
+## slot, an unknown slot to the gear slot, and a size that is not 16 or 32 to
+## the nearest one, so a caller always gets a name.
+static func attach_icon(slot: String, name: String, size: int) -> String:
+	var px_size: int = size
+	if px_size != 16 and px_size != 32:
+		px_size = 16 if px_size < 24 else 32
+	var use_slot: String = "gear"
+	if slot == "scope" or slot == "sight" or slot == "optic":
+		use_slot = "scope"
+	var id: String = "%s_%s_%d" % [use_slot, name, px_size]
+	if ATTACH_ART.has(id):
+		return id
+	return "%s_none_%d" % [use_slot, px_size]
+
+## The slot frame name for a width, empty or filled. A width that is not 96 or
+## 128 takes the nearest of the two.
+static func slot_frame(w: int, filled: bool) -> String:
+	var width: int = 128 if w >= 112 else 96
+	return "slot_%d_%s" % [width, "filled" if filled else "empty"]
+
+## The 16x16 effect mark name for an effect kind, or the empty name when the
+## kind has no mark and the row keeps its plain text.
+static func effect_mark(name: String) -> String:
+	if EFFECT_MARKS.has(name):
+		return name
+	return ""
+
+# ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
 
@@ -835,4 +919,6 @@ static func hook_report(vp: Vector2 = Vector2(1280, 720)) -> Array:
 		out.append({"hook": "hud fx " + String(id), "name": first_path(FX_ART[id]), "loaded": load_hud_art(String(id)) != null})
 	for id in BUDGET_ART.keys():
 		out.append({"hook": "budget " + String(id), "name": first_path(BUDGET_ART[id]), "loaded": load_budget_art(String(id)) != null})
+	for id in ATTACH_ART.keys():
+		out.append({"hook": "attach " + String(id), "name": first_path(ATTACH_ART[id]), "loaded": load_attach_art(String(id)) != null})
 	return out
