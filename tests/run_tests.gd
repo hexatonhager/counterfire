@@ -567,8 +567,9 @@ func test_audio_assets_and_settings() -> void:
 	st.save_to(path)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var main_txt: String = FileAccess.open("res://main.gd", FileAccess.READ).get_as_text()
-	check(main_txt.contains("AudioStreamPlayer2D") and main_txt.contains("play_world_sound"), "main.gd uses positional AudioStreamPlayer2D pool")
-	check(main_txt.contains("settings.sound_enabled") and main_txt.contains("settings.radio_enabled"), "sound and radio toggles gate playback")
+	var sound_txt: String = FileAccess.open("res://audio/cf_sound_bank.gd", FileAccess.READ).get_as_text()
+	check(sound_txt.contains("AudioStreamPlayer2D") and main_txt.contains("play_world_sound"), "the sound bank uses a positional AudioStreamPlayer2D pool")
+	check(sound_txt.contains("settings.sound_enabled") and sound_txt.contains("settings.radio_enabled"), "sound and radio toggles gate playback")
 	var ui_txt: String = FileAccess.open("res://ui/game_ui.gd", FileAccess.READ).get_as_text()
 	check(ui_txt.contains("SETTINGS") and ui_txt.contains("toggle_sound") and ui_txt.contains("toggle_radio"), "settings sheet in UI exposes sound and radio toggles")
 
