@@ -392,6 +392,10 @@ static func _refresh_spotting(w: SimWorld) -> void:
 ## squads whose centre is out of the observer's reach. Flat arrays keep the
 ## per-observer loop off Dictionary lookups, which cost most of the pass.
 static func _refresh_spotting_grand(w: SimWorld) -> void:
+	var slices: int = w.spot_slice_total
+	if slices < 1:
+		slices = 1
+	var cur: int = w.spot_slice_cursor % slices
 	var cen_v: PackedVector2Array = PackedVector2Array()
 	var rad_v: PackedFloat32Array = PackedFloat32Array()
 	var team_v: PackedInt32Array = PackedInt32Array()
@@ -421,7 +425,11 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 	var n_ent: int = cen_v.size()
 	if SimWorld.step_prof_on:
 		SimWorld.sp_mark("spot_entries")
-	for o in w.soldiers:
+	var n_obs: int = w.soldiers.size()
+	var o_lo: int = (n_obs * cur) / slices
+	var o_hi: int = (n_obs * (cur + 1)) / slices
+	for oi in range(o_lo, o_hi):
+		var o: CFSoldier = w.soldiers[oi]
 		if not o.is_effective():
 			continue
 		var base: float
@@ -477,7 +485,11 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 				w._note_contact(o.team, v.unit_id)
 	if SimWorld.step_prof_on:
 		SimWorld.sp_mark("spot_tanks")
-	for v in w.vehicles:
+	var n_veh: int = w.vehicles.size()
+	var v_lo: int = (n_veh * cur) / slices
+	var v_hi: int = (n_veh * (cur + 1)) / slices
+	for vi in range(v_lo, v_hi):
+		var v: CFVehicle = w.vehicles[vi]
 		if not v.alive:
 			continue
 		var tmax: float = maxf(135.0, w.TANK_SPOT_RANGE * 1.4 * v.optics_spot_factor())
@@ -541,7 +553,8 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 				else:
 					v.last_seen_ins = v.pos
 				w._note_contact(dteam, v.unit_id)
-	for v in w.vehicles:
+	for vi in range(v_lo, v_hi):
+		var v: CFVehicle = w.vehicles[vi]
 		if not v.alive:
 			continue
 		var vrange: float = 620.0 * v.optics_spot_factor()
@@ -560,6 +573,7 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 				else:
 					o.last_seen_ins = o.pos
 	w._update_mine_detection()
+	w.spot_slice_cursor = (cur + 1) % slices
 
 static func _note_contact(w: SimWorld, observer_team: int, enemy_unit_id: int) -> void:
 	var key: String = "ever_us" if observer_team == CF.Team.US else "ever_ins"

@@ -94,6 +94,12 @@ var result: String = ""
 var result_reason: String = ""
 var result_time: float = 0.0
 var first_contact_time: float = -1.0
+# Per-tick spotting budget for field armies. The grand sweep walks its
+# observers one slice at a time, so a full sweep still lands every
+# SPOT_SLICES ticks but no single tick pays for every observer.
+const SPOT_SLICES: int = 12
+var spot_slice_total: int = 1
+var spot_slice_cursor: int = 0
 var ai_enabled: bool = true
 var building_hits: int = 0
 var rubble_added: int = 0
@@ -747,7 +753,14 @@ func step() -> void:
 		step_prof_tick = tick
 		_sp_t0 = Time.get_ticks_usec()
 	# 1. Spotting (line of sight and concealment) at 15 Hz (10 Hz for 64-unit battles).
-	if tick % (12 if battle_size >= CF.SIZE_ARMY else (6 if battle_size >= CF.SIZE_GRAND else SPOT_CHECK_EVERY)) == 0:
+	if battle_size >= CF.SIZE_ARMY:
+		# Budget: one slice of observers per tick. A full sweep still lands
+		# every SPOT_SLICES ticks, the same period each observer had before.
+		spot_slice_total = SPOT_SLICES
+		_refresh_spotting()
+	elif tick % (6 if battle_size >= CF.SIZE_GRAND else SPOT_CHECK_EVERY) == 0:
+		spot_slice_total = 1
+		spot_slice_cursor = 0
 		_refresh_spotting()
 	if step_prof_on:
 		sp_mark("spotting")
