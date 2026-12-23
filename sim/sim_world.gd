@@ -226,637 +226,115 @@ func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: Strin
 	_setup()
 
 # ---------------------------------------------------------------------------
-# Scenario construction
+# Scenario construction (body in sim/cf_world_scenario.gd, class CFWorldScenario)
 # ---------------------------------------------------------------------------
 
+
 func _add_building(b_rect: Rect2, house_id: String, name: String, short: String) -> CFBuilding:
-	var b: CFBuilding = CFBuilding.new(b_rect, house_id, name, short)
-	buildings.append(b)
-	return b
+	return CFWorldScenario._add_building(self, b_rect, house_id, name, short)
 
-## The side the AI commands in this battle: the other side from the player.
 func ai_side() -> int:
-	return CF.Team.INS if player_side == CF.Team.US else CF.Team.US
+	return CFWorldScenario.ai_side(self)
 
-## The AI side works from the same budget as the player. It takes the map's
-## default setup when the budget pays for it, and a cheaper force when it does
-## not, so its spend never goes over the budget.
 func _ai_budget_choices() -> Array:
-	var side: int = CF.Team.INS if player_side == CF.Team.US else CF.Team.US
-	return CFSquadBudget.ai_choices(CFLoadouts.slots(side, mode, battle_size), squad_budget, CFLoadouts.default_choices(side, mode, battle_size))
+	return CFWorldScenario._ai_budget_choices(self)
 
 func _setup() -> void:
-	if map_id == CFMaps.TEST_ID:
-		_setup_test_map()
-	else:
-		_setup_large_map()
-	_setup_objectives()
-	_setup_civilians()
-	if mode == "defense":
-		_ai_defender_deploy()
+	CFWorldScenario._setup(self)
 
 func _setup_test_map() -> void:
-	buildings.clear()
-	building = _add_building(CFFirstContact.BUILDING_RECT, "house_01", "AL-SALAM BAKERY", "BAKERY")
-	# Extra destructible houses use the other roof-state sheets from the art library.
-	_add_building(Rect2(250.0, 36.0, 178.0, 106.0), "corner_shop", "CORNER SHOP", "SHOP")
-	_add_building(Rect2(966.0, 54.0, 192.0, 112.0), "apartment_block", "APARTMENT 2B", "APARTMENT")
-	_add_building(Rect2(966.0, 224.0, 192.0, 122.0), "clinic", "AL-NOOR CLINIC", "CLINIC")
-	for entry in CFFirstContact.cover_layout():
-		var c: Dictionary = entry.duplicate()
-		c["id"] = _next_cover_id
-		_next_cover_id += 1
-		c["crushed"] = false
-		c["dynamic"] = false
-		covers.append(c)
-	_generate_cover_spots()
-	_rebuild_nav()
+	CFWorldScenario._setup_test_map(self)
 
-	# Units are indexed by their id: 0 Alpha, 1 Warhorse, 2 Red Cell, 3 (reserved).
-	# Support battles add 4 (US mortar team) and 5 (INS mortar team).
-	# Grand battles add 4 more squads: 6/7/8 (US) and 9/10/11 (INS).
-	_make_units()
-	if battle_size >= CF.SIZE_GRAND:
-		_setup_grand_forces(CFMaps.get_map(map_id))
-	elif battle_size == CF.SIZE_DUEL:
-		_setup_duel_forces(CFMaps.get_map(map_id))
-	else:
-		# 6-man US squad.
-		var us_roster: Array = CFFirstContact.US_ROSTER if us_faction == CFFirstContact.US_FACTION else CFFactions.roster(us_faction, 6)
-		us_roster = us_roster.duplicate(true)
-		if player_side == CF.Team.US and player_loadout.size() > 0:
-			CFLoadouts.apply_squad_option(us_roster, player_loadout[0], CF.Team.US, 0)
-		if ai_side() == CF.Team.US and ai_loadout.size() > 0:
-			CFLoadouts.apply_squad_option(us_roster, ai_loadout[0], CF.Team.US, 0)
-		for i in range(us_roster.size()):
-			var entry: Dictionary = us_roster[i]
-			var up: Vector2 = Vector2(190.0 + float(i % 3) * 24.0, 586.0 + float(i / 3) * 22.0)
-			var s: CFSoldier = _spawn_soldier(CF.Team.US, CF.UNIT_ALPHA, entry, up, 0.0)
-			units[CF.UNIT_ALPHA]["member_ids"].append(s.id)
-
-		# 6-man insurgent (or militia) squad.
-		var ins_roster: Array = CFFirstContact.INS_ROSTER if ins_faction == CFFirstContact.INS_FACTION else CFFactions.roster(ins_faction, 6)
-		ins_roster = ins_roster.duplicate(true)
-		if player_side == CF.Team.INS and player_loadout.size() > 0:
-			CFLoadouts.apply_squad_option(ins_roster, player_loadout[0], CF.Team.INS, 0)
-		if ai_side() == CF.Team.INS and ai_loadout.size() > 0:
-			CFLoadouts.apply_squad_option(ins_roster, ai_loadout[0], CF.Team.INS, 0)
-		for i in range(ins_roster.size()):
-			var entry2: Dictionary = ins_roster[i]
-			var rp: Vector2 = Vector2(806.0 + float(i % 3) * 24.0, 360.0 + float(i / 3) * 22.0)
-			var s2: CFSoldier = _spawn_soldier(CF.Team.INS, CF.UNIT_RED_CELL, entry2, rp, PI)
-			units[CF.UNIT_RED_CELL]["member_ids"].append(s2.id)
-
-		# Optional US main battle tank (combined-arms variant).
-		if with_tank:
-			var v: CFVehicle = spawn_vehicle("mbt", CF.Team.US, CF.UNIT_WARHORSE, Vector2(152.0, 372.0), 0.0, "Warhorse")
-			units[CF.UNIT_WARHORSE]["vehicle_id"] = v.id
-			units[CF.UNIT_WARHORSE]["order_pos"] = v.pos
-			units[CF.UNIT_WARHORSE]["order_facing"] = 0.0
-
-		# Team ammo supply points.
-		supply_points = [
-			{"team": CF.Team.US, "pos": CFFirstContact.US_SUPPLY, "pool": CFFirstContact.US_SUPPLY_POOL, "max_pool": CFFirstContact.US_SUPPLY_POOL},
-			{"team": CF.Team.INS, "pos": CFFirstContact.INS_SUPPLY, "pool": CFFirstContact.INS_SUPPLY_POOL, "max_pool": CFFirstContact.INS_SUPPLY_POOL}
-		]
-
-		# Initial battle positions. Men start in cover where possible.
-		issue_move_order(CF.UNIT_ALPHA, Vector2(206.0, 592.0), 0.0, 0.92)
-		_snap_unit_to_order(CF.UNIT_ALPHA)
-		issue_move_order(CF.UNIT_RED_CELL, Vector2(838.0, 390.0), PI, 1.25)
-		_snap_unit_to_order(CF.UNIT_RED_CELL)
-		units[CF.UNIT_ALPHA]["holding"] = true
-		units[CF.UNIT_RED_CELL]["holding"] = true
-
-	_setup_support_state()
-	_setup_mines_state()
-	if support_enabled:
-		_setup_support_forces()
-
-	_refresh_all_cover_and_stance(0.0)
-	_refresh_spotting()
-	_refresh_unit_spot_state(0.0)
-
-## Build a Phase 4 larger map from CFMaps. The Test map keeps its own exact setup above.
 func _setup_large_map() -> void:
-	var _td0: int = Time.get_ticks_usec()
-	var md: Dictionary = CFMaps.get_map(map_id)
-	buildings.clear()
-	var blds: Array = md.get("buildings", [])
-	for i in range(blds.size()):
-		var be: Dictionary = blds[i]
-		var b: CFBuilding = _add_building(be["rect"], String(be["house_id"]), String(be["name"]), String(be["short"]))
-		if i == 0:
-			building = b
-	if building == null and buildings.size() > 0:
-		building = buildings[0]
-	var _td1: int = Time.get_ticks_usec()
-	for entry in (md.get("covers", []) as Array):
-		var c: Dictionary = (entry as Dictionary).duplicate()
-		c["id"] = _next_cover_id
-		_next_cover_id += 1
-		c["crushed"] = false
-		c["dynamic"] = false
-		covers.append(c)
-	var _td2: int = Time.get_ticks_usec()
-	_generate_cover_spots()
-	var _td3: int = Time.get_ticks_usec()
-	_rebuild_nav()
-	var _td4: int = Time.get_ticks_usec()
-	_make_units()
-	if battle_size >= CF.SIZE_GRAND:
-		_setup_grand_forces(md)
-	elif battle_size == CF.SIZE_DUEL:
-		_setup_duel_forces(md)
-	else:
-		var us_pts: Array = md.get("us_spawn_points", [])
-		var ins_pts: Array = md.get("ins_spawn_points", [])
-		var us_roster: Array = CFFirstContact.US_ROSTER if us_faction == CFFirstContact.US_FACTION else CFFactions.roster(us_faction, 6)
-		us_roster = us_roster.duplicate(true)
-		if player_side == CF.Team.US and player_loadout.size() > 0:
-			CFLoadouts.apply_squad_option(us_roster, player_loadout[0], CF.Team.US, 0)
-		if ai_side() == CF.Team.US and ai_loadout.size() > 0:
-			CFLoadouts.apply_squad_option(us_roster, ai_loadout[0], CF.Team.US, 0)
-		for i in range(us_roster.size()):
-			var up: Vector2 = us_pts[i % us_pts.size()] if us_pts.size() > 0 else md["us_spawn"]
-			var s: CFSoldier = _spawn_soldier(CF.Team.US, CF.UNIT_ALPHA, us_roster[i], up, 0.0)
-			units[CF.UNIT_ALPHA]["member_ids"].append(s.id)
-		var ins_roster: Array = CFFirstContact.INS_ROSTER if ins_faction == CFFirstContact.INS_FACTION else CFFactions.roster(ins_faction, 6)
-		ins_roster = ins_roster.duplicate(true)
-		if player_side == CF.Team.INS and player_loadout.size() > 0:
-			CFLoadouts.apply_squad_option(ins_roster, player_loadout[0], CF.Team.INS, 0)
-		if ai_side() == CF.Team.INS and ai_loadout.size() > 0:
-			CFLoadouts.apply_squad_option(ins_roster, ai_loadout[0], CF.Team.INS, 0)
-		for i in range(ins_roster.size()):
-			var rp: Vector2 = ins_pts[i % ins_pts.size()] if ins_pts.size() > 0 else md["ins_spawn"]
-			var s2: CFSoldier = _spawn_soldier(CF.Team.INS, CF.UNIT_RED_CELL, ins_roster[i], rp, PI)
-			units[CF.UNIT_RED_CELL]["member_ids"].append(s2.id)
-		if with_tank:
-			var v: CFVehicle = spawn_vehicle("mbt", CF.Team.US, CF.UNIT_WARHORSE, md["us_spawn"], 0.0, "Warhorse")
-			units[CF.UNIT_WARHORSE]["vehicle_id"] = v.id
-			units[CF.UNIT_WARHORSE]["order_pos"] = v.pos
-			units[CF.UNIT_WARHORSE]["order_facing"] = 0.0
-		supply_points = [
-			{"team": CF.Team.US, "pos": md["us_supply"], "pool": int(md["us_supply_pool"]), "max_pool": int(md["us_supply_pool"])},
-			{"team": CF.Team.INS, "pos": md["ins_supply"], "pool": int(md["ins_supply_pool"]), "max_pool": int(md["ins_supply_pool"])}
-		]
-		issue_move_order(CF.UNIT_ALPHA, md["us_spawn"], 0.0, 0.92)
-		_snap_unit_to_order(CF.UNIT_ALPHA)
-		issue_move_order(CF.UNIT_RED_CELL, md["ins_spawn"], PI, 1.25)
-		_snap_unit_to_order(CF.UNIT_RED_CELL)
-		units[CF.UNIT_ALPHA]["holding"] = true
-		units[CF.UNIT_RED_CELL]["holding"] = true
-	_setup_support_state()
-	_setup_mines_state()
-	if support_enabled:
-		_setup_support_forces()
-	_refresh_all_cover_and_stance(0.0)
-	_refresh_spotting()
-	_refresh_unit_spot_state(0.0)
+	CFWorldScenario._setup_large_map(self)
 
 func _make_units() -> void:
-	units.clear()
-	var n: int = 12 if battle_size >= CF.SIZE_GRAND else (6 if support_enabled else 4)
-	for i in range(n):
-		units.append(_new_unit(i))
+	CFWorldScenario._make_units(self)
 
 func _spawn_block_point(anchor: Vector2, j: int) -> Vector2:
-	var offs: Array[Vector2] = [
-		Vector2(-24, -14), Vector2(-8, -14), Vector2(8, -14), Vector2(24, -14),
-		Vector2(-24, 14), Vector2(-8, 14), Vector2(8, 14), Vector2(24, 14)
-	]
-	return clamp_world(anchor + offs[j % offs.size()], 32.0)
+	return CFWorldScenario._spawn_block_point(self, anchor, j)
 
 func _grand_anchor(md: Dictionary, team: int, si: int) -> Vector2:
-	var key_a: String = "us_spawn_anchors" if team == CF.Team.US else "ins_spawn_anchors"
-	var anchors: Array = md.get(key_a, [])
-	if si < anchors.size():
-		return anchors[si] as Vector2
-	var h: float = float(md["height"])
-	var x: float = 110.0 if team == CF.Team.US else float(md["width"]) - 110.0
-	var base_y: float = float((md["us_spawn"] as Vector2).y) if team == CF.Team.US else float((md["ins_spawn"] as Vector2).y)
-	return Vector2(x, clampf(base_y + (float(si) - 1.5) * minf(260.0, h * 0.22), 90.0, h - 90.0))
+	return CFWorldScenario._grand_anchor(self, md, team, si)
 
 func _setup_supply_points_from_map(md: Dictionary) -> void:
-	supply_points = [
-		{"team": CF.Team.US, "pos": md["us_supply"], "pool": int(md["us_supply_pool"]), "max_pool": int(md["us_supply_pool"])},
-		{"team": CF.Team.INS, "pos": md["ins_supply"], "pool": int(md["ins_supply_pool"]), "max_pool": int(md["ins_supply_pool"])}
-	]
+	CFWorldScenario._setup_supply_points_from_map(self, md)
 
 func _spawn_main_tank_at(pos: Vector2) -> void:
-	if not with_tank:
-		return
-	var v: CFVehicle = spawn_vehicle("mbt", CF.Team.US, CF.UNIT_WARHORSE, pos, 0.0, "Warhorse")
-	units[CF.UNIT_WARHORSE]["vehicle_id"] = v.id
-	units[CF.UNIT_WARHORSE]["order_pos"] = v.pos
-	units[CF.UNIT_WARHORSE]["order_facing"] = 0.0
+	CFWorldScenario._spawn_main_tank_at(self, pos)
 
-## 1 vs 1 duel: one leader per side, using the map spawn anchor.
 func _setup_duel_forces(md: Dictionary) -> void:
-	var us_roster: Array = _squad_roster(us_faction, 0, 1, false)
-	if player_side == CF.Team.US and player_loadout.size() > 0:
-		CFLoadouts.apply_duel_option(us_roster, player_loadout[0], CF.Team.US)
-	if ai_side() == CF.Team.US and ai_loadout.size() > 0:
-		CFLoadouts.apply_duel_option(us_roster, ai_loadout[0], CF.Team.US)
-	var us_pos: Vector2 = md["us_spawn"]
-	var s: CFSoldier = _spawn_soldier(CF.Team.US, CF.UNIT_ALPHA, us_roster[0], us_pos, 0.0)
-	units[CF.UNIT_ALPHA]["member_ids"].append(s.id)
-	var ins_roster: Array = _squad_roster(ins_faction, 0, 1, false)
-	if player_side == CF.Team.INS and player_loadout.size() > 0:
-		CFLoadouts.apply_duel_option(ins_roster, player_loadout[0], CF.Team.INS)
-	if ai_side() == CF.Team.INS and ai_loadout.size() > 0:
-		CFLoadouts.apply_duel_option(ins_roster, ai_loadout[0], CF.Team.INS)
-	var ins_pos: Vector2 = md["ins_spawn"]
-	var s2: CFSoldier = _spawn_soldier(CF.Team.INS, CF.UNIT_RED_CELL, ins_roster[0], ins_pos, PI)
-	units[CF.UNIT_RED_CELL]["member_ids"].append(s2.id)
-	_spawn_main_tank_at(us_pos)
-	_setup_supply_points_from_map(md)
-	issue_move_order(CF.UNIT_ALPHA, us_pos, 0.0, 1.0)
-	_snap_unit_to_order(CF.UNIT_ALPHA)
-	issue_move_order(CF.UNIT_RED_CELL, ins_pos, PI, 1.0)
-	_snap_unit_to_order(CF.UNIT_RED_CELL)
-	units[CF.UNIT_ALPHA]["holding"] = true
-	units[CF.UNIT_RED_CELL]["holding"] = true
+	CFWorldScenario._setup_duel_forces(self, md)
 
 func _roster_role_template(base: Array, flag: String) -> Dictionary:
-	for b in base:
-		var bd: Dictionary = b
-		if bool(bd.get(flag, false)):
-			return bd
-	return base[base.size() - 1] as Dictionary
+	return CFWorldScenario._roster_role_template(self, base, flag)
 
-## Build an 8-man squad roster for grand battles. Every squad has a leader, a
-## machine gunner, a medic, an engineer, a specialist and riflemen. In combined
-## arms the fourth squad carries the ATGM and recoilless teams instead of two
-## riflemen, so each side stays at exactly 32 soldiers.
 func _squad_roster(faction_id: String, squad_index: int, count: int, combined_extra: bool = false) -> Array:
-	var fac: Dictionary = CFFactions.get_faction(faction_id)
-	var base: Array = fac["roster"]
-	if count <= 1:
-		var one: Dictionary = (base[0] as Dictionary).duplicate(true)
-		one["faction"] = faction_id
-		one["leader"] = true
-		return [one]
-	var leader_t: Dictionary = base[0]
-	var mg_t: Dictionary = base[mini(1, base.size() - 1)]
-	var spec_t: Dictionary = base[mini(2, base.size() - 1)]
-	var medic_t: Dictionary = _roster_role_template(base, "medic")
-	var eng_t: Dictionary = _roster_role_template(base, "engineer")
-	var rifle_t: Dictionary = base[base.size() - 1]
-	for b in base:
-		var bd: Dictionary = b
-		if not bool(bd.get("leader", false)) and not bool(bd.get("medic", false)) and not bool(bd.get("engineer", false)) and String(bd.get("role", "")).to_lower().contains("rifle"):
-			rifle_t = bd
-			break
-	var slot_templates: Array = [leader_t, mg_t, medic_t, rifle_t, rifle_t, eng_t, spec_t, rifle_t]
-	var out: Array = []
-	var seen: Dictionary = {}
-	var fac_team: int = CFFactions.team(faction_id)
-	for j in range(count):
-		var t: Dictionary = slot_templates[j % slot_templates.size()]
-		var e: Dictionary = t.duplicate(true)
-		e["faction"] = faction_id
-		e["leader"] = j == 0
-		e["medic"] = j == 2
-		e["medkits"] = 3 if j == 2 else 0
-		e["engineer"] = j == 5
-		if combined_extra and squad_index == 3:
-			if fac_team == CF.Team.US:
-				if j == 3:
-					e = {"name": "Mira Chen", "rank": "SPC", "role": "ATGM Gunner", "weapon": "atgm", "faction": faction_id, "actor": "psf_at_gunner", "leader": false, "medic": false, "engineer": false}
-				elif j == 7:
-					e = {"name": "Dante Brooks", "rank": "PFC", "role": "Recoilless Gunner", "weapon": "recoilless", "faction": faction_id, "actor": "psf_at_gunner", "leader": false, "medic": false, "engineer": false}
-			elif j == 3:
-				e = {"name": "Bashir Qasim", "rank": "", "role": "Recoilless Gunner", "weapon": "recoilless", "faction": faction_id, "actor": "ins_rpg_leader", "leader": false, "medic": false, "engineer": false}
-		var nm: String = String(e["name"])
-		if squad_index > 0:
-			nm = "%s %d" % [nm, squad_index + 1]
-		if seen.has(nm):
-			var k: int = 2
-			while seen.has("%s %d" % [nm, k]):
-				k += 1
-			nm = "%s %d" % [nm, k]
-		seen[nm] = true
-		e["name"] = nm
-		out.append(e)
-	return out
+	return CFWorldScenario._squad_roster(self, faction_id, squad_index, count, combined_extra)
 
 func _setup_grand_forces(md: Dictionary) -> void:
-	var us_pts: Array = md.get("us_spawn_points", [])
-	var ins_pts: Array = md.get("ins_spawn_points", [])
-	var us_ids: Array[int] = [CF.UNIT_ALPHA, 6, 7, 8]
-	var ins_ids: Array[int] = [CF.UNIT_RED_CELL, 9, 10, 11]
-	for si in range(4):
-		var uid: int = us_ids[si]
-		var anchor: Vector2 = _grand_anchor(md, CF.Team.US, si)
-		var roster: Array = _squad_roster(us_faction, si, 8, with_tank)
-		if player_side == CF.Team.US and si < player_loadout.size():
-			CFLoadouts.apply_squad_option(roster, player_loadout[si], CF.Team.US, si)
-		if ai_side() == CF.Team.US and si < ai_loadout.size():
-			CFLoadouts.apply_squad_option(roster, ai_loadout[si], CF.Team.US, si)
-		for j in range(roster.size()):
-			var sp: Vector2 = us_pts[si * 8 + j] if us_pts.size() >= si * 8 + j + 1 else _spawn_block_point(anchor, j)
-			var s: CFSoldier = _spawn_soldier(CF.Team.US, uid, roster[j], sp, 0.0)
-			units[uid]["member_ids"].append(s.id)
-		var uid2: int = ins_ids[si]
-		var anchor2: Vector2 = _grand_anchor(md, CF.Team.INS, si)
-		var roster2: Array = _squad_roster(ins_faction, si, 8, with_tank)
-		if player_side == CF.Team.INS and si < player_loadout.size():
-			CFLoadouts.apply_squad_option(roster2, player_loadout[si], CF.Team.INS, si)
-		if ai_side() == CF.Team.INS and si < ai_loadout.size():
-			CFLoadouts.apply_squad_option(roster2, ai_loadout[si], CF.Team.INS, si)
-		for j in range(roster2.size()):
-			var sp2: Vector2 = ins_pts[si * 8 + j] if ins_pts.size() >= si * 8 + j + 1 else _spawn_block_point(anchor2, j)
-			var s2: CFSoldier = _spawn_soldier(CF.Team.INS, uid2, roster2[j], sp2, PI)
-			units[uid2]["member_ids"].append(s2.id)
-	_spawn_main_tank_at(md["us_spawn"])
-	_setup_supply_points_from_map(md)
-	for si in range(4):
-		var uid3: int = us_ids[si]
-		issue_move_order(uid3, _grand_anchor(md, CF.Team.US, si), 0.0, 0.88)
-		_snap_unit_to_order(uid3)
-		units[uid3]["holding"] = true
-		var uid4: int = ins_ids[si]
-		issue_move_order(uid4, _grand_anchor(md, CF.Team.INS, si), PI, 0.88)
-		_snap_unit_to_order(uid4)
-		units[uid4]["holding"] = true
+	CFWorldScenario._setup_grand_forces(self, md)
 
 func _setup_objectives() -> void:
-	objectives.clear()
-	defender_heat.clear()
-	var md: Dictionary = CFMaps.get_map(map_id)
-	var raw: Array = md.get("objectives", [])
-	for i in range(raw.size()):
-		var o: Dictionary = raw[i]
-		var owner_team: int = -1
-		if mode == "defense":
-			owner_team = ai_team()
-		elif mode == "attack":
-			owner_team = player_side
-		objectives.append({
-			"id": i, "name": String(o["name"]), "pos": o["pos"], "radius": float(o["radius"]),
-			"owner_team": owner_team, "control": 0.0, "contested": false, "capture_time": 5.0
-		})
-		defender_heat.append(0.0)
+	CFWorldScenario._setup_objectives(self)
 
-## Infantry squads of a team that have members in this battle, in unit id order.
 func team_squad_ids(team: int) -> Array[int]:
-	var out: Array[int] = []
-	for uid in range(units.size()):
-		var u: Dictionary = units[uid]
-		if int(u["team"]) != team or String(u["kind"]) != "infantry":
-			continue
-		if (u["member_ids"] as Array).is_empty():
-			continue
-		out.append(uid)
-	return out
+	return CFWorldScenario.team_squad_ids(self, team)
 
 func player_squad_ids() -> Array[int]:
-	return team_squad_ids(player_side)
+	return CFWorldScenario.player_squad_ids(self)
 
 func player_unit_id() -> int:
-	return CF.UNIT_ALPHA if player_side == CF.Team.US else CF.UNIT_RED_CELL
+	return CFWorldScenario.player_unit_id(self)
 
 func enemy_unit_id() -> int:
-	return CF.UNIT_RED_CELL if player_side == CF.Team.US else CF.UNIT_ALPHA
+	return CFWorldScenario.enemy_unit_id(self)
 
 func ai_team() -> int:
-	return 1 - player_side
+	return CFWorldScenario.ai_team(self)
 
 func player_result() -> String:
-	return "us" if player_side == CF.Team.US else "ins"
+	return CFWorldScenario.player_result(self)
 
 func ai_result() -> String:
-	return "ins" if player_side == CF.Team.US else "us"
+	return CFWorldScenario.ai_result(self)
 
 func player_won() -> bool:
-	return result == player_result()
+	return CFWorldScenario.player_won(self)
 
 func ai_controls_team(team: int) -> bool:
-	if team == player_side:
-		return team == CF.Team.US and us_ai_enabled
-	return true
+	return CFWorldScenario.ai_controls_team(self, team)
 
 func clamp_world(p: Vector2, margin: float = 20.0) -> Vector2:
-	return Vector2(clampf(p.x, margin, world_w - margin), clampf(p.y, margin, world_h - margin))
+	return CFWorldScenario.clamp_world(self, p, margin)
 
-## Spawn any Phase 3A vehicle. Extra vehicles share a unit id only for hold-fire
-## and order flags; the player's tank stays CF.UNIT_WARHORSE.
 func spawn_vehicle(kind: String, team: int, unit_id: int, pos: Vector2, facing: float = 0.0, vehicle_name: String = "") -> CFVehicle:
-	var v: CFVehicle = CFVehicle.new()
-	v.id = vehicles.size()
-	v.team = team
-	if unit_id < 0 or unit_id >= units.size():
-		unit_id = CF.UNIT_WARHORSE if team == CF.Team.US else CF.UNIT_RED_CELL
-	v.unit_id = unit_id
-	v.pos = pos
-	v.hull_facing = facing
-	v.final_facing = facing
-	v.apply_kind(kind)
-	if vehicle_name != "":
-		v.name = vehicle_name
-	v.last_seen_us = pos
-	v.last_seen_ins = pos
-	vehicles.append(v)
-	if team == CF.Team.US and unit_id == CF.UNIT_WARHORSE and int(units[CF.UNIT_WARHORSE].get("vehicle_id", -1)) == -1:
-		units[CF.UNIT_WARHORSE]["vehicle_id"] = v.id
-		units[CF.UNIT_WARHORSE]["order_pos"] = pos
-		units[CF.UNIT_WARHORSE]["order_facing"] = facing
-	_tank_code_tick = -1
-	return v
+	return CFWorldScenario.spawn_vehicle(self, kind, team, unit_id, pos, facing, vehicle_name)
 
 func vehicle_by_id(vid: int) -> CFVehicle:
-	if vid < 0 or vid >= vehicles.size():
-		return null
-	return vehicles[vid]
+	return CFWorldScenario.vehicle_by_id(self, vid)
 
-## The player's US vehicle fleet, in spawn order. The fleet is read from the
-## vehicle list itself, so there is no second copy of it to fall out of date.
-## The active vehicle is units[CF.UNIT_WARHORSE]["vehicle_id"].
 func warhorse_vehicle_ids() -> Array:
-	var out: Array = []
-	for v in vehicles:
-		if v != null and v.team == CF.Team.US and v.unit_id == CF.UNIT_WARHORSE:
-			out.append(v.id)
-	return out
+	return CFWorldScenario.warhorse_vehicle_ids(self)
 
-## Spawn the map's vehicle fleet after the main tank exists. Old battles use
-## 3 vehicles per side (6 total). Grand battles default to 4 per side (8 total);
-## pass per_side = 3 to measure the old 6-vehicle cap on a big battle.
 func spawn_map_vehicles(per_side: int = 0) -> void:
-	if vehicles.is_empty() or map_id == CFMaps.TEST_ID:
-		return
-	var cap: int = per_side if per_side > 0 else (4 if battle_size >= CF.SIZE_GRAND else 3)
-	var us_cap: int = cap
-	if per_side <= 0 and player_side == CF.Team.US and battle_size >= CF.SIZE_GRAND and player_loadout.size() > 4:
-		us_cap = CFLoadouts.vehicle_cap_for(player_loadout[4], cap)
-	var md: Dictionary = CFMaps.get_map(map_id)
-	var us_vs: Array = md.get("us_vehicle_spawns", [])
-	for i in range(1, mini(us_cap, us_vs.size())):
-		var ue: Dictionary = us_vs[i]
-		spawn_vehicle(String(ue["kind"]), CF.Team.US, CF.UNIT_WARHORSE, ue["pos"], float(ue["facing"]), String(ue.get("name", "")))
-	if us_cap >= 4 and md.has("us_extra_vehicle"):
-		var xe: Dictionary = md["us_extra_vehicle"]
-		spawn_vehicle(String(xe["kind"]), CF.Team.US, CF.UNIT_WARHORSE, xe["pos"], float(xe["facing"]), String(xe.get("name", "")))
-	var ins_vs: Array = md.get("ins_vehicle_spawns", [])
-	for i in range(mini(cap, ins_vs.size())):
-		var ie: Dictionary = ins_vs[i]
-		spawn_vehicle(String(ie["kind"]), CF.Team.INS, CF.UNIT_RED_CELL, ie["pos"], float(ie["facing"]), String(ie.get("name", "")))
-	if cap >= 4 and md.has("ins_extra_vehicle"):
-		var ixe: Dictionary = md["ins_extra_vehicle"]
-		spawn_vehicle(String(ixe["kind"]), CF.Team.INS, CF.UNIT_RED_CELL, ixe["pos"], float(ixe["facing"]), String(ixe.get("name", "")))
+	CFWorldScenario.spawn_map_vehicles(self, per_side)
 
 func _new_unit(id: int) -> Dictionary:
-	var us_fac: Dictionary = CFFactions.get_faction(us_faction)
-	var ins_fac: Dictionary = CFFactions.get_faction(ins_faction)
-	match id:
-		CF.UNIT_ALPHA:
-			var u: Dictionary = _unit_dict(id, CF.Team.US, "infantry", "Alpha Squad", "ALPHA", String(us_fac["short"]) + "  ·  RIFLE SQUAD")
-			u["faction"] = us_faction
-			return u
-		CF.UNIT_WARHORSE:
-			return _unit_dict(id, CF.Team.US, "tank", "Warhorse", "WARHORSE", "Main Battle Tank")
-		CF.UNIT_RED_CELL:
-			var title: String = "Red Cell" if ins_faction == "insurgents" else String(ins_fac["name"])
-			var short: String = "RED CELL" if ins_faction == "insurgents" else String(ins_fac["short"])
-			var u2: Dictionary = _unit_dict(id, CF.Team.INS, "infantry", title, short, String(ins_fac["short"]) + "  ·  SQUAD")
-			u2["faction"] = ins_faction
-			return u2
-		CF.UNIT_HORNET:
-			return _unit_dict(id, CF.Team.INS, "infantry", "Hornet Team", "HORNET", "Assault Squad")
-		CF.UNIT_MORTAR:
-			var um: Dictionary = _unit_dict(id, CF.Team.US, "mortar", "Mortar Team", "MORTAR", "81mm  ·  3-MAN CREW")
-			um["faction"] = us_faction
-			return um
-		CF.UNIT_MORTAR_INS:
-			var ui: Dictionary = _unit_dict(id, CF.Team.INS, "mortar", "Enemy Mortar Team", "MORTAR", String(ins_fac["short"]) + "  ·  82mm")
-			ui["faction"] = ins_faction
-			return ui
-		6:
-			return _grand_squad_unit(id, CF.Team.US, "Bravo Squad", "BRAVO", us_fac)
-		7:
-			return _grand_squad_unit(id, CF.Team.US, "Charlie Squad", "CHARLIE", us_fac)
-		8:
-			return _grand_squad_unit(id, CF.Team.US, "Delta Squad", "DELTA", us_fac)
-		9:
-			var t9: String = "Red Cell 2" if ins_faction == "insurgents" else String(ins_fac["name"]) + " 2"
-			return _grand_squad_unit(id, CF.Team.INS, t9, "CELL 2", ins_fac)
-		10:
-			var t10: String = "Red Cell 3" if ins_faction == "insurgents" else String(ins_fac["name"]) + " 3"
-			return _grand_squad_unit(id, CF.Team.INS, t10, "CELL 3", ins_fac)
-		11:
-			var t11: String = "Red Cell 4" if ins_faction == "insurgents" else String(ins_fac["name"]) + " 4"
-			return _grand_squad_unit(id, CF.Team.INS, t11, "CELL 4", ins_fac)
-	return {}
+	return CFWorldScenario._new_unit(self, id)
 
 func _grand_squad_unit(id: int, team: int, title: String, short: String, fac: Dictionary) -> Dictionary:
-	var u: Dictionary = _unit_dict(id, team, "infantry", title, short, String(fac["short"]) + "  ·  RIFLE SQUAD")
-	u["faction"] = us_faction if team == CF.Team.US else ins_faction
-	return u
+	return CFWorldScenario._grand_squad_unit(self, id, team, title, short, fac)
 
 func _unit_dict(id: int, team: int, kind: String, name: String, short: String, subtitle: String) -> Dictionary:
-	return {
-		"id": id, "team": team, "kind": kind, "name": name, "short": short, "subtitle": subtitle,
-		"faction": us_faction if team == CF.Team.US else ins_faction,
-		"member_ids": [], "vehicle_id": -1,
-		"order_pos": Vector2.ZERO, "order_facing": 0.0, "order_frontage": 1.0, "has_order": false,
-		"hold_fire": false, "force_prone": false, "holding": false, "suppress_target": Vector2.INF,
-		"suppress_timer": 0.0, "surrendered": false, "resupplying": false, "rally_cd": 0.0,
-		"ai_think": 0.0, "ai_mg_cd": 0.0, "ai_last_seen": Vector2.INF, "ai_last_seen_time": -99.0, "ai_order_time": -99.0,
-		"ai_probe_done": false, "ai_push_timer": 0.0, "ai_fallback": false, "ai_started": false,
-		"spotted_us": false, "spotted_ins": false,
-		"ever_us": false, "ever_ins": false,
-		"last_us": Vector2.ZERO, "last_ins": Vector2.ZERO,
-		"lost_us": 99.0, "lost_ins": 99.0,
-		"at_switched": false,
-		"body_alert_until": -1.0, "body_alert_pos": Vector2.INF, "body_seen_bodies": [],
-		"mortar_setup": 0.0, "mortar_cooldown": 0.0, "mortar_ammo_he": 0, "mortar_ammo_smoke": 0,
-		"mortar_shots": 0, "mortar_ready": false, "mortar_last_target": Vector2.ZERO
-	}
+	return CFWorldScenario._unit_dict(self, id, team, kind, name, short, subtitle)
 
 func _spawn_soldier(team: int, unit_id: int, entry: Dictionary, pos: Vector2, facing: float) -> CFSoldier:
-	var s: CFSoldier = CFSoldier.new()
-	s.id = soldiers.size()
-	s.team = team
-	s.unit_id = unit_id
-	s.faction = String(entry.get("faction", us_faction if team == CF.Team.US else ins_faction))
-	s.actor = String(entry.get("actor", ""))
-	if s.actor == "":
-		s.actor = _actor_for_entry(s)
-	s.name = String(entry["name"])
-	s.rank = String(entry.get("rank", ""))
-	s.role = String(entry["role"])
-	s.weapon_id = String(entry["weapon"])
-	s.is_leader = bool(entry.get("leader", false))
-	s.is_medic = bool(entry.get("medic", false))
-	s.medkits_left = int(entry.get("medkits", 3 if s.is_medic else 0))
-	var fac: Dictionary = CFFactions.get_faction(s.faction)
-	s.base_morale = float(fac["morale_base"])
-	s.morale = s.base_morale
-	s.pos = pos
-	s.facing = facing
-	s.death_pos = pos
-	s.death_facing = facing
-	s.last_seen_us = pos
-	s.last_seen_ins = pos
-	s.is_bomber = bool(entry.get("bomber", false))
-	if CFWeapons.has_weapon(s.weapon_id):
-		var w: Dictionary = CFWeapons.get_weapon(s.weapon_id)
-		s.mag_size = int(w["mag"])
-		s.reserve_max = int(w["reserve"])
-		s.ammo_in_mag = s.mag_size
-		s.ammo_reserve = s.reserve_max
-		s.setup_needed = CFWeapons.setup_time(s.weapon_id)
-		s.setup_ready = s.setup_needed <= 0.0
-	else:
-		# A man with no gun, such as a bomber with only his vest.
-		s.mag_size = 0
-		s.reserve_max = 0
-		s.ammo_in_mag = 0
-		s.ammo_reserve = 0
-		s.setup_needed = 0.0
-		s.setup_ready = true
-	if bool(entry.get("elite", false)):
-		s.base_morale += CFSpecialSquads.ELITE_MORALE_BONUS
-		s.morale = s.base_morale
-	s.grenades_left = int(entry.get("grenades", 0))
-	s.molotovs_left = int(entry.get("molotovs", 0))
-	s.smokes_left = int(entry.get("smokes", 1 if s.is_leader else 0))
-	s.is_special_forces = bool(entry.get("special_forces", false))
-	s.move_factor = float(entry.get("move_factor", 1.0))
-	s.accuracy_factor = float(entry.get("accuracy_factor", 1.0))
-	if entry.has("health"):
-		s.max_health = float(entry["health"])
-		s.health = s.max_health
-	if s.is_bomber:
-		s.bomber_armed = true
-		s.grenades_left = 0
-		s.molotovs_left = 0
-		s.smokes_left = 0
-	s.is_engineer = bool(entry.get("engineer", false)) or s.role.to_lower().contains("engineer")
-	if s.is_engineer:
-		s.engineer_av_mines_left = int(entry.get("av_mines", CFMines.AV_MINES_PER_ENGINEER))
-		s.engineer_ieds_left = int(entry.get("ieds", CFMines.IEDS_PER_ENGINEER))
-	soldiers.append(s)
-	return s
+	return CFWorldScenario._spawn_soldier(self, team, unit_id, entry, pos, facing)
 
 func _snap_unit_to_order(unit_id: int) -> void:
-	var unit: Dictionary = units[unit_id]
-	if unit["kind"] != "infantry":
-		return
-	for mid in unit["member_ids"]:
-		var s: CFSoldier = soldiers[mid]
-		if not s.alive:
-			continue
-		if s.has_move_target:
-			s.pos = s.move_target
-		s.path = PackedVector2Array()
-		s.path_index = 0
-		s.moving = false
-		s.has_move_target = false
-		s.stuck_time = 0.0
-		if s.assigned_spot == -1:
-			s.facing = float(unit["order_facing"])
+	CFWorldScenario._snap_unit_to_order(self, unit_id)
+
 
 # ---------------------------------------------------------------------------
 # Cover spots (body in sim/cf_world_spots.gd, class CFWorldSpots)
