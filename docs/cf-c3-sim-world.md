@@ -252,10 +252,9 @@ prints building count, soldier count, objective count, defender deploy count and
 a hash of every building rect, every soldier position, team, unit and weapon.
 All twelve lines are identical.
 
-## Two bugs the fingerprint caught
+## The bug the fingerprint caught, on three branches
 
-Both were made by the cut, not by the game, and both were fixed on the branch
-that made them.
+The cut made it, not the game, and it is fixed on each branch that made it.
 
 1. String keys got renamed. The cut prefixes field names with the world
    argument, and it did that inside string literals too, so the key `building`
