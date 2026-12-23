@@ -29,7 +29,7 @@ const TARGET: Dictionary = {
 		"heavy": ["LEADER", "LMG", "RPG", "GRENADE", "MEDIC"],
 		"recon": ["LEADER", "MARKSMAN", "RPG", "GRENADE", "MEDIC"],
 		"at": ["LEADER", "LAUNCHER", "RPG", "LMG", "GRENADE", "MEDIC"],
-		"special_forces": ["LEADER", "LMG", "MARKSMAN", "RPG", "GRENADE"],
+		"special_forces": ["LEADER", "LMG", "MARKSMAN", "GRENADE"],
 	},
 }
 

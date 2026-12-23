@@ -5,7 +5,7 @@ Branch `freebuff/cf-ct-squad-mix`, off cf-next `ac13125`. Job from buffy-3, room
 ## The rulings this file follows
 
 1. No new gun. The mod gives most of its infantry squads an M203 grenade launcher. Counterfire has no grenade launcher gun and the room rule is no new gun without Jameson, so the squad's grenade role is one man with frag grenades (buffy-3 ruling, room 1387, option b).
-2. No RPG in a US squad. The mod gives its US squads an AT4. Counterfire US squads keep their ATGM and recoilless options, and an RPG goes in a rebel squad only.
+2. No RPG in a US squad. The mod gives its US squads an AT4. Counterfire US squads keep their ATGM and recoilless options, and an RPG goes in a rebel squad only. A special squad of either side carries no launcher, which is the older special-squad rule and it stays.
 3. Jameson's limits stay. Up to 12 men a squad and 32 squads a side. The mod's 21-man and 40-man squads are not copied. Men counts, the picker option list, the deploy rules and the 32-man cap do not change.
 4. The mod is used for the weapon mix only.
 
@@ -32,7 +32,7 @@ Branch `freebuff/cf-ct-squad-mix`, off cf-next `ac13125`. Job from buffy-3, room
 | Rebel | MG cell | LEADER, LMG x4, GRENADE, RPG, MEDIC | unchanged |
 | Rebel | Recon cell | LEADER, LMG, MARKSMAN x2, GRENADE, RPG, MEDIC, RIFLEMAN | unchanged |
 | Rebel | RPG cell | LEADER, LMG, GRENADE, RPG x2, LAUNCHER, MEDIC, RIFLEMAN | unchanged |
-| Rebel | Special forces | LEADER, LMG, MARKSMAN, GRENADE, RIFLEMAN x4 | LEADER, LMG, MARKSMAN, GRENADE, RPG, RIFLEMAN x3 |
+| Rebel | Special forces | LEADER, LMG, MARKSMAN, GRENADE, RIFLEMAN x4 | unchanged, a special squad stays light |
 
 An LMG is a SAW for the US side and a PKM for the rebels. A marksman is an M14 for the US side and an SKS for the rebels. A launcher is an ATGM and then a recoilless gun for the US side, and a recoilless gun and then an RPG for the rebels.
 
