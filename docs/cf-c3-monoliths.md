@@ -58,7 +58,18 @@ Step 2:
   before this cut too. run_cf_picker_row 97/0, run_cf_picker_focus 117/0,
   run_cf_briefing_screen 191/0, run_cf_battle_start 21/0.
 
+## sim_world.gd
+
+The split plan went to the room and the room said go. One area per branch push,
+stop and report after step 1 and after step 5, ask before the AI cut. Save and
+load state stay in `sim_world.gd` untouched and are not part of the split.
+
+Step 1, effects and decals: `freebuff/cf-c3-world-step1` off 4b2f72f, new
+`sim/cf_world_fx.gd`, `class_name CFWorldFx`, four functions. `sim_world.gd`
+9,573 -> 9,511 lines. Main suite 1,501/0. `docs/cf-c3-sim-world.md` has the
+detail.
+
 ## Next steps
 
-- `sim_world.gd` (about 9,567 lines): plan first, the room says go or no.
+- Steps 2 to 4 of the sim_world split: cover spots, projectiles, special squads.
 - `ui/game_ui.gd` (about 3,272 lines) after that.
