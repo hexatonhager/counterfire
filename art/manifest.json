@@ -167,12 +167,12 @@
     "seconds": 2.4
   },
   "summary": {
-    "sheet_entries": 396,
+    "sheet_entries": 415,
     "by_category": {
       "building": 13,
       "building_env": 14,
       "building_kit": 13,
-      "fx": 91,
+      "fx": 104,
       "soldier": 177,
       "terrain_decal": 7,
       "terrain_tile": 8,
@@ -181,14 +181,14 @@
       "ui_emblem_sheet": 1,
       "ui_icon_sheet": 11,
       "ui_keyart_raw": 2,
-      "ui_runtime": 23,
+      "ui_runtime": 29,
       "ui_screen": 3,
       "vehicle": 17,
       "vehicle_crew_overlay": 2,
       "weapon_sprite": 1
     },
-    "art_png_files": 384,
-    "all_png_files_incl_previews": 436,
+    "art_png_files": 403,
+    "all_png_files_incl_previews": 461,
     "tracked_files_in_assets_excl_venv": 421,
     "soldier_actors": 59,
     "soldier_sheets": 177,
@@ -27403,6 +27403,443 @@
       "anchor_px": [
         8,
         8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/frame_plain_192.png",
+      "category": "ui_runtime",
+      "id": "frame_plain_192",
+      "label": "Map card, plain: soot edge and a 1 px bone rim, 192x120",
+      "size_px": [
+        192,
+        120
+      ],
+      "cell_px": [
+        192,
+        120
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/frame_plain_256.png",
+      "category": "ui_runtime",
+      "id": "frame_plain_256",
+      "label": "Map card, plain: soot edge and a 1 px bone rim, 256x160",
+      "size_px": [
+        256,
+        160
+      ],
+      "cell_px": [
+        256,
+        160
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/frame_picked_192.png",
+      "category": "ui_runtime",
+      "id": "frame_picked_192",
+      "label": "Map card, picked: a 2 px amber rim and a corner slash, 192x120",
+      "size_px": [
+        192,
+        120
+      ],
+      "cell_px": [
+        192,
+        120
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/frame_picked_256.png",
+      "category": "ui_runtime",
+      "id": "frame_picked_256",
+      "label": "Map card, picked: a 2 px amber rim and a corner slash, 256x160",
+      "size_px": [
+        256,
+        160
+      ],
+      "cell_px": [
+        256,
+        160
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/frame_locked_192.png",
+      "category": "ui_runtime",
+      "id": "frame_locked_192",
+      "label": "Map card, locked: muted edge and a dark break mark on the left, 192x120",
+      "size_px": [
+        192,
+        120
+      ],
+      "cell_px": [
+        192,
+        120
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/frame_locked_256.png",
+      "category": "ui_runtime",
+      "id": "frame_locked_256",
+      "label": "Map card, locked: muted edge and a dark break mark on the left, 256x160",
+      "size_px": [
+        256,
+        160
+      ],
+      "cell_px": [
+        256,
+        160
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/obj_hold_32.png",
+      "category": "fx",
+      "id": "obj_hold_32",
+      "label": "Objective icon, hold: a shield with a line under it, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/obj_take_32.png",
+      "category": "fx",
+      "id": "obj_take_32",
+      "label": "Objective icon, take: a flag with a chevron, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/obj_escort_32.png",
+      "category": "fx",
+      "id": "obj_escort_32",
+      "label": "Objective icon, escort: two figures with an arrow between, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/obj_survive_32.png",
+      "category": "fx",
+      "id": "obj_survive_32",
+      "label": "Objective icon, survive: a clock face, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/obj_civ_safe_32.png",
+      "category": "fx",
+      "id": "obj_civ_safe_32",
+      "label": "Objective icon, civilians safe: a figure inside a green ring, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/obj_civ_limit_32.png",
+      "category": "fx",
+      "id": "obj_civ_limit_32",
+      "label": "Objective icon, civilian limit: a figure with a red count tick under it, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/obj_hold_16.png",
+      "category": "fx",
+      "id": "obj_hold_16",
+      "label": "Objective icon, hold: a shield with a line under it, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/obj_take_16.png",
+      "category": "fx",
+      "id": "obj_take_16",
+      "label": "Objective icon, take: a flag with a chevron, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/obj_escort_16.png",
+      "category": "fx",
+      "id": "obj_escort_16",
+      "label": "Objective icon, escort: two figures with an arrow between, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/obj_survive_16.png",
+      "category": "fx",
+      "id": "obj_survive_16",
+      "label": "Objective icon, survive: a clock face, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/obj_civ_safe_16.png",
+      "category": "fx",
+      "id": "obj_civ_safe_16",
+      "label": "Objective icon, civilians safe: a figure inside a green ring, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/obj_civ_limit_16.png",
+      "category": "fx",
+      "id": "obj_civ_limit_16",
+      "label": "Objective icon, civilian limit: a figure with a red count tick under it, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefing/budget_line.png",
+      "category": "fx",
+      "id": "budget_line",
+      "label": "Points budget line icon: two coins and a spend bar, 24x24",
+      "size_px": [
+        24,
+        24
+      ],
+      "cell_px": [
+        24,
+        24
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        12,
+        12
       ],
       "frames": 1,
       "fps": 1,
