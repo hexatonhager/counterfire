@@ -128,7 +128,7 @@ func test_count_from_sim() -> void:
 func test_fail_over_limit() -> void:
 	var w: SimWorld = _mission_world()
 	var limit: int = w.civilian_limit
-	check(limit == 2 and w.civilian_total == 6, "sim: first contact allows 2 deaths of 6 civilians", "%d / %d" % [limit, w.civilian_total])
+	check(limit == 3 and w.civilian_total == 6, "sim: first contact allows 3 deaths of 6 civilians", "%d / %d" % [limit, w.civilian_total])
 	for i in range(limit + 1):
 		w._kill_civilian(w.civilians[i], "shot")
 	check(w.civilian_dead == limit + 1, "sim: dead count passes the limit", str(w.civilian_dead))
@@ -136,12 +136,12 @@ func test_fail_over_limit() -> void:
 	w._check_end()
 	check(w.civilian_failed, "sim: losses past the limit fail the mission")
 	check(w.result == "ins" and not w.player_won(), "sim: the player loses the failed mission", w.result)
-	check(w.result_reason == "Civilians lost: 3 dead, limit 2 - mission failed", "sim: the fail reason is one plain line with the count and the limit", w.result_reason)
-	check(w.result_reason.contains("3 dead") and w.result_reason.contains("limit 2") and w.result_reason.contains("mission failed"), "sim: the fail reason names the dead, the limit and the fail")
+	check(w.result_reason == "TOO MANY CIVILIANS LOST  ·  4 OF 3  ·  MISSION FAILED", "sim: the fail reason is one plain line with the count and the limit", w.result_reason)
+	check(w.result_reason.contains("4 OF 3") and w.result_reason.contains("TOO MANY CIVILIANS LOST") and w.result_reason.contains("MISSION FAILED"), "sim: the fail reason names the dead, the limit and the fail", w.result_reason)
 	var t: CFCivHud = CFCivHud.new()
-	t.update(w.civilian_total, w.civilian_dead, 0.0)
+	t.update(w.civilian_total, w.civilian_dead, 0.0, w.civilian_limit)
 	check(t.state == "lost" or t.state == "live", "hud: on a failed mission the chip shows the live count or the lost state, not zero", t.state)
-	check(t.text() == "CIVILIANS 3", "hud: the failed mission chip reads 3 of 6 alive", t.text())
+	check(t.text() == "CIVILIANS LOST 4 OF 3", "hud: the failed mission chip reads the lost count of the limit", t.text())
 
 func test_no_fail_at_or_under_limit() -> void:
 	var w: SimWorld = _mission_world()
@@ -151,10 +151,10 @@ func test_no_fail_at_or_under_limit() -> void:
 	w._check_end()
 	check(w.civilian_dead == limit and not w.civilian_failed, "sim: losses at the limit do not fail the mission")
 	check(w.result == "", "sim: the battle goes on at the limit", w.result)
-	check(w.civilian_total - w.civilian_dead == 4, "sim: 4 civilians are still alive at the limit")
+	check(w.civilian_total - w.civilian_dead == 3, "sim: 3 civilians are still alive at the limit")
 	var t: CFCivHud = CFCivHud.new()
-	t.update(w.civilian_total, w.civilian_dead, 0.0)
-	check(t.state == "live" and t.text() == "CIVILIANS 4", "hud: a battle opened with 2 already dead shows the live count of 4", t.state)
+	t.update(w.civilian_total, w.civilian_dead, 0.0, w.civilian_limit)
+	check(t.state == "live" and t.text() == "CIVILIANS LOST 3 OF 3", "hud: a battle opened with 3 already dead shows the lost count of the limit", t.state + " / " + t.text())
 	# One fewer death is well under the limit.
 	var w2: SimWorld = _mission_world()
 	w2._kill_civilian(w2.civilians[0], "shot")
@@ -226,9 +226,9 @@ func test_hud_wiring() -> void:
 	check(ui.has_method("_draw_civ_chip"), "the HUD draws the civilian chip in the top bar")
 	ui.free()
 	var src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
-	check(src.contains("civ_hud.update(int(w.civilian_total), int(w.civilian_dead), delta)"), "the HUD reads the count from the sim every frame")
+	check(src.contains("civ_hud.update(int(w.civilian_total), int(w.civilian_dead), delta, int(w.get(\"civilian_limit\")))"), "the HUD reads the count and the limit from the sim every frame")
 	check(src.contains("_draw_civ_chip(vp, interactive)"), "the top bar calls the civilian chip draw")
-	check(src.count("CIVILIANS %d/%d") == 1, "the slim top bar drops the old inline CIVILIANS dead/limit text; only the unused legacy draw keeps it")
+	check(src.count("CIVILIANS %d/%d") == 0, "the slim top bar reads the lost line from the rule, not the old text")
 	var main_src: String = FileAccess.get_file_as_string("res://main.gd")
 	check(main_src.contains("\"civilian_killed\":"), "main handles the civilian_killed event with a plain words banner")
 	check(main_src.contains("CIVILIAN KILLED  ·  %d OF %d ALLOWED"), "a death under or at the limit says how many are allowed")

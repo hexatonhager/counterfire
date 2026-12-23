@@ -9,7 +9,7 @@ extends RefCounted
 const TITLE: String = "MISSION FAILED"
 
 ## Why the mission failed, in plain words.
-const REASON: String = "CIVILIAN LOSS LIMIT PASSED"
+const REASON: String = "TOO MANY CIVILIANS LOST"
 
 ## The longer reason the panel shows under the plate.
 const REASON_LINE: String = "THE MISSION LIMIT FOR CIVILIANS WAS PASSED. CIVILIANS ARE NOT A TARGET."
@@ -26,7 +26,7 @@ static func is_fail(world: RefCounted) -> bool:
 
 ## The line the plate carries: the dead count and the limit.
 static func count_line(dead: int, limit: int) -> String:
-	return "TOO MANY CIVILIANS DIED  ·  %d LOST, LIMIT %d" % [maxi(0, dead), maxi(0, limit)]
+	return "%s  ·  %d LOST OF %d" % [REASON, maxi(0, dead), maxi(0, limit)]
 
 ## The one line the fail plate carries: the reason in plain words, then the
 ## count and the limit. The in-battle plate and the end panel both use it, so
@@ -40,7 +40,7 @@ static func summary_lines(dead: int, limit: int) -> Array:
 
 ## The one banner line, shown once, with the count, the limit and the reason.
 static func banner_text(dead: int, limit: int) -> String:
-	return "%s  ·  %d CIVILIANS LOST, LIMIT %d" % [REASON, maxi(0, dead), maxi(0, limit)]
+	return "%s  ·  %d LOST OF %d" % [REASON, maxi(0, dead), maxi(0, limit)]
 
 ## The reason line under the plate.
 static func reason_line() -> String:

@@ -64,4 +64,4 @@ static func bullet_passes(civ_pos: Vector2, from: Vector2, to: Vector2) -> bool:
 	return civ_pos.distance_to(closest) <= BULLET_KILL_M
 
 static func fail_text(dead: int, limit: int) -> String:
-	return "Civilians lost: %d dead, limit %d - mission failed" % [dead, limit]
+	return "%s  ·  %d OF %d  ·  MISSION FAILED" % [CFCivFail.REASON, dead, limit]

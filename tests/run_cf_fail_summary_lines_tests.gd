@@ -56,13 +56,13 @@ func _battle_failed() -> void:
 func test_summary_lines() -> void:
 	var line: String = CFCivFail.summary_line(3, 2)
 	check(line.contains(CFCivFail.REASON), "the plate line carries the reason", line)
-	check(line.contains("3 CIVILIANS LOST") and line.contains("LIMIT 2"), "the plate line carries the count and the limit", line)
+	check(line.contains("3 LOST OF 2"), "the plate line carries the count and the limit", line)
 	check(line == CFCivFail.banner_text(3, 2), "the plate line reads as the fail banner", CFCivFail.banner_text(3, 2))
 	var lines: Array = CFCivFail.summary_lines(3, 2)
 	check(lines.size() == 2, "the summary is the reason and the count", str(lines.size()))
 	check(String(lines[0]) == CFCivFail.REASON, "the reason comes first", String(lines[0]))
-	check(String(lines[1]).contains("LIMIT 2"), "the count comes second", String(lines[1]))
-	check(CFCivFail.summary_line(0, 0).contains("LIMIT 0"), "zero counts still read cleanly", CFCivFail.summary_line(0, 0))
+	check(String(lines[1]).contains("OF 2"), "the count comes second", String(lines[1]))
+	check(CFCivFail.summary_line(0, 0).contains("OF 0"), "zero counts still read cleanly", CFCivFail.summary_line(0, 0))
 
 # --- the plate --------------------------------------------------------------
 

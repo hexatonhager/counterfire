@@ -57,6 +57,11 @@ var civilian_dead: int = 0
 var civilian_total: int = 0
 var civilian_limit: int = 0
 var civilian_failed: bool = false
+## Civilians lost to each side's fire, counted full for both sides.
+var civilian_dead_us: int = 0
+var civilian_dead_ins: int = 0
+## Recent gunshots and blasts the civilians run from: [{pos, time}], newest last.
+var civilian_gunfire: Array = []
 var vehicles: Array = []
 var units: Array = []
 var projectiles: Array = []
@@ -5958,7 +5963,7 @@ func _detonate(p: CFProjectile, pos: Vector2) -> void:
 		return
 	var is_shell: bool = p.kind == "shell"
 	var is_throw: bool = p.kind in ["grenade", "molotov"]
-	_kill_civilians_in_blast(pos, 70.0 if is_shell else (46.0 if not is_throw else 34.0))
+	_kill_civilians_in_blast(pos, 70.0 if is_shell else (46.0 if not is_throw else 34.0), p.team)
 	var is_armor_hit: bool = p.kind in ["rocket", "shell", "atgm", "rocket_pod"]
 	var radius: float = 70.0 if is_shell else 46.0
 	var base_dmg: float = 84.0 if is_shell else 74.0
@@ -7156,10 +7161,15 @@ func _set_result(res: String, reason: String) -> void:
 # Civilians
 # ---------------------------------------------------------------------------
 
-## Spawn the civilians of this mission around the map buildings.
+## Spawn the civilians of this mission from the map's civilian zones: men,
+## women and elders in small groups. A spot inside a building or a solid cover
+## is skipped, so no civilian starts in a wall.
 func _setup_civilians() -> void:
 	civilians.clear()
 	civilian_dead = 0
+	civilian_dead_us = 0
+	civilian_dead_ins = 0
+	civilian_gunfire.clear()
 	civilian_failed = false
 	civilian_total = 0
 	civilian_limit = CFCivilians.mission_limit(mission_id)
@@ -7167,64 +7177,137 @@ func _setup_civilians() -> void:
 	if count <= 0:
 		civilian_limit = 0
 		return
-	var points: Array = CFCivilians.spawn_points(map_id, count, buildings, func(p: Vector2, pad: float) -> Vector2: return clamp_world(p, pad))
-	for i in range(points.size()):
-		var p: Vector2 = points[i]
+	var doors: Array = _civ_doors()
+	var blocked: Callable = func(p: Vector2) -> bool: return _civ_point_blocked(p) or CFCivRules.in_doorway(p, doors)
+	var spawn: Array = CFCivRules.spawn_list(map_id, count, blocked, func(p: Vector2, pad: float) -> Vector2: return clamp_world(p, pad))
+	for i in range(spawn.size()):
+		var row: Dictionary = spawn[i]
+		var p: Vector2 = row["pos"]
 		civilians.append({
 			"id": i,
 			"pos": p,
 			"home": p,
 			"alive": true,
+			"kind": String(row["kind"]),
+			"zone": String(row["zone"]),
+			"state": CFCivRules.IDLE,
 			"dir": Vector2.from_angle(rng.randf_range(0.0, TAU)),
-			"turn_timer": rng.randf_range(CFCivilians.WANDER_MIN_S, CFCivilians.WANDER_MAX_S),
+			"turn_timer": rng.randf_range(CFCivRules.WANDER_MIN_S, CFCivRules.WANDER_MAX_S),
 			"cause": "",
 		})
 	civilian_total = civilians.size()
 
-## Civilians walk slowly near their home. A bullet path or a blast can kill them.
+## True when a spot is inside a building or a solid cover, so a civilian never
+## spawns in a wall.
+func _civ_point_blocked(p: Vector2) -> bool:
+	for b in buildings:
+		if (b as CFBuilding).rect.grow(2.0).has_point(p):
+			return true
+	for c in covers:
+		if not bool(c.get("blocks_move", false)):
+			continue
+		if (c["rect"] as Rect2).grow(2.0).has_point(p):
+			return true
+	return false
+
+## Every door opening on the map, as {pos} rows, so a civilian keeps clear of it.
+func _civ_doors() -> Array:
+	var out: Array = []
+	for b in buildings:
+		for d in (b as CFBuilding).doors:
+			out.append({"pos": d["pos"]})
+	return out
+
+## A shot or a blast the civilians can see. Kept for a few seconds, then dropped.
+func _note_civ_gunfire(pos: Vector2) -> void:
+	if civilians.is_empty():
+		return
+	civilian_gunfire.append({"pos": pos, "time": time})
+	while civilian_gunfire.size() > CFCivRules.GUNFIRE_MAX:
+		civilian_gunfire.pop_front()
+	var keep: Array = []
+	for row in civilian_gunfire:
+		if time - float(row["time"]) <= CFCivRules.GUNFIRE_MEMORY_S:
+			keep.append(row)
+	civilian_gunfire = keep
+
+## Civilians act on their own: idle near home, run from gunfire and blasts,
+## and stand with hands up when a soldier comes close. No step goes into a
+## doorway, so they never block a lane or a door. A bullet path or a blast can
+## still kill them.
 func _update_civilians(dt: float) -> void:
 	if civilians.is_empty():
 		return
+	var soldier_positions: Array = []
+	for s in soldiers:
+		var sd: CFSoldier = s
+		if sd != null and sd.alive:
+			soldier_positions.append(sd.pos)
+	var doors: Array = _civ_doors()
 	for c in civilians:
 		if not bool(c["alive"]):
 			continue
+		var p: Vector2 = c["pos"]
+		var state: String = CFCivRules.state_for(p, civilian_gunfire, time, soldier_positions)
+		c["state"] = state
+		if state == CFCivRules.HANDS_UP:
+			# Hands up: stand still, no walking, no turning.
+			continue
+		if state == CFCivRules.FLEE:
+			var threat: Vector2 = CFCivRules.nearest_threat(p, civilian_gunfire, time)
+			var away: Vector2 = CFCivRules.flee_dir(p, threat)
+			c["dir"] = away
+			var want: Vector2 = clamp_world(p + away * CFCivRules.FLEE_SPEED * dt, 16.0)
+			c["pos"] = CFCivRules.safe_step(p, want, doors)
+			# A civilian who runs far from home settles where they stop.
+			if (c["pos"] as Vector2).distance_to(c["home"]) > CFCivRules.WANDER_RADIUS * 4.0:
+				c["home"] = c["pos"]
+			c["turn_timer"] = CFCivRules.WANDER_MIN_S
+			continue
+		# Idle: a slow walk around home.
 		c["turn_timer"] = float(c["turn_timer"]) - dt
 		if float(c["turn_timer"]) <= 0.0:
-			c["turn_timer"] = rng.randf_range(CFCivilians.WANDER_MIN_S, CFCivilians.WANDER_MAX_S)
+			c["turn_timer"] = rng.randf_range(CFCivRules.WANDER_MIN_S, CFCivRules.WANDER_MAX_S)
 			c["dir"] = Vector2.from_angle(rng.randf_range(0.0, TAU))
-		var p: Vector2 = c["pos"]
-		var np: Vector2 = clamp_world(p + (c["dir"] as Vector2) * CFCivilians.WANDER_SPEED * dt, 16.0)
-		if np.distance_to(c["home"]) > CFCivilians.WANDER_RADIUS:
+		var np: Vector2 = clamp_world(p + (c["dir"] as Vector2) * CFCivRules.IDLE_SPEED * dt, 16.0)
+		if np.distance_to(c["home"]) > CFCivRules.WANDER_RADIUS:
 			c["dir"] = ((c["home"] as Vector2) - p).normalized()
-			c["turn_timer"] = CFCivilians.WANDER_MIN_S
+			c["turn_timer"] = CFCivRules.WANDER_MIN_S
 		else:
-			c["pos"] = np
+			c["pos"] = CFCivRules.safe_step(p, np, doors)
 
-## Any bullet from either side that passes close kills the civilian.
-func _check_civilian_bullet_path(from: Vector2, to: Vector2, _shooter_team: int) -> void:
+## Any bullet from either side that passes close kills the civilian. The side
+## that fired is kept, and each side's kills count full.
+func _check_civilian_bullet_path(from: Vector2, to: Vector2, shooter_team: int) -> void:
 	for c in civilians:
 		if not bool(c["alive"]):
 			continue
 		if CFCivilians.bullet_passes(c["pos"], from, to):
-			_kill_civilian(c, "shot")
+			_kill_civilian(c, "shot", shooter_team)
 
-## Any heavy blast kills every civilian inside its radius.
-func _kill_civilians_in_blast(pos: Vector2, radius: float) -> void:
+## Any heavy blast kills every civilian inside its radius. Indirect fire and
+## blasts count exactly like bullets.
+func _kill_civilians_in_blast(pos: Vector2, radius: float, team: int = -1) -> void:
 	for c in civilians:
 		if not bool(c["alive"]):
 			continue
 		if (c["pos"] as Vector2).distance_to(pos) <= radius:
-			_kill_civilian(c, "blast")
+			_kill_civilian(c, "blast", team)
 
-func _kill_civilian(c: Dictionary, cause: String) -> void:
+func _kill_civilian(c: Dictionary, cause: String, team: int = -1) -> void:
 	if not bool(c["alive"]):
 		return
 	c["alive"] = false
 	c["cause"] = cause
+	c["state"] = "down"
 	civilian_dead += 1
+	if team == CF.Team.US:
+		civilian_dead_us += 1
+	elif team == CF.Team.INS:
+		civilian_dead_ins += 1
 	_add_decal({"type": "blood", "pos": c["pos"], "life": 999.0, "radius": 4.0})
 	_add_effect({"type": "hit", "pos": c["pos"], "vel": Vector2(0.0, -14.0), "life": 0.3, "max_life": 0.3, "radius": 4.0, "seed": _next_seed()})
-	_emit_event({"type": "civilian_killed", "pos": c["pos"], "id": int(c["id"]), "cause": cause, "dead": civilian_dead, "limit": civilian_limit})
+	_emit_event({"type": "civilian_killed", "pos": c["pos"], "id": int(c["id"]), "cause": cause, "team": team, "kind": String(c.get("kind", "")), "dead": civilian_dead, "limit": civilian_limit})
 
 ## Civilians past the mission limit fail the mission at once.
 func _check_civilian_fail() -> bool:
@@ -7342,6 +7425,9 @@ func _emit_event(e: Dictionary) -> void:
 	if events.size() >= 300:
 		events.pop_front()
 	var et: String = String(e.get("type", ""))
+	# Gunfire and blasts are what civilians run from.
+	if not civilians.is_empty() and e.has("pos") and (et == "shot" or et == "explosion" or et == "bomber_detonation"):
+		_note_civ_gunfire(e["pos"] as Vector2)
 	if et == "radio" or et == "radio_ack" or et == "contact" or et == "rally" or et == "surrender":
 		radio_count += 1
 	events.append(e)
@@ -7390,6 +7476,14 @@ func dispatch_headline() -> String:
 	if player_won():
 		return "%s SECURED - %s" % [map_name, "MISSION COMPLETE" if mission_name != "" else label]
 	return "%s HELD AGAINST US" % map_name
+
+## The civilian line of a finished mission: CIVILIANS SAFE at no losses, the
+## lost count against the limit otherwise, and nothing for a mission with no
+## civilians.
+func civilian_result_line() -> String:
+	if civilian_total <= 0:
+		return ""
+	return CFCivRules.result_line(civilian_total, civilian_dead, civilian_limit)
 
 func dispatch_line() -> String:
 	if civilian_failed:
@@ -7945,7 +8039,7 @@ func _note_mission_landed(mid: int, hits: int, damage_mission: bool) -> void:
 ## Shell blast. It hurts BOTH teams, pushes buildings down stages and hits vehicles from the top.
 func _support_blast(pos: Vector2, team: int, source_kind: String, radius: float, base_damage: float, mission_id: int = -1) -> int:
 	stats[team]["shots"] += 1
-	_kill_civilians_in_blast(pos, radius)
+	_kill_civilians_in_blast(pos, radius, team)
 	_spawn_explosion_effects(pos, radius)
 	for j in range(8):
 		var ang: float = rng.randf_range(0.0, TAU)

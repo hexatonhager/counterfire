@@ -39,14 +39,14 @@ func _civ(w: SimWorld, i: int = 0) -> Dictionary:
 
 func test_mission_data() -> void:
 	check(CFCivilians.mission_count("first_contact") == 6, "first contact spawns 6 civilians")
-	check(CFCivilians.mission_limit("first_contact") == 2, "first contact allows 2 civilian deaths")
+	check(CFCivilians.mission_limit("first_contact") == 3, "first contact allows 3 civilian deaths")
 	check(CFCivilians.mission_count("") == 0 and CFCivilians.mission_limit("") == 0, "a custom game has no civilians")
 	check(CFCivilians.has_civilians("valley_push"), "a chosen mission can carry civilians")
 
 func test_spawn() -> void:
 	var w: SimWorld = _mission_world()
 	check(w.civilians.size() == 6 and w.civilian_total == 6, "civilians spawn in the mission", str(w.civilians.size()))
-	check(w.civilian_dead == 0 and w.civilian_limit == 2 and not w.civilian_failed, "mission state starts at zero dead")
+	check(w.civilian_dead == 0 and w.civilian_limit == 3 and not w.civilian_failed, "mission state starts at zero dead")
 	var all_alive: bool = true
 	var inside: bool = true
 	for c in w.civilians:
@@ -81,7 +81,7 @@ func test_blast_kill() -> void:
 	var w: SimWorld = _mission_world()
 	var c: Dictionary = _civ(w, 2)
 	w._support_blast(c["pos"], CF.Team.US, "arty", 90.0, 140.0)
-	check(w.civilian_dead == 1, "a heavy blast kills civilians in its radius")
+	check(w.civilian_dead >= 1, "a heavy blast kills civilians in its radius", str(w.civilian_dead))
 	var far: Vector2 = Vector2(1180.0, 40.0)
 	var before: int = w.civilian_dead
 	w._support_blast(far, CF.Team.INS, "mortar", 40.0, 60.0)
@@ -98,7 +98,7 @@ func test_fail_past_limit() -> void:
 	w._check_end()
 	check(w.civilian_failed, "past the limit the mission fails")
 	check(w.result == "ins" and not w.player_won(), "the player loses when civilians are lost", str(w.result))
-	check(w.result_reason.contains("Civilians lost"), "the reason names the civilian loss", w.result_reason)
+	check(w.result_reason.contains("TOO MANY CIVILIANS LOST"), "the reason names the civilian loss", w.result_reason)
 	check(w.dispatch_headline().contains("CIVILIANS LOST"), "the fail card headline says civilians were lost", w.dispatch_headline())
 	check(w.dispatch_line().contains("civilians were killed"), "the fail card explains the loss", w.dispatch_line())
 	# A failed mission stays failed.

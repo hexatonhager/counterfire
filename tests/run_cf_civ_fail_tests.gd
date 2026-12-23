@@ -59,17 +59,17 @@ func test_sim_fail() -> void:
 	await process_frame
 	_battle_failed()
 	check(bool(main.world.civilian_failed), "sim: losses past the limit fail the mission")
-	check(int(main.world.civilian_dead) == 3 and int(main.world.civilian_limit) == 2, "sim: three lost against a limit of two", "%d / %d" % [int(main.world.civilian_dead), int(main.world.civilian_limit)])
+	check(int(main.world.civilian_dead) == 4 and int(main.world.civilian_limit) == 3, "sim: four lost against a limit of three", "%d / %d" % [int(main.world.civilian_dead), int(main.world.civilian_limit)])
 	check(CFCivFail.is_fail(main.world), "the panel reads this world as a civilian fail")
 	check(String(main.world.result) != "" and not main.world.player_won(), "the player lost the mission")
 
 func test_lines() -> void:
 	var line: String = CFCivFail.count_line(3, 2)
-	check(line.contains("3 LOST") and line.contains("LIMIT 2"), "the plate line carries the lost count and the limit", line)
-	check(CFCivFail.banner_text(3, 2).contains("3") and CFCivFail.banner_text(3, 2).contains("LIMIT 2"), "the banner carries the count and the limit", CFCivFail.banner_text(3, 2))
+	check(line.contains("3 LOST OF 2"), "the plate line carries the lost count and the limit", line)
+	check(CFCivFail.banner_text(3, 2).contains("3 LOST OF 2"), "the banner carries the count and the limit", CFCivFail.banner_text(3, 2))
 	check(CFCivFail.banner_text(3, 2).contains(CFCivFail.REASON), "the banner carries the reason")
 	check(CFCivFail.reason_line().contains("NOT A TARGET"), "the panel carries the reason in plain words")
-	check(CFCivFail.count_line(0, 0) == "TOO MANY CIVILIANS DIED  ·  0 LOST, LIMIT 0", "zero counts still read cleanly", CFCivFail.count_line(0, 0))
+	check(CFCivFail.count_line(0, 0) == "TOO MANY CIVILIANS LOST  ·  0 LOST OF 0", "zero counts still read cleanly", CFCivFail.count_line(0, 0))
 
 func test_art_on_branch() -> void:
 	for scale in [1.0, 1.3]:
@@ -108,7 +108,7 @@ func test_banner_once() -> void:
 	_battle_failed()
 	main._process(0.02)
 	check(main.civ_fail_banner_count == 1, "the fail banner shows once", str(main.civ_fail_banner_count))
-	check(main.banner_text.contains("LIMIT 2") and main.banner_text.contains("CIVILIANS LOST"), "the banner names the count and the limit", main.banner_text)
+	check(main.banner_text.contains("OF 3") and main.banner_text.contains("TOO MANY CIVILIANS LOST"), "the banner names the count and the limit", main.banner_text)
 	main._process(0.02)
 	main._process(0.02)
 	check(main.civ_fail_banner_count == 1, "a second and third frame show it no more", str(main.civ_fail_banner_count))

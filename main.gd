@@ -1521,7 +1521,8 @@ func _civ_detail_panel_rect() -> Rect2:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var total: int = int(world.get("civilian_total")) if world != null else 0
 	var dead: int = int(world.get("civilian_dead")) if world != null else 0
-	var chip: Rect2 = CFCivHud.chip_rect(vp, total, dead, CFCivHud.font_scale(vp))
+	var limit: int = int(world.get("civilian_limit")) if world != null else 0
+	var chip: Rect2 = CFCivHud.chip_rect_limited(vp, total, dead, limit, CFCivHud.font_scale(vp))
 	return CFCivDetail.panel_rect(vp, chip, 4, CFCivDetail.scale_for(vp))
 
 ## Closing the panel puts the battle focus back where it was, so the tap or key

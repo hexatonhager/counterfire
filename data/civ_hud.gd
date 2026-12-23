@@ -75,6 +75,24 @@ static func alive(total: int, dead: int) -> int:
 static func label(total: int, dead: int) -> String:
 	return "CIVILIANS %d" % alive(total, dead)
 
+## The mission-limit line: how many are lost against the allowed limit.
+static func lost_label(dead: int, limit: int) -> String:
+	return CFCivRules.lost_label(dead, limit)
+
+## What the chip says: the lost counter against the mission limit when the
+## mission has a limit, else the live count.
+static func chip_text(total: int, dead: int, limit: int = 0) -> String:
+	if limit > 0:
+		return lost_label(dead, limit)
+	return label(total, dead)
+
+## The width of the chip text, measured from the still plate: the plate carries
+## one digit of the old count, and every other character adds its own width.
+static func text_width(text: String, scale: float) -> float:
+	var base: float = CHIP_W_130 if scale >= 1.3 else CHIP_W_100
+	var per_char: float = 7.9 if scale >= 1.3 else 6.3
+	return base + float(maxi(0, text.length() - TEXT_CHARS)) * per_char
+
 ## The state for these counts and this much lost-hold time left.
 static func state_for(total: int, dead: int, lost_left: float) -> String:
 	if total <= 0:
@@ -134,6 +152,9 @@ static func gap_text(scale: float) -> float:
 static func font_px(scale: float) -> int:
 	return 20 if scale >= 1.3 else 15
 
+## Characters in the still plate's own count text, "CIVILIANS 6".
+const TEXT_CHARS: int = 11
+
 ## The plate is as wide as the count needs: the still plates carry one digit,
 ## and each extra digit adds its own width.
 static func chip_size(total: int, dead: int, scale: float) -> Vector2:
@@ -154,6 +175,16 @@ static func chip_rect(viewport: Vector2, total: int, dead: int, scale: float) ->
 	var s: Vector2 = chip_size(total, dead, scale)
 	var bar: float = bar_height(scale)
 	return Rect2(map_x(viewport, scale) - GAP_TO_MAP - s.x, (bar - s.y) * 0.5, s.x, s.y)
+
+## The chip rect for a mission with a civilian limit: as wide as the lost
+## counter needs, still right aligned 12 px left of the MAP button.
+static func chip_rect_limited(viewport: Vector2, total: int, dead: int, limit: int, scale: float) -> Rect2:
+	if limit <= 0:
+		return chip_rect(viewport, total, dead, scale)
+	var w: float = text_width(chip_text(total, dead, limit), scale)
+	var h: float = CHIP_H_130 if scale >= 1.3 else CHIP_H_100
+	var bar: float = bar_height(scale)
+	return Rect2(map_x(viewport, scale) - GAP_TO_MAP - w, (bar - h) * 0.5, w, h)
 
 # ---------------------------------------------------------------------------
 # Art, loaded by name
@@ -218,6 +249,7 @@ static func draw_mark(ci: CanvasItem, center: Vector2, state: String, tint: Colo
 ## The count and the hold the HUD draws from. Feed it the sim counts each frame.
 var total: int = 0
 var dead: int = 0
+var limit: int = 0
 var lost_left: float = 0.0
 var state: String = STATE_OFF
 var _seen_dead: int = 0
@@ -225,12 +257,14 @@ var _seen_dead: int = 0
 func reset() -> void:
 	total = 0
 	dead = 0
+	limit = 0
 	lost_left = 0.0
 	state = STATE_OFF
 	_seen_dead = 0
 
 ## Take the counts from the sim. A rise in the dead count starts the lost hold.
-func observe(total_now: int, dead_now: int) -> void:
+func observe(total_now: int, dead_now: int, limit_now: int = 0) -> void:
+	limit = limit_now
 	if total_now != total:
 		total = total_now
 		_seen_dead = dead_now
@@ -258,8 +292,8 @@ func tick(dt: float) -> void:
 		lost_left = 0.0
 
 ## Observe and tick in one call, as the HUD does each frame.
-func update(total_now: int, dead_now: int, dt: float) -> String:
-	observe(total_now, dead_now)
+func update(total_now: int, dead_now: int, dt: float, limit_now: int = 0) -> String:
+	observe(total_now, dead_now, limit_now)
 	tick(dt)
 	return state
 
@@ -267,4 +301,4 @@ func is_lost() -> bool:
 	return state == STATE_LOST
 
 func text() -> String:
-	return label(total, dead)
+	return chip_text(total, dead, limit)

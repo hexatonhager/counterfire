@@ -19,7 +19,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if game != null and game.world != null:
 		var w: RefCounted = game.world
-		civ_hud.update(int(w.civilian_total), int(w.civilian_dead), delta)
+		civ_hud.update(int(w.civilian_total), int(w.civilian_dead), delta, int(w.get("civilian_limit")))
 	queue_redraw()
 
 func hit_test(pos: Vector2) -> Dictionary:
@@ -1094,8 +1094,9 @@ func _draw_civ_chip(vp: Vector2, interactive: bool = true) -> void:
 	if civ_hud.state == CFCivHud.STATE_OFF:
 		return
 	var scale: float = CFCivHud.font_scale(vp)
-	var r: Rect2 = CFCivHud.chip_rect(vp, civ_hud.total, civ_hud.dead, scale)
+	var r: Rect2 = CFCivHud.chip_rect_limited(vp, civ_hud.total, civ_hud.dead, civ_hud.limit, scale)
 	var col: Color = CFCivHud.color_for(civ_hud.state)
+	# The mission limit line wins while the mission has a limit: dead of allowed.
 	# With the detail panel open the chip shows as pressed, so the player sees it.
 	var pressed: bool = bool(game.get("civ_detail_open"))
 	draw_rect(r, CFCivHud.chip_fill(pressed))
@@ -1108,7 +1109,7 @@ func _draw_civ_chip(vp: Vector2, interactive: bool = true) -> void:
 		CFCivHud.draw_mark(self, center, civ_hud.state, col)
 	var fs: int = CFCivHud.font_px(scale)
 	var tx: float = center.x + CFCivHud.MARK_PX * 0.5 + CFCivHud.gap_text(scale)
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(tx, r.position.y + (r.size.y - float(fs) * 1.15) * 0.5), CFCivHud.label(civ_hud.total, civ_hud.dead), fs, col)
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(tx, r.position.y + (r.size.y - float(fs) * 1.15) * 0.5), CFCivHud.chip_text(civ_hud.total, civ_hud.dead, civ_hud.limit), fs, col)
 	# A tap on the chip opens the small panel with the mission numbers.
 	_hit(r, "civ_detail_toggle", null, interactive)
 
@@ -1122,8 +1123,8 @@ func _draw_civ_detail(vp: Vector2, interactive: bool = true) -> void:
 		return
 	var world: RefCounted = game.world
 	var scale: float = CFCivDetail.scale_for(vp)
-	var chip: Rect2 = CFCivHud.chip_rect(vp, civ_hud.total, civ_hud.dead, scale)
 	var limit: int = int(world.get("civilian_limit")) if world != null else 0
+	var chip: Rect2 = CFCivHud.chip_rect_limited(vp, civ_hud.total, civ_hud.dead, limit, scale)
 	var rows: Array = CFCivDetail.rows(civ_hud.total, civ_hud.dead, limit)
 	var panel: Rect2 = CFCivDetail.panel_rect(vp, chip, rows.size(), scale)
 	draw_rect(Rect2(panel.position + Vector2(3, 4), panel.size), Color(0, 0, 0, 0.34))
@@ -1422,7 +1423,7 @@ func _draw_hud_legacy(w: float, h: float, interactive: bool) -> void:
 		elif world.mission_id != "":
 			obj_txt = "MISSION  ·  %s  ·  HOSTILES %d  ·  %02d:%02d" % [world.mission_objective.to_upper(), hostiles, mins, secs]
 		if int(world.civilian_total) > 0:
-			obj_txt += "  ·  CIVILIANS %d/%d" % [int(world.civilian_dead), int(world.civilian_limit)]
+			obj_txt += "  ·  %s" % CFCivRules.lost_label(int(world.civilian_dead), int(world.civilian_limit))
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(mid_x, 14), obj_txt, 16, Color(0.9, 0.87, 0.79))
 	# Support panel button (US Army only).
 	if world.player_side == CF.Team.US:
@@ -2805,11 +2806,16 @@ func _draw_report(w: float, h: float) -> void:
 		if not _icon("rank_medals", medal_keys[i], mpos, 34.0, Color(1, 1, 1, 1.0 if i < stars else 0.32)):
 			CFTheme.draw_star(self, mpos, 16.0, CFTheme.COL_AMBER if i < stars else Color(0.3, 0.34, 0.37), i < stars)
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(r.end.x - 170, r.position.y + 122), "%d / 3 STARS" % stars, 13, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, 140)
-	if bool(world.get("civilian_failed")):
+	# The civilian line of the mission: CIVILIANS SAFE at no losses, the lost
+	# count against the limit otherwise. A mission with no civilians shows none.
+	var civ_line: String = String(world.civilian_result_line())
+	if civ_line != "":
+		var safe: bool = civ_line == "CIVILIANS SAFE"
+		var ccol: Color = CFTheme.COL_GOOD if safe else CFTheme.COL_BAD
 		var cfr: Rect2 = Rect2(r.end.x - 330.0, r.position.y + 128.0, 300.0, 24.0)
-		draw_rect(cfr, Color(0.72, 0.22, 0.16, 0.22))
-		draw_rect(cfr, CFTheme.COL_BAD, false, 1.2)
-		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(cfr.position.x, cfr.position.y + 3), "CIVILIANS LOST  ·  %d DEAD  ·  LIMIT %d" % [int(world.get("civilian_dead")), int(world.get("civilian_limit"))], 14, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_CENTER, cfr.size.x)
+		draw_rect(cfr, Color(ccol.r, ccol.g, ccol.b, 0.22))
+		draw_rect(cfr, ccol, false, 1.2)
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(cfr.position.x, cfr.position.y + 3), civ_line, 14, ccol, HORIZONTAL_ALIGNMENT_CENTER, cfr.size.x)
 	# Dispatch line.
 	var dy: float = maxf(hy + 6.0, r.position.y + 112.0)
 	CFTheme.draw_wrapped(self, CFTheme.F_REG, world.dispatch_line(), Vector2(x0, dy), 15, Color(0.82, 0.82, 0.78), inner_w - 190.0, 19.0)

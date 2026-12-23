@@ -10,7 +10,7 @@ const LIST: Array = [
 		"map": CFMaps.TEST_ID, "mode": "firefight", "side": CF.Team.US, "difficulty": 1,
 		"combined_arms": false, "support": false, "destruction": false,
 		"objective": "eliminate", "defend_time": 0.0,
-		"civilians": 6, "civilian_limit": 2
+		"civilians": 6, "civilian_limit": 3
 	},
 	{
 		"id": "hold_the_line", "name": "HOLD THE LINE",
