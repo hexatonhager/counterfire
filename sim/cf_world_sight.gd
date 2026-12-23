@@ -309,6 +309,8 @@ static func _refresh_spotting(w: SimWorld) -> void:
 				else:
 					v.last_seen_ins = v.pos
 				w._note_contact(o.team, v.unit_id)
+	if SimWorld.step_prof_on:
+		SimWorld.sp_mark("spot_men")
 	# The tank observes with its optics.
 	for v in w.vehicles:
 		if not v.alive:
@@ -328,6 +330,8 @@ static func _refresh_spotting(w: SimWorld) -> void:
 				t.set_spot_timer(v.team, 0.42)
 				t.last_seen_us = t.pos
 				w._note_contact(v.team, t.unit_id)
+	if SimWorld.step_prof_on:
+		SimWorld.sp_mark("spot_tanks")
 	# Recon drones spot enemies inside their radius unless smoke or walls block sight.
 	for dr in w.drone_list:
 		if not bool(dr["alive"]):
@@ -359,6 +363,8 @@ static func _refresh_spotting(w: SimWorld) -> void:
 				else:
 					v.last_seen_ins = v.pos
 				w._note_contact(dteam, v.unit_id)
+	if SimWorld.step_prof_on:
+		SimWorld.sp_mark("spot_drones")
 	# Vehicle crews also watch for other vehicles.
 	for v in w.vehicles:
 		if not v.alive:
@@ -375,13 +381,21 @@ static func _refresh_spotting(w: SimWorld) -> void:
 					o.last_seen_us = o.pos
 				else:
 					o.last_seen_ins = o.pos
+	if SimWorld.step_prof_on:
+		SimWorld.sp_mark("spot_vehcrew")
 	# Phase 3C: engineers and recon drones spot hidden enemy mines.
 	w._update_mine_detection()
+	if SimWorld.step_prof_on:
+		SimWorld.sp_mark("spot_mines")
 
-## Grand-battle spotting: check whole squads first and skip squads that are out
-## of range, so 64 observers do not run 4096 pair tests every refresh.
+## Battle-scale spotting: index whole squads into flat arrays first, then skip
+## squads whose centre is out of the observer's reach. Flat arrays keep the
+## per-observer loop off Dictionary lookups, which cost most of the pass.
 static func _refresh_spotting_grand(w: SimWorld) -> void:
-	var entries: Array = []
+	var cen_v: PackedVector2Array = PackedVector2Array()
+	var rad_v: PackedFloat32Array = PackedFloat32Array()
+	var team_v: PackedInt32Array = PackedInt32Array()
+	var sols_v: Array = []
 	for uid in range(w.units.size()):
 		var u: Dictionary = w.units[uid]
 		var mids: Array = u["member_ids"]
@@ -400,7 +414,13 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 		var rad: float = 0.0
 		for ms in effs:
 			rad = maxf(rad, cen.distance_to((ms as CFSoldier).pos))
-		entries.append({"team": int(u["team"]), "cen": cen, "rad": rad, "sols": effs})
+		cen_v.append(cen)
+		rad_v.append(rad)
+		team_v.append(int(u["team"]))
+		sols_v.append(effs)
+	var n_ent: int = cen_v.size()
+	if SimWorld.step_prof_on:
+		SimWorld.sp_mark("spot_entries")
 	for o in w.soldiers:
 		if not o.is_effective():
 			continue
@@ -418,19 +438,20 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 		var max_r2: float = max_r * max_r
 		var tank_r: float = maxf(135.0, base * 0.95)
 		var tank_r2: float = tank_r * tank_r
-		for ent in entries:
-			if int(ent["team"]) == o.team:
+		var op: Vector2 = o.pos
+		for ei in range(n_ent):
+			if team_v[ei] == o.team:
 				continue
-			var ec: Vector2 = ent["cen"]
-			var reach: float = max_r + float(ent["rad"])
-			var edx: float = ec.x - o.pos.x
-			var edy: float = ec.y - o.pos.y
+			var ec: Vector2 = cen_v[ei]
+			var reach: float = max_r + rad_v[ei]
+			var edx: float = ec.x - op.x
+			var edy: float = ec.y - op.y
 			if edx * edx + edy * edy > reach * reach:
 				continue
-			for tsi in (ent["sols"] as Array):
+			for tsi in (sols_v[ei] as Array):
 				var t: CFSoldier = tsi
-				var ddx: float = t.pos.x - o.pos.x
-				var ddy: float = t.pos.y - o.pos.y
+				var ddx: float = t.pos.x - op.x
+				var ddy: float = t.pos.y - op.y
 				if ddx * ddx + ddy * ddy > max_r2:
 					continue
 				if w._can_soldier_spot_target(o, t, base, fwd):
@@ -443,8 +464,8 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 		for v in w.vehicles:
 			if not v.alive or v.team == o.team:
 				continue
-			var dvx: float = v.pos.x - o.pos.x
-			var dvy: float = v.pos.y - o.pos.y
+			var dvx: float = v.pos.x - op.x
+			var dvy: float = v.pos.y - op.y
 			if dvx * dvx + dvy * dvy > tank_r2:
 				continue
 			if w._can_soldier_spot_tank(o, v, base, fwd):
@@ -454,24 +475,27 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 				else:
 					v.last_seen_ins = v.pos
 				w._note_contact(o.team, v.unit_id)
+	if SimWorld.step_prof_on:
+		SimWorld.sp_mark("spot_tanks")
 	for v in w.vehicles:
 		if not v.alive:
 			continue
 		var tmax: float = maxf(135.0, w.TANK_SPOT_RANGE * 1.4 * v.optics_spot_factor())
 		var tmax2: float = tmax * tmax
-		for ent in entries:
-			if int(ent["team"]) == v.team:
+		var vp: Vector2 = v.pos
+		for ei in range(n_ent):
+			if team_v[ei] == v.team:
 				continue
-			var ec2: Vector2 = ent["cen"]
-			var reach2: float = tmax + float(ent["rad"])
-			var edx2: float = ec2.x - v.pos.x
-			var edy2: float = ec2.y - v.pos.y
+			var ec2: Vector2 = cen_v[ei]
+			var reach2: float = tmax + rad_v[ei]
+			var edx2: float = ec2.x - vp.x
+			var edy2: float = ec2.y - vp.y
 			if edx2 * edx2 + edy2 * edy2 > reach2 * reach2:
 				continue
-			for tsi in (ent["sols"] as Array):
+			for tsi in (sols_v[ei] as Array):
 				var t: CFSoldier = tsi
-				var tdx: float = t.pos.x - v.pos.x
-				var tdy: float = t.pos.y - v.pos.y
+				var tdx: float = t.pos.x - vp.x
+				var tdy: float = t.pos.y - vp.y
 				if tdx * tdx + tdy * tdy > tmax2:
 					continue
 				if w._tank_can_spot_soldier(v, t):
@@ -485,16 +509,16 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 		var dpos: Vector2 = dr["pos"]
 		var srad: float = float(dr["spot_radius"])
 		var srad2: float = srad * srad
-		for ent in entries:
-			if int(ent["team"]) == dteam:
+		for ei in range(n_ent):
+			if team_v[ei] == dteam:
 				continue
-			var ec3: Vector2 = ent["cen"]
-			var reach3: float = srad + float(ent["rad"])
+			var ec3: Vector2 = cen_v[ei]
+			var reach3: float = srad + rad_v[ei]
 			var edx3: float = ec3.x - dpos.x
 			var edy3: float = ec3.y - dpos.y
 			if edx3 * edx3 + edy3 * edy3 > reach3 * reach3:
 				continue
-			for tsi in (ent["sols"] as Array):
+			for tsi in (sols_v[ei] as Array):
 				var t: CFSoldier = tsi
 				if t.pos.distance_squared_to(dpos) > srad2:
 					continue
