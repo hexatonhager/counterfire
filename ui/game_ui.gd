@@ -576,7 +576,9 @@ static func loadout_visible_rows(viewport: Vector2) -> int:
 	if is_phone_wide(viewport):
 		return CFLoadoutNav.visible_rows(204.0, viewport.y - 104.0, 6.0, 70.0)
 	if viewport.y < 600.0:
-		return 9999
+		# The short screen shows the chips in one row. A battle with more rows
+		# than this scrolls that row, so a field army never draws 33 chips wide.
+		return 5
 	var top: float = 180.0 + 10.0
 	return CFLoadoutNav.visible_rows(top, viewport.y - 72.0, 6.0, loadout_row_min_height(viewport))
 
@@ -593,10 +595,16 @@ static func loadout_scroll_track(viewport: Vector2, slot_count: int, focus: int)
 		return {"show": false, "track": Rect2(), "thumb": Rect2(), "first": 0, "visible": vis}
 	var first_card: Rect2 = cards[0]
 	var last_card: Rect2 = cards[cards.size() - 1]
-	var track: Rect2 = Rect2(first_card.end.x + 7.0, first_card.position.y, 4.0, last_card.end.y - first_card.position.y)
 	var first: int = CFLoadoutNav.window_first(focus, vis, slot_count)
-	var thumb_h: float = maxf(24.0, track.size.y * float(vis) / float(slot_count))
 	var span: float = maxf(1.0, float(slot_count - vis))
+	if bool(lay.get("compact", false)):
+		# The chips sit in one row, so its rail runs under them, left to right.
+		var htrack: Rect2 = Rect2(first_card.position.x, last_card.end.y + 4.0, last_card.end.x - first_card.position.x, 4.0)
+		var hthumb_w: float = maxf(24.0, htrack.size.x * float(vis) / float(slot_count))
+		var hthumb_x: float = htrack.position.x + (htrack.size.x - hthumb_w) * float(first) / span
+		return {"show": true, "track": htrack, "thumb": Rect2(hthumb_x, htrack.position.y, hthumb_w, htrack.size.y), "first": first, "visible": vis}
+	var track: Rect2 = Rect2(first_card.end.x + 7.0, first_card.position.y, 4.0, last_card.end.y - first_card.position.y)
+	var thumb_h: float = maxf(24.0, track.size.y * float(vis) / float(slot_count))
 	var thumb_y: float = track.position.y + (track.size.y - thumb_h) * float(first) / span
 	return {"show": true, "track": track, "thumb": Rect2(track.position.x, thumb_y, track.size.x, thumb_h), "first": first, "visible": vis}
 
