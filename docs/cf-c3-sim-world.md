@@ -231,3 +231,42 @@ touched.
 Tests: main suite 1,501 passed, 0 failed. run_cf_art_hooks 936/0,
 run_cf_damage_table 658/0, run_cf_roster_text 291/0, run_cf_squad_card_readout
 166/0, run_cf_civilians 28/0.
+
+## Step 10: scenario construction
+
+Branch `freebuff/cf-c3-world-step10`, off the step 9 head. New file
+`sim/cf_world_scenario.gd`, `class_name CFWorldScenario`, 639 lines, thirty five
+functions: the map and unit build at mission start, the maps' buildings, cover
+rows, objectives and civilians, the budget choices for the AI side, the duel and
+grand forces, and the AI defender deploy entry.
+
+The thirty five old names stay on `SimWorld` as one line wrappers, so no call
+site changes. No declarations moved.
+
+`sim/sim_world.gd`: 5,803 lines before, 5,281 after.
+
+Proof, because this step runs once per mission and a mistake here is a wrong
+map: a fingerprint of four missions with the fixed seed, each in defense, attack
+and firefight, taken on the head before the cut and on the step 10 head. It
+prints building count, soldier count, objective count, defender deploy count and
+a hash of every building rect, every soldier position, team, unit and weapon.
+All twelve lines are identical.
+
+## Two bugs the fingerprint caught
+
+Both were made by the cut, not by the game, and both were fixed on the branch
+that made them.
+
+1. String keys got renamed. The cut prefixes field names with the world
+   argument, and it did that inside string literals too, so the key `building`
+   became `w.building` in the shot events (step 3) and the ramming breach event
+   (step 9), and the keys `buildings`, `covers` and `objectives` became
+   `w.buildings` and so on in the map data read (step 10). The step 10 one was
+   the serious one: the objectives list came back empty, so defense missions
+   deployed no defenders. The suites did not see it because nothing asserted
+   the event keys and no suite built a defense mission with objectives. Fixed in
+   47cac7b on step 3, ba0f7f5 on step 9, and the step 10 fix. The cut tool now
+   edits code only and leaves string literals alone.
+
+2. This is why the parity fingerprint exists. Read the numbers before the cut,
+   not only the suite results.
