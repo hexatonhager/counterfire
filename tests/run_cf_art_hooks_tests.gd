@@ -42,6 +42,7 @@ func _initialize() -> void:
 	test_budget_art_hooks()
 	test_attach_art_hooks()
 	test_brief_art_hooks()
+	test_debrief_art_hooks()
 	test_fail_plate_layout()
 	test_fail_plate_drawn_path()
 	test_fail_plate_art_path()
@@ -68,7 +69,7 @@ func test_hook_names() -> void:
 	check(CFArtHooks.SQUAD_MARK_ART["suicide_bomber"][0] == "res://art/cfsquadsheet/marks/suicide_bomber_48.png", "the suicide bomber mark tries the squad sheet mark at 48")
 	check(CFArtHooks.is_squad_mark("special_forces") and not CFArtHooks.is_squad_mark("rifle_squad"), "only the two special squads carry a mark")
 	var report: Array = CFArtHooks.hook_report()
-	check(report.size() == 113, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons, the four fight effects, the fifteen budget strips, the three budget icons, the twenty seven attachment sheets and the nineteen briefing sheets", str(report.size()))
+	check(report.size() == 132, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons, the four fight effects, the fifteen budget strips, the three budget icons, the twenty seven attachment sheets, the nineteen briefing sheets and the nineteen debrief sheets", str(report.size()))
 	for row in report:
 		check(String((row as Dictionary)["name"]).begins_with("res://"), "the report names the art each hook tries: " + String((row as Dictionary)["hook"]))
 
@@ -445,6 +446,55 @@ func test_brief_art_hooks() -> void:
 	check(not CFArtHooks.is_brief_art("attach_scope_iron"), "an attachment icon is not a briefing hook")
 	check(CFArtHooks.brief_paths("nope").is_empty(), "an unknown briefing name has no paths")
 	check(CFArtHooks.load_brief_art("nope") == null, "an unknown briefing name loads nothing")
+
+# --- hook 12: the debrief panels, stat marks and grade stamps ---------------
+
+func test_debrief_art_hooks() -> void:
+	check(CFArtHooks.DEBRIEF_ART.size() == 19, "six debrief frames, ten stat marks and three grade stamps are named hooks", str(CFArtHooks.DEBRIEF_ART.size()))
+	check(CFArtHooks.DEBRIEF_PANEL_WIDTHS == [240, 320], "the debrief frames come in 240 and 320 wide", str(CFArtHooks.DEBRIEF_PANEL_WIDTHS))
+	check(CFArtHooks.DEBRIEF_STATES == ["win", "loss", "civ_fail"], "the debrief frames have three states", str(CFArtHooks.DEBRIEF_STATES))
+	for st in ["win", "loss", "civ_fail"]:
+		for w in [240, 320]:
+			var id: String = "debrief_%s_%d" % [st, w]
+			var h: int = 150 if w == 240 else 200
+			check(CFArtHooks.is_debrief_art(id), "the debrief frame hook exists: " + id)
+			check(String(CFArtHooks.debrief_paths(id)[0]) == "res://art/debrief/" + id + ".png", "the debrief frame hook names its sheet: " + id)
+			var tex: Texture2D = CFArtHooks.load_debrief_art(id)
+			check(tex != null, "the debrief frame loads: " + id)
+			if tex != null:
+				check(tex.get_width() == w and tex.get_height() == h, "the debrief frame is %d x %d: " % [w, h] + id, str(tex.get_size()))
+			else:
+				check(false, "the debrief frame is %d x %d: " % [w, h] + id, "no texture")
+			check(CFArtHooks.debrief_panel(w, st) == id, "the debrief frame name resolves: " + id, CFArtHooks.debrief_panel(w, st))
+	check(CFArtHooks.debrief_panel(260, "win") == "debrief_win_240", "a 260 px panel takes the 240 frame", CFArtHooks.debrief_panel(260, "win"))
+	check(CFArtHooks.debrief_panel(320, "civ_fail") == "debrief_civ_fail_320", "a 320 px panel takes the 320 frame", CFArtHooks.debrief_panel(320, "civ_fail"))
+	check(CFArtHooks.debrief_panel(320, "nope") == "debrief_win_320", "an unknown debrief state falls to win", CFArtHooks.debrief_panel(320, "nope"))
+	for name in ["stat_kills", "stat_civ", "stat_squads", "stat_time", "stat_points"]:
+		check(CFArtHooks.is_debrief_art(name), "the stat mark hook exists: " + name)
+		check(CFArtHooks.stat_mark(name) == name, "the stat mark name resolves: " + name, CFArtHooks.stat_mark(name))
+		var tex: Texture2D = CFArtHooks.load_debrief_art(name)
+		check(tex != null and tex.get_width() == 16 and tex.get_height() == 16, "the stat mark is 16x16: " + name, str(tex.get_size()) if tex != null else "no texture")
+	for i in range(1, 6):
+		var id: String = "stat_grade_%d" % i
+		check(CFArtHooks.is_debrief_art(id), "the grade pip mark hook exists: " + id)
+		var gtex: Texture2D = CFArtHooks.load_debrief_art(id)
+		check(gtex != null and gtex.get_width() == 16 and gtex.get_height() == 16, "the grade pip mark is 16x16: " + id, str(gtex.get_size()) if gtex != null else "no texture")
+		check(CFArtHooks.grade_mark(i) == id, "the grade pip name resolves: " + id, CFArtHooks.grade_mark(i))
+	check(CFArtHooks.grade_mark(0) == "stat_grade_1", "a grade under 1 takes one pip", CFArtHooks.grade_mark(0))
+	check(CFArtHooks.grade_mark(9) == "stat_grade_5", "a grade over 5 takes five pips", CFArtHooks.grade_mark(9))
+	check(CFArtHooks.stat_mark("stat_civ_limit") == "stat_civ", "the civilian limit row takes the civilian mark", CFArtHooks.stat_mark("stat_civ_limit"))
+	check(CFArtHooks.stat_mark("stat_nope") == "", "an unknown stat keeps its plain text", CFArtHooks.stat_mark("stat_nope"))
+	for st in ["grade_a", "grade_b", "grade_fail"]:
+		check(CFArtHooks.is_debrief_art(st), "the grade stamp hook exists: " + st)
+		var stex: Texture2D = CFArtHooks.load_debrief_art(st)
+		check(stex != null and stex.get_width() == 48 and stex.get_height() == 48, "the grade stamp is 48x48: " + st, str(stex.get_size()) if stex != null else "no texture")
+		check(CFArtHooks.grade_stamp(st) == st, "the grade stamp name resolves: " + st, CFArtHooks.grade_stamp(st))
+	check(CFArtHooks.grade_stamp("a") == "grade_a", "a grade of a takes the gold stamp", CFArtHooks.grade_stamp("a"))
+	check(CFArtHooks.grade_stamp("F") == "grade_fail", "a grade of F takes the fail stamp", CFArtHooks.grade_stamp("F"))
+	check(CFArtHooks.grade_stamp("nope") == "grade_b", "an unknown grade takes the bone stamp", CFArtHooks.grade_stamp("nope"))
+	check(not CFArtHooks.is_debrief_art("frame_plain_192"), "a briefing map frame is not a debrief hook")
+	check(CFArtHooks.debrief_paths("nope").is_empty(), "an unknown debrief name has no paths")
+	check(CFArtHooks.load_debrief_art("nope") == null, "an unknown debrief name loads nothing")
 
 # --- hook 2: the deploy picker squad marks ----------------------------------
 

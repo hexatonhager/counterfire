@@ -167,12 +167,12 @@
     "seconds": 2.4
   },
   "summary": {
-    "sheet_entries": 415,
+    "sheet_entries": 434,
     "by_category": {
       "building": 13,
       "building_env": 14,
       "building_kit": 13,
-      "fx": 104,
+      "fx": 114,
       "soldier": 177,
       "terrain_decal": 7,
       "terrain_tile": 8,
@@ -181,14 +181,14 @@
       "ui_emblem_sheet": 1,
       "ui_icon_sheet": 11,
       "ui_keyart_raw": 2,
-      "ui_runtime": 29,
+      "ui_runtime": 38,
       "ui_screen": 3,
       "vehicle": 17,
       "vehicle_crew_overlay": 2,
       "weapon_sprite": 1
     },
-    "art_png_files": 403,
-    "all_png_files_incl_previews": 461,
+    "art_png_files": 422,
+    "all_png_files_incl_previews": 486,
     "tracked_files_in_assets_excl_venv": 421,
     "soldier_actors": 59,
     "soldier_sheets": 177,
@@ -27840,6 +27840,443 @@
       "anchor_px": [
         12,
         12
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/debrief_win_320.png",
+      "category": "ui_runtime",
+      "id": "debrief_win_320",
+      "label": "Debrief panel, win: bone rim and an amber top bar, 320x200",
+      "size_px": [
+        320,
+        200
+      ],
+      "cell_px": [
+        320,
+        200
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/debrief_win_240.png",
+      "category": "ui_runtime",
+      "id": "debrief_win_240",
+      "label": "Debrief panel, win: bone rim and an amber top bar, 240x150",
+      "size_px": [
+        240,
+        150
+      ],
+      "cell_px": [
+        240,
+        150
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/debrief_loss_320.png",
+      "category": "ui_runtime",
+      "id": "debrief_loss_320",
+      "label": "Debrief panel, loss: muted rim and a soot top bar, 320x200",
+      "size_px": [
+        320,
+        200
+      ],
+      "cell_px": [
+        320,
+        200
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/debrief_loss_240.png",
+      "category": "ui_runtime",
+      "id": "debrief_loss_240",
+      "label": "Debrief panel, loss: muted rim and a soot top bar, 240x150",
+      "size_px": [
+        240,
+        150
+      ],
+      "cell_px": [
+        240,
+        150
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/debrief_civ_fail_320.png",
+      "category": "ui_runtime",
+      "id": "debrief_civ_fail_320",
+      "label": "Debrief panel, civilian failure: red rim, red top bar and the civilian limit mark, 320x200",
+      "size_px": [
+        320,
+        200
+      ],
+      "cell_px": [
+        320,
+        200
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/debrief_civ_fail_240.png",
+      "category": "ui_runtime",
+      "id": "debrief_civ_fail_240",
+      "label": "Debrief panel, civilian failure: red rim, red top bar and the civilian limit mark, 240x150",
+      "size_px": [
+        240,
+        150
+      ],
+      "cell_px": [
+        240,
+        150
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/stat_kills.png",
+      "category": "fx",
+      "id": "stat_kills",
+      "label": "Debrief stat mark, kills: a target ring with an amber core, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/stat_civ.png",
+      "category": "fx",
+      "id": "stat_civ",
+      "label": "Debrief stat mark, civilians: a figure with a red count tick, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/stat_squads.png",
+      "category": "fx",
+      "id": "stat_squads",
+      "label": "Debrief stat mark, squads: three chevrons, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/stat_time.png",
+      "category": "fx",
+      "id": "stat_time",
+      "label": "Debrief stat mark, time: a clock face, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/stat_points.png",
+      "category": "fx",
+      "id": "stat_points",
+      "label": "Debrief stat mark, points: a coin and a spend bar, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/stat_grade_1.png",
+      "category": "fx",
+      "id": "stat_grade_1",
+      "label": "Debrief grade mark, one of five pips lit, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/stat_grade_2.png",
+      "category": "fx",
+      "id": "stat_grade_2",
+      "label": "Debrief grade mark, two of five pips lit, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/stat_grade_3.png",
+      "category": "fx",
+      "id": "stat_grade_3",
+      "label": "Debrief grade mark, three of five pips lit, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/stat_grade_4.png",
+      "category": "fx",
+      "id": "stat_grade_4",
+      "label": "Debrief grade mark, four of five pips lit, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/stat_grade_5.png",
+      "category": "fx",
+      "id": "stat_grade_5",
+      "label": "Debrief grade mark, five of five pips lit, 16x16",
+      "size_px": [
+        16,
+        16
+      ],
+      "cell_px": [
+        16,
+        16
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/grade_a.png",
+      "category": "ui_runtime",
+      "id": "grade_a",
+      "label": "Debrief grade stamp A: gold ring and three chevrons up, 48x48",
+      "size_px": [
+        48,
+        48
+      ],
+      "cell_px": [
+        48,
+        48
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/grade_b.png",
+      "category": "ui_runtime",
+      "id": "grade_b",
+      "label": "Debrief grade stamp B: bone ring and two chevrons up, 48x48",
+      "size_px": [
+        48,
+        48
+      ],
+      "cell_px": [
+        48,
+        48
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "debrief/grade_fail.png",
+      "category": "ui_runtime",
+      "id": "grade_fail",
+      "label": "Debrief grade stamp fail: red ring with the break mark, 48x48",
+      "size_px": [
+        48,
+        48
+      ],
+      "cell_px": [
+        48,
+        48
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        24,
+        24
       ],
       "frames": 1,
       "fps": 1,
