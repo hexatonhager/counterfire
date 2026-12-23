@@ -1050,7 +1050,7 @@ static func _tank_ram_building(w: SimWorld, v: CFVehicle, dt: float) -> void:
 	hit_b._recompute_state()
 	if not br.is_empty():
 		w._add_rubble_for_breach(hit_b, br, hit_b.state)
-		w._emit_event({"type": "breach", "pos": br["pos"], "w.building": w._building_index(hit_b), "ram": true, "inner": not bool(hit_part["outer"])})
+		w._emit_event({"type": "breach", "pos": br["pos"], "building": w._building_index(hit_b), "ram": true, "inner": not bool(hit_part["outer"])})
 	for i in range(8):
 		w._add_effect({"type": "dust", "pos": probe + Vector2(w.rng.randf_range(-26.0, 26.0), w.rng.randf_range(-20.0, 20.0)), "vel": Vector2(w.rng.randf_range(-8.0, 8.0), w.rng.randf_range(-20.0, -4.0)), "life": w.rng.randf_range(1.8, 3.2), "max_life": 3.2, "radius": w.rng.randf_range(12.0, 22.0), "seed": w._next_seed()})
 	for i in range(6):
