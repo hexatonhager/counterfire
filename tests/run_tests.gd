@@ -913,8 +913,13 @@ func test_tank_unit_missing_vehicle() -> void:
 	check(w.unit_effective_count(uid) == 0, "tank unit with a missing vehicle counts as no effective men")
 	w.units[uid]["vehicle_id"] = -1
 	check(w.unit_effective_count(uid) == 0, "tank unit with vehicle id -1 counts as no effective men")
+	w.spawn_vehicle("mbt", CF.Team.US, uid, Vector2(150.0, 370.0), 0.0, "Warhorse")
+	check(w.vehicles.size() == 1, "test world has one vehicle to point at")
 	w.units[uid]["vehicle_id"] = 0
-	check(w.unit_effective_count(uid) == (1 if w.vehicles[0].alive else 0), "tank unit with a real vehicle still counts its vehicle")
+	check(w.unit_effective_count(uid) == 1, "tank unit with a real vehicle still counts its vehicle")
+	w.vehicles[0].alive = false
+	check(w.unit_effective_count(uid) == 0, "tank unit whose vehicle is dead counts as no effective men")
+	check(w.unit_alive_count(uid) == 0, "tank unit whose vehicle is dead counts as no live men")
 
 func test_morale_surrender() -> void:
 	# Insurgent squad: leader down, everyone suppressed and low morale -> surrenders.
@@ -3900,7 +3905,10 @@ func test_surrender_ends_match_all_modes() -> void:
 		check(w2.result_reason.to_lower().contains("surrender"), label + ": player surrender reason names surrender", w2.result_reason)
 		check(absf(w2.result_time - w2.time) < 0.0001, label + ": player result time is the surrender tick", "%.2f vs %.2f" % [w2.result_time, w2.time])
 		if other_us > 0:
-			check(w2.unit_effective_count(CF.UNIT_MORTAR) > 0 or w2.vehicles.size() > 0, label + ": other US units or vehicles remain, yet match ended")
+			# A mode with no mortar unit has nothing to count, so only test the
+			# mortar count when the mode actually carries one.
+			var mortar_left: bool = w2.units.size() > CF.UNIT_MORTAR and w2.unit_effective_count(CF.UNIT_MORTAR) > 0
+			check(mortar_left or w2.vehicles.size() > 0, label + ": other US units or vehicles remain, yet match ended")
 		w2.drain_events()
 		_check_frozen_after_end(w2, label + " player surrender", "ins")
 	# Hornet assault squad surrender in support battle also ends the match at once.
