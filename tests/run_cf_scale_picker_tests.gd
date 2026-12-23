@@ -97,6 +97,34 @@ func _initialize() -> void:
 	var ins_slots: Array = CFLoadouts.slots(CF.Team.INS, "firefight", CF.SIZE_ARMY)
 	check(ins_slots.size() == 32, "the INS field army picker has 32 rows", str(ins_slots.size()))
 
+	# The battle HUD holds a field army too: the left unit column scrolls instead
+	# of running 32 squad cards off the bottom of the screen.
+	for vp0 in [Vector2(1280, 720), Vector2(1558, 720), Vector2(844, 390)]:
+		var vp: Vector2 = vp0
+		var u: Dictionary = CFGameUI.unit_card_layout(vp, 32, -1)
+		var ucards: Array = u["cards"]
+		var umm: Rect2 = u["minimap"]
+		var uvis: int = int(u["visible"])
+		check(bool(u["fits"]), "32 squad cards and the minimap fit on screen at %s" % str(vp), str(umm.end.y))
+		check(uvis >= 1 and uvis < 32 and ucards.size() == uvis, "the column shows a window, not all 32 cards, at %s" % str(vp), str(uvis))
+		check(float(u["card_height"]) >= 34.0 and float(u["card_height"]) <= 66.0, "the cards keep a usable height at %s" % str(vp), str(u["card_height"]))
+		var uok: bool = true
+		for i in range(ucards.size()):
+			var cr: Rect2 = ucards[i]
+			if cr.position.y < 51.9 or cr.end.y > umm.position.y - 0.01 or cr.end.x > vp.x:
+				uok = false
+		check(uok, "every visible card sits above the minimap and inside the screen at %s" % str(vp))
+		var rail: Rect2 = u["rail"]
+		check(rail.size.y > 0.0 and rail.encloses(u["thumb"]), "the column shows a rail with the thumb inside it at %s" % str(vp), str(rail))
+		var u_last: Dictionary = CFGameUI.unit_card_layout(vp, 32, 31)
+		check(int(u_last["first"]) == 32 - uvis, "focus on squad 32 scrolls the window to the bottom at %s" % str(vp), str(u_last["first"]))
+		var u_top: Dictionary = CFGameUI.unit_card_layout(vp, 32, 0)
+		check(int(u_top["first"]) == 0, "focus on squad 1 keeps the window at the top at %s" % str(vp), str(u_top["first"]))
+		var small: Dictionary = CFGameUI.unit_card_layout(vp, 5, 0)
+		var all_five: bool = int(small["visible"]) == 5
+		var no_rail: bool = (small["rail"] as Rect2).size.y == 0.0
+		check(bool(small["fits"]) and all_five == no_rail, "a grand battle fits, and shows a rail only when 5 cards do not fit at %s" % str(vp), "%d vis, rail %s" % [int(small["visible"]), str(no_rail)])
+
 	print("=== RESULT: ", passed, " passed, ", failed, " failed ===")
 	if failed > 0:
 		print("FAILED: ", failures)

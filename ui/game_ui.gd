@@ -1699,10 +1699,19 @@ func _draw_hud_legacy(w: float, h: float, interactive: bool) -> void:
 		card_uids = [world.player_unit_id()]
 	var mm_r: Rect2 = Rect2(10, 52.0 + float(card_uids.size()) * 72.0 + 20.0, 190, 108)
 	if is_grand:
-		var lay: Dictionary = unit_card_layout(Vector2(w, h), card_uids.size())
+		var focus_i: int = card_uids.find(int(game.selected_unit)) if not bool(game.selected_building) else -1
+		var lay: Dictionary = unit_card_layout(Vector2(w, h), card_uids.size(), focus_i)
 		var card_rects: Array = lay["cards"]
-		for ci in range(mini(card_uids.size(), card_rects.size())):
-			_draw_unit_card(world, int(card_uids[ci]), card_rects[ci], interactive)
+		var first_i: int = int(lay["first"])
+		for ci in range(card_rects.size()):
+			var uidx: int = first_i + ci
+			if uidx >= card_uids.size():
+				break
+			_draw_unit_card(world, int(card_uids[uidx]), card_rects[ci], interactive)
+		var rail: Rect2 = lay["rail"]
+		if rail.size.y > 0.0:
+			draw_rect(rail, Color(0, 0, 0, 0.45))
+			draw_rect(lay["thumb"], CFTheme.COL_AMBER_SOFT)
 		mm_r = lay["minimap"]
 	else:
 		for ci in range(card_uids.size()):
@@ -2216,23 +2225,40 @@ static func big_battle_jump_layout(viewport: Vector2, squad_count: int, sector_c
 
 ## Scaled unit card column for 32 vs 32 battles. Cards shrink to fit above the
 ## minimap, and the minimap stays above the order bar on small screens.
-static func unit_card_layout(viewport: Vector2, count: int) -> Dictionary:
+## The left unit column. It shows only the cards that fit above the minimap and
+## scrolls the rest, so 32 squads in a field army do not run off the screen.
+## focus is the index of the selected card; the window moves to keep it in view.
+static func unit_card_layout(viewport: Vector2, count: int, focus: int = -1) -> Dictionary:
 	var compact: bool = viewport.y < 640.0
 	var top: float = 52.0
 	var gap: float = 3.0 if compact else 4.0
 	var mm_h: float = 80.0 if compact else 108.0
 	var bottom_reserve: float = 216.0 if compact else 162.0
 	var n: int = maxi(1, count)
-	var avail: float = maxf(34.0 * float(n) + gap * float(n - 1), viewport.y - top - bottom_reserve - mm_h - 6.0)
+	var room: float = maxf(34.0, viewport.y - top - bottom_reserve - mm_h - 6.0)
+	var vis: int = clampi(int(floor((room + gap) / (34.0 + gap))), 1, n)
+	var first: int = CFLoadoutNav.window_first(focus, vis, n) if focus >= 0 else 0
+	var avail: float = maxf(34.0 * float(vis) + gap * float(vis - 1), minf(room, viewport.y - top - bottom_reserve - mm_h - 6.0))
 	var max_ch: float = 52.0 if compact else 66.0
-	var ch: float = clampf((avail - gap * float(n - 1)) / float(n), 34.0, max_ch)
+	var ch: float = clampf((room - gap * float(vis - 1)) / float(vis), 34.0, max_ch)
+	if vis >= n and avail > 34.0 * float(vis) + gap * float(vis - 1):
+		ch = maxf(ch, clampf((avail - gap * float(vis - 1)) / float(vis), 34.0, max_ch))
 	var cards: Array = []
-	for i in range(count):
+	for i in range(vis):
 		cards.append(Rect2(10.0, top + float(i) * (ch + gap), 190.0, ch))
-	var mm_y: float = top + float(count) * ch + gap * float(maxi(0, count - 1)) + 6.0
+	var mm_y: float = top + float(vis) * ch + gap * float(maxi(0, vis - 1)) + 6.0
 	var mm: Rect2 = Rect2(10.0, mm_y, 190.0, mm_h)
 	var limit: float = viewport.y - bottom_reserve + 0.5
-	return {"cards": cards, "minimap": mm, "card_height": ch, "fits": mm.end.y <= limit, "compact": compact}
+	var rail: Rect2 = Rect2()
+	var thumb: Rect2 = Rect2()
+	if vis < n:
+		var track: Rect2 = Rect2(cards[vis - 1].end.x + 5.0, top, 4.0, float(vis) * ch + gap * float(vis - 1))
+		rail = track
+		var span: float = maxf(1.0, float(n - vis))
+		var thumb_h: float = maxf(24.0, track.size.y * float(vis) / float(n))
+		var thumb_y: float = track.position.y + (track.size.y - thumb_h) * float(first) / span
+		thumb = Rect2(track.position.x, thumb_y, track.size.x, thumb_h)
+	return {"cards": cards, "minimap": mm, "card_height": ch, "fits": mm.end.y <= limit, "compact": compact, "first": first, "visible": vis, "rail": rail, "thumb": thumb}
 
 ## Scaled roster row height for squads with more men (32 vs 32 squads have 8).
 static func roster_row_height(viewport_h: float, count: int) -> float:
