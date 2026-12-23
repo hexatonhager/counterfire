@@ -10,8 +10,10 @@ extends RefCounted
 const STICK_DEADZONE: float = 0.55
 
 ## The one action an event asks for: "up", "down", "left", "right", "confirm",
-## "back", or "" for anything else.
-static func action_for(event: InputEvent) -> String:
+## "back", or "" for anything else. Pad buttons follow the remap in `bindings`
+## (CFControls); an empty set uses the default pad layout. Keys keep their fixed
+## layout.
+static func action_for(event: InputEvent, bindings: Dictionary = {}) -> String:
 	if event is InputEventKey:
 		var k: InputEventKey = event
 		if not k.pressed or k.echo:
@@ -31,23 +33,11 @@ static func action_for(event: InputEvent) -> String:
 				return "back"
 		return ""
 	if event is InputEventJoypadButton:
-		var b: InputEventJoypadButton = event
-		if not b.pressed:
+		var use: Dictionary = bindings if not bindings.is_empty() else CFControls.defaults()
+		var a: String = CFControls.action_for_event(use, event)
+		if a == "close":
 			return ""
-		match b.button_index:
-			JOY_BUTTON_DPAD_UP:
-				return "up"
-			JOY_BUTTON_DPAD_DOWN:
-				return "down"
-			JOY_BUTTON_DPAD_LEFT:
-				return "left"
-			JOY_BUTTON_DPAD_RIGHT:
-				return "right"
-			JOY_BUTTON_A:
-				return "confirm"
-			JOY_BUTTON_B:
-				return "back"
-		return ""
+		return a
 	if event is InputEventJoypadMotion:
 		var j: InputEventJoypadMotion = event
 		return stick_action(j.axis, j.axis_value)
