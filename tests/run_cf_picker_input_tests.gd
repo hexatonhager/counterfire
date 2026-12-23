@@ -252,5 +252,6 @@ func test_fit() -> void:
 	var src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
 	check(src.contains("2.0 if selected else 1.0"), "the focused row carries the lit amber border")
 	var main_src: String = FileAccess.get_file_as_string("res://main.gd")
-	check(main_src.contains("CFLoadoutNav.action_for(event)"), "the picker takes its actions from the nav table")
+	var picker_src: String = FileAccess.get_file_as_string("res://ui/cf_picker_input.gd")
+	check(picker_src.contains("CFLoadoutNav.action_for(event)"), "the picker takes its actions from the nav table")
 	check(main_src.contains("_picker_input(event)"), "the menu sends keys and pad events to the picker")
