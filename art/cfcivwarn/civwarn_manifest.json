@@ -1,0 +1,101 @@
+{
+  "set": "cf_civwarn",
+  "palette": {
+    "soot": "#1a1714",
+    "plate": "#24201c",
+    "bone": "#e2dccb",
+    "muted": "#948f7e",
+    "amber": "#c9a25a",
+    "gold": "#d8b26a",
+    "red": "#a8452f",
+    "red_lost": "#c96a5c",
+    "objective_green": "#8aa37a"
+  },
+  "no_text": true,
+  "layouts": [
+    "1280x720",
+    "1080x608"
+  ],
+  "files": [
+    {
+      "path": "art/cfcivwarn/civwarn_band_9slice_640x72.png",
+      "w": 640,
+      "h": 72,
+      "kind": "9slice",
+      "no_text": true,
+      "margin": 24
+    },
+    {
+      "path": "art/cfcivwarn/civwarn_band_limit_9slice_640x72.png",
+      "w": 640,
+      "h": 72,
+      "kind": "9slice",
+      "no_text": true,
+      "margin": 24
+    },
+    {
+      "path": "art/cfcivwarn/civwarn_stamp_9slice_512x160.png",
+      "w": 512,
+      "h": 160,
+      "kind": "9slice",
+      "no_text": true,
+      "margin": 32
+    },
+    {
+      "path": "art/cfcivwarn/civwarn_rule_512x8.png",
+      "w": 512,
+      "h": 8,
+      "kind": "sheet",
+      "no_text": true
+    },
+    {
+      "path": "art/cfcivwarn/civwarn_hatch_64x64.png",
+      "w": 64,
+      "h": 64,
+      "kind": "tile",
+      "no_text": true
+    },
+    {
+      "path": "art/cfcivwarn/civwarn_mark_lost_128.png",
+      "w": 128,
+      "h": 128,
+      "kind": "sheet",
+      "no_text": true
+    },
+    {
+      "path": "art/cfcivwarn/civwarn_mark_limit_128.png",
+      "w": 128,
+      "h": 128,
+      "kind": "sheet",
+      "no_text": true
+    },
+    {
+      "path": "art/cfcivwarn/civwarn_mark_lost_96.png",
+      "w": 96,
+      "h": 96,
+      "kind": "sheet",
+      "no_text": true
+    },
+    {
+      "path": "art/cfcivwarn/civwarn_mark_limit_96.png",
+      "w": 96,
+      "h": 96,
+      "kind": "sheet",
+      "no_text": true
+    },
+    {
+      "path": "art/cfcivwarn/civwarn_mark_lost_64.png",
+      "w": 64,
+      "h": 64,
+      "kind": "sheet",
+      "no_text": true
+    },
+    {
+      "path": "art/cfcivwarn/civwarn_mark_limit_64.png",
+      "w": 64,
+      "h": 64,
+      "kind": "sheet",
+      "no_text": true
+    }
+  ]
+}
