@@ -579,6 +579,58 @@ static func loadout_layout(viewport: Vector2, slot_count: int) -> Dictionary:
 	var next: Rect2 = Rect2(detail.end.x - 56.0, detail.position.y + 10.0, 44.0, 44.0)
 	return {"compact": compact, "phone": false, "count": count, "visible": n, "cards": cards, "detail": detail, "prev": prev, "next": next, "back": back, "reset": reset, "save": save, "start": start}
 
+## The attachment panel: the slots of one squad kind, every choice and its plain
+## effect line, and the back word to the picker. The panel is small and centred,
+## and it never covers the head line or the bottom button row. On a short canvas
+## the choice rows shrink to their floor before the panel is allowed to spill.
+const ATTACH_PAD: float = 14.0
+const ATTACH_HEAD: float = 26.0
+const ATTACH_LABEL: float = 18.0
+const ATTACH_CHOICE_MIN: float = 17.0
+const ATTACH_CHOICE_MAX: float = 27.0
+const ATTACH_BACK: float = 30.0
+const ATTACH_GAP: float = 4.0
+
+static func attach_panel_layout(viewport: Vector2, panel_rows: Array) -> Dictionary:
+	var slots_n: int = panel_rows.size()
+	var choices_n: int = 0
+	for r in panel_rows:
+		choices_n += ((r as Dictionary).get("choices", []) as Array).size()
+	# Keep the panel clear of the head line and the bottom button row.
+	var top_room: float = 74.0
+	var bottom_room: float = 66.0
+	var avail: float = maxf(120.0, viewport.y - top_room - bottom_room)
+	var fixed: float = ATTACH_PAD * 2.0 + ATTACH_HEAD + float(slots_n) * ATTACH_LABEL + ATTACH_BACK + ATTACH_GAP * float(maxi(0, slots_n - 1)) + ATTACH_GAP * float(choices_n)
+	var choice_h: float = ATTACH_CHOICE_MAX
+	if fixed + float(choices_n) * choice_h > avail:
+		choice_h = clampf((avail - fixed) / float(maxi(1, choices_n)), ATTACH_CHOICE_MIN, ATTACH_CHOICE_MAX)
+	var ph: float = fixed + float(choices_n) * choice_h
+	var pw: float = clampf(viewport.x * 0.52, 300.0, 560.0)
+	pw = minf(pw, maxf(260.0, viewport.x - 92.0))
+	var px: float = (viewport.x - pw) * 0.5
+	var py: float = clampf((viewport.y - ph) * 0.5, top_room, maxf(top_room, viewport.y - bottom_room - ph))
+	var panel: Rect2 = Rect2(px, py, pw, ph)
+	var inner_x: float = panel.position.x + ATTACH_PAD
+	var inner_w: float = panel.size.x - ATTACH_PAD * 2.0
+	var cy: float = panel.position.y + ATTACH_PAD + ATTACH_HEAD
+	var out_slots: Array = []
+	for r in panel_rows:
+		var rd: Dictionary = r
+		var label_rect: Rect2 = Rect2(inner_x, cy, inner_w, ATTACH_LABEL)
+		cy += ATTACH_LABEL
+		var chips: Array = []
+		for c in (rd.get("choices", []) as Array):
+			var cr: Rect2 = Rect2(inner_x, cy, inner_w, choice_h)
+			chips.append({"id": String((c as Dictionary).get("id", "")), "rect": cr})
+			cy += choice_h + ATTACH_GAP
+		out_slots.append({"slot": String(rd.get("slot", "")), "label": String(rd.get("label", "")), "label_rect": label_rect, "choices": chips})
+	var back: Rect2 = Rect2(panel.end.x - ATTACH_PAD - 116.0, panel.end.y - ATTACH_PAD - ATTACH_BACK, 116.0, ATTACH_BACK)
+	return {
+		"panel": panel, "inner_x": inner_x, "inner_w": inner_w, "choice_h": choice_h,
+		"slots": out_slots, "back": back, "fits": ph <= avail + 0.5,
+		"title_y": panel.position.y + ATTACH_PAD + 2.0,
+	}
+
 ## The room the three row lines need, in row pixels, from the artist row sheets:
 ## 247 at font 1.0 and 301 at font 1.3. The row never goes under this width.
 const ROW_TEXT_MIN_100: float = 247.0
@@ -705,6 +757,9 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 	var bsize: int = int(game.get("loadout_size")) if game.get("loadout_size") != null else CF.SIZE_SKIRMISH
 	var slots: Array = game.get("loadout_slots") if game.get("loadout_slots") is Array else []
 	var choices: Array = game.get("loadout_choices") if game.get("loadout_choices") is Array else []
+	var attaches: Array = game.get("loadout_attachments") if game.get("loadout_attachments") is Array else []
+	var attach_open: bool = bool(game.get("loadout_attach_open")) if game.get("loadout_attach_open") != null else false
+	var attach_row: int = int(game.get("loadout_attach_slot")) if game.get("loadout_attach_slot") != null else 0
 	if slots.is_empty():
 		slots = CFLoadouts.slots(side, mode, bsize)
 		choices = CFLoadouts.default_choices(side, mode, bsize)
@@ -755,13 +810,16 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 		# Special squad mark from the art set, at 48 in its well, and the row text
 		# moves right by the mark inset. Rows without a special squad keep 0.
 		var mark_inset: float = CFArtHooks.draw_squad_mark(self, card, chosen)
+		# The scope and gear fitted to this squad, in short words after the squad.
+		var row_picks: Variant = attaches[i] if i < attaches.size() else {}
+		var att_txt: String = CFSquadAttachments.row_text(chosen, row_picks)
 		if phone_lay:
 			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 16.0 + mark_inset, card.position.y + 7), String(sd.get("title", "")), 19, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
 			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 16.0 + mark_inset, card.position.y + 27), String(op.get("name", "")), 30, Color(0.95, 0.92, 0.84))
-			CFTheme.text(self, CFTheme.F_COND, Vector2(card.position.x + 16.0 + mark_inset, card.position.y + 59), String(sd.get("subtitle", "")), 17, CFTheme.COL_MUTED)
+			CFTheme.text(self, CFTheme.F_COND, Vector2(card.position.x + 16.0 + mark_inset, card.position.y + 59), String(sd.get("subtitle", "")) + ("  ·  " + att_txt if att_txt != "" else ""), 17, CFTheme.COL_MUTED)
 		elif bool(lay["compact"]):
 			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(card.position.x + 8.0 + mark_inset, card.position.y + 4), "SLOT %d" % (i + 1), 11, CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED)
-			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 8.0 + mark_inset, card.position.y + 20), String(op.get("name", "")), 12, Color(0.95, 0.92, 0.84))
+			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.position.x + 8.0 + mark_inset, card.position.y + 20), String(op.get("name", "")) + ("  ·  " + att_txt if att_txt != "" else ""), 12, Color(0.95, 0.92, 0.84))
 		else:
 			# Three measured lines: squad name, the picked option, and the one-line
 			# effect, with the men count on the right of the name line.
@@ -770,8 +828,15 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 			var row: Dictionary = loadout_row_measure(card, font_scale, mark_inset, String(sd.get("title", "")), String(op.get("name", "")), men_txt, effect_txt)
 			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(row["text_x"], row["title_y"]), String(sd.get("title", "")), row["title_px"], CFTheme.COL_AMBER if selected else CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, row["title_room"])
 			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(float(row["text_x"]) + float(row["text_w"]) - float(row["count_w"]), row["count_y"]), men_txt, row["count_px"], CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, float(row["count_w"]) + 2.0)
-			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(row["text_x"], row["name_y"]), String(op.get("name", "")), row["name_px"], Color(0.95, 0.92, 0.84), HORIZONTAL_ALIGNMENT_LEFT, row["text_w"])
+			# The fitted scope and gear sit at the right end of the name line, so the
+			# name keeps the room left of them and never prints under them.
+			var att_px: int = int(row["effect_px"])
+			var att_w: float = CFTheme.text_w(CFTheme.F_COND_BOLD, att_txt, att_px) if att_txt != "" else 0.0
+			var name_room: float = maxf(60.0, float(row["text_w"]) - (att_w + 10.0 if att_txt != "" else 0.0))
+			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(row["text_x"], row["name_y"]), String(op.get("name", "")), row["name_px"], Color(0.95, 0.92, 0.84), HORIZONTAL_ALIGNMENT_LEFT, name_room)
 			CFTheme.text(self, CFTheme.F_COND, Vector2(row["text_x"], row["effect_y"]), effect_txt, row["effect_px"], CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, row["text_w"])
+			if att_txt != "":
+				CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(row["text_x"], row["name_y"]), att_txt, att_px, CFTheme.COL_AMBER, HORIZONTAL_ALIGNMENT_RIGHT, row["text_w"])
 		if unpaid:
 			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.end.x - 130.0, card.position.y + (11.0 if phone_lay else 5.0)), "OVER BUDGET", 14 if phone_lay else 10, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_RIGHT, 118.0)
 		_hit(card, "loadout_slot", i)
@@ -817,6 +882,12 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 		ty = CFTheme.draw_wrapped(self, CFTheme.F_COND_BOLD, card_txt, Vector2(dx, ty), 18 if phone_lay else (10 if compact else 12), CFTheme.COL_AMBER, body_w, 23.0 if phone_lay else (12.5 if compact else 16.0)) + (6.0 if phone_lay else 3.0)
 	if ty < detail.end.y - 14.0:
 		ty = CFTheme.draw_wrapped(self, CFTheme.F_COND_SEMI, "UNITS:  " + String(sel_op.get("roles", "")), Vector2(dx, ty), 18 if phone_lay else (10 if compact else 12), Color(0.86, 0.74, 0.5), body_w, 23.0 if phone_lay else (12.5 if compact else 16.0)) + 6.0
+	# Scopes and gear: the picks this squad carries, and how to open them.
+	if CFSquadAttachments.has_attachments(sel_id):
+		var sel_picks: Variant = attaches[sel_i] if sel_i < attaches.size() else {}
+		var att_line: String = CFSquadAttachments.squad_line(sel_id, sel_picks) + "  ·  TAP THE ROW AGAIN TO FIT SCOPE AND GEAR"
+		if ty < detail.end.y - 14.0:
+			ty = CFTheme.draw_wrapped(self, CFTheme.F_COND, att_line, Vector2(dx, ty), 18 if phone_lay else (10 if compact else 12), CFTheme.COL_GOOD, body_w, 23.0 if phone_lay else (12.5 if compact else 16.0)) + 3.0
 	if not compact:
 		if phone_lay:
 			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(dx, detail.end.y - 86.0), CFLoadouts.slot_summary(side, mode, bsize), 18, CFTheme.COL_AMBER)
@@ -826,6 +897,9 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(dx, detail.end.y - 58.0), CFLoadouts.slot_summary(side, mode, bsize), 12, CFTheme.COL_AMBER)
 			CFTheme.draw_wrapped(self, CFTheme.F_COND, CFLoadouts.mode_note(mode), Vector2(dx, detail.end.y - 41.0), 12, CFTheme.COL_MUTED, body_w, 15.0)
 			CFTheme.text(self, CFTheme.F_COND, Vector2(dx, detail.end.y - 19.0), "Tap a slot to select it. Use the arrows to change the option. Save keeps it for this side, mode and battle size.", 10, CFTheme.COL_DIM, HORIZONTAL_ALIGNMENT_LEFT, body_w)
+	# The attachment panel for one squad, over the picker, when it is open.
+	if attach_open and attach_row < slots.size():
+		_draw_loadout_attach_panel(Vector2(w, h), slots, choices, attaches, attach_row, true)
 	# Bottom action row.
 	var start_r: Rect2 = lay["start"]
 	_draw_menu_action_button(lay["reset"], "DEFAULTS", "loadout_reset")
@@ -836,6 +910,50 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 	_draw_menu_action_button(start_r, "DEPLOY  ·  START BATTLE" if ctx == "existing" else "START CUSTOM GAME", "custom_start", can_start)
 	if not can_start:
 		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(start_r.position.x, start_r.end.y + 2.0), CFSquadBudget.start_block_text(budget, slots, choices), 12 if not phone_lay else 15, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_CENTER, start_r.size.x)
+
+## The small attachment panel over the picker: one label per slot, every choice
+## with its plain effect line, the fitted one lit, and BACK to the picker.
+func _draw_loadout_attach_panel(viewport: Vector2, slots: Array, choices: Array, attaches: Array, row_i: int, interactive: bool) -> void:
+	var kind_id: String = String(choices[row_i]) if row_i < choices.size() else ""
+	var picks: Variant = attaches[row_i] if row_i < attaches.size() else {}
+	var rows: Array = CFSquadAttachments.panel_rows(kind_id)
+	if rows.is_empty():
+		return
+	var lay: Dictionary = attach_panel_layout(viewport, rows)
+	var panel: Rect2 = lay["panel"]
+	# A tap outside the panel closes it, and a tap on the panel stays inside.
+	_hit(Rect2(Vector2.ZERO, viewport), "loadout_attach_close")
+	_hit(panel, "loadout_attach_body", null, false)
+	draw_rect(Rect2(panel.position + Vector2(4, 5), panel.size), Color(0, 0, 0, 0.45))
+	CFTheme.panel(self, panel, Color(0.045, 0.06, 0.075, 0.99), CFTheme.COL_BORDER_BRIGHT, CFTheme.COL_AMBER)
+	var phone_p: bool = viewport.x >= 900.0
+	var inner_x: float = float(lay["inner_x"])
+	var inner_w: float = float(lay["inner_w"])
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(inner_x, float(lay["title_y"])), "SCOPE AND GEAR  ·  " + String((slots[row_i] as Dictionary).get("title", "")), 20 if phone_p else 14, CFTheme.COL_AMBER, HORIZONTAL_ALIGNMENT_LEFT, inner_w - 120.0)
+	draw_line(Vector2(inner_x, panel.position.y + ATTACH_PAD + ATTACH_HEAD - 6.0), Vector2(inner_x + inner_w, panel.position.y + ATTACH_PAD + ATTACH_HEAD - 6.0), CFTheme.COL_BORDER, 1.0)
+	var choice_h: float = float(lay["choice_h"])
+	for sd in (lay["slots"] as Array):
+		var slot_d: Dictionary = sd
+		var slot_name: String = String(slot_d["slot"])
+		var lr: Rect2 = slot_d["label_rect"]
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(lr.position.x, lr.position.y), String(slot_d["label"]), 15 if phone_p else 11, CFTheme.COL_MUTED)
+		for cd in (slot_d["choices"] as Array):
+			var chip: Dictionary = cd
+			var cr: Rect2 = chip["rect"]
+			var cid: String = String(chip["id"])
+			var fitted: bool = cid == String((picks as Dictionary).get(slot_name, CFSquadAttachments.OFF)) if picks is Dictionary else false
+			draw_rect(cr, Color(0.10, 0.125, 0.145, 0.98) if fitted else Color(0.062, 0.078, 0.09, 0.96))
+			draw_rect(cr, CFTheme.COL_AMBER if fitted else CFTheme.COL_BORDER, false, 2.0 if fitted else 1.0)
+			var name_px: int = 13 if phone_p else (12 if choice_h >= 24.0 else 11)
+			var effect_px: int = 12 if phone_p else (11 if choice_h >= 24.0 else 10)
+			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(cr.position.x + 8.0, cr.position.y + (cr.size.y - float(name_px) * 1.2) * 0.5), CFSquadAttachments.name_for(cid), name_px, Color(0.96, 0.93, 0.85), HORIZONTAL_ALIGNMENT_LEFT, cr.size.x * 0.42)
+			CFTheme.text(self, CFTheme.F_COND, Vector2(cr.position.x, cr.position.y + (cr.size.y - float(effect_px) * 1.2) * 0.5), CFSquadAttachments.effect_line(slot_name, cid), effect_px, CFTheme.COL_GOOD if fitted else CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_RIGHT, cr.size.x - 10.0)
+			if interactive:
+				_hit(cr, "loadout_attach_set", [slot_name, cid])
+	var back: Rect2 = lay["back"]
+	_draw_text_button(back, "BACK", 15 if phone_p else 12, false, interactive, "loadout_attach_close")
+	if not bool(lay["fits"]):
+		CFTheme.text(self, CFTheme.F_COND, Vector2(inner_x, panel.end.y - ATTACH_PAD - 12.0), "More choices than this screen holds.", 10, CFTheme.COL_BAD)
 
 func _draw_menu_existing(w: float, h: float, top: float) -> void:
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "EXISTING MODES  /  TEST MAP", 18, CFTheme.COL_AMBER)
