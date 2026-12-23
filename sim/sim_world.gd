@@ -4966,7 +4966,10 @@ func _soldier_fire_one_shot(s: CFSoldier, w: Dictionary) -> void:
 func apply_damage_to_soldier(s: CFSoldier, amount: float, attacker_soldier_id: int, attacker_team: int, attacker_unit_id: int, cause: String, attacker_vehicle_id: int = -1) -> bool:
 	if not s.alive or s.surrendered:
 		return false
-	var dmg: float = maxf(1.0, amount)
+	# The damage and armour table scales the hit for this cause and this man.
+	# Every cell is 1.0 today, so the numbers stay as they are, and a policy
+	# change is a table edit. The 1.0 floor below still holds.
+	var dmg: float = maxf(1.0, CFDamageTable.soldier_damage(amount, cause, s))
 	if s.downed:
 		# A second hit on a wounded man finishes him.
 		if attacker_team >= 0 and attacker_team < 2:
@@ -5584,7 +5587,9 @@ func _hit_tank_with_rocket(v: CFVehicle, proj: CFProjectile, hit_pos: Vector2, s
 		else:
 			side = v.armor_side(proj.dir)
 	var base: float = rng.randf_range(proj.damage_min, proj.damage_max)
-	var dmg: float = base * v.armor_mult(side)
+	# The table reads this cause against the armour class of the vehicle. The
+	# directional armour of the hull stays right after it.
+	var dmg: float = base * CFDamageTable.vehicle_damage(1.0, proj.kind, v.kind) * v.armor_mult(side)
 	# Tank shells overmatch thin vehicle armor.
 	if proj.kind == "shell" and v.kind != "mbt":
 		dmg *= 1.8
@@ -5621,13 +5626,13 @@ func _hit_vehicle_with_throwable(v: CFVehicle, p: CFProjectile, hit_pos: Vector2
 		return
 	var dmg: float = 0.0
 	if p.kind == "molotov":
-		dmg = rng.randf_range(p.damage_min, p.damage_max) * (1.2 if v.open_top else 1.0)
+		dmg = rng.randf_range(p.damage_min, p.damage_max) * CFDamageTable.vehicle_damage(1.0, p.kind, v.kind) * (1.2 if v.open_top else 1.0)
 		v.burning = true
 		v.burn_dps = maxf(v.burn_dps, 7.0)
 		_add_effect({"type": "fire", "pos": hit_pos, "vel": Vector2(0, -14.0), "life": 0.5, "max_life": 0.5, "radius": 12.0, "seed": _next_seed()})
 		_emit_event({"type": "vehicle_fire", "vehicle": v.id, "pos": v.pos, "kind": v.kind, "team": v.team})
 	else:
-		dmg = rng.randf_range(p.damage_min, p.damage_max) * (1.2 if v.open_top else 1.0)
+		dmg = rng.randf_range(p.damage_min, p.damage_max) * CFDamageTable.vehicle_damage(1.0, p.kind, v.kind) * (1.2 if v.open_top else 1.0)
 	v.last_hit_side = "top"
 	v.hp = maxf(0.0, v.hp - dmg)
 	v.hit_flash = 0.16
@@ -5867,7 +5872,7 @@ func _update_bullet(p: CFProjectile, dt: float) -> void:
 					var aside: String = hit_vehicle.armor_side(p.dir)
 					var pen: float = CFWeapons.bullet_penetration(p.weapon_id)
 					if pen > hit_vehicle.armor_threshold(aside):
-						var bdmg: float = rng.randf_range(p.damage_min, p.damage_max) * hit_vehicle.armor_mult(aside) * 0.16
+						var bdmg: float = rng.randf_range(p.damage_min, p.damage_max) * CFDamageTable.vehicle_damage(1.0, p.kind, hit_vehicle.kind) * hit_vehicle.armor_mult(aside) * 0.16
 						hit_vehicle.hp = maxf(0.0, hit_vehicle.hp - bdmg)
 						hit_vehicle.last_hit_side = aside
 						hit_vehicle.hit_flash = 0.1
