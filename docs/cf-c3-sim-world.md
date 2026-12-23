@@ -256,16 +256,17 @@ All twelve lines are identical.
 
 The cut made it, not the game, and it is fixed on each branch that made it.
 
-1. String keys got renamed. The cut prefixes field names with the world
-   argument, and it did that inside string literals too, so the key `building`
-   became `w.building` in the shot events (step 3) and the ramming breach event
-   (step 9), and the keys `buildings`, `covers` and `objectives` became
-   `w.buildings` and so on in the map data read (step 10). The step 10 one was
-   the serious one: the objectives list came back empty, so defense missions
-   deployed no defenders. The suites did not see it because nothing asserted
-   the event keys and no suite built a defense mission with objectives. Fixed in
-   47cac7b on step 3, ba0f7f5 on step 9, and the step 10 fix. The cut tool now
-   edits code only and leaves string literals alone.
+String keys got renamed. The cut prefixes field names with the world argument,
+and it did that inside string literals too. So the key `building` became
+`w.building` in the shot events (step 3) and in the ramming breach event (step
+9), and the keys `buildings`, `covers` and `objectives` became `w.buildings` and
+so on in the map data read (step 10). The step 10 one was the serious one: the
+objectives list came back empty, so defense missions deployed no defenders. The
+suites did not see it because nothing asserted the event keys and no suite built
+a defense mission with objectives.
 
-2. This is why the parity fingerprint exists. Read the numbers before the cut,
-   not only the suite results.
+Fixed in 47cac7b on step 3, ba0f7f5 on step 9, and in the step 10 branch. The cut
+tool now edits code only and leaves string literals alone.
+
+The lesson for the next cut: a green suite is not enough when code only moves.
+Read the numbers on the old head and on the new head and compare them.
