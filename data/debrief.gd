@@ -49,8 +49,8 @@ static func side_name(world: RefCounted) -> String:
 		return ""
 	return CFMaps.side_name(int(world.player_side))
 
-## One plain reason line. It is the reason the sim ended the battle with, and a
-## short line of its own only when the sim gave none.
+## One plain reason line. It is the reason the sim ended the battle with. When
+## the sim gave none, the card names the cause it can read from the battle.
 static func reason_line(world: RefCounted) -> String:
 	if world == null:
 		return ""
@@ -59,6 +59,36 @@ static func reason_line(world: RefCounted) -> String:
 		return reason
 	if bool(world.player_won()):
 		return "Mission complete."
+	return loss_cause(world)
+
+## How many squads of a side can still fight: they have men standing and have
+## not surrendered.
+static func fighting_squads(world: RefCounted, team: int) -> int:
+	var n: int = 0
+	for uid in world.team_squad_ids(team):
+		var u: Dictionary = world.units[int(uid)]
+		if bool(u.get("surrendered", false)):
+			continue
+		if int(world.unit_effective_count(int(uid))) > 0:
+			n += 1
+	return n
+
+## The cause of a lost battle when the sim gave no reason line. It reads the
+## battle as it stands: no fighting squads left, the other side holding every
+## objective, or the clock running out on an attack.
+static func loss_cause(world: RefCounted) -> String:
+	if world == null:
+		return ""
+	var side: int = int(world.player_side)
+	var other: int = int(world.ai_team())
+	if fighting_squads(world, side) == 0 and fighting_squads(world, other) > 0:
+		return "All your squads are down or captured"
+	if not world.objectives.is_empty() and bool(world.all_objectives_owned_by(other)):
+		return "The enemy holds every objective"
+	if String(world.mode) == "attack" and float(world.defend_remaining) <= 0.0:
+		return "Time ran out before the objective was taken"
+	if String(world.mode) == "defense" and not world.objectives.is_empty():
+		return "The objectives were not held"
 	return "Mission failed."
 
 ## Mission time as minutes and seconds.
