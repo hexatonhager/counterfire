@@ -125,6 +125,7 @@ func _draw() -> void:
 		_draw_menu(w, h)
 	elif screen == "battle":
 		_draw_hud(w, h, true)
+		_draw_civ_warn(Vector2(w, h))
 		_draw_banner(w, h)
 		_draw_civ_fail_plate(w, h)
 		_draw_civ_safe_plate(w, h)
@@ -2843,6 +2844,31 @@ func _draw_banner(w: float, h: float) -> void:
 	draw_rect(Rect2(r.end.x - 4, r.position.y, 4, r.size.y), Color(game.banner_color.r, game.banner_color.g, game.banner_color.b, alpha))
 	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 7), txt, 25, Color(game.banner_color.r, game.banner_color.g, game.banner_color.b, alpha), HORIZONTAL_ALIGNMENT_CENTER, bw)
 
+## The civilian warning band under the top bar: the lost state for four
+## seconds after a civilian dies, the limit state while the mission sits one
+## loss below its limit, with the hatch over the play area while that limit
+## state holds. The band sits clear of the transient banner strip, so the two
+## never cover each other. Flagged: CFCivWarn.use_art off draws nothing here and
+## leaves the old banner path as the only alert.
+func _draw_civ_warn(vp: Vector2) -> void:
+	var world: RefCounted = game.world
+	if world == null:
+		return
+	var scale: float = CFCivHud.font_scale(vp)
+	var bar_h: float = CFCivHud.BAR_H_130 if scale >= 1.3 else CFCivHud.BAR_H_100
+	var state: String = CFCivWarn.band_state(civ_hud.total, civ_hud.dead, civ_hud.limit, civ_hud.lost_left, bool(world.get("civilian_failed")))
+	if state == CFCivWarn.STATE_OFF:
+		return
+	if state == CFCivWarn.STATE_LIMIT:
+		CFCivWarn.draw_hatch(self, Rect2(0, bar_h, vp.x, vp.y - bar_h))
+	if not CFCivWarn.draw_band(self, vp, state, bar_h):
+		return
+	var rect: Rect2 = CFCivWarn.band_rect(vp, bar_h)
+	var col: Color = CFCivHud.COL_LOST if state == CFCivWarn.STATE_LOST else CFTheme.COL_BAD
+	var px: int = 21 if scale >= 1.3 else 17
+	var tx: float = CFCivWarn.text_x(rect, scale)
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(tx, rect.position.y + (rect.size.y - float(px) * 1.15) * 0.5), CFCivWarn.band_text(state, civ_hud.dead, civ_hud.limit), px, col, HORIZONTAL_ALIGNMENT_LEFT, rect.end.x - tx - 12.0)
+
 ## Mission-fail plate for too many civilians lost. It shows in the battle
 ## screen while the result holds, over the map, clear of the transient banner
 ## strip at the top. The plate art carries the border, the well, the mark and
@@ -2852,6 +2878,8 @@ func _draw_civ_fail_plate(w: float, h: float) -> void:
 	var world: RefCounted = game.world
 	if world == null or String(world.result) == "" or not bool(world.get("civilian_failed")):
 		return
+	# The stamp presses over the map, then the plate lands on top of it.
+	CFCivWarn.draw_stamp(self, Vector2(w, h), CFCivWarn.stamp_word())
 	CFArtHooks.draw_fail_plate(self, Vector2(w, h), int(world.get("civilian_dead")), int(world.get("civilian_limit")), CFCivFail.summary_line(int(world.get("civilian_dead")), int(world.get("civilian_limit"))))
 
 ## The win-side plate: the mission ended, the mission has civilians and none
@@ -2876,6 +2904,7 @@ func _draw_civ_fail(w: float, h: float) -> void:
 	if world == null:
 		return
 	draw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.045, 0.62))
+	CFCivWarn.draw_stamp(self, Vector2(w, h), CFCivWarn.stamp_word())
 	var dead: int = int(world.get("civilian_dead"))
 	var limit: int = int(world.get("civilian_limit"))
 	# The same plate and the same line as the plate over the map, so the fail
