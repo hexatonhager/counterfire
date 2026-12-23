@@ -126,6 +126,19 @@ static func _medic_eval_casualty(w: SimWorld, s: CFSoldier, o: CFSoldier) -> Dic
 	return {"patient": o, "path": path, "len": plen, "danger": danger, "score": plen + danger * 360.0}
 
 static func _assign_medics(w: SimWorld) -> void:
+	# One pass builds the casualty list per team, so a medic no longer scans
+	# every man on the field for every patient it weighs.
+	var downed_us: Array = []
+	var downed_ins: Array = []
+	for o in w.soldiers:
+		if not o.alive or not o.downed:
+			continue
+		if o.team == CF.Team.US:
+			downed_us.append(o)
+		else:
+			downed_ins.append(o)
+	var reach: float = w.MEDIC_SEARCH * 1.5
+	var reach2: float = reach * reach
 	for s in w.soldiers:
 		if not s.is_medic:
 			continue
@@ -156,18 +169,28 @@ static func _assign_medics(w: SimWorld) -> void:
 				s.medic_patient_id = -1
 				CFWorldWounds._medic_reset_motion(w, s)
 		var best: Dictionary = {}
-		for o in w.soldiers:
-			if o.team != s.team or not o.alive or not o.downed:
-				continue
+		var best_score: float = INF
+		var pool: Array = downed_us if s.team == CF.Team.US else downed_ins
+		for o in pool:
 			if o.id == s.medic_blacklist_id:
 				continue
 			if o.being_aided_by != -1 and o.being_aided_by != s.id:
+				continue
+			# The walked route is never shorter than the straight line, so a
+			# casualty further out than the search reach is out of range.
+			var d2: float = s.pos.distance_squared_to(o.pos)
+			if d2 > reach2:
+				continue
+			# A route is never shorter than the straight line, so a casualty
+			# further out than the best score so far cannot beat it.
+			if d2 > best_score * best_score:
 				continue
 			var ev: Dictionary = CFWorldWounds._medic_eval_casualty(w, s, o)
 			if ev.is_empty():
 				continue
 			if best.is_empty() or float(ev["score"]) < float(best["score"]):
 				best = ev
+				best_score = float(ev["score"])
 		if best.is_empty():
 			if cur != null:
 				if cur.being_aided_by == s.id:
@@ -184,7 +207,9 @@ static func _assign_medics(w: SimWorld) -> void:
 					s.medic_wait_timer = 0.5
 					s.medic_wait_elapsed = 0.0
 				continue
-			var cur_ev: Dictionary = CFWorldWounds._medic_eval_casualty(w, s, cur)
+			# The current patient was just scored in the loop above, so take
+			# that result instead of walking its route a second time.
+			var cur_ev: Dictionary = best if best_p.id == cur.id else CFWorldWounds._medic_eval_casualty(w, s, cur)
 			if cur_ev.is_empty() or float(best["score"]) + 35.0 >= float(cur_ev["score"]):
 				cur.being_aided_by = s.id
 				continue
