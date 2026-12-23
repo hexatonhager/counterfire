@@ -13,6 +13,15 @@ extends RefCounted
 ##
 ## Save and load state are not here and stay in sim_world.gd, untouched.
 
+## Measurement only. Off by default, so a normal run never pays for a clock read.
+## tools/cf_combat_profile.gd turns it on to split the per-man combat pass.
+static var prof_on: bool = false
+static var prof: Dictionary = {}
+
+static func _p(name: String, t0: int) -> void:
+	prof[name] = int(prof.get(name, 0)) + (Time.get_ticks_usec() - t0)
+	prof["n_" + name] = int(prof.get("n_" + name, 0)) + 1
+
 static func _start_reload(wd: SimWorld, s: CFSoldier, w: Dictionary) -> void:
 	s.reload_total = maxf(0.4, float(w.get("reload_time", 2.0)))
 	s.reload_timer = s.reload_total
@@ -226,6 +235,14 @@ static func _update_soldier_combat(wd: SimWorld, s: CFSoldier, dt: float) -> voi
 			s.aim_timer = 0.0
 
 static func _pick_soldier_target(wd: SimWorld, s: CFSoldier, w: Dictionary) -> int:
+	if not prof_on:
+		return _pick_soldier_target_impl(wd, s, w)
+	var t0: int = Time.get_ticks_usec()
+	var out: int = _pick_soldier_target_impl(wd, s, w)
+	_p("target_pick", t0)
+	return out
+
+static func _pick_soldier_target_impl(wd: SimWorld, s: CFSoldier, w: Dictionary) -> int:
 	var wclass: String = String(w["class"])
 	var is_at: bool = CFWeapons.is_anti_vehicle(s.weapon_id)
 	var is_throw: bool = CFWeapons.is_throwable(s.weapon_id)
@@ -257,6 +274,8 @@ static func _pick_soldier_target(wd: SimWorld, s: CFSoldier, w: Dictionary) -> i
 	var best_score: float = 1.0e20
 	var wrange: float = float(w["range"])
 	for e in wd.soldiers:
+		if prof_on:
+			prof["scanned"] = int(prof.get("scanned", 0)) + 1
 		if not e.is_effective() or e.team == s.team:
 			continue
 		if e.spot_timer(s.team) <= 0.001:
@@ -266,6 +285,8 @@ static func _pick_soldier_target(wd: SimWorld, s: CFSoldier, w: Dictionary) -> i
 			continue
 		if (wclass == "launcher" or wclass == "atgm") and dist < 55.0:
 			continue
+		if prof_on:
+			prof["los"] = int(prof.get("los", 0)) + 1
 		if not wd.has_los(s.pos, e.pos, s.floor_level, e.floor_level):
 			continue
 		var score: float = dist
@@ -333,6 +354,14 @@ static func _soldier_target_pos(w: SimWorld, s: CFSoldier) -> Vector2:
 	return e.pos
 
 static func _soldier_fire_one_shot(wd: SimWorld, s: CFSoldier, w: Dictionary) -> void:
+	if not prof_on:
+		_fire_one_shot_impl(wd, s, w)
+		return
+	var t0: int = Time.get_ticks_usec()
+	_fire_one_shot_impl(wd, s, w)
+	_p("fire_one_shot", t0)
+
+static func _fire_one_shot_impl(wd: SimWorld, s: CFSoldier, w: Dictionary) -> void:
 	if s.ammo_in_mag <= 0:
 		s.burst_left = 0
 		return
