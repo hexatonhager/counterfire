@@ -154,6 +154,11 @@ var player_loadout: Array = []
 ## come from the map's default setup when the budget pays for it, and never
 ## cost more than the budget. Empty means the normal setup.
 var ai_loadout: Array = []
+## Phase 8 attachments: the scope and gear picked per squad, one entry per
+## loadout slot. Empty and off entries mean nothing fitted. They cost no budget
+## points and change no combat number.
+var player_attachments: Array = []
+var ai_attachments: Array = []
 var squad_budget: int = CFSquadBudget.DEFAULT_BUDGET
 var mission_id: String = ""
 var mission_name: String = ""
@@ -170,7 +175,7 @@ var defender_reinforce_cd: float = 0.0
 var defender_deploy_count: int = 0
 var _defender_ai_timer: float = 0.0
 
-func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: String = "us_army", p_ins_faction: String = "insurgents", p_destruction_test: bool = false, p_support: bool = false, p_difficulty: int = 1, p_map_id: String = "test", p_mode: String = "firefight", p_player_side: int = 0, p_mission_id: String = "", p_battle_size: int = CF.SIZE_SKIRMISH, p_loadout: Array = []) -> void:
+func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: String = "us_army", p_ins_faction: String = "insurgents", p_destruction_test: bool = false, p_support: bool = false, p_difficulty: int = 1, p_map_id: String = "test", p_mode: String = "firefight", p_player_side: int = 0, p_mission_id: String = "", p_battle_size: int = CF.SIZE_SKIRMISH, p_loadout: Array = [], p_attachments: Array = []) -> void:
 	seed_value = p_seed
 	rng.seed = p_seed
 	battle_size = CF.normalize_battle_size(p_battle_size)
@@ -192,6 +197,9 @@ func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: Strin
 	# Both sides work from the same point budget, worked out from the map.
 	squad_budget = CFSquadBudget.budget_for_map(map_id)
 	ai_loadout = _ai_budget_choices()
+	# The picks ride along with the force. A slot with no attachments reads off.
+	player_attachments = CFSquadAttachments.validate_all(CFLoadouts.slots(player_side, mode, battle_size), player_loadout, p_attachments)
+	ai_attachments = CFSquadAttachments.validate_all(CFLoadouts.slots(ai_side(), mode, battle_size), ai_loadout, [])
 	var md: Dictionary = CFMaps.get_map(map_id)
 	map_name = String(md["name"])
 	map_subtitle = String(md["subtitle"])
@@ -9345,6 +9353,8 @@ func save_state() -> Dictionary:
 		"world_w": world_w, "world_h": world_h,
 		"mode": mode, "player_side": player_side, "battle_size": battle_size,
 		"player_loadout": player_loadout.duplicate(),
+		"player_attachments": player_attachments.duplicate(true),
+		"ai_attachments": ai_attachments.duplicate(true),
 		"mission_id": mission_id, "mission_name": mission_name, "mission_desc": mission_desc,
 		"mission_objective": mission_objective, "defend_time": defend_time, "defend_remaining": defend_remaining,
 		"mission_complete": mission_complete, "objectives": objectives.duplicate(true),

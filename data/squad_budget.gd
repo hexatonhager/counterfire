@@ -125,6 +125,12 @@ static func step_choice(budget: int, slot_list: Array, choices: Array, slot_inde
 	# Nothing in that direction fits: the pick stays where it was.
 	return cur
 
+## What a force spends with its scopes and gear fitted. Attachments cost no
+## points, so this is the same sum as spend(). The picker and SimWorld both read
+## the spend here, so the rule lives in one place.
+static func spend_with_attachments(slot_list: Array, choices: Array, _attachments: Array = []) -> int:
+	return spend(slot_list, choices)
+
 ## The one line the picker shows for the force, as "POINTS 26 OF 24".
 static func points_text(spend_points: int, budget: int) -> String:
 	return "POINTS %d OF %d" % [spend_points, budget]

@@ -53,6 +53,15 @@ var loadout_slot_index: int = 0
 var loadout_last_index: int = 0
 var loadout_key_now: String = ""
 var loadout_dirty: bool = false
+## Scopes and gear picked per squad, one entry per loadout slot. Each entry is a
+## small dict of the slot entries the squad kind offers, and off means nothing
+## fitted. They cost no budget points.
+var loadout_attachments: Array = []
+## The small attachment panel for one squad row, over the picker.
+var loadout_attach_open: bool = false
+var loadout_attach_slot: int = 0
+## The attachments that go into the battle with the force.
+var battle_attachments: Array = []
 ## The left stick gives one step per push, not one per frame.
 var _stick_armed: bool = true
 ## One battle start only: the picker confirm and the START button can both land
@@ -223,6 +232,7 @@ func _ready() -> void:
 
 func _sync_battle_from_settings() -> void:
 	battle_loadout = []
+	battle_attachments = []
 	battle_map_id = CFMaps.TEST_ID
 	battle_mode = "firefight"
 	battle_side = CF.Team.US
@@ -236,7 +246,7 @@ func _sync_battle_from_settings() -> void:
 
 func _new_world() -> void:
 	combined_arms = battle_combined_arms
-	world = SimWorld.new(20261216, battle_combined_arms, "us_army", "insurgents", battle_destruction, battle_support, battle_difficulty, battle_map_id, battle_mode, battle_side, battle_mission_id, battle_size, battle_loadout)
+	world = SimWorld.new(20261216, battle_combined_arms, "us_army", "insurgents", battle_destruction, battle_support, battle_difficulty, battle_map_id, battle_mode, battle_side, battle_mission_id, battle_size, battle_loadout, battle_attachments)
 	if battle_mode == "firefight" and battle_side == CF.Team.US:
 		world.us_ai_enabled = settings.us_ai_command
 	else:
@@ -314,6 +324,8 @@ func _open_loadout(context: String) -> void:
 	# made here and the row they were made on. A new force starts from the saved
 	# loadout on row one.
 	var keep: bool = loadout_dirty and key == loadout_key_now and not loadout_choices.is_empty()
+	loadout_attach_open = false
+	loadout_attach_slot = 0
 	loadout_slots = CFLoadouts.slots(loadout_side, loadout_mode, loadout_size)
 	if keep:
 		loadout_choices = CFLoadouts.validate_choices(loadout_slots, loadout_choices, CFLoadouts.default_choices(loadout_side, loadout_mode, loadout_size))
@@ -322,6 +334,9 @@ func _open_loadout(context: String) -> void:
 		loadout_dirty = false
 		loadout_last_index = 0
 	loadout_key_now = key
+	# Attachments follow the picks: a kind with no scope keeps the off entry, and
+	# a kept set that the kind no longer offers reads as off.
+	loadout_attachments = CFSquadAttachments.validate_all(loadout_slots, loadout_choices, loadout_attachments)
 	loadout_slot_index = clampi(loadout_last_index, 0, maxi(0, loadout_slots.size() - 1))
 	# A fresh picker open clears the start guard, so the next battle can start.
 	battle_start_guard.arm()
@@ -335,6 +350,19 @@ func _open_loadout(context: String) -> void:
 ## the Test map; a custom game uses its chosen map, or Old District when a grand
 ## battle is moved off the Test map, which is the same swap _start_custom_game
 ## makes before the battle loads.
+## The picks of one loadout row, read as this row's kind offers them.
+func _attachments_for(slot_index: int) -> Dictionary:
+	if slot_index < 0 or slot_index >= loadout_slots.size():
+		return {}
+	var kind_id: String = String(loadout_choices[slot_index]) if slot_index < loadout_choices.size() else ""
+	var raw: Variant = loadout_attachments[slot_index] if slot_index < loadout_attachments.size() else null
+	return CFSquadAttachments.validate(kind_id, raw)
+
+## The picks of every row, in row order, ready for the picker, the save and the
+## battle.
+func _loadout_attachments_now() -> Array:
+	return CFSquadAttachments.validate_all(loadout_slots, loadout_choices, loadout_attachments)
+
 func _loadout_budget() -> int:
 	var map_id: String = CFMaps.TEST_ID
 	if loadout_context != "existing":
@@ -361,8 +389,10 @@ func _start_custom_game() -> void:
 	var defaults: Array = CFLoadouts.default_choices(battle_side, battle_mode, battle_size)
 	if menu_page == "custom_loadout" and loadout_context == "custom" and loadout_side == battle_side and loadout_mode == battle_mode and loadout_size == battle_size:
 		chosen = CFLoadouts.validate_choices(slots_now, loadout_choices, defaults)
+		battle_attachments = CFSquadAttachments.validate_all(slots_now, chosen, _loadout_attachments_now())
 	else:
 		chosen = CFLoadouts.saved_choices(settings, battle_side, battle_mode, battle_size)
+		battle_attachments = CFSquadAttachments.validate_all(slots_now, chosen, [])
 	battle_loadout = chosen
 	combined_arms = battle_combined_arms
 	_start_battle()
@@ -388,13 +418,17 @@ func _start_existing_mode(mode_name: String) -> void:
 	settings.save_to()
 	_sync_battle_from_settings()
 	battle_loadout = CFLoadouts.saved_choices(settings, CF.Team.US, "firefight", CF.SIZE_SKIRMISH)
+	battle_attachments = CFSquadAttachments.validate_all(CFLoadouts.slots(CF.Team.US, "firefight", CF.SIZE_SKIRMISH), battle_loadout, [])
 	_start_battle()
 
 func _start_existing_from_loadout() -> void:
-	var chosen: Array = CFLoadouts.validate_choices(CFLoadouts.slots(CF.Team.US, "firefight", CF.SIZE_SKIRMISH), loadout_choices, CFLoadouts.default_choices(CF.Team.US, "firefight", CF.SIZE_SKIRMISH))
+	var slots_now: Array = CFLoadouts.slots(CF.Team.US, "firefight", CF.SIZE_SKIRMISH)
+	var chosen: Array = CFLoadouts.validate_choices(slots_now, loadout_choices, CFLoadouts.default_choices(CF.Team.US, "firefight", CF.SIZE_SKIRMISH))
+	var picks: Array = CFSquadAttachments.validate_all(slots_now, chosen, _loadout_attachments_now())
 	if pending_existing_mode == "deploy":
 		_sync_battle_from_settings()
 		battle_loadout = chosen
+		battle_attachments = picks
 		_start_battle()
 		return
 	match pending_existing_mode:
@@ -417,6 +451,7 @@ func _start_existing_from_loadout() -> void:
 	settings.save_to()
 	_sync_battle_from_settings()
 	battle_loadout = chosen
+	battle_attachments = picks
 	_start_battle()
 
 func _start_battle() -> void:
@@ -803,6 +838,7 @@ func _process(delta: float) -> void:
 				"loadout_choices": loadout_choices.duplicate(), "loadout_slot_index": loadout_slot_index,
 				"loadout_saved": CFLoadouts.is_saved(settings, loadout_side, loadout_mode, loadout_size, loadout_choices),
 				"loadout_budget": _loadout_budget(), "loadout_spend": CFSquadBudget.spend(loadout_slots, loadout_choices),
+				"loadout_attachments": _loadout_attachments_now(), "loadout_attach_open": loadout_attach_open, "loadout_attach_slot": loadout_attach_slot,
 				"loadout_can_start": CFSquadBudget.start_ready(_loadout_budget(), loadout_slots, loadout_choices),
 				"tactical_map_open": tactical_map_open, "command_menu_open": command_menu_open, "orders_more_open": orders_more_open,
 				"field_guide_open": field_guide_open, "support_panel_open": support_panel_open,
@@ -815,6 +851,7 @@ func _process(delta: float) -> void:
 				"civilian_total": world.civilian_total if world != null else 0, "civilian_dead": world.civilian_dead if world != null else 0,
 				"civilian_limit": world.civilian_limit if world != null else 0, "civilian_failed": world.civilian_failed if world != null else false,
 				"world_loadout": world.player_loadout.duplicate() if world != null else [],
+				"world_attachments": world.player_attachments.duplicate(true) if world != null else [],
 				"fit_zoom": _fit_zoom() if world != null else 1.0, "zoom": zoom, "min_zoom": _min_zoom() if world != null else 1.0,
 				"hits": hit_list
 			}
@@ -937,7 +974,9 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			menu_page = String(data) if data != null else "main"
 			play_ui_sound()
 		"menu_back":
-			if menu_page == "custom_loadout":
+			if menu_page == "custom_loadout" and loadout_attach_open:
+				loadout_attach_open = false
+			elif menu_page == "custom_loadout":
 				menu_page = "custom_difficulty" if loadout_context == "custom" else "existing"
 			else:
 				menu_page = "main"
@@ -971,9 +1010,73 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			_open_loadout("custom")
 			play_ui_sound("ui_confirm")
 		"loadout_slot":
-			loadout_slot_index = clampi(int(data) if data != null else 0, 0, maxi(0, loadout_slots.size() - 1))
+			# A tap on a row selects it. A second tap on the row already selected
+			# opens its attachment panel, when its squad kind carries any.
+			var tap_i: int = clampi(int(data) if data != null else 0, 0, maxi(0, loadout_slots.size() - 1))
+			var tap_kind: String = String(loadout_choices[tap_i]) if tap_i < loadout_choices.size() else ""
+			if tap_i == loadout_slot_index and loadout_attach_open:
+				loadout_attach_open = false
+			elif tap_i == loadout_slot_index and CFSquadAttachments.has_attachments(tap_kind):
+				loadout_attach_slot = tap_i
+				loadout_attach_open = true
+			else:
+				loadout_attach_open = false
+			loadout_slot_index = tap_i
 			loadout_last_index = loadout_slot_index
 			play_ui_sound()
+		"loadout_attach_open":
+			var open_i: int = clampi(loadout_slot_index, 0, maxi(0, loadout_slots.size() - 1))
+			var open_kind: String = String(loadout_choices[open_i]) if open_i < loadout_choices.size() else ""
+			if loadout_slots.is_empty() or not CFSquadAttachments.has_attachments(open_kind):
+				play_ui_sound()
+				return
+			loadout_attach_slot = open_i
+			loadout_attach_open = true
+			play_ui_sound("ui_confirm")
+		"loadout_attach_set":
+			# data is [slot name, choice id]: fit that choice on the open row.
+			if data is Array and (data as Array).size() >= 2:
+				var set_row: int = clampi(loadout_attach_slot, 0, maxi(0, loadout_slots.size() - 1))
+				var set_kind: String = String(loadout_choices[set_row]) if set_row < loadout_choices.size() else ""
+				var set_slot: String = String((data as Array)[0])
+				var set_id: String = String((data as Array)[1])
+				if not CFSquadAttachments.is_choice(set_kind, set_slot, set_id):
+					play_ui_sound()
+					return
+				var set_picks: Dictionary = _attachments_for(set_row)
+				set_picks[set_slot] = set_id
+				while loadout_attachments.size() < loadout_slots.size():
+					loadout_attachments.append({})
+				loadout_attachments[set_row] = set_picks
+				loadout_attach_slot = set_row
+				loadout_slot_index = set_row
+				loadout_last_index = set_row
+				loadout_dirty = true
+				play_ui_sound()
+		"loadout_attach_close":
+			loadout_attach_open = false
+			play_ui_sound()
+		"loadout_attach_pick":
+			# data is [slot name, step]: the next choice on that slot of the open row.
+			if data is Array and (data as Array).size() >= 2:
+				var pick_row: int = clampi(loadout_attach_slot, 0, maxi(0, loadout_slots.size() - 1))
+				var pick_kind: String = String(loadout_choices[pick_row]) if pick_row < loadout_choices.size() else ""
+				var pick_slot: String = String((data as Array)[0])
+				var picks: Dictionary = _attachments_for(pick_row)
+				var cur_pick: String = String(picks.get(pick_slot, CFSquadAttachments.OFF))
+				var next_pick: String = CFSquadAttachments.step(pick_kind, pick_slot, cur_pick, int((data as Array)[1]))
+				if not CFSquadAttachments.is_choice(pick_kind, pick_slot, next_pick):
+					play_ui_sound()
+					return
+				picks[pick_slot] = next_pick
+				while loadout_attachments.size() < loadout_slots.size():
+					loadout_attachments.append({})
+				loadout_attachments[pick_row] = picks
+				loadout_attach_slot = pick_row
+				loadout_slot_index = pick_row
+				loadout_last_index = pick_row
+				loadout_dirty = true
+				play_ui_sound()
 		"loadout_step":
 			if data is Array and (data as Array).size() >= 2 and not loadout_slots.is_empty():
 				var si: int = clampi(int((data as Array)[0]), 0, loadout_slots.size() - 1)
@@ -989,6 +1092,12 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 				var next_id: String = CFSquadBudget.step_choice(_loadout_budget(), loadout_slots, loadout_choices, si, int((data as Array)[1]))
 				if si < loadout_choices.size() and next_id != "" and next_id != cur_id:
 					loadout_choices[si] = next_id
+					# A new squad kind keeps only the entries its own set offers, so a
+					# rifle scope is never left on a squad that cannot fit it.
+					var next_picks: Dictionary = CFSquadAttachments.validate(next_id, _attachments_for(si))
+					while loadout_attachments.size() < loadout_slots.size():
+						loadout_attachments.append({})
+					loadout_attachments[si] = next_picks
 					loadout_dirty = true
 				loadout_slot_index = si
 				loadout_last_index = si
@@ -1001,6 +1110,8 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			CFLoadouts.reset_saved(settings, loadout_side, loadout_mode, loadout_size)
 			settings.save_to()
 			loadout_choices = CFLoadouts.default_choices(loadout_side, loadout_mode, loadout_size)
+			loadout_attachments = CFSquadAttachments.validate_all(loadout_slots, loadout_choices, [])
+			loadout_attach_open = false
 			loadout_slot_index = 0
 			loadout_last_index = 0
 			loadout_dirty = true
@@ -1627,6 +1738,21 @@ func picker_action(action: String) -> bool:
 	if loadout_slots.is_empty():
 		return false
 	var count: int = loadout_slots.size()
+	# With the attachment panel open the pad reads the panel first: back closes
+	# it, confirm keeps the picks, and left and right change the first slot.
+	if loadout_attach_open:
+		var open_kind: String = String(loadout_choices[clampi(loadout_attach_slot, 0, maxi(0, loadout_choices.size() - 1))]) if not loadout_choices.is_empty() else ""
+		var open_slots: Array = CFSquadAttachments.slots_for(open_kind)
+		match action:
+			"back", "confirm":
+				loadout_attach_open = false
+				play_ui_sound()
+				return true
+			"left", "right":
+				if not open_slots.is_empty():
+					_handle_ui({"action": "loadout_attach_pick", "data": [String(open_slots[0]), -1 if action == "left" else 1], "rect": Rect2()}, Vector2.ZERO)
+				return true
+		return false
 	match action:
 		"up":
 			loadout_slot_index = CFLoadoutNav.step(loadout_slot_index, -1, count)
@@ -3054,6 +3180,7 @@ func _setup_shot(shot_name: String) -> void:
 		elif shot_name == "phase8_defense":
 			battle_mode = "defense"
 		battle_loadout = ["assault", "heavy", "recon", "at", "tank_mrap"]
+		battle_attachments = []
 	elif is_p7:
 		combined_arms = true
 		battle_map_id = CFMaps.GRAND_ID
