@@ -8,6 +8,10 @@ extends RefCounted
 ## Saved with ConfigFile so the toggles survive an app restart.
 
 const DEFAULT_PATH: String = "user://counterfire_settings.cfg"
+## A save writes path + TMP_SUFFIX first, then renames it over path, and keeps
+## the file it replaced as path + BAK_SUFFIX.
+const TMP_SUFFIX: String = ".tmp"
+const BAK_SUFFIX: String = ".bak"
 
 ## The file this settings object reads and writes. load_from() and save_to()
 ## take the path of the file in hand, so a test can use its own file.
@@ -31,12 +35,41 @@ var saved_loadouts: Dictionary = {}
 ## the picker opens on the default force.
 var map_loadouts: Dictionary = {}
 
+## Read the file in hand. If it is missing or bad, read the .bak copy the last
+## save left behind. If that is bad too, go back to the defaults, so a broken
+## file never leaves half old values in the game.
 func load_from(path: String = "") -> void:
 	if path != "":
 		save_path = path
-	var cfg: ConfigFile = ConfigFile.new()
-	if cfg.load(save_path) != OK:
+	if _read_file(save_path):
 		return
+	if _read_file(save_path + BAK_SUFFIX):
+		return
+	reset_to_defaults()
+
+## Plain settings, as a new game starts with them.
+func reset_to_defaults() -> void:
+	sound_enabled = true
+	radio_enabled = true
+	volume = 0.8
+	us_ai_command = false
+	mission_tank = false
+	destruction_test = false
+	support_battle = false
+	ai_difficulty = 1
+	completed_missions.clear()
+	saved_loadouts.clear()
+	map_loadouts.clear()
+
+## Read one file into this object. False when the file is missing or bad.
+func _read_file(path: String) -> bool:
+	var cfg: ConfigFile = ConfigFile.new()
+	if cfg.load(path) != OK:
+		return false
+	# ConfigFile accepts text with no sections at all, which is what a cut short
+	# or overwritten file looks like. Treat that as bad so the .bak is used.
+	if cfg.get_sections().is_empty():
+		return false
 	sound_enabled = bool(cfg.get_value("audio", "sound_enabled", sound_enabled))
 	radio_enabled = bool(cfg.get_value("audio", "radio_enabled", radio_enabled))
 	volume = clampf(float(cfg.get_value("audio", "volume", volume)), 0.0, 1.0)
@@ -69,7 +102,11 @@ func load_from(path: String = "") -> void:
 			var mv: Variant = (raw_maps as Dictionary)[mk]
 			if mv is Dictionary:
 				map_loadouts[String(mk)] = _clean_map_loadout(mv)
+	return true
 
+## Write to a temp file, keep the last good file as .bak, then rename the temp
+## into place. A crash or a kill leaves either the old file or the new one, never
+## a half written file.
 func save_to(path: String = "") -> bool:
 	if path != "":
 		save_path = path
@@ -85,7 +122,30 @@ func save_to(path: String = "") -> bool:
 	cfg.set_value("missions", "completed", completed_missions)
 	cfg.set_value("loadouts", "saved", saved_loadouts)
 	cfg.set_value("loadouts", "maps", map_loadouts)
-	return cfg.save(save_path) == OK
+	var tmp_path: String = save_path + TMP_SUFFIX
+	var bak_path: String = save_path + BAK_SUFFIX
+	var tmp_abs: String = _abs(tmp_path)
+	var real_abs: String = _abs(save_path)
+	var bak_abs: String = _abs(bak_path)
+	# A temp file from an earlier killed save is no use to anyone.
+	if FileAccess.file_exists(tmp_path):
+		DirAccess.remove_absolute(tmp_abs)
+	if cfg.save(tmp_path) != OK:
+		return false
+	if FileAccess.file_exists(save_path):
+		if FileAccess.file_exists(bak_path):
+			DirAccess.remove_absolute(bak_abs)
+		DirAccess.rename_absolute(real_abs, bak_abs)
+	if DirAccess.rename_absolute(tmp_abs, real_abs) != OK:
+		# Put the player's old file back rather than lose it.
+		if FileAccess.file_exists(bak_path) and not FileAccess.file_exists(save_path):
+			DirAccess.rename_absolute(bak_abs, real_abs)
+		return false
+	return true
+
+## Absolute path for the file system calls. user:// and res:// both work.
+static func _abs(path: String) -> String:
+	return ProjectSettings.globalize_path(path)
 
 ## One map's stored force, read from the file as plain strings and numbers, so a
 ## hand edited or older file can never put a bad value in the picker.

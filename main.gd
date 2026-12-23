@@ -201,7 +201,7 @@ func _ready() -> void:
 	_audio_unlocked = not OS.has_feature("web")
 	_setup_audio()
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if "--perf" in args:
+	if "--perf" in args and debug_switches_allowed():
 		show_perf = true
 	var want_benchmark: bool = "--benchmark" in args
 	if OS.has_feature("web"):
@@ -216,10 +216,11 @@ func _ready() -> void:
 		_benchmark_last_usec = Time.get_ticks_usec()
 	else:
 		var shot: String = ""
-		for a in args:
-			if a.begins_with("--shot="):
-				shot = a.substr(7)
-		if OS.has_feature("web"):
+		if debug_switches_allowed():
+			for a in args:
+				if a.begins_with("--shot="):
+					shot = a.substr(7)
+		if OS.has_feature("web") and debug_switches_allowed():
 			var q: String = str(JavaScriptBridge.eval("window.location.search", true))
 			var qi: int = q.find("shot=")
 			if qi >= 0:
@@ -2594,7 +2595,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	_audio_unlocked = true
 	var key: int = event.keycode
-	if key == KEY_F3:
+	if key == KEY_F3 and debug_switches_allowed():
 		show_perf = not show_perf
 		return
 	if settings_open:
@@ -2735,7 +2736,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				KEY_MINUS, KEY_KP_SUBTRACT:
 					_zoom_at(screen_size * 0.5, 1.0 / 1.12)
 				KEY_F1:
-					show_perf = not show_perf
+					if debug_switches_allowed():
+						show_perf = not show_perf
 
 # ---------------------------------------------------------------------------
 # Notification hooks
@@ -3184,8 +3186,15 @@ func play_radio_sound(sname: String, volume_db: float = 0.0) -> void:
 		return
 	play_ui_sound(sname, volume_db)
 
-func _input_dummy_placeholder() -> void:
-	pass
+## F3, F1, --perf and --shot / ?shot= are for a debug build only, so a release
+## APK cannot switch the FPS overlay on or start a screenshot scenario.
+## debug_switches_override is for tests: -1 asks the build, 0 off, 1 on.
+var debug_switches_override: int = -1
+
+func debug_switches_allowed() -> bool:
+	if debug_switches_override >= 0:
+		return debug_switches_override == 1
+	return OS.is_debug_build()
 
 # ---------------------------------------------------------------------------
 # Screenshot scenarios (run with -- --shot=<name> or ?shot=<name> on web)

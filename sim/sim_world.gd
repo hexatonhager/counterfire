@@ -9516,14 +9516,52 @@ func save_game(path: String) -> bool:
 	f.close()
 	return true
 
+## Largest save file the game will read. A real save is well under this.
+const SAVE_MAX_BYTES: int = 2 * 1024 * 1024
+
 func load_game(path: String) -> bool:
 	if not FileAccess.file_exists(path):
 		return false
 	var f: FileAccess = FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		return false
-	var parsed: Variant = str_to_var(f.get_as_text())
+	if f.get_length() > SAVE_MAX_BYTES:
+		f.close()
+		return false
+	var text: String = f.get_as_text()
 	f.close()
+	# str_to_var can build objects from text, so refuse the tags that do that
+	# before the text is parsed at all.
+	if text.contains("Object(") or text.contains("Resource(") or text.contains("ExtResource"):
+		return false
+	var parsed: Variant = str_to_var(text)
 	if not (parsed is Dictionary):
 		return false
+	if not is_plain_save_data(parsed):
+		return false
 	return load_state(parsed as Dictionary)
+
+## True when a parsed save holds only plain data: numbers, strings, booleans,
+## null, and arrays and string keyed dictionaries of those. A hand edited file
+## that names an object or a resource is refused instead of loaded.
+static func is_plain_save_data(value: Variant) -> bool:
+	if value == null or value is String or value is bool:
+		return true
+	if value is int or value is float:
+		return true
+	# The save holds soldier and mine positions, so these value types stay.
+	if value is Vector2 or value is Vector2i or value is Color:
+		return true
+	if value is Array:
+		for item in (value as Array):
+			if not is_plain_save_data(item):
+				return false
+		return true
+	if value is Dictionary:
+		for k in (value as Dictionary).keys():
+			if not (k is String or k is int or k is float or k is bool):
+				return false
+			if not is_plain_save_data((value as Dictionary)[k]):
+				return false
+		return true
+	return false

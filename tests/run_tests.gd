@@ -34,6 +34,8 @@ func _initialize() -> void:
 	test_wounds_medic_aid_and_bleedout()
 	test_morale_surrender()
 	test_tank_unit_missing_vehicle()
+	test_save_robustness()
+	test_debug_switches_gated()
 	test_orders_hold_suppress_rally()
 	test_resupply_point()
 	test_tank_regressions()
@@ -1010,6 +1012,122 @@ func test_morale_surrender() -> void:
 # ---------------------------------------------------------------------------
 # Orders: hold, suppress, rally
 # ---------------------------------------------------------------------------
+
+func _write_text(path: String, text: String) -> void:
+	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+
+func _rm(path: String) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+func test_save_robustness() -> void:
+	var path: String = "user://counterfire_test_safe.cfg"
+	var tmp: String = path + ".tmp"
+	var bak: String = path + ".bak"
+	_rm(path)
+	_rm(tmp)
+	_rm(bak)
+	var st: CFGameSettings = CFGameSettings.new()
+	st.sound_enabled = false
+	st.volume = 0.4
+	check(st.save_to(path), "safe save: first write lands")
+	check(FileAccess.file_exists(path), "safe save: the real file is there after the first write")
+	check(not FileAccess.file_exists(tmp), "safe save: no temp file is left behind")
+	st.volume = 0.9
+	check(st.save_to(path), "safe save: second write lands")
+	check(FileAccess.file_exists(bak), "safe save: the file it replaced is kept as .bak")
+	var st_bak: CFGameSettings = CFGameSettings.new()
+	st_bak.load_from(bak)
+	check(absf(st_bak.volume - 0.4) < 0.001, "safe save: the .bak holds the older values", str(st_bak.volume))
+	var st2: CFGameSettings = CFGameSettings.new()
+	st2.load_from(path)
+	check(absf(st2.volume - 0.9) < 0.001 and not st2.sound_enabled, "safe save: the real file holds the newer values")
+	# A save killed before the rename: the real file and a stray temp file, no .bak.
+	_rm(bak)
+	_write_text(tmp, "half a save")
+	check(st2.save_to(path), "safe save: a save after a killed one still lands")
+	check(not FileAccess.file_exists(tmp), "safe save: the stray temp file is cleared by the next save")
+	# A save killed between the rename to .bak and the rename into place is the
+	# same as a corrupt real file with a good .bak, so the game still loads.
+	_write_text(bak, "")
+	var good: CFGameSettings = CFGameSettings.new()
+	good.volume = 0.25
+	good.save_to(path)
+	_write_text(bak, good_half_text(path))
+	_write_text(path, "this is not a settings file")
+	var st3: CFGameSettings = CFGameSettings.new()
+	st3.load_from(path)
+	check(absf(st3.volume - 0.25) < 0.001, "safe save: a corrupt real file falls back to the .bak", str(st3.volume))
+	_write_text(bak, "also broken")
+	var st4: CFGameSettings = CFGameSettings.new()
+	st4.sound_enabled = false
+	st4.volume = 0.1
+	st4.ai_difficulty = 2
+	st4.load_from(path)
+	check(st4.sound_enabled and absf(st4.volume - 0.8) < 0.001 and st4.ai_difficulty == 1, "safe save: both files bad gives the defaults back")
+	_rm(path)
+	_rm(tmp)
+	_rm(bak)
+	# A3 note: a missing file is a fresh install, so it gives the defaults too.
+	var st5: CFGameSettings = CFGameSettings.new()
+	st5.volume = 0.15
+	st5.load_from(path)
+	check(absf(st5.volume - 0.8) < 0.001, "safe save: a missing file gives the defaults")
+	# A2: a hand edited save is refused.
+	var w: SimWorld = SimWorld.new(41, true)
+	w.ai_enabled = false
+	var gpath: String = "user://counterfire_test_save.dat"
+	_rm(gpath)
+	check(w.save_game(gpath), "save guard: a real save writes")
+	var w2: SimWorld = SimWorld.new(42, true)
+	check(w2.load_game(gpath), "save guard: a real save loads back")
+	_write_text(gpath, "(this is not a save)")
+	check(not w2.load_game(gpath), "save guard: junk text is refused")
+	_write_text(gpath, var_to_str({"time": 1.0, "bad": [1, "two", Callable()]}))
+	check(not w2.load_game(gpath), "save guard: a save with a non plain value is refused")
+	_write_text(gpath, "Object(RefCounted)")
+	check(not w2.load_game(gpath), "save guard: a save that names an object is refused")
+	_write_text(gpath, var_to_str({"time": "Object(RefCounted)"}))
+	check(not w2.load_game(gpath), "save guard: a save that hides an object in a string value is refused")
+	var big: String = ""
+	while big.length() < SimWorld.SAVE_MAX_BYTES + 16:
+		big += "0123456789abcdef"
+	_write_text(gpath, big)
+	check(not w2.load_game(gpath), "save guard: a save over the size cap is refused")
+	check(SimWorld.is_plain_save_data({"a": [1, 2.5, "x", true, null], "b": {"c": []}}), "save guard: plain data passes")
+	check(SimWorld.is_plain_save_data({"pos": Vector2(1.0, 2.0)}), "save guard: a position vector is plain data")
+	check(not SimWorld.is_plain_save_data({"a": RefCounted.new()}), "save guard: an object value is not plain data")
+	check(not SimWorld.is_plain_save_data({"a": [RefCounted.new()]}), "save guard: an object in an array is not plain data")
+	check(not SimWorld.is_plain_save_data({Vector2.ZERO: 1}), "save guard: a vector key is not plain data")
+	_rm(gpath)
+
+func test_debug_switches_gated() -> void:
+	var m: Node = load("res://main.gd").new()
+	m.debug_switches_override = 0
+	check(not m.debug_switches_allowed(), "debug gate: release or export build is off")
+	m.debug_switches_override = 1
+	check(m.debug_switches_allowed(), "debug gate: debug build is on")
+	m.debug_switches_override = -1
+	check(m.debug_switches_allowed() == OS.is_debug_build(), "debug gate: no override asks the build")
+	var src: String = FileAccess.open("res://main.gd", FileAccess.READ).get_as_text()
+	check(src.contains("if key == KEY_F3 and debug_switches_allowed()"), "debug gate: F3 goes through the gate")
+	check(src.contains("if \"--perf\" in args and debug_switches_allowed()"), "debug gate: --perf goes through the gate")
+	check(src.contains("if debug_switches_allowed():\n\t\t\tfor a in args:"), "debug gate: --shot goes through the gate")
+	check(not src.contains("_input_dummy_placeholder"), "dead code: the empty input placeholder is gone")
+	check(not src.contains("pass\n\n# ---------------------------------------------------------------------------\n# Screenshot scenarios"), "dead code: no empty placeholder left by the screenshot block")
+	m.free()
+
+func good_half_text(path: String) -> String:
+	# A readable but stale settings file, used as the .bak in the fallback test.
+	var st: CFGameSettings = CFGameSettings.new()
+	st.volume = 0.25
+	st.save_to(path + ".seed")
+	var text: String = FileAccess.open(path + ".seed", FileAccess.READ).get_as_text()
+	_rm(path + ".seed")
+	_rm(path + ".seed.bak")
+	return text
 
 func test_orders_hold_suppress_rally() -> void:
 	var w: SimWorld = SimWorld.new(77, false)
