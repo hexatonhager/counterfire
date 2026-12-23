@@ -576,9 +576,12 @@ static func loadout_visible_rows(viewport: Vector2) -> int:
 	if is_phone_wide(viewport):
 		return CFLoadoutNav.visible_rows(204.0, viewport.y - 104.0, 6.0, 70.0)
 	if viewport.y < 600.0:
-		# The short screen shows the chips in one row. A battle with more rows
-		# than this scrolls that row, so a field army never draws 33 chips wide.
-		return 5
+		# The short screen shows the chips in one row. The row takes as many as
+		# keep a 44 px touch width, so a grand list of 12 still shows whole and a
+		# field army scrolls the rest instead of squeezing 33 chips into 17 px.
+		var total_w: float = minf(1100.0, viewport.x - 92.0)
+		var gap_w: float = 6.0
+		return maxi(1, int(floor((total_w + gap_w) / (44.0 + gap_w))))
 	var top: float = 180.0 + 10.0
 	return CFLoadoutNav.visible_rows(top, viewport.y - 72.0, 6.0, loadout_row_min_height(viewport))
 

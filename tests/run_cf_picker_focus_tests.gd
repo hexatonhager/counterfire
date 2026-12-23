@@ -40,7 +40,7 @@ func test_visible_rows() -> void:
 	check(CFGameUI.loadout_visible_rows(Vector2(1080.0, 608.0)) == 5, "1080x608 shows 5 rows at the 53 px floor", str(CFGameUI.loadout_visible_rows(Vector2(1080.0, 608.0))))
 	check(CFGameUI.loadout_row_min_height(Vector2(1080.0, 608.0)) == 53.0 and CFGameUI.loadout_row_min_height(Vector2(1280.0, 720.0)) == 44.0, "the narrow canvas raises the row floor to 53 px, the wide one keeps 44")
 	check(CFGameUI.loadout_visible_rows(Vector2(1558.0, 720.0)) == 5, "1558x720 phone shows 5 rows", str(CFGameUI.loadout_visible_rows(Vector2(1558.0, 720.0))))
-	check(CFGameUI.loadout_visible_rows(Vector2(844.0, 390.0)) == 5, "the short screen shows 5 rows and scrolls the rest", str(CFGameUI.loadout_visible_rows(Vector2(844.0, 390.0))))
+	check(CFGameUI.loadout_visible_rows(Vector2(844.0, 390.0)) == 15, "the short screen shows the chips that keep a 44 px touch width", str(CFGameUI.loadout_visible_rows(Vector2(844.0, 390.0))))
 	check(CFLoadoutNav.visible_rows(100.0, 600.0, 6.0, 44.0) == 10, "the row count follows the gap and the smallest row", str(CFLoadoutNav.visible_rows(100.0, 600.0, 6.0, 44.0)))
 	check(CFLoadoutNav.visible_rows(100.0, 140.0, 6.0, 44.0) == 1, "a short list still shows one row")
 
@@ -99,8 +99,10 @@ func test_layout_rows() -> void:
 					inside = false
 			check(inside, "every visible row stays on screen at %s with %d rows" % [str(v), count])
 	var short_lay: Dictionary = CFGameUI.loadout_layout(Vector2(844.0, 390.0), 12)
-	check((short_lay["cards"] as Array).size() == 5 and int(short_lay["visible"]) == 5 and int(short_lay["count"]) == 12, "the short screen shows 5 of 12 chips in its window", "%d cards, visible %d of %d" % [(short_lay["cards"] as Array).size(), int(short_lay["visible"]), int(short_lay["count"])])
-	check(bool(CFGameUI.loadout_scroll_track(Vector2(844.0, 390.0), 12, int(short_lay["visible"]))["show"]), "the short screen shows the scroll rail when 12 chips do not fit")
+	check((short_lay["cards"] as Array).size() == 12 and int(short_lay["visible"]) == 12 and int(short_lay["count"]) == 12, "the short screen shows all 12 chips in one row", "%d cards, visible %d of %d" % [(short_lay["cards"] as Array).size(), int(short_lay["visible"]), int(short_lay["count"])])
+	check(not bool(CFGameUI.loadout_scroll_track(Vector2(844.0, 390.0), 12, int(short_lay["visible"]))["show"]), "12 chips fit at 44 px, so the rail stays hidden")
+	var short33: Dictionary = CFGameUI.loadout_layout(Vector2(844.0, 390.0), 33)
+	check((short33["cards"] as Array).size() == 15 and int(short33["visible"]) == 15 and bool(CFGameUI.loadout_scroll_track(Vector2(844.0, 390.0), 33, 15)["show"]), "a 33 row field army shows 15 chips and the rail", "%d cards" % (short33["cards"] as Array).size())
 	var short5: Dictionary = CFGameUI.loadout_layout(Vector2(844.0, 390.0), 5)
 	check((short5["cards"] as Array).size() == 5 and not bool(CFGameUI.loadout_scroll_track(Vector2(844.0, 390.0), 5, int(short5["visible"]))["show"]), "a 5 row grand picker on the short screen fits and shows no rail")
 
