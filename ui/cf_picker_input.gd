@@ -10,7 +10,7 @@ extends RefCounted
 static func input(main: Node, event: InputEvent) -> bool:
 	if main.screen != "menu" or main.menu_page != "custom_loadout":
 		return false
-	var action: String = CFLoadoutNav.action_for(event)
+	var action: String = CFLoadoutNav.action_for(event, main.settings.pad_bindings if main.settings != null else {})
 	if action == "":
 		if event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) < CFLoadoutNav.STICK_DEADZONE:
 			main._stick_armed = true

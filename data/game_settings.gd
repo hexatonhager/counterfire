@@ -34,6 +34,9 @@ var saved_loadouts: Dictionary = {}
 ## the points they spent. An old settings file has no entry and loads empty, so
 ## the picker opens on the default force.
 var map_loadouts: Dictionary = {}
+## Controller remap: action id to pad button (CFControls). An old settings file
+## has no entry and loads with the default layout.
+var pad_bindings: Dictionary = {}
 
 ## Read the file in hand. If it is missing or bad, read the .bak copy the last
 ## save left behind. If that is bad too, go back to the defaults, so a broken
@@ -60,6 +63,7 @@ func reset_to_defaults() -> void:
 	completed_missions.clear()
 	saved_loadouts.clear()
 	map_loadouts.clear()
+	pad_bindings = CFControls.defaults()
 
 ## Read one file into this object. False when the file is missing or bad.
 func _read_file(path: String) -> bool:
@@ -95,6 +99,7 @@ func _read_file(path: String) -> bool:
 				for item in (lv as Array):
 					clean.append(String(item))
 				saved_loadouts[String(lk)] = clean
+	pad_bindings = CFControls.clean(cfg.get_value("controls", "pad", {}))
 	map_loadouts.clear()
 	var raw_maps: Variant = cfg.get_value("loadouts", "maps", {})
 	if raw_maps is Dictionary:
@@ -122,6 +127,7 @@ func save_to(path: String = "") -> bool:
 	cfg.set_value("missions", "completed", completed_missions)
 	cfg.set_value("loadouts", "saved", saved_loadouts)
 	cfg.set_value("loadouts", "maps", map_loadouts)
+	cfg.set_value("controls", "pad", pad_bindings)
 	var tmp_path: String = save_path + TMP_SUFFIX
 	var bak_path: String = save_path + BAK_SUFFIX
 	var tmp_abs: String = _abs(tmp_path)

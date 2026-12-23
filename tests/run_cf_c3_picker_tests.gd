@@ -25,7 +25,7 @@ func _init() -> void:
 	check(picker_src.contains("class_name CFPickerInput"), "the picker file carries its class name")
 	check(picker_src.contains("static func input(main: Node, event: InputEvent) -> bool"), "the picker takes the input event")
 	check(picker_src.contains("static func action(main: Node, action: String) -> bool"), "the picker takes one action")
-	check(picker_src.contains("CFLoadoutNav.action_for(event)"), "the picker reads the nav table")
+	check(picker_src.contains("CFLoadoutNav.action_for(event, main.settings.pad_bindings"), "the picker reads the nav table with the remap")
 	check(picker_src.contains("CFLoadoutNav.STICK_DEADZONE"), "the picker keeps the stick deadzone")
 	check(picker_src.contains("main._stick_armed = false"), "one step per stick push is kept")
 	check(picker_src.contains("event as InputEventKey).echo"), "the held key guard is kept")
