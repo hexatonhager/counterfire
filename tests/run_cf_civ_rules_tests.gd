@@ -19,6 +19,7 @@ func check(cond: bool, name: String, detail: String = "") -> void:
 func _initialize() -> void:
 	print("=== Counterfire civilian rules tests ===")
 	test_mission_limits()
+	test_mission_table_limits()
 	test_zones()
 	test_spawn_from_zones()
 	test_kinds()
@@ -49,6 +50,24 @@ func test_mission_limits() -> void:
 	check(CFCivilians.mission_limit("first_contact") == 3, "the Test map mission allows 3 civilian deaths", str(CFCivilians.mission_limit("first_contact")))
 	check(CFCivilians.mission_count("first_contact") == 6, "the Test map mission has 6 civilians")
 	check(CFCivilians.mission_limit("") == 0, "a custom game has no civilian limit")
+
+## Walk the whole mission table, not just the Test map: every mission that puts
+## civilians on the map must carry a real limit, and that limit must sit under
+## the civilian count, so a mission never fails on its first loss.
+func test_mission_table_limits() -> void:
+	var with_civ: int = 0
+	for m in CFMissions.all():
+		var id: String = String((m as Dictionary).get("id", ""))
+		var count: int = CFCivilians.mission_count(id)
+		var limit: int = CFCivilians.mission_limit(id)
+		if count <= 0:
+			check(limit == 0, "%s: a mission with no civilians has no limit" % id, str(limit))
+			continue
+		with_civ += 1
+		check(limit > 0, "%s: a mission with civilians carries a limit" % id, str(limit))
+		check(limit < count, "%s: the limit sits under the civilian count" % id, "%d of %d" % [limit, count])
+		check(CFCivRules.lost_label(0, limit) == "CIVILIANS LOST 0 OF %d" % limit, "%s: the HUD line reads the limit" % id)
+	check(with_civ >= 4, "the walk covers every mission that carries civilians", str(with_civ))
 
 func test_zones() -> void:
 	for mid in CFMaps.all_ids():

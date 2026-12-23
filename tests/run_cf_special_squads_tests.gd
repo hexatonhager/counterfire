@@ -300,6 +300,13 @@ func test_bomber_walks_and_detonates() -> void:
 		if s.team == CF.Team.INS:
 			health_after += s.health
 	check(health_after < health_before - 10.0, "the blast hurts the enemy squad", "%0.1f -> %0.1f" % [health_before, health_after])
+	# The vest is spent: the flag turns false on the blast, and a spent bomber
+	# makes no second blast even if the update runs on.
+	check(not bomber.bomber_armed, "the blast spends the vest: the bomber is disarmed")
+	var events_after: int = w.events.size()
+	for i in range(30):
+		w._update_bombers(CF.DT)
+	check(w.events.size() == events_after, "a spent bomber makes no second blast", str(w.events.size() - events_after))
 
 func test_bomber_stopped_by_fire() -> void:
 	var w: SimWorld = _new_world([CFSpecialSquads.SUICIDE_BOMBER_ID])
