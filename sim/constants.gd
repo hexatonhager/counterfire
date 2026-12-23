@@ -21,12 +21,23 @@ const UNIT_MORTAR: int = 4
 const UNIT_MORTAR_INS: int = 5
 
 ## Phase 5 battle sizes. Duels keep 1 man per side, skirmish keeps the classic
-## 6 vs 6, and grand battles put 4 squads of 8 on each side of a big map.
+## 6 vs 6, grand battles put 4 squads of 8 on each side of a big map, and a
+## field army puts 32 squads of up to 12 men on each side of a big map.
 const SIZE_DUEL: int = 1
 const SIZE_SKIRMISH: int = 6
 const SIZE_GRAND: int = 32
+const SIZE_ARMY: int = 384
+
+## Squads a side and men in a squad, by battle size. Every scale rule reads
+## these, so a new tier is one row here and one case in each match below.
+const SQUADS_GRAND: int = 4
+const SQUADS_ARMY: int = 32
+const SQUAD_MEN_GRAND: int = 8
+const SQUAD_MEN_ARMY: int = 12
 
 static func normalize_battle_size(n: int) -> int:
+	if n >= SIZE_ARMY:
+		return SIZE_ARMY
 	if n >= SIZE_GRAND:
 		return SIZE_GRAND
 	if n == SIZE_DUEL:
@@ -37,6 +48,8 @@ static func battle_size_name(n: int) -> String:
 	match normalize_battle_size(n):
 		SIZE_DUEL:
 			return "DUEL  ·  1 VS 1"
+		SIZE_ARMY:
+			return "FIELD ARMY  ·  384 VS 384"
 		SIZE_GRAND:
 			return "BIG BATTLE  ·  32 VS 32"
 	return "SKIRMISH  ·  6 VS 6"
@@ -45,12 +58,35 @@ static func battle_size_desc(n: int) -> String:
 	match normalize_battle_size(n):
 		SIZE_DUEL:
 			return "One soldier on each side. Quick and simple."
+		SIZE_ARMY:
+			return "32 squads of up to 12 men a side with vehicles. A long battle."
 		SIZE_GRAND:
 			return "32 vs 32: 4 squads of 8 per side with vehicles."
 	return "The classic Alpha Squad vs Red Cell battle."
 
+## Squads one side fields at this battle size.
 static func squad_count_for_size(n: int) -> int:
-	return 4 if normalize_battle_size(n) >= SIZE_GRAND else 1
+	match normalize_battle_size(n):
+		SIZE_ARMY:
+			return SQUADS_ARMY
+		SIZE_GRAND:
+			return SQUADS_GRAND
+	return 1
+
+## Men one squad holds at this battle size.
+static func men_per_squad_for_size(n: int) -> int:
+	match normalize_battle_size(n):
+		SIZE_ARMY:
+			return SQUAD_MEN_ARMY
+		SIZE_GRAND:
+			return SQUAD_MEN_GRAND
+		SIZE_DUEL:
+			return 1
+	return SIZE_SKIRMISH
+
+## Men one side may put on the field at this battle size.
+static func men_per_side_for_size(n: int) -> int:
+	return squad_count_for_size(n) * men_per_squad_for_size(n)
 
 const TEAM_COLORS: Array[Color] = [Color("#58c4e3"), Color("#e8624c")]
 const TEAM_NAMES: Array[String] = ["US ARMY", "INSURGENT CELL"]

@@ -11,6 +11,8 @@ const SLOT_OPTION_COUNT: int = 5
 
 static func size_key(size: int) -> String:
 	var n: int = CF.normalize_battle_size(size)
+	if n >= CF.SIZE_ARMY:
+		return "army"
 	if n >= CF.SIZE_GRAND:
 		return "grand"
 	if n == CF.SIZE_DUEL:
@@ -194,11 +196,33 @@ static func effect_for(option_id: String, desc: String = "") -> String:
 		return desc.substr(0, cut)
 	return desc
 
+## The name a squad slot carries. The first four keep the names the grand
+## battle already uses; the rest are numbered, so a field army has no missing
+## name and no second table to keep in step.
+static func army_squad_name(team: int, i: int) -> String:
+	var us: Array[String] = ["ALPHA SQUAD", "BRAVO SQUAD", "CHARLIE SQUAD", "DELTA SQUAD"]
+	var ins: Array[String] = ["RED CELL", "CELL 2", "CELL 3", "CELL 4"]
+	if team == CF.Team.US:
+		if i < us.size():
+			return us[i]
+		return "SQUAD %02d" % [i + 1]
+	if i < ins.size():
+		return ins[i]
+	return "CELL %d" % [i + 1]
+
 static func slots(side: int, mode: String, size: int) -> Array:
 	var n: int = CF.normalize_battle_size(size)
 	var team: int = CF.Team.US if side == CF.Team.US else CF.Team.INS
 	var out: Array = []
-	if n >= CF.SIZE_GRAND:
+	if n >= CF.SIZE_ARMY:
+		var per_squad: int = CF.SQUAD_MEN_ARMY
+		for i in range(CF.SQUADS_ARMY):
+			var title_a: String = "SLOT %d · %s" % [i + 1, army_squad_name(team, i)]
+			var opts_a: Array = _us_squad_options(per_squad) if team == CF.Team.US else _ins_squad_options(per_squad)
+			out.append({"id": "squad_%d" % i, "title": title_a, "subtitle": "%d soldiers" % per_squad, "options": opts_a})
+		if team == CF.Team.US:
+			out.append({"id": "armor", "title": "SLOT %d · ARMOR" % [CF.SQUADS_ARMY + 1], "subtitle": "US vehicle fleet", "options": _armor_options()})
+	elif n >= CF.SIZE_GRAND:
 		var us_names: Array[String] = ["ALPHA SQUAD", "BRAVO SQUAD", "CHARLIE SQUAD", "DELTA SQUAD"]
 		var ins_names: Array[String] = ["RED CELL", "CELL 2", "CELL 3", "CELL 4"]
 		for i in range(4):
@@ -279,6 +303,10 @@ static func reset_saved(settings: CFGameSettings, side: int, mode: String, size:
 
 static func slot_summary(side: int, mode: String, size: int) -> String:
 	var n: int = CF.normalize_battle_size(size)
+	if n >= CF.SIZE_ARMY:
+		var slots_a: int = CF.SQUADS_ARMY + 1 if side == CF.Team.US else CF.SQUADS_ARMY
+		var armor_a: String = " + ARMOR" if side == CF.Team.US else ""
+		return "%d FIXED SLOTS · %d SOLDIERS%s · AI USES NORMAL SETUP" % [slots_a, CF.men_per_side_for_size(CF.SIZE_ARMY), armor_a]
 	if n >= CF.SIZE_GRAND:
 		if side == CF.Team.US:
 			return "5 FIXED SLOTS · 32 SOLDIERS + ARMOR · AI USES NORMAL SETUP"

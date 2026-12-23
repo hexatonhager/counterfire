@@ -197,12 +197,20 @@ static func men_for(option_id: String, default_men: int) -> int:
 		return men_in_slot(option_id, default_men)
 	return default_men
 
+## Men one side may put on the field at this battle size. The 32-man cap is
+## kept for grand battles and everything smaller; a field army holds 32 squads
+## of 12, so its cap is that many men.
+static func cap_for_size(size: int) -> int:
+	var n: int = CF.normalize_battle_size(size)
+	if n >= CF.SIZE_ARMY:
+		return CF.men_per_side_for_size(CF.SIZE_ARMY)
+	return SQUAD_CAP
+
 ## Total men one side puts on the field for a full set of slot choices.
 static func total_men(side: int, size: int, choices: Array, mode: String = "firefight") -> int:
 	var slots: Array = CFLoadouts.slots(side, mode, size)
 	var defaults: Array = CFLoadouts.default_choices(side, mode, size)
-	var n: int = CF.normalize_battle_size(size)
-	var per_squad: int = 8 if n >= CF.SIZE_GRAND else (1 if n == CF.SIZE_DUEL else 6)
+	var per_squad: int = CF.men_per_squad_for_size(size)
 	var total: int = 0
 	for i in range(slots.size()):
 		var slot: Dictionary = slots[i]
@@ -212,6 +220,6 @@ static func total_men(side: int, size: int, choices: Array, mode: String = "fire
 		total += men_for(opt, per_squad)
 	return total
 
-## True when the side stays at or under the 32-man cap.
+## True when the side stays at or under the cap for this battle size.
 static func cap_ok(side: int, size: int, choices: Array, mode: String = "firefight") -> bool:
-	return total_men(side, size, choices, mode) <= SQUAD_CAP
+	return total_men(side, size, choices, mode) <= cap_for_size(size)
