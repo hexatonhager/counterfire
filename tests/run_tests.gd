@@ -920,6 +920,16 @@ func test_tank_unit_missing_vehicle() -> void:
 	w.vehicles[0].alive = false
 	check(w.unit_effective_count(uid) == 0, "tank unit whose vehicle is dead counts as no effective men")
 	check(w.unit_alive_count(uid) == 0, "tank unit whose vehicle is dead counts as no live men")
+	# Every tank query goes through vehicle_by_id, so a stale id must not throw.
+	w.units[uid]["vehicle_id"] = 99
+	check(w.unit_effective_count(uid) == 0, "stale vehicle id counts as no effective men")
+	check(w.unit_alive_count(uid) == 0, "stale vehicle id counts as no live men")
+	check(w.unit_centroid(uid) == w.units[uid]["order_pos"], "stale vehicle id falls back to the order point for the centroid")
+	check(w.unit_center_pos(uid) == w.units[uid]["order_pos"], "stale vehicle id falls back to the order point for the centre")
+	check(w.unit_effective_centroid(uid) == w.units[uid]["order_pos"], "stale vehicle id falls back to the order point for the effective centroid")
+	check(w.unit_status_text(uid) == "DESTROYED", "stale vehicle id reports the tank as destroyed")
+	check(not w.unit_is_spotted_by(CF.Team.INS, uid), "stale vehicle id is never spotted")
+	check(not w.issue_fire_order(uid, Vector2(200.0, 380.0)), "stale vehicle id cannot take a fire order")
 
 func test_morale_surrender() -> void:
 	# Insurgent squad: leader down, everyone suppressed and low morale -> surrenders.

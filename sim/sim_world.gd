@@ -1132,8 +1132,11 @@ func _add_ruin_rubble(b: CFBuilding) -> void:
 func unit_centroid(unit_id: int) -> Vector2:
 	var unit: Dictionary = units[unit_id]
 	if unit["kind"] == "tank":
-		var v: CFVehicle = vehicles[int(unit["vehicle_id"])]
-		return v.pos
+		var v: CFVehicle = vehicle_by_id(int(unit.get("vehicle_id", -1)))
+		if v != null:
+			return v.pos
+		var fallback: Vector2 = unit.get("order_pos", Vector2.ZERO)
+		return fallback
 	var sum: Vector2 = Vector2.ZERO
 	var n: int = 0
 	for mid in unit["member_ids"]:
@@ -1151,7 +1154,9 @@ func unit_centroid(unit_id: int) -> Vector2:
 func unit_center_pos(unit_id: int) -> Vector2:
 	var unit: Dictionary = units[unit_id]
 	if unit["kind"] == "tank":
-		return vehicles[int(unit["vehicle_id"])].pos
+		var v: CFVehicle = vehicle_by_id(int(unit.get("vehicle_id", -1)))
+		if v != null:
+			return v.pos
 	return unit_centroid(unit_id)
 
 func unit_marker_pos(unit_id: int) -> Vector2:
@@ -1165,10 +1170,8 @@ func unit_alive_count(unit_id: int) -> int:
 	var unit: Dictionary = units[unit_id]
 	if unit["kind"] == "tank":
 		# A tank unit whose vehicle is missing or gone counts as no men left.
-		var vid := int(unit.get("vehicle_id", -1))
-		if vid < 0 or vid >= vehicles.size():
-			return 0
-		return 1 if vehicles[vid].alive else 0
+		var v: CFVehicle = vehicle_by_id(int(unit.get("vehicle_id", -1)))
+		return 1 if v != null and v.alive else 0
 	var n: int = 0
 	for mid in unit["member_ids"]:
 		var s: CFSoldier = soldiers[mid]
@@ -1209,10 +1212,8 @@ func is_mortar_unit(unit_id: int) -> bool:
 func unit_is_spotted_by(team: int, unit_id: int) -> bool:
 	var unit: Dictionary = units[unit_id]
 	if unit["kind"] == "tank":
-		if vehicles.is_empty():
-			return false
-		var v: CFVehicle = vehicles[int(unit["vehicle_id"])]
-		if not v.alive:
+		var v: CFVehicle = vehicle_by_id(int(unit.get("vehicle_id", -1)))
+		if v == null or not v.alive:
 			return false
 		return v.spot_timer(team) > 0.001
 	for mid in unit["member_ids"]:
@@ -1259,7 +1260,11 @@ func living_counts() -> Dictionary:
 func unit_effective_centroid(unit_id: int) -> Vector2:
 	var unit: Dictionary = units[unit_id]
 	if unit["kind"] == "tank":
-		return vehicles[int(unit["vehicle_id"])].pos
+		var tv: CFVehicle = vehicle_by_id(int(unit.get("vehicle_id", -1)))
+		if tv != null:
+			return tv.pos
+		var fallback: Vector2 = unit.get("order_pos", Vector2.ZERO)
+		return fallback
 	var sum: Vector2 = Vector2.ZERO
 	var n: int = 0
 	for mid in unit["member_ids"]:
@@ -1322,7 +1327,9 @@ func unit_status_text(unit_id: int, viewer_team: int = CF.Team.US) -> String:
 	if unit["kind"] == "tank":
 		if unit_effective_count(unit_id) <= 0:
 			return "DESTROYED"
-		var v: CFVehicle = vehicles[int(unit["vehicle_id"])]
+		var v: CFVehicle = vehicle_by_id(int(unit.get("vehicle_id", -1)))
+		if v == null:
+			return "DESTROYED"
 		if v.manual_fire_active:
 			return "FIRING"
 		if v.has_move_target and v.speed > 5.0:
@@ -2475,10 +2482,8 @@ func issue_fire_order(unit_id: int, target_pos: Vector2) -> bool:
 	var unit: Dictionary = units[unit_id]
 	if unit["kind"] != "tank":
 		return false
-	if vehicles.is_empty():
-		return false
-	var v: CFVehicle = vehicles[int(unit["vehicle_id"])]
-	if not v.alive:
+	var v: CFVehicle = vehicle_by_id(int(unit.get("vehicle_id", -1)))
+	if v == null or not v.alive:
 		return false
 	v.manual_fire_target = clamp_world(target_pos, 8.0)
 	v.manual_fire_active = true
