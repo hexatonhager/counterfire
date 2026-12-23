@@ -4765,7 +4765,7 @@ func test_phase4_missions_and_completion() -> void:
 	m.world.step()
 	check(m.world.result == "us" and m.world.mission_complete, "mission sets mission_complete when the player wins")
 	m._finish_battle()
-	check(m.screen == "report" and m.settings.is_mission_done("valley_push"), "winning a mission marks it DONE")
+	check(m.screen == "debrief" and m.settings.is_mission_done("valley_push"), "winning a mission marks it DONE and opens the debrief")
 	# Mission with combined arms on Old District. shot_mode is off so extra forces spawn.
 	m.shot_mode = false
 	m._start_mission("hold_the_line")
