@@ -66,11 +66,11 @@ func _initialize() -> void:
 	var mean_ms: float = total_ms / float(ticks)
 	print("--- 32 x 12 at 30 Hz: mean %.2f ms, worst %.2f ms, frame %.2f ms, %d ticks ---" % [mean_ms, worst_ms, frame_30, ticks])
 	check(mean_ms <= frame_30, "a 32 x 12 step averages inside a 33.3 ms frame", "%.2f ms" % mean_ms)
-	# A spike is recorded, not asserted yet: men retarget in lockstep, so the
-	# first contact tick makes every man pick a target on the same step and that
-	# step goes far over the frame. The fix is the per step grid cut that makes
-	# a pick cheap, which is waiting on a go before it is built.
-	print("--- ticks over the frame %d of %d, worst %.2f ms at tick %d (known: lockstep retarget) ---" % [over, ticks, worst_ms, worst_tick])
+	# A spike is recorded, not asserted yet. The cause is timed, not guessed: on
+	# the worst tick the body alarm pass was 19.6 ms because every man walked all
+	# 768 men to find no body at all. With one body list a pass, no tick goes
+	# over the frame in this battle, and this line keeps the record.
+	print("--- ticks over the frame %d of %d, worst %.2f ms at tick %d (worst cause: body alarm pass, now one body list) ---" % [over, ticks, worst_ms, worst_tick])
 	# Margin: the sim must cost well under the frame, or one hiccup breaks the
 	# rate. Half a frame is the bar the room agreed on.
 	check(mean_ms <= frame_30 * 0.75, "a 32 x 12 step keeps 25 percent of the frame free", "%.2f ms of %.2f" % [mean_ms, frame_30])

@@ -1,5 +1,24 @@
 class_name SimWorld
 extends RefCounted
+
+## Step spike measurement. Off by default, so a normal step pays only one bool
+## test. tools/cf_step_spike.gd turns it on to find which part of a step goes
+## over the frame and on which tick.
+static var step_prof_on: bool = false
+static var step_prof: Dictionary = {}
+static var step_prof_tick: int = -1
+static var _sp_t0: int = 0
+
+static func sp_mark(name: String) -> void:
+	var now: int = Time.get_ticks_usec()
+	var d: int = now - _sp_t0
+	_sp_t0 = now
+	var row: Array = step_prof.get(name, [0, 0, -1])
+	row[0] = int(row[0]) + d
+	if d > int(row[1]):
+		row[1] = d
+		row[2] = step_prof_tick
+	step_prof[name] = row
 ## Deterministic fixed-tick simulation for the Counterfire Phase 0 slice.
 ## Everything that affects the battle lives here. The view only reads this state.
 
@@ -724,11 +743,18 @@ func step() -> void:
 		return
 	tick += 1
 	time += dt
+	if step_prof_on:
+		step_prof_tick = tick
+		_sp_t0 = Time.get_ticks_usec()
 	# 1. Spotting (line of sight and concealment) at 15 Hz (10 Hz for 64-unit battles).
 	if tick % (12 if battle_size >= CF.SIZE_ARMY else (6 if battle_size >= CF.SIZE_GRAND else SPOT_CHECK_EVERY)) == 0:
 		_refresh_spotting()
+	if step_prof_on:
+		sp_mark("spotting")
 	_update_spot_timers(dt)
 	_refresh_unit_spot_state(dt)
+	if step_prof_on:
+		sp_mark("spot_timers")
 	# 2. AI decisions at 4 Hz and surrender checks at 4 Hz.
 	if ai_enabled:
 		_ai_timer += dt
@@ -736,12 +762,22 @@ func step() -> void:
 			_ai_timer = 0.0
 			_queue_ai()
 		_run_ai_job()
+	if step_prof_on:
+		sp_mark("ai")
 	if tick % (STATUS_EVERY * 2 if battle_size >= CF.SIZE_ARMY else STATUS_EVERY) == 0:
 		_assign_medics()
+		if step_prof_on:
+			sp_mark("assign_medics")
 		_check_surrenders()
+		if step_prof_on:
+			sp_mark("check_surrenders")
 		_update_body_alarms()
+		if step_prof_on:
+			sp_mark("body_alarms")
 		if result != "":
 			return
+	if step_prof_on:
+		sp_mark("status_4hz")
 	# 3. Unit order timers.
 	_update_unit_timers(dt)
 	# 4. Movement, stance and cover. Grand battles move half the men each tick
@@ -762,6 +798,8 @@ func step() -> void:
 	_update_civilians(dt)
 	_update_bombers(dt)
 	_update_buildings(dt)
+	if step_prof_on:
+		sp_mark("movement")
 	var cover_every: int = 3 if battle_size >= CF.SIZE_ARMY else 2
 	if battle_size >= CF.SIZE_GRAND and tick % cover_every != 0:
 		_cover_skip_dt += dt
@@ -770,6 +808,8 @@ func step() -> void:
 		_cover_skip_dt = 0.0
 	if battle_size < CF.SIZE_GRAND:
 		_refresh_building_occupancy()
+	if step_prof_on:
+		sp_mark("cover_stance")
 	# 4b. Phase 3C mines, IEDs and engineer clearing.
 	_update_mines(dt)
 	# 5. Medical aid, bleeding, morale, supply points.
@@ -779,6 +819,8 @@ func step() -> void:
 				continue
 			_update_soldier_status(s, _army_dt)
 	_update_supply_points(dt)
+	if step_prof_on:
+		sp_mark("soldier_status")
 	# 6. Weapons.
 	for s in soldiers:
 		if s.alive:
@@ -787,6 +829,8 @@ func step() -> void:
 			_update_soldier_combat(s, _army_dt)
 	for v in vehicles:
 		_update_vehicle_combat(v, dt)
+	if step_prof_on:
+		sp_mark("combat")
 	# 7. Real projectiles.
 	_update_projectiles(dt)
 	# 7b. Phase 3B support: mortars, artillery, air, drones, smoke clouds.
@@ -806,6 +850,8 @@ func step() -> void:
 			if _defender_ai_timer >= 0.5:
 				_update_defender_ai(_defender_ai_timer)
 				_defender_ai_timer = 0.0
+	if step_prof_on:
+		sp_mark("projectiles_support")
 	# 8. Objectives, defend timer and cosmetic effects.
 	_update_objectives(dt)
 	if mode == "attack" and result == "":
@@ -816,6 +862,8 @@ func step() -> void:
 			_refresh_building_occupancy()
 	# 9. Victory check.
 	_check_end()
+	if step_prof_on:
+		sp_mark("objectives_end")
 
 # ---------------------------------------------------------------------------
 # Spotting and line of sight
