@@ -164,3 +164,28 @@ touched.
 
 Tests: main suite 1,501 passed, 0 failed. run_cf_ct_launcher_speed 25/0,
 run_cf_squad_deploy 39/0, run_cf_special_squads 72/0, run_cf_body_alarm 25/0.
+
+## Step 7: soldier combat
+
+Branch `freebuff/cf-c3-world-step7`, off the step 6 head 7112952. New file
+`sim/cf_world_soldier_combat.gd`, `class_name CFWorldSoldierCombat`, 585 lines,
+ten functions: `_start_reload`, `_try_close_throw`, `_update_soldier_combat`,
+`_pick_soldier_target`, `_soldier_target_still_valid`, `_soldier_target_pos`,
+`_soldier_fire_one_shot`, `apply_damage_to_soldier`, `_down_soldier` and
+`_kill_soldier`.
+
+The ten old names stay on `SimWorld` as one line wrappers, so no call site
+changes, `apply_damage_to_soldier` included, which is the busiest of them.
+
+Two rules learned here and used from now on. The world argument is called `wd`
+where a function already uses `w`, because five of the ten name a local weapon
+dictionary `w` and a parameter of the same name is a parse error. And a moved
+function keeps its trailing colon on the wrapper signature.
+
+`sim/sim_world.gd`: 7,887 lines before and 7,348 after. Save and load state are not
+touched.
+
+One test change: `tests/run_cf_damage_table_tests.gd` used to read
+`res://sim/sim_world.gd` as text and look for the table calls in it. It now reads
+every script under `res://sim/` and looks in all of them, so it keeps holding as
+the sim splits.
