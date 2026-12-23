@@ -565,10 +565,8 @@ func _add_phase3_forces() -> void:
 		world._refresh_all_cover_and_stance(0.0)
 		world._refresh_spotting()
 		return
-	var tank: CFVehicle = world.vehicles[0]
-	var mrap: CFVehicle = world.spawn_vehicle("mrap", CF.Team.US, CF.UNIT_WARHORSE, Vector2(240.0, 398.0), -0.08, "Cougar")
-	var apc: CFVehicle = world.spawn_vehicle("apc", CF.Team.US, CF.UNIT_WARHORSE, Vector2(212.0, 474.0), -0.15, "Mule")
-	world.units[CF.UNIT_WARHORSE]["vehicle_ids"] = [tank.id, mrap.id, apc.id]
+	world.spawn_vehicle("mrap", CF.Team.US, CF.UNIT_WARHORSE, Vector2(240.0, 398.0), -0.08, "Cougar")
+	world.spawn_vehicle("apc", CF.Team.US, CF.UNIT_WARHORSE, Vector2(212.0, 474.0), -0.15, "Mule")
 	world.spawn_vehicle("technical_mg", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(1092.0, 392.0), PI)
 	world.spawn_vehicle("technical_rocket", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(1148.0, 470.0), PI)
 	world.spawn_vehicle("armored_car", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(1070.0, 646.0), -2.95)
@@ -583,7 +581,7 @@ func _add_phase3_forces() -> void:
 
 func _cycle_active_vehicle(dir: int) -> void:
 	var unit: Dictionary = world.units[CF.UNIT_WARHORSE]
-	var ids: Array = unit.get("vehicle_ids", [unit["vehicle_id"]])
+	var ids: Array = world.warhorse_vehicle_ids()
 	if ids.size() <= 1:
 		return
 	var cur: int = ids.find(int(unit["vehicle_id"]))

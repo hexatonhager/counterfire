@@ -136,10 +136,8 @@ func _make_phase3b_world(seed_v: int, ai_on: bool) -> SimWorld:
 		w.units[int(e[1])]["member_ids"].append(ns.id)
 		if int(e[0]) == CF.Team.US:
 			ns.smokes_left = 0
-	var tank: CFVehicle = w.vehicles[0]
-	var mrap: CFVehicle = w.spawn_vehicle("mrap", CF.Team.US, CF.UNIT_WARHORSE, Vector2(240.0, 398.0), -0.08, "Cougar")
-	var apc: CFVehicle = w.spawn_vehicle("apc", CF.Team.US, CF.UNIT_WARHORSE, Vector2(212.0, 474.0), -0.15, "Mule")
-	w.units[CF.UNIT_WARHORSE]["vehicle_ids"] = [tank.id, mrap.id, apc.id]
+	w.spawn_vehicle("mrap", CF.Team.US, CF.UNIT_WARHORSE, Vector2(240.0, 398.0), -0.08, "Cougar")
+	w.spawn_vehicle("apc", CF.Team.US, CF.UNIT_WARHORSE, Vector2(212.0, 474.0), -0.15, "Mule")
 	w.spawn_vehicle("technical_mg", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(1092.0, 392.0), PI)
 	w.spawn_vehicle("technical_rocket", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(1148.0, 470.0), PI)
 	w.spawn_vehicle("armored_car", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(1070.0, 646.0), -2.95)
