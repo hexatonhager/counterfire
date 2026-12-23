@@ -1,0 +1,401 @@
+class_name CFWorldOrders
+extends RefCounted
+## Orders: what the player and the AI can tell a unit to do. Move, hold, fire,
+## suppress, rally and resupply, the per-unit timers that carry them out, and
+## the small helpers they lean on. One area of sim_world.gd, moved here by C3
+## step 6 with no behaviour change.
+##
+## Every function takes the world as its first argument, so the world keeps its
+## own names as one line wrappers and every call site stays the same. The move
+## order keeps its own path and cover calls on the world, in the same order, so
+## a unit walks the same route it walked before the cut.
+##
+## Save and load state are not here and stay in sim_world.gd, untouched.
+
+static func set_unit_hold_fire(w: SimWorld, unit_id: int, hold: bool) -> void:
+	w.units[unit_id]["hold_fire"] = hold
+
+static func set_unit_prone(w: SimWorld, unit_id: int, prone: bool) -> void:
+	var unit: Dictionary = w.units[unit_id]
+	unit["force_prone"] = prone
+	if unit["kind"] != "infantry":
+		return
+	for mid in unit["member_ids"]:
+		var s: CFSoldier = w.soldiers[mid]
+		s.force_prone = prone
+		if prone and s.alive:
+			s.stance = CF.Stance.PRONE
+			s.auto_prone_timer = 0.0
+
+static func release_cover_for_unit(w: SimWorld, unit_id: int) -> void:
+	var unit: Dictionary = w.units[unit_id]
+	for mid in unit["member_ids"]:
+		var s: CFSoldier = w.soldiers[mid]
+		if s.assigned_spot != -1:
+			if s.assigned_spot < w.cover_spots.size():
+				var sp: Dictionary = w.cover_spots[s.assigned_spot]
+				if int(sp["occupant"]) == s.id:
+					sp["occupant"] = -1
+			s.assigned_spot = -1
+
+static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, facing: float, frontage: float) -> void:
+	if unit_id < 0 or unit_id >= w.units.size():
+		return
+	var unit: Dictionary = w.units[unit_id]
+	target_pos = w.clamp_world(target_pos, 26.0)
+	var f: float = clampf(frontage, 0.70, 1.40)
+	unit["order_pos"] = target_pos
+	unit["order_facing"] = facing
+	unit["order_frontage"] = f
+	unit["has_order"] = true
+	unit["holding"] = false
+	unit["resupplying"] = false
+	unit["suppress_timer"] = 0.0
+	unit["suppress_target"] = Vector2.INF
+	w._clear_area_fire(unit_id)
+	if unit["kind"] == "tank":
+		if w.vehicles.is_empty():
+			return
+		w.issue_vehicle_move_order(int(unit["vehicle_id"]), target_pos, facing)
+		return
+	if unit["kind"] != "infantry" and unit["kind"] != "mortar":
+		return
+	if unit["kind"] == "mortar":
+		unit["mortar_setup"] = 0.0
+		unit["mortar_ready"] = false
+	CFWorldOrders.release_cover_for_unit(w, unit_id)
+	var living: Array = []
+	for mid in unit["member_ids"]:
+		var s: CFSoldier = w.soldiers[mid]
+		if s.is_effective():
+			living.append(s)
+	var n: int = living.size()
+	if n == 0:
+		return
+	# Pick a likely threat direction for cover alignment.
+	var threat_pos: Vector2 = target_pos + Vector2.from_angle(facing) * 300.0
+	var spotted_pos: Vector2 = w._nearest_spotted_enemy_pos(unit["team"], target_pos)
+	if spotted_pos != Vector2.INF:
+		threat_pos = spotted_pos
+	var spacing: float = 27.0 * f
+	var perp: Vector2 = Vector2(-sin(facing), cos(facing))
+	var slots: Array[Vector2] = []
+	for i in range(n):
+		var offset: float = (float(i) - float(n - 1) * 0.5) * spacing
+		slots.append(target_pos + perp * offset)
+	# Candidate cover spots near the formation (the squad stays on its current floor).
+	var unit_floor: int = 0
+	for mid in unit["member_ids"]:
+		var mu: CFSoldier = w.soldiers[mid]
+		if mu.is_effective():
+			unit_floor = mu.floor_level
+			break
+	var available: Array = []
+	if w.battle_size >= CF.SIZE_GRAND and not w._spot_grid.is_empty():
+		var sc0: Vector2i = w._spot_cell(target_pos - Vector2(165.0, 165.0))
+		var sc1: Vector2i = w._spot_cell(target_pos + Vector2(165.0, 165.0))
+		for scy in range(sc0.y, sc1.y + 1):
+			for scx in range(sc0.x, sc1.x + 1):
+				var sbt: Variant = w._spot_grid.get(Vector2i(scx, scy))
+				if not (sbt is Array):
+					continue
+				for si in (sbt as Array):
+					var spg: Dictionary = w.cover_spots[int(si)]
+					if int(spg.get("floor", 0)) != unit_floor:
+						continue
+					if (spg["pos"] as Vector2).distance_to(target_pos) > 165.0:
+						continue
+					if bool(spg.get("interior", false)) and not w.nav_inf.is_clear_path(target_pos, spg["pos"]):
+						continue
+					if not bool(spg.get("interior", false)):
+						var cid: int = int(spg["cover_id"])
+						if cid >= 0 and bool(w.covers[cid]["crushed"]):
+							continue
+					var occ: int = int(spg["occupant"])
+					if occ != -1:
+						var os: CFSoldier = w.soldiers[occ]
+						if os.is_effective() and os.unit_id != unit_id:
+							continue
+					available.append(spg)
+	else:
+		for sp in w.cover_spots:
+			if int(sp.get("floor", 0)) != unit_floor:
+				continue
+			if (sp["pos"] as Vector2).distance_to(target_pos) > 165.0:
+				continue
+			if w.battle_size >= CF.SIZE_GRAND and bool(sp.get("interior", false)) and not w.nav_inf.is_clear_path(target_pos, sp["pos"]):
+				continue
+			if not bool(sp.get("interior", false)):
+				var cid: int = int(sp["cover_id"])
+				if cid >= 0 and bool(w.covers[cid]["crushed"]):
+					continue
+			var occ: int = int(sp["occupant"])
+			if occ != -1:
+				var os: CFSoldier = w.soldiers[occ]
+				if os.is_effective() and os.unit_id != unit_id:
+					continue
+			available.append(sp)
+	# Assign cover greedily, leaders and specialists first, then the rest.
+	var priority: Array[int] = []
+	for i in range(n):
+		if living[i].is_leader:
+			priority.append(i)
+	for i in range(n):
+		if not living[i].is_leader:
+			priority.append(i)
+	var man_spot: Dictionary = {}
+	var used_spots: Dictionary = {}
+	for i in priority:
+		var slot: Vector2 = slots[i]
+		var best_sp: Dictionary = {}
+		var best_score: float = 133.0
+		for sp in available:
+			if used_spots.has(int(sp["id"])):
+				continue
+			var spos: Vector2 = sp["pos"]
+			var d: float = slot.distance_to(spos)
+			if d > 98.0:
+				continue
+			if spos.distance_to(target_pos) > 165.0:
+				continue
+			var to_threat: Vector2 = (threat_pos - spos)
+			var align: float = 0.0
+			if to_threat.length() > 1.0:
+				align = to_threat.normalized().dot(sp["out_dir"])
+			var score: float = d + (align + 1.0) * 19.0
+			if score < best_score:
+				best_score = score
+				best_sp = sp
+		if not best_sp.is_empty():
+			man_spot[i] = best_sp
+			used_spots[int(best_sp["id"])] = true
+	# Grand battles share one route per squad order. Small battles keep the
+	# per-soldier path search unchanged.
+	var shared_path: PackedVector2Array = PackedVector2Array()
+	var shared_ok: bool = false
+	var cen: Vector2 = Vector2.ZERO
+	if w.battle_size >= CF.SIZE_GRAND:
+		for s_l in living:
+			cen += (s_l as CFSoldier).pos
+		cen /= float(n)
+		shared_path = w.nav_inf.find_path(cen, target_pos)
+		shared_ok = shared_path.size() > 0
+	var shared_start: Vector2 = shared_path[0] if shared_ok else Vector2.ZERO
+	var shared_end: Vector2 = shared_path[shared_path.size() - 1] if shared_ok else Vector2.ZERO
+	for i in range(n):
+		var s: CFSoldier = living[i]
+		if s.engineer_ai_control:
+			# AI engineers keep their own clear/place task while the squad moves.
+			continue
+		if s.clearing_mine_id != -1:
+			w.cancel_clear_mine(s.id, "move_order")
+		var dest: Vector2 = slots[i]
+		if man_spot.has(i):
+			var sp: Dictionary = man_spot[i]
+			dest = sp["pos"]
+			s.assigned_spot = int(sp["id"])
+			sp["occupant"] = s.id
+			s.facing = (threat_pos - dest).angle() if dest.distance_to(threat_pos) > 1.0 else facing
+		else:
+			s.assigned_spot = -1
+			if w.nav_inf.is_blocked_point(dest):
+				dest = w.nav_inf.nearest_free_world(dest)
+			s.facing = facing
+		s.move_target = dest
+		s.has_move_target = true
+		s.stuck_time = 0.0
+		var start_ok: bool = false
+		if shared_ok and (bool(s.assigned_spot == -1) or not bool(w.cover_spots[int(s.assigned_spot)].get("interior", false)) or w.nav_inf.is_clear_path(shared_end, dest)):
+			var fp: PackedVector2Array = PackedVector2Array()
+			start_ok = w.nav_inf.is_clear_path(s.pos, shared_start)
+			if start_ok:
+				fp = shared_path.duplicate()
+			elif w.battle_size >= CF.SIZE_GRAND and (w.nav_inf.is_clear_path(s.pos, cen) or s.pos.distance_to(cen) < 120.0):
+				fp.append(cen)
+				fp.append_array(shared_path)
+				start_ok = true
+			if start_ok:
+				if fp.size() == 0 or fp[fp.size() - 1].distance_to(dest) > 1.5:
+					fp.append(dest)
+				s.path = fp
+		if not start_ok:
+			if w.battle_size >= CF.SIZE_GRAND:
+				# Grand battles use the shared squad route plus a short local step.
+				# No per-soldier full-map A* search, so an unreachable cover spot
+				# cannot stall the tick.
+				var fallback_fp: PackedVector2Array = PackedVector2Array()
+				if shared_ok:
+					fallback_fp = shared_path.duplicate()
+				if fallback_fp.size() == 0 or fallback_fp[fallback_fp.size() - 1].distance_to(dest) > 1.5:
+					fallback_fp.append(dest)
+				s.path = fallback_fp
+			else:
+				s.path = w.nav_inf.find_path(s.pos, dest)
+		s.path_index = 0
+		s.moving = s.path.size() > 0 and s.pos.distance_to(dest) > 3.0
+
+static func _clear_area_fire(w: SimWorld, unit_id: int) -> void:
+	var unit: Dictionary = w.units[unit_id]
+	for mid in unit["member_ids"]:
+		var s: CFSoldier = w.soldiers[mid]
+		s.area_fire_active = false
+		if s.aim_target_id == -3:
+			s.aim_target_id = -1
+			s.aim_timer = 0.0
+			s.burst_left = 0
+
+## Hold the current ground. Men take nearby cover and face the nearest known threat.
+static func issue_hold_order(w: SimWorld, unit_id: int) -> bool:
+	if unit_id < 0 or unit_id >= w.units.size():
+		return false
+	var unit: Dictionary = w.units[unit_id]
+	if (unit["kind"] != "infantry" and unit["kind"] != "mortar") or not w.unit_is_alive(unit_id):
+		return false
+	var pos: Vector2 = w.unit_effective_centroid(unit_id)
+	var facing: float = float(unit["order_facing"])
+	var threat: Vector2 = w._nearest_spotted_enemy_pos(int(unit["team"]), pos)
+	if threat != Vector2.INF and threat.distance_to(pos) > 4.0:
+		facing = (threat - pos).angle()
+	elif bool(unit["has_order"]) and float(unit["order_facing"]) != 0.0:
+		facing = float(unit["order_facing"])
+	CFWorldOrders.issue_move_order(w, unit_id, pos, facing, float(unit["order_frontage"]))
+	unit["holding"] = true
+	unit["has_order"] = true
+	return true
+
+## Suppression order: machine gunners put bursts on an area so the enemy keeps their heads down.
+static func order_suppress(w: SimWorld, unit_id: int, target_pos: Vector2) -> bool:
+	if unit_id < 0 or unit_id >= w.units.size():
+		return false
+	var unit: Dictionary = w.units[unit_id]
+	if unit["kind"] != "infantry" or not w.unit_is_alive(unit_id):
+		return false
+	target_pos = w.clamp_world(target_pos, 10.0)
+	var gunners: int = 0
+	for mid in unit["member_ids"]:
+		var s: CFSoldier = w.soldiers[mid]
+		if not s.is_effective():
+			continue
+		if s.weapon_class() != "lmg" or s.total_ammo() <= 0:
+			continue
+		s.area_fire_active = true
+		s.area_fire_base = target_pos
+		s.area_fire_pos = target_pos
+		s.aim_target_id = -3
+		s.aim_timer = 0.0
+		s.retarget_timer = 0.0
+		s.burst_left = 0
+		gunners += 1
+	if gunners == 0:
+		return false
+	unit["suppress_target"] = target_pos
+	unit["suppress_timer"] = 6.0
+	unit["hold_fire"] = false
+	unit["holding"] = true
+	unit["resupplying"] = false
+	# Everyone else keeps fighting normally.
+	return true
+
+## Squad leader rallies nearby men: steadier morale and less suppression. Has a cooldown.
+static func order_rally(w: SimWorld, unit_id: int) -> bool:
+	if unit_id < 0 or unit_id >= w.units.size():
+		return false
+	var unit: Dictionary = w.units[unit_id]
+	if unit["kind"] != "infantry" or not w.unit_is_alive(unit_id):
+		return false
+	if float(unit["rally_cd"]) > 0.0:
+		return false
+	var leader: CFSoldier = w.unit_leader(unit_id)
+	if leader == null or not leader.is_effective():
+		return false
+	var affected: int = 0
+	for mid in unit["member_ids"]:
+		var s: CFSoldier = w.soldiers[mid]
+		if not s.is_effective():
+			continue
+		if s.pos.distance_to(leader.pos) <= 260.0:
+			s.morale = minf(100.0, s.morale + 24.0)
+			s.suppress = maxf(0.0, s.suppress - 26.0)
+			if s.suppress < w.AUTO_PRONE_AT:
+				s.auto_prone_timer = minf(s.auto_prone_timer, 0.2)
+			affected += 1
+	if affected == 0:
+		return false
+	unit["rally_cd"] = 16.0
+	leader.shoot_anim_timer = 0.35
+	w._emit_event({"type": "rally", "pos": leader.pos, "team": leader.team, "unit": unit_id})
+	return true
+
+static func supply_point_for_team(w: SimWorld, team: int) -> Dictionary:
+	for sp in w.supply_points:
+		if int(sp["team"]) == team:
+			return sp
+	return {}
+
+## Send an infantry squad to its team supply point to refill reserve ammunition.
+static func order_resupply(w: SimWorld, unit_id: int) -> bool:
+	if unit_id < 0 or unit_id >= w.units.size():
+		return false
+	var unit: Dictionary = w.units[unit_id]
+	if unit["kind"] != "infantry" or not w.unit_is_alive(unit_id):
+		return false
+	var sp: Dictionary = CFWorldOrders.supply_point_for_team(w, int(unit["team"]))
+	if sp.is_empty() or int(sp["pool"]) <= 0:
+		return false
+	var target: Vector2 = sp["pos"]
+	var facing: float = float(unit["order_facing"])
+	var threat: Vector2 = w._nearest_spotted_enemy_pos(int(unit["team"]), target)
+	if threat != Vector2.INF and threat.distance_to(target) > 4.0:
+		facing = (threat - target).angle()
+	CFWorldOrders.issue_move_order(w, unit_id, target, facing, 0.90)
+	unit["resupplying"] = true
+	return true
+
+static func _update_unit_timers(w: SimWorld, dt: float) -> void:
+	for unit_id in range(w.units.size()):
+		var unit: Dictionary = w.units[unit_id]
+		if unit["kind"] != "infantry":
+			continue
+		unit["rally_cd"] = maxf(0.0, float(unit["rally_cd"]) - dt)
+		unit["ai_think"] = maxf(0.0, float(unit["ai_think"]) - dt)
+		unit["ai_mg_cd"] = maxf(0.0, float(unit["ai_mg_cd"]) - dt)
+		if float(unit["suppress_timer"]) > 0.0:
+			unit["suppress_timer"] = maxf(0.0, float(unit["suppress_timer"]) - dt)
+			if float(unit["suppress_timer"]) <= 0.0:
+				CFWorldOrders._clear_area_fire(w, unit_id)
+				unit["suppress_target"] = Vector2.INF
+		if bool(unit["resupplying"]):
+			var sp: Dictionary = CFWorldOrders.supply_point_for_team(w, int(unit["team"]))
+			if sp.is_empty() or int(sp["pool"]) <= 0 or not w.unit_is_alive(unit_id):
+				unit["resupplying"] = false
+			elif w.unit_effective_centroid(unit_id).distance_to(sp["pos"]) <= 74.0:
+				unit["resupplying"] = false
+
+static func issue_fire_order(w: SimWorld, unit_id: int, target_pos: Vector2) -> bool:
+	if unit_id < 0 or unit_id >= w.units.size():
+		return false
+	var unit: Dictionary = w.units[unit_id]
+	if unit["kind"] != "tank":
+		return false
+	var v: CFVehicle = w.vehicle_by_id(int(unit.get("vehicle_id", -1)))
+	if v == null or not v.alive:
+		return false
+	v.manual_fire_target = w.clamp_world(target_pos, 8.0)
+	v.manual_fire_active = true
+	return true
+
+static func _nearest_spotted_enemy_pos(w: SimWorld, team: int, origin: Vector2) -> Vector2:
+	var best: Vector2 = Vector2.INF
+	var best_d: float = 1.0e20
+	for uid in range(w.units.size()):
+		var u: Dictionary = w.units[uid]
+		if int(u["team"]) == team:
+			continue
+		if not w.unit_is_spotted_by(team, uid):
+			continue
+		var p: Vector2 = w.unit_center_pos(uid)
+		var d: float = origin.distance_squared_to(p)
+		if d < best_d:
+			best_d = d
+			best = p
+	return best

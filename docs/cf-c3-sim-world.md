@@ -143,3 +143,24 @@ run_cf_special_squads 72/0, run_cf_bomber_target 44/0.
 
 Steps 1 to 5 are done. `sim/sim_world.gd` went from 9,573 lines to 8,230. Stop
 here and report, as the plan says. Step 6 would be orders.
+
+## Step 6: orders
+
+Branch `freebuff/cf-c3-world-step6`, off the step 5 head 886d870. New file
+`sim/cf_world_orders.gd`, `class_name CFWorldOrders`, 401 lines, thirteen
+functions: `set_unit_hold_fire`, `set_unit_prone`, `release_cover_for_unit`,
+`issue_move_order`, `_clear_area_fire`, `issue_hold_order`, `order_suppress`,
+`order_rally`, `supply_point_for_team`, `order_resupply`, `_update_unit_timers`,
+`issue_fire_order` and `_nearest_spotted_enemy_pos`.
+
+The thirteen old names stay on `SimWorld` as one line wrappers, so no call site
+changes. `issue_move_order` is the large one at 196 lines and keeps every path,
+cover and stance call on the world in the same order, so a unit walks the same
+route as before. No declarations moved: the step has no fields or constants of
+its own.
+
+`sim/sim_world.gd`: 8,230 lines before, 7,887 after. Save and load state are not
+touched.
+
+Tests: main suite 1,501 passed, 0 failed. run_cf_ct_launcher_speed 25/0,
+run_cf_squad_deploy 39/0, run_cf_special_squads 72/0, run_cf_body_alarm 25/0.
