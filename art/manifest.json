@@ -167,12 +167,12 @@
     "seconds": 2.4
   },
   "summary": {
-    "sheet_entries": 336,
+    "sheet_entries": 351,
     "by_category": {
       "building": 13,
       "building_env": 14,
       "building_kit": 13,
-      "fx": 50,
+      "fx": 65,
       "soldier": 177,
       "terrain_decal": 7,
       "terrain_tile": 8,
@@ -187,8 +187,8 @@
       "vehicle_crew_overlay": 2,
       "weapon_sprite": 1
     },
-    "art_png_files": 324,
-    "all_png_files_incl_previews": 363,
+    "art_png_files": 339,
+    "all_png_files_incl_previews": 383,
     "tracked_files_in_assets_excl_venv": 421,
     "soldier_actors": 59,
     "soldier_sheets": 177,
@@ -26023,6 +26023,351 @@
       "anchor_px": [
         16,
         16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "hud/status_ok.png",
+      "category": "fx",
+      "id": "status_ok",
+      "label": "Squad status icon, ok: a green check on a dark plate, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "hud/status_pinned.png",
+      "category": "fx",
+      "id": "status_pinned",
+      "label": "Squad status icon, pinned: an amber down arrow into a line, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "hud/status_suppressed.png",
+      "category": "fx",
+      "id": "status_suppressed",
+      "label": "Squad status icon, suppressed: a figure under a heavy line, muted rim, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "hud/status_wounded.png",
+      "category": "fx",
+      "id": "status_wounded",
+      "label": "Squad status icon, wounded: a bone bandage with a red cross, red rim, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "hud/status_no_ammo.png",
+      "category": "fx",
+      "id": "status_no_ammo",
+      "label": "Squad status icon, no ammo: an empty magazine, muted rim, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "hud/status_broken.png",
+      "category": "fx",
+      "id": "status_broken",
+      "label": "Squad status icon, broken: a cracked chevron, red rim, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "hud/status_elite.png",
+      "category": "fx",
+      "id": "status_elite",
+      "label": "Squad status icon, elite: a gold star on a gold rim, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "hud/order_hold.png",
+      "category": "fx",
+      "id": "order_hold",
+      "label": "Order icon, hold: an amber shield, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "hud/order_move.png",
+      "category": "fx",
+      "id": "order_move",
+      "label": "Order icon, move: a pale right arrow with a motion trail, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "hud/order_fire.png",
+      "category": "fx",
+      "id": "order_fire",
+      "label": "Order icon, fire: a red crosshair with a centre dot, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "hud/order_ambush.png",
+      "category": "fx",
+      "id": "order_ambush",
+      "label": "Order icon, ambush: a green eye, watch then hit, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "hud/order_mount.png",
+      "category": "fx",
+      "id": "order_mount",
+      "label": "Order icon, mount: a hull with two wheels under an amber up arrow, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "hud/hit_dust.png",
+      "category": "fx",
+      "id": "hit_dust",
+      "label": "Hit dust: dust and grit where a bullet strikes a wall, four frames, cell 96x96",
+      "size_px": [
+        384,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 4,
+      "rows": 1,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "file": "hud/blast_smoke.png",
+      "category": "fx",
+      "id": "blast_smoke",
+      "label": "Blast smoke: a grey ball rising and spreading, four frames, cell 96x96",
+      "size_px": [
+        384,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 4,
+      "rows": 1,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "file": "hud/ground_scorch.png",
+      "category": "fx",
+      "id": "ground_scorch",
+      "label": "Ground scorch: a single faded scorch mark, 56x40, stays on the ground",
+      "size_px": [
+        56,
+        40
+      ],
+      "cell_px": [
+        56,
+        40
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        28,
+        20
       ],
       "frames": 1,
       "fps": 1,

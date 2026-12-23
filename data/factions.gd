@@ -86,6 +86,22 @@ const DATA: Dictionary = {
 	}
 }
 
+## Squad budget in points for the pre-match picker, one total per map. A force
+## may spend up to its map's budget and no more. The Test map starts at 24, and
+## the larger maps scale up with the room they give a force. CFSquadBudget reads
+## this table for the picker cost of each squad kind.
+const MAP_BUDGET: Dictionary = {
+	"test": 24,
+	"district": 30,
+	"valley": 34,
+	"citadel": 40,
+	"grand": 48,
+}
+
+## Point budget of a map, for the picker.
+static func squad_budget(map_id: String) -> int:
+	return CFSquadBudget.budget_for_map(map_id)
+
 static func get_faction(id: String) -> Dictionary:
 	if DATA.has(id):
 		return DATA[id]

@@ -1,0 +1,177 @@
+extends SceneTree
+## Checks the squad point budget on the pre-match picker: the cost of each squad
+## kind, the budget each map gives, the grey out, the refused pick, the start
+## guard and the AI side. No battle is run here: the budget is picker numbers.
+
+var fails: int = 0
+var checks: int = 0
+
+func check(ok: bool, what: String, extra: String = "") -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+		print("FAIL: ", what, "  ", extra)
+
+func _slots(side: int, size: int) -> Array:
+	return CFLoadouts.slots(side, "firefight", size)
+
+func _defaults(side: int, size: int) -> Array:
+	return CFLoadouts.default_choices(side, "firefight", size)
+
+## Every id the picker can offer must carry a price, or the budget would count
+## that squad as free.
+func test_every_option_has_a_cost() -> void:
+	for side in [CF.Team.US, CF.Team.INS]:
+		for size in [CF.SIZE_DUEL, CF.SIZE_SKIRMISH, CF.SIZE_GRAND]:
+			for sd in _slots(side, size):
+				for op in ((sd as Dictionary)["options"] as Array):
+					var oid: String = String((op as Dictionary).get("id", ""))
+					check(CFSquadBudget.has_cost(oid), "option %s has a price" % oid)
+					check(CFSquadBudget.cost_for(oid) > 0, "option %s costs more than 0" % oid)
+
+## The job's costs: rifle 4, special forces 11, bomber 3, heavy 12, and the
+## armour shelf at 7, 9 and 14.
+func test_cost_table() -> void:
+	check(CFSquadBudget.cost_for("rifle") == 4, "rifle squad costs 4", str(CFSquadBudget.cost_for("rifle")))
+	check(CFSquadBudget.cost_for("special_forces") == 11, "special forces cost 11")
+	check(CFSquadBudget.cost_for("suicide_bomber") == 3, "bomber team costs 3")
+	check(CFSquadBudget.cost_for("heavy") == 12, "heavy weapons squad costs 12")
+	check(CFSquadBudget.cost_for("tank_only") == 7, "light armour costs 7")
+	check(CFSquadBudget.cost_for("tank_mrap") == 9, "MRAP costs 9")
+	check(CFSquadBudget.cost_for("armored") == 14, "full armoured column costs 14")
+	check(CFSquadBudget.cost_for("special_forces") > CFSquadBudget.cost_for("rifle"), "special forces cost more than a rifle squad")
+	check(CFSquadBudget.cost_for("suicide_bomber") < CFSquadBudget.cost_for("rifle"), "a bomber team costs less than a rifle squad")
+	check(CFSquadBudget.cost_for("no_such_kind") == CFSquadBudget.FALLBACK_COST, "a kind with no price costs a rifle squad")
+
+## One budget per map, the Test map at 24, and CFFactions reads the same table.
+func test_budget_per_map() -> void:
+	check(CFSquadBudget.budget_for_map(CFMaps.TEST_ID) == 24, "the Test map starts at 24", str(CFSquadBudget.budget_for_map(CFMaps.TEST_ID)))
+	check(CFFactions.squad_budget(CFMaps.TEST_ID) == 24, "CFFactions gives the Test map 24")
+	for id in CFMaps.all_ids():
+		check(CFFactions.MAP_BUDGET.has(id), "map %s has a budget" % id)
+		check(CFSquadBudget.budget_for_map(id) >= 24, "map %s pays for at least one heavy squad" % id)
+		check(CFFactions.squad_budget(id) == CFSquadBudget.budget_for_map(id), "map %s reads the same budget" % id)
+	check(CFSquadBudget.budget_for_map("no_such_map") == CFSquadBudget.DEFAULT_BUDGET, "a map with no budget gets the default")
+	var sizes: Array = []
+	for id2 in CFMaps.all_ids():
+		sizes.append(CFSquadBudget.budget_for_map(id2))
+	for i in range(1, sizes.size()):
+		check(int(sizes[i]) >= int(sizes[i - 1]), "a larger map never gets a smaller budget")
+
+func test_spend_sums_the_picks() -> void:
+	var slots: Array = _slots(CF.Team.US, CF.SIZE_GRAND)
+	check(CFSquadBudget.spend(slots, ["rifle", "rifle", "rifle", "rifle", "armored"]) == 30, "4 rifle squads and the full column cost 30")
+	check(CFSquadBudget.spend(slots, ["heavy", "heavy", "heavy", "heavy", "armored"]) == 62, "4 heavy squads and the full column cost 62")
+	check(CFSquadBudget.spend(slots, []) == 0, "no picks spend nothing")
+	check(CFSquadBudget.spend(slots, ["", "", "", "", ""]) == 0, "empty picks spend nothing")
+
+## The default force of every side, size and map is inside its map's budget, so
+## a player who never touches the picker can always deploy.
+## A grand battle moves off the Test map, so it is fought and paid for on Old
+## District. That is the same swap _start_custom_game makes.
+func _battle_map(id: String, size: int) -> String:
+	if CF.normalize_battle_size(size) >= CF.SIZE_GRAND and id == CFMaps.TEST_ID:
+		return CFMaps.DISTRICT_ID
+	return id
+
+func test_defaults_fit_every_map() -> void:
+	for id in CFMaps.all_ids():
+		for side in [CF.Team.US, CF.Team.INS]:
+			for size in [CF.SIZE_DUEL, CF.SIZE_SKIRMISH, CF.SIZE_GRAND]:
+				var budget: int = CFSquadBudget.budget_for_map(_battle_map(id, size))
+				var slots: Array = _slots(side, size)
+				var picks: Array = _defaults(side, size)
+				var cost: int = CFSquadBudget.spend(slots, picks)
+				check(cost <= budget, "%s side %d size %d: the default force fits %d points" % [id, side, size, budget], "%d spent" % cost)
+
+## A saved force over a smaller budget greys its own row out, and only that one.
+func test_grey_out() -> void:
+	var slots: Array = _slots(CF.Team.US, CF.SIZE_GRAND)
+	var picks: Array = ["rifle", "rifle", "rifle", "rifle", "armored"]
+	check(CFSquadBudget.slot_unpaid(8, slots, picks, 4), "the armour row greys out under 8 points")
+	check(not CFSquadBudget.slot_unpaid(48, slots, picks, 4), "the armour row is not grey under 48 points")
+	var cheap: Array = ["rifle", "", "", "", ""]
+	check(not CFSquadBudget.slot_unpaid(4, slots, cheap, 0), "a rifle squad the budget pays for stays lit")
+	check(CFSquadBudget.slot_unpaid(3, slots, cheap, 0), "a rifle squad over the budget greys out")
+	check(not CFSquadBudget.slot_unpaid(3, slots, cheap, 1), "an empty slot is never grey")
+
+## The picker refuses an option the force cannot pay for, and skips one that
+## does not fit to land on the next that does.
+func test_refuse_over_budget() -> void:
+	var slots: Array = _slots(CF.Team.US, CF.SIZE_GRAND)
+	var picks: Array = ["rifle", "rifle", "rifle", "rifle", "tank_only"]
+	# 16 + 7 = 23 points. One step down from light armour reaches the MRAP at 9,
+	# which makes 25, over a budget of 24, so the pick is refused.
+	check(CFSquadBudget.step_choice(24, slots, picks, 4, 1) == "tank_only", "a step to the MRAP is refused at 23 of 24")
+	check(CFSquadBudget.step_choice(28, slots, picks, 4, 1) == "tank_mrap", "a step to the MRAP is allowed at 23 of 28")
+	# A gap: with 20 of 24 the MRAP does not fit but light armour still does.
+	var picks2: Array = ["rifle", "rifle", "rifle", "rifle", "armored"]
+	check(CFSquadBudget.step_choice(24, slots, picks2, 4, 1) == "tank_only", "the picker skips the MRAP and lands on light armour")
+	check(not CFSquadBudget.can_pay(24, slots, ["rifle", "rifle", "rifle", "rifle", "armored"], 4, "tank_mrap"), "the MRAP cannot be paid at 16 of 24")
+	check(CFSquadBudget.can_pay(24, slots, ["rifle", "rifle", "rifle", "rifle", "armored"], 4, "tank_only"), "light armour can be paid at 16 of 24")
+	# Nothing fits: the pick stays where it was.
+	var picks3: Array = ["heavy", "heavy", "heavy", "heavy", "armored"]
+	check(CFSquadBudget.step_choice(10, slots, picks3, 0, 1) == "heavy", "no affordable option leaves the pick alone")
+
+## The start button is off with no squad picked and off over budget.
+func test_start_guard() -> void:
+	var slots: Array = _slots(CF.Team.US, CF.SIZE_GRAND)
+	check(not CFSquadBudget.start_ready(24, slots, ["", "", "", "", ""]), "no pick keeps the start button off")
+	check(CFSquadBudget.start_block_text(24, slots, ["", "", "", "", ""]) == "PICK A SQUAD FIRST", "the reason for no pick")
+	check(not CFSquadBudget.start_ready(24, slots, ["rifle", "rifle", "rifle", "rifle", "armored"]), "30 points of 24 keeps the start button off")
+	check(CFSquadBudget.start_block_text(24, slots, ["rifle", "rifle", "rifle", "rifle", "armored"]) == "OVER BUDGET  ·  6 POINTS TOO MANY", "the reason over budget", CFSquadBudget.start_block_text(24, slots, ["rifle", "rifle", "rifle", "rifle", "armored"]))
+	check(CFSquadBudget.start_ready(24, slots, ["rifle", "rifle", "rifle", "rifle", "tank_only"]), "23 points of 24 lets the force deploy")
+	check(CFSquadBudget.start_block_text(24, slots, ["rifle", "rifle", "rifle", "rifle", "tank_only"]) == "", "no reason when the force fits")
+	# A single-squad force on the Test map is always inside 24 points.
+	for side in [CF.Team.US, CF.Team.INS]:
+		var sk: Array = _slots(side, CF.SIZE_SKIRMISH)
+		check(CFSquadBudget.start_ready(24, sk, _defaults(side, CF.SIZE_SKIRMISH)), "side %d skirmish defaults may deploy" % side)
+
+## The AI side never spends over the budget, on any map, size or side.
+func test_ai_never_over_budget() -> void:
+	for id in CFMaps.all_ids():
+		for side in [CF.Team.US, CF.Team.INS]:
+			for size in [CF.SIZE_DUEL, CF.SIZE_SKIRMISH, CF.SIZE_GRAND]:
+				var budget: int = CFSquadBudget.budget_for_map(_battle_map(id, size))
+				var slots: Array = _slots(side, size)
+				var defs: Array = _defaults(side, size)
+				var ai: Array = CFSquadBudget.ai_choices(slots, budget, defs)
+				check(ai.size() == slots.size(), "%s side %d size %d: the AI fills every slot" % [id, side, size])
+				var cost: int = CFSquadBudget.spend(slots, ai)
+				check(cost <= budget, "%s side %d size %d: the AI stays inside %d points" % [id, side, size, budget], "%d spent" % cost)
+				check(ai == defs, "%s side %d size %d: the AI keeps the default setup when it fits" % [id, side, size])
+	# A budget too small for the default setup still never goes over.
+	var slots2: Array = _slots(CF.Team.US, CF.SIZE_GRAND)
+	var tight: Array = CFSquadBudget.ai_choices(slots2, 10, _defaults(CF.Team.US, CF.SIZE_GRAND))
+	check(CFSquadBudget.spend(slots2, tight) <= 10, "the AI fits a 10 point budget", str(CFSquadBudget.spend(slots2, tight)))
+
+## The world keeps the same budget as the picker and gives the AI its picks.
+func test_world_budget() -> void:
+	var w: SimWorld = SimWorld.new(20261216, false, "us_army", "insurgents", false, false, 1, CFMaps.TEST_ID, "firefight", CF.Team.US, "", CF.SIZE_SKIRMISH, [])
+	check(w.squad_budget == 24, "the Test map battle keeps a 24 point budget", str(w.squad_budget))
+	check(w.ai_side() == CF.Team.INS, "the AI is the other side from a US player")
+	check(w.ai_loadout.size() == _slots(CF.Team.INS, CF.SIZE_SKIRMISH).size(), "the AI side has one pick per slot")
+	check(CFSquadBudget.spend(_slots(CF.Team.INS, CF.SIZE_SKIRMISH), w.ai_loadout) <= 24, "the AI side stays inside the budget")
+	var w2: SimWorld = SimWorld.new(20261216, false, "us_army", "insurgents", false, false, 1, CFMaps.GRAND_ID, "firefight", CF.Team.INS, "", CF.SIZE_GRAND, [])
+	check(w2.squad_budget == CFSquadBudget.budget_for_map(CFMaps.GRAND_ID), "a grand battle keeps its map budget")
+	check(w2.ai_side() == CF.Team.US, "the AI is US against an insurgent player")
+	check(CFSquadBudget.spend(_slots(CF.Team.US, CF.SIZE_GRAND), w2.ai_loadout) <= w2.squad_budget, "the AI grand force stays inside the budget")
+
+func test_points_text() -> void:
+	check(CFSquadBudget.points_text(16, 24) == "POINTS 16 OF 24", "the picker line", CFSquadBudget.points_text(16, 24))
+	check(CFSquadBudget.points_text(30, 24) == "POINTS 30 OF 24", "the picker line over budget")
+
+func _init() -> void:
+	test_every_option_has_a_cost()
+	test_cost_table()
+	test_budget_per_map()
+	test_spend_sums_the_picks()
+	test_defaults_fit_every_map()
+	test_grey_out()
+	test_refuse_over_budget()
+	test_start_guard()
+	test_ai_never_over_budget()
+	test_world_budget()
+	test_points_text()
+	print("CHECKS: %d FAILURES: %d" % [checks, fails])
+	quit(0 if fails == 0 else 1)

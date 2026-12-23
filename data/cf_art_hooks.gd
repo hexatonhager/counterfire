@@ -584,6 +584,107 @@ static func civ_icon(kind: String) -> String:
 	return ""
 
 # ---------------------------------------------------------------------------
+# HUD status, orders and fight effects
+# ---------------------------------------------------------------------------
+
+## The squad status icons, 32x32, dark plate with the same rim as the squad
+## icons. One icon per state, so a row of them reads down the squad panel.
+const STATUS_ART: Dictionary = {
+	"status_ok": ["res://art/hud/status_ok.png"],
+	"status_pinned": ["res://art/hud/status_pinned.png"],
+	"status_suppressed": ["res://art/hud/status_suppressed.png"],
+	"status_wounded": ["res://art/hud/status_wounded.png"],
+	"status_no_ammo": ["res://art/hud/status_no_ammo.png"],
+	"status_broken": ["res://art/hud/status_broken.png"],
+	"status_elite": ["res://art/hud/status_elite.png"],
+}
+
+## The five order icons, 32x32, same plate. Hold, move, fire, ambush, mount.
+const ORDER_ART: Dictionary = {
+	"order_hold": ["res://art/hud/order_hold.png"],
+	"order_move": ["res://art/hud/order_move.png"],
+	"order_fire": ["res://art/hud/order_fire.png"],
+	"order_ambush": ["res://art/hud/order_ambush.png"],
+	"order_mount": ["res://art/hud/order_mount.png"],
+}
+
+## The small fight effects: dust where a round strikes, the smoke ball of a
+## blast, the scorch it leaves, and the tracer streak. All short loops off
+## frames 0 to 3, cell 96x96, except the scorch which is one 56x40 mark.
+const FX_ART: Dictionary = {
+	"hit_dust": ["res://art/hud/hit_dust.png"],
+	"blast_smoke": ["res://art/hud/blast_smoke.png"],
+	"ground_scorch": ["res://art/hud/ground_scorch.png"],
+	"tracers": ["res://art/hud/tracers.png"],
+}
+
+## Cell size in art pixels, so a view places an effect without reading the
+## manifest.
+const FX_CELL: Dictionary = {
+	"hit_dust": Vector2(96, 96),
+	"blast_smoke": Vector2(96, 96),
+	"ground_scorch": Vector2(56, 40),
+	"tracers": Vector2(96, 96),
+}
+
+## Frame counts of each effect. The dust and the smoke are four, the tracer
+## three, and the scorch is a single still mark.
+const FX_FRAMES: Dictionary = {
+	"hit_dust": 4,
+	"blast_smoke": 4,
+	"ground_scorch": 1,
+	"tracers": 3,
+}
+
+## The effects play fast: the dust and the smoke at 12 fps, the tracer at 18.
+const FX_FPS: float = 12.0
+const TRACER_FPS: float = 18.0
+
+static func is_status_art(art_id: String) -> bool:
+	return STATUS_ART.has(art_id)
+
+static func is_order_art(art_id: String) -> bool:
+	return ORDER_ART.has(art_id)
+
+static func is_fx_art(art_id: String) -> bool:
+	return FX_ART.has(art_id)
+
+static func status_paths(art_id: String) -> Array:
+	return STATUS_ART.get(art_id, [])
+
+static func order_paths(art_id: String) -> Array:
+	return ORDER_ART.get(art_id, [])
+
+static func fx_paths(art_id: String) -> Array:
+	return FX_ART.get(art_id, [])
+
+## One status icon, or null when the art is not on this branch. The row falls
+## back to a plain plate when this is null.
+static func load_hud_art(art_id: String) -> Texture2D:
+	if STATUS_ART.has(art_id):
+		return load_texture(STATUS_ART[art_id])
+	if ORDER_ART.has(art_id):
+		return load_texture(ORDER_ART[art_id])
+	if FX_ART.has(art_id):
+		return load_texture(FX_ART[art_id])
+	return null
+
+## The icon name for a squad state, or the empty name when the state is none
+## the HUD draws.
+static func status_icon(state: String) -> String:
+	var id: String = "status_" + state
+	if STATUS_ART.has(id):
+		return id
+	return ""
+
+## The icon name for an order, or the empty name when the order has none.
+static func order_icon(order_id: String) -> String:
+	var id: String = "order_" + order_id
+	if ORDER_ART.has(id):
+		return id
+	return ""
+
+# ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
 
@@ -607,4 +708,10 @@ static func hook_report(vp: Vector2 = Vector2(1280, 720)) -> Array:
 		out.append({"hook": "special squad " + String(id), "name": first_path(SPECIAL_SQUADS_ART[id]), "loaded": load_special_squad_art(String(id)) != null})
 	for id in CIV_ART.keys():
 		out.append({"hook": "civilian " + String(id), "name": first_path(CIV_ART[id]), "loaded": load_civ_art(String(id)) != null})
+	for id in STATUS_ART.keys():
+		out.append({"hook": "status icon " + String(id), "name": first_path(STATUS_ART[id]), "loaded": load_hud_art(String(id)) != null})
+	for id in ORDER_ART.keys():
+		out.append({"hook": "order icon " + String(id), "name": first_path(ORDER_ART[id]), "loaded": load_hud_art(String(id)) != null})
+	for id in FX_ART.keys():
+		out.append({"hook": "hud fx " + String(id), "name": first_path(FX_ART[id]), "loaded": load_hud_art(String(id)) != null})
 	return out

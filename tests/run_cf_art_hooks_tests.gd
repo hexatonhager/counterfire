@@ -38,6 +38,7 @@ func _initialize() -> void:
 	test_wounded_aid_hooks()
 	test_special_squads_hooks()
 	test_civ_hooks()
+	test_hud_art_hooks()
 	test_fail_plate_layout()
 	test_fail_plate_drawn_path()
 	test_fail_plate_art_path()
@@ -64,7 +65,7 @@ func test_hook_names() -> void:
 	check(CFArtHooks.SQUAD_MARK_ART["suicide_bomber"][0] == "res://art/cfsquadsheet/marks/suicide_bomber_48.png", "the suicide bomber mark tries the squad sheet mark at 48")
 	check(CFArtHooks.is_squad_mark("special_forces") and not CFArtHooks.is_squad_mark("rifle_squad"), "only the two special squads carry a mark")
 	var report: Array = CFArtHooks.hook_report()
-	check(report.size() == 33, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets and the seven civilian sheets", str(report.size()))
+	check(report.size() == 49, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons and the four fight effects", str(report.size()))
 	for row in report:
 		check(String((row as Dictionary)["name"]).begins_with("res://"), "the report names the art each hook tries: " + String((row as Dictionary)["hook"]))
 
@@ -231,6 +232,61 @@ func test_civ_hooks() -> void:
 	check(CFArtHooks.civ_icon("safe") == "icon_civ_safe", "a safe civilian takes the safe icon")
 	check(CFArtHooks.civ_icon("lost") == "icon_civ_lost", "a lost civilian takes the lost icon")
 	check(CFArtHooks.civ_icon("unknown") == "", "an unknown state keeps the plain plate")
+
+# --- hook 8: the HUD status, order and fight effect art ---------------------
+
+func test_hud_art_hooks() -> void:
+	check(CFArtHooks.STATUS_ART.size() == 7, "seven squad status icons are named hooks", str(CFArtHooks.STATUS_ART.size()))
+	check(CFArtHooks.ORDER_ART.size() == 5, "five order icons are named hooks", str(CFArtHooks.ORDER_ART.size()))
+	check(CFArtHooks.FX_ART.size() == 4, "four fight effects are named hooks", str(CFArtHooks.FX_ART.size()))
+	for id in ["status_ok", "status_pinned", "status_suppressed", "status_wounded", "status_no_ammo", "status_broken", "status_elite"]:
+		check(CFArtHooks.is_status_art(id), "the status hook exists: " + id)
+		check(String(CFArtHooks.status_paths(id)[0]) == "res://art/hud/" + id + ".png", "the status hook names its icon: " + id)
+		var tex: Texture2D = CFArtHooks.load_hud_art(id)
+		check(tex != null, "the status icon loads: " + id)
+		if tex != null:
+			check(tex.get_width() == 32 and tex.get_height() == 32, "the status icon is 32x32: " + id, str(tex.get_size()))
+		else:
+			check(false, "the status icon is 32x32: " + id, "no texture")
+	check(not CFArtHooks.is_status_art("order_hold"), "an order icon is not a status icon")
+	check(CFArtHooks.status_paths("nope").is_empty(), "an unknown status name has no paths")
+	for id in ["order_hold", "order_move", "order_fire", "order_ambush", "order_mount"]:
+		check(CFArtHooks.is_order_art(id), "the order hook exists: " + id)
+		check(String(CFArtHooks.order_paths(id)[0]) == "res://art/hud/" + id + ".png", "the order hook names its icon: " + id)
+		var otex: Texture2D = CFArtHooks.load_hud_art(id)
+		check(otex != null and otex.get_width() == 32 and otex.get_height() == 32, "the order icon is 32x32: " + id, str(otex.get_size()) if otex != null else "no texture")
+	check(not CFArtHooks.is_order_art("status_ok"), "a status icon is not an order icon")
+	check(CFArtHooks.order_paths("nope").is_empty(), "an unknown order name has no paths")
+	# The state and order names map onto the icon names.
+	check(CFArtHooks.status_icon("ok") == "status_ok", "the ok state takes the ok icon")
+	check(CFArtHooks.status_icon("no_ammo") == "status_no_ammo", "the no ammo state takes the no ammo icon")
+	check(CFArtHooks.status_icon("elite") == "status_elite", "the elite state takes the elite icon")
+	check(CFArtHooks.status_icon("unknown") == "", "an unknown state keeps the plain plate")
+	check(CFArtHooks.order_icon("hold") == "order_hold", "the hold order takes the hold icon")
+	check(CFArtHooks.order_icon("mount") == "order_mount", "the mount order takes the mount icon")
+	check(CFArtHooks.order_icon("unknown") == "", "an unknown order keeps the plain plate")
+	# The fight effects: cell, frame count and the frame each one reads.
+	check(CFArtHooks.FX_CELL.size() == 4 and CFArtHooks.FX_FRAMES.size() == 4, "every fight effect has a cell and a frame count", str(CFArtHooks.FX_CELL.size()) + "/" + str(CFArtHooks.FX_FRAMES.size()))
+	check(CFArtHooks.FX_CELL["hit_dust"] == Vector2(96, 96), "the hit dust cell is 96x96", str(CFArtHooks.FX_CELL["hit_dust"]))
+	check(CFArtHooks.FX_CELL["ground_scorch"] == Vector2(56, 40), "the scorch mark is 56x40", str(CFArtHooks.FX_CELL["ground_scorch"]))
+	check(CFArtHooks.FX_CELL["tracers"] == Vector2(96, 96), "the tracer cell is 96x96", str(CFArtHooks.FX_CELL["tracers"]))
+	check(CFArtHooks.FX_FRAMES["hit_dust"] == 4, "the hit dust is four frames")
+	check(CFArtHooks.FX_FRAMES["blast_smoke"] == 4, "the blast smoke is four frames")
+	check(CFArtHooks.FX_FRAMES["tracers"] == 3, "the tracer streak is three frames")
+	check(CFArtHooks.FX_FRAMES["ground_scorch"] == 1, "the scorch is a single still mark")
+	check(is_equal_approx(CFArtHooks.FX_FPS, 12.0), "the fight effects play at 12 fps")
+	check(is_equal_approx(CFArtHooks.TRACER_FPS, 18.0), "the tracer streak plays at 18 fps")
+	for id in ["hit_dust", "blast_smoke", "ground_scorch", "tracers"]:
+		check(CFArtHooks.is_fx_art(id), "the fight effect hook exists: " + id)
+		check(String(CFArtHooks.fx_paths(id)[0]) == "res://art/hud/" + id + ".png", "the fight effect hook names its sheet: " + id)
+		check(CFArtHooks.load_hud_art(id) != null, "the fight effect loads: " + id)
+	check(CFArtHooks.load_hud_art("nope") == null, "an unknown name loads nothing")
+	var last_dust: Dictionary = CFArt.fx_frame("hit_dust", 3)
+	check(not last_dust.is_empty() and int(last_dust["region"].position.x) == 288, "the last hit dust frame starts at column 3", str(last_dust.get("region")))
+	var last_tracer: Dictionary = CFArt.fx_frame("tracers", 2)
+	check(not last_tracer.is_empty() and int(last_tracer["region"].position.x) == 192, "the last tracer frame starts at column 2", str(last_tracer.get("region")))
+	var scorch: Dictionary = CFArt.fx_frame("ground_scorch", 0)
+	check(not scorch.is_empty() and int(scorch["cell"].x) == 56 and int(scorch["cell"].y) == 40, "the scorch mark reads as one 56x40 cell", str(scorch.get("cell")))
 
 # --- hook 2: the deploy picker squad marks ----------------------------------
 
