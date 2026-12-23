@@ -213,6 +213,24 @@ func _test_manifest() -> void:
 		"art manifest ui_runtime count matches", "%d vs %d" % [int(summary.get("by_category", {}).get("ui_runtime", 0)), ui])
 
 
-func check_eq_ids(d: Dictionary, name: String) -> void:
+func check_eq_ids(d: Dictionary, _name: String) -> void:
+	# The set grew from 15 files to 51, so pin it against the folder itself
+	# instead of a number that goes stale with every new size.
 	var files: Array = d.get("files", []) as Array
-	check(files.size() == 15, name, str(files.size()))
+	var listed: Array = []
+	for f: Variant in files:
+		var row: Dictionary = f as Dictionary
+		listed.append(String(row.get("file", "")).get_file())
+	listed.sort()
+	var on_disk: Array = []
+	var dir := DirAccess.open("res://art/cfsquadicons")
+	if dir != null:
+		dir.list_dir_begin()
+		var n: String = dir.get_next()
+		while n != "":
+			if n.ends_with(".png"):
+				on_disk.append(n)
+			n = dir.get_next()
+		dir.list_dir_end()
+	on_disk.sort()
+	check(listed == on_disk, "own manifest lists every icon file", "%d listed, %d on disk" % [listed.size(), on_disk.size()])
