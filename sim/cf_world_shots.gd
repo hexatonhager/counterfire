@@ -86,7 +86,7 @@ static func _update_bullet(w: SimWorld, p: CFProjectile, dt: float) -> void:
 			best_t = t
 			var bref: Variant = w._block_blds[bi]
 			if bref != null:
-				hit_kind = "w.building"
+				hit_kind = "building"
 				hit_bld = bref as CFBuilding
 				hit_part = w._block_parts[bi]
 			else:
@@ -146,7 +146,7 @@ static func _update_bullet(w: SimWorld, p: CFProjectile, dt: float) -> void:
 							dmg *= 0.35
 					w.apply_damage_to_soldier(hit_soldier, dmg, p.owner_soldier_id, p.team, p.owner_unit_id, p.weapon_id, p.owner_vehicle_id)
 					w._add_effect({"type": "impact", "pos": hp, "vel": Vector2(-p.dir.x * 14.0, -p.dir.y * 14.0), "life": 0.2, "max_life": 0.2, "radius": 4.0, "seed": w._next_seed()})
-			"w.building":
+			"building":
 				w._add_effect({"type": "impact", "pos": hp, "vel": Vector2(-p.dir.x * 16.0, -p.dir.y * 16.0), "life": 0.22, "max_life": 0.22, "radius": 4.0, "seed": w._next_seed()})
 				if hit_bld != null and not hit_part.is_empty() and hit_bld.state < CF.BuildingState.RUINED:
 					# Special forces shoot a building apart faster than a line squad.
@@ -273,7 +273,7 @@ static func _on_local_damage(w: SimWorld, b: CFBuilding, res: Dictionary, pos: V
 		w._invalidate_los()
 		for i in range(4):
 			w._add_effect({"type": "spark", "pos": pos + Vector2(w.rng.randf_range(-5.0, 5.0), w.rng.randf_range(-5.0, 5.0)), "vel": Vector2(w.rng.randf_range(-22.0, 22.0), w.rng.randf_range(-22.0, 22.0)), "life": w.rng.randf_range(0.2, 0.4), "max_life": 0.4, "radius": 2.2, "seed": w._next_seed()})
-		w._emit_event({"type": "window_break", "pos": pos, "w.building": w._building_index(b), "team": team})
+		w._emit_event({"type": "window_break", "pos": pos, "building": w._building_index(b), "team": team})
 	return
 	if bool(res.get("changed", false)):
 		w._on_state_changed(b, int(res.get("old_state", b.state)), pos)
@@ -283,7 +283,7 @@ static func _on_local_damage(w: SimWorld, b: CFBuilding, res: Dictionary, pos: V
 		for i in range(5):
 			w._add_effect({"type": "dust", "pos": br["pos"] + Vector2(w.rng.randf_range(-16.0, 16.0), w.rng.randf_range(-10.0, 10.0)), "vel": Vector2(w.rng.randf_range(-8.0, 8.0), w.rng.randf_range(-14.0, -3.0)), "life": w.rng.randf_range(1.4, 2.6), "max_life": 2.6, "radius": w.rng.randf_range(8.0, 14.0), "seed": w._next_seed()})
 		w._apply_dust_to_occupants(b, 2.0, pos)
-		w._emit_event({"type": "breach", "pos": br["pos"], "w.building": w._building_index(b), "inner": bool(br.get("inner", false)), "small_arms": true})
+		w._emit_event({"type": "breach", "pos": br["pos"], "building": w._building_index(b), "inner": bool(br.get("inner", false)), "small_arms": true})
 		w._rebuild_nav(Rect2((br["pos"] as Vector2) - Vector2(80.0, 80.0), Vector2(160.0, 160.0)), false)
 		w._invalidate_los()
 
@@ -387,13 +387,13 @@ static func _damage_building(w: SimWorld, hit_pos: Vector2, b: CFBuilding = null
 	var sdamage: float = float(opts.get("structural_damage", CFBuilding.HARD_HIT_SHELL if kind in ["shell", "tank", "cannon"] else CFBuilding.HARD_HIT_RPG))
 	var old_state: int = hit_b.state
 	var res: Dictionary = hit_b.take_heavy_hit(hit_pos, {"kind": kind, "structural_damage": sdamage, "skip_stage": bool(opts.get("skip_stage", false))})
-	res["w.building"] = hit_b
+	res["building"] = hit_b
 	var new_state: int = hit_b.state
 	var bp: Vector2 = hit_pos
 	for br0 in res["breaches"]:
 		var br: Dictionary = br0
 		w._add_rubble_for_breach(hit_b, br, new_state)
-		w._emit_event({"type": "breach", "pos": br["pos"], "w.building": bi, "inner": bool(br.get("inner", false))})
+		w._emit_event({"type": "breach", "pos": br["pos"], "building": bi, "inner": bool(br.get("inner", false))})
 	if res["breach"] != null:
 		bp = (res["breach"] as Dictionary)["pos"]
 	# Dust and debris thrown out for several seconds.
@@ -422,7 +422,7 @@ static func _damage_building(w: SimWorld, hit_pos: Vector2, b: CFBuilding = null
 			if not nf.is_empty():
 				w._fire_epoch += 1
 				w._invalidate_los()
-				w._emit_event({"type": "fire_started", "pos": fp, "w.building": bi})
+				w._emit_event({"type": "fire_started", "pos": fp, "building": bi})
 	res["fire_count"] = hit_b.fires.size()
 	return res
 
