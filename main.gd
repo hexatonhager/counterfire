@@ -1000,8 +1000,10 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 		"menu_back":
 			if menu_page == "custom_loadout" and loadout_attach_open:
 				loadout_attach_open = false
+			elif menu_page == "custom_briefing":
+				menu_page = "custom_map"
 			elif menu_page == "custom_loadout":
-				menu_page = "custom_difficulty" if loadout_context == "custom" else "existing"
+				menu_page = "custom_briefing" if loadout_context == "custom" else "existing"
 			else:
 				menu_page = "main"
 			play_ui_sound()
@@ -1031,8 +1033,17 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			menu_page = "custom_difficulty"
 			play_ui_sound("ui_confirm")
 		"custom_pick_force":
-			_open_loadout("custom")
+			# The mission opens on a short briefing first, like Firefight. No
+			# battle starts from here, and the picker opens from its START word.
+			menu_page = "custom_briefing"
 			play_ui_sound("ui_confirm")
+		"briefing_start":
+			if menu_page == "custom_briefing":
+				_open_loadout("custom")
+				play_ui_sound("ui_confirm")
+		"briefing_back":
+			menu_page = "custom_map"
+			play_ui_sound()
 		"loadout_slot":
 			# A tap on a row selects it. A second tap on the row already selected
 			# opens its attachment panel, when its squad kind carries any.
@@ -1805,7 +1816,7 @@ func picker_action(action: String) -> bool:
 				_handle_ui({"action": "custom_start", "data": null, "rect": Rect2()}, Vector2.ZERO)
 				return true
 		"back":
-			menu_page = "custom_difficulty" if loadout_context == "custom" else "existing"
+			menu_page = "custom_briefing" if loadout_context == "custom" else "existing"
 			play_ui_sound()
 		_:
 			return false
