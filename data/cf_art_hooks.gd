@@ -685,6 +685,125 @@ static func order_icon(order_id: String) -> String:
 	return ""
 
 # ---------------------------------------------------------------------------
+# Point budget strip and picker icons
+# ---------------------------------------------------------------------------
+
+## The points readout under the picker head: three widths, five states. The
+## art has no text; the UI sets "POINTS n OF m" over it and fills the well.
+const BUDGET_ART: Dictionary = {
+	"strip_96_empty": ["res://art/budget/strip_96_empty.png"],
+	"strip_96_ok": ["res://art/budget/strip_96_ok.png"],
+	"strip_96_near": ["res://art/budget/strip_96_near.png"],
+	"strip_96_full": ["res://art/budget/strip_96_full.png"],
+	"strip_96_over": ["res://art/budget/strip_96_over.png"],
+	"strip_144_empty": ["res://art/budget/strip_144_empty.png"],
+	"strip_144_ok": ["res://art/budget/strip_144_ok.png"],
+	"strip_144_near": ["res://art/budget/strip_144_near.png"],
+	"strip_144_full": ["res://art/budget/strip_144_full.png"],
+	"strip_144_over": ["res://art/budget/strip_144_over.png"],
+	"strip_192_empty": ["res://art/budget/strip_192_empty.png"],
+	"strip_192_ok": ["res://art/budget/strip_192_ok.png"],
+	"strip_192_near": ["res://art/budget/strip_192_near.png"],
+	"strip_192_full": ["res://art/budget/strip_192_full.png"],
+	"strip_192_over": ["res://art/budget/strip_192_over.png"],
+	"budget_ok": ["res://art/budget/budget_ok.png"],
+	"budget_short": ["res://art/budget/budget_short.png"],
+	"budget_blocked": ["res://art/budget/budget_blocked.png"],
+}
+
+## The three strip widths the picker can pick from, and the height of all of
+## them.
+const BUDGET_STRIP_WIDTHS: Array = [96, 144, 192]
+const BUDGET_STRIP_H: int = 32
+## The bar inside the strip keeps a 4 px margin on each side and is 10 px tall.
+const BUDGET_BAR_MARGIN: int = 4
+const BUDGET_BAR_H: int = 10
+## The fill colours and the two thresholds: below 0.6 is ok, from 0.6 to 1.0
+## near, exactly 1.0 full, above 1.0 over.
+const BUDGET_OK_COL: Color = Color("#8aa37a")
+const BUDGET_NEAR_COL: Color = Color("#d8b26a")
+const BUDGET_OVER_COL: Color = Color("#b8564a")
+const BUDGET_NEAR_AT: float = 0.6
+
+static func is_budget_art(art_id: String) -> bool:
+	return BUDGET_ART.has(art_id)
+
+static func budget_paths(art_id: String) -> Array:
+	return BUDGET_ART.get(art_id, [])
+
+## One budget sheet: a strip or a picker icon, or null when the art is not on
+## this branch and the UI keeps its drawn plate.
+static func load_budget_art(art_id: String) -> Texture2D:
+	return load_texture(budget_paths(art_id))
+
+## The bar state for a spend: empty at 0, ok below 0.6, near to 1.0, full at
+## exactly 1.0 and over above it.
+static func budget_state(spent: int, budget: int) -> String:
+	if spent <= 0:
+		return "empty"
+	if budget <= 0:
+		return "over"
+	if spent > budget:
+		return "over"
+	if spent == budget:
+		return "full"
+	var r: float = float(spent) / float(budget)
+	if r >= BUDGET_NEAR_AT:
+		return "near"
+	return "ok"
+
+## The nearest strip width to what the picker has room for.
+static func budget_strip_width(room: int) -> int:
+	var best: int = BUDGET_STRIP_WIDTHS[0]
+	for w in BUDGET_STRIP_WIDTHS:
+		if int(w) <= room:
+			best = int(w)
+	return best
+
+## Everything the picker needs to draw the points readout in one call: the art
+## name and texture for the state, the well rect inside the plate, the fill
+## colour and the ratio to fill to (0 to 1, clamped). An unknown state gives
+## the empty strip so the readout never goes blank.
+static func budget_bar(strip_width: int, state: String, fill_ratio: float) -> Dictionary:
+	var w: int = strip_width
+	if not BUDGET_STRIP_WIDTHS.has(w):
+		w = budget_strip_width(w)
+	var st: String = state
+	if st != "empty" and st != "ok" and st != "near" and st != "full" and st != "over":
+		st = "empty"
+	var art_id: String = "strip_%d_%s" % [w, st]
+	var well := Rect2(BUDGET_BAR_MARGIN, 11, w - BUDGET_BAR_MARGIN * 2, BUDGET_BAR_H)
+	var col: Color = BUDGET_OK_COL
+	if st == "near" or st == "full":
+		col = BUDGET_NEAR_COL
+	elif st == "over":
+		col = BUDGET_OVER_COL
+	var ratio: float = clampf(fill_ratio, 0.0, 1.0)
+	return {
+		"name": art_id,
+		"path": first_path(budget_paths(art_id)),
+		"state": st,
+		"width": w,
+		"height": BUDGET_STRIP_H,
+		"well": well,
+		"fill_col": col,
+		"fill_ratio": ratio,
+		"loaded": load_budget_art(art_id) != null,
+	}
+
+## The picker icon for a spend: ok when it fits, short when it is over, blocked
+## when the slot cannot be paid at all. An unknown state gives the empty name.
+static func budget_icon(state: String) -> String:
+	match state:
+		"ok", "near", "full", "fits":
+			return "budget_ok"
+		"over", "short":
+			return "budget_short"
+		"blocked", "blocked_slot":
+			return "budget_blocked"
+	return ""
+
+# ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
 
@@ -714,4 +833,6 @@ static func hook_report(vp: Vector2 = Vector2(1280, 720)) -> Array:
 		out.append({"hook": "order icon " + String(id), "name": first_path(ORDER_ART[id]), "loaded": load_hud_art(String(id)) != null})
 	for id in FX_ART.keys():
 		out.append({"hook": "hud fx " + String(id), "name": first_path(FX_ART[id]), "loaded": load_hud_art(String(id)) != null})
+	for id in BUDGET_ART.keys():
+		out.append({"hook": "budget " + String(id), "name": first_path(BUDGET_ART[id]), "loaded": load_budget_art(String(id)) != null})
 	return out

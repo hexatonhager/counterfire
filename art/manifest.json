@@ -167,12 +167,12 @@
     "seconds": 2.4
   },
   "summary": {
-    "sheet_entries": 351,
+    "sheet_entries": 369,
     "by_category": {
       "building": 13,
       "building_env": 14,
       "building_kit": 13,
-      "fx": 65,
+      "fx": 68,
       "soldier": 177,
       "terrain_decal": 7,
       "terrain_tile": 8,
@@ -181,14 +181,14 @@
       "ui_emblem_sheet": 1,
       "ui_icon_sheet": 11,
       "ui_keyart_raw": 2,
-      "ui_runtime": 4,
+      "ui_runtime": 19,
       "ui_screen": 3,
       "vehicle": 17,
       "vehicle_crew_overlay": 2,
       "weapon_sprite": 1
     },
-    "art_png_files": 339,
-    "all_png_files_incl_previews": 383,
+    "art_png_files": 357,
+    "all_png_files_incl_previews": 404,
     "tracked_files_in_assets_excl_venv": 421,
     "soldier_actors": 59,
     "soldier_sheets": 177,
@@ -26368,6 +26368,420 @@
       "anchor_px": [
         28,
         20
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_96_empty.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_96_empty",
+      "label": "Points strip 96 wide, no squad picked, the dashed well is empty",
+      "size_px": [
+        96,
+        32
+      ],
+      "cell_px": [
+        96,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_96_ok.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_96_ok",
+      "label": "Points strip 96 wide, spend inside the budget, good green fill at half",
+      "size_px": [
+        96,
+        32
+      ],
+      "cell_px": [
+        96,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_96_near.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_96_near",
+      "label": "Points strip 96 wide, spend at 60 to 99 percent of the budget, gold fill",
+      "size_px": [
+        96,
+        32
+      ],
+      "cell_px": [
+        96,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_96_full.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_96_full",
+      "label": "Points strip 96 wide, spend at exactly the budget, gold fill across",
+      "size_px": [
+        96,
+        32
+      ],
+      "cell_px": [
+        96,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_96_over.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_96_over",
+      "label": "Points strip 96 wide, spend over the budget, red fill with a dark break mark",
+      "size_px": [
+        96,
+        32
+      ],
+      "cell_px": [
+        96,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_144_empty.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_144_empty",
+      "label": "Points strip 144 wide, no squad picked, the dashed well is empty",
+      "size_px": [
+        144,
+        32
+      ],
+      "cell_px": [
+        144,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_144_ok.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_144_ok",
+      "label": "Points strip 144 wide, spend inside the budget, good green fill at half",
+      "size_px": [
+        144,
+        32
+      ],
+      "cell_px": [
+        144,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_144_near.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_144_near",
+      "label": "Points strip 144 wide, spend at 60 to 99 percent of the budget, gold fill",
+      "size_px": [
+        144,
+        32
+      ],
+      "cell_px": [
+        144,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_144_full.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_144_full",
+      "label": "Points strip 144 wide, spend at exactly the budget, gold fill across",
+      "size_px": [
+        144,
+        32
+      ],
+      "cell_px": [
+        144,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_144_over.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_144_over",
+      "label": "Points strip 144 wide, spend over the budget, red fill with a dark break mark",
+      "size_px": [
+        144,
+        32
+      ],
+      "cell_px": [
+        144,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_192_empty.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_192_empty",
+      "label": "Points strip 192 wide, no squad picked, the dashed well is empty",
+      "size_px": [
+        192,
+        32
+      ],
+      "cell_px": [
+        192,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_192_ok.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_192_ok",
+      "label": "Points strip 192 wide, spend inside the budget, good green fill at half",
+      "size_px": [
+        192,
+        32
+      ],
+      "cell_px": [
+        192,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_192_near.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_192_near",
+      "label": "Points strip 192 wide, spend at 60 to 99 percent of the budget, gold fill",
+      "size_px": [
+        192,
+        32
+      ],
+      "cell_px": [
+        192,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_192_full.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_192_full",
+      "label": "Points strip 192 wide, spend at exactly the budget, gold fill across",
+      "size_px": [
+        192,
+        32
+      ],
+      "cell_px": [
+        192,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/strip_192_over.png",
+      "category": "ui_runtime",
+      "id": "budget_strip_192_over",
+      "label": "Points strip 192 wide, spend over the budget, red fill with a dark break mark",
+      "size_px": [
+        192,
+        32
+      ],
+      "cell_px": [
+        192,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/budget_ok.png",
+      "category": "fx",
+      "id": "budget_ok",
+      "label": "Budget icon, ok: a coin ring with a check, amber rim, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/budget_short.png",
+      "category": "fx",
+      "id": "budget_short",
+      "label": "Budget icon, short: a coin ring with a minus and a dark notch, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "budget/budget_blocked.png",
+      "category": "fx",
+      "id": "budget_blocked",
+      "label": "Budget icon, blocked: a coin ring with a squad mark crossed by a bar, red rim, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        16,
+        16
       ],
       "frames": 1,
       "fps": 1,
