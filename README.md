@@ -16,7 +16,8 @@ All art, maps, names, sounds and writing in this project are original work made 
 The only third-party assets are the **Barlow** and **Barlow Condensed** fonts, used under the SIL Open
 Font License (see `assets/fonts/OFL.txt`).
 
-The project is released under the MIT License (see `LICENSE`).
+The project is released under the MIT License (see `LICENSE`). What ships in a public copy, and what
+stays out, is listed in `docs/PUBLIC-EXPORT.md`.
 
 ## Open and run in Godot
 
