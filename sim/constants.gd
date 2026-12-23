@@ -88,6 +88,35 @@ static func men_per_squad_for_size(n: int) -> int:
 static func men_per_side_for_size(n: int) -> int:
 	return squad_count_for_size(n) * men_per_squad_for_size(n)
 
+## Unit ids a field army uses. Squad 0 of each side keeps the ids the rest of
+## the game already knows, and the other squads fill a block above the mortar
+## teams, so no unit id is a gap and every list that walks the units stays
+## simple. Mortar teams keep 4 and 5, and 3 stays reserved.
+const ARMY_US_SQUAD_BASE: int = 6
+const ARMY_INS_SQUAD_BASE: int = 37
+const ARMY_UNIT_COUNT: int = 68
+
+static func army_squad_unit_id(team: int, i: int) -> int:
+	if team == Team.US:
+		return UNIT_ALPHA if i == 0 else ARMY_US_SQUAD_BASE + i - 1
+	return UNIT_RED_CELL if i == 0 else ARMY_INS_SQUAD_BASE + i - 1
+
+static func army_squad_ids(team: int) -> Array[int]:
+	var out: Array[int] = []
+	for i in range(SQUADS_ARMY):
+		out.append(army_squad_unit_id(team, i))
+	return out
+
+## Which side and which squad index a field army unit id belongs to, or -1.
+static func army_squad_index(uid: int) -> int:
+	if uid == UNIT_ALPHA or uid == UNIT_RED_CELL:
+		return 0
+	if uid >= ARMY_US_SQUAD_BASE and uid < ARMY_US_SQUAD_BASE + SQUADS_ARMY - 1:
+		return uid - ARMY_US_SQUAD_BASE + 1
+	if uid >= ARMY_INS_SQUAD_BASE and uid < ARMY_INS_SQUAD_BASE + SQUADS_ARMY - 1:
+		return uid - ARMY_INS_SQUAD_BASE + 1
+	return -1
+
 const TEAM_COLORS: Array[Color] = [Color("#58c4e3"), Color("#e8624c")]
 const TEAM_NAMES: Array[String] = ["US ARMY", "INSURGENT CELL"]
 

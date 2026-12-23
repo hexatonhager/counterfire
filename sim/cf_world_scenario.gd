@@ -56,7 +56,9 @@ static func _setup_test_map(w: SimWorld) -> void:
 	# Support battles add 4 (US mortar team) and 5 (INS mortar team).
 	# Grand battles add 4 more squads: 6/7/8 (US) and 9/10/11 (INS).
 	w._make_units()
-	if w.battle_size >= CF.SIZE_GRAND:
+	if w.battle_size >= CF.SIZE_ARMY:
+		w._setup_army_forces(CFMaps.get_map(w.map_id))
+	elif w.battle_size >= CF.SIZE_GRAND:
 		w._setup_grand_forces(CFMaps.get_map(w.map_id))
 	elif w.battle_size == CF.SIZE_DUEL:
 		w._setup_duel_forces(CFMaps.get_map(w.map_id))
@@ -144,7 +146,9 @@ static func _setup_large_map(w: SimWorld) -> void:
 	w._rebuild_nav()
 	var _td4: int = Time.get_ticks_usec()
 	w._make_units()
-	if w.battle_size >= CF.SIZE_GRAND:
+	if w.battle_size >= CF.SIZE_ARMY:
+		w._setup_army_forces(md)
+	elif w.battle_size >= CF.SIZE_GRAND:
 		w._setup_grand_forces(md)
 	elif w.battle_size == CF.SIZE_DUEL:
 		w._setup_duel_forces(md)
@@ -196,7 +200,7 @@ static func _setup_large_map(w: SimWorld) -> void:
 
 static func _make_units(w: SimWorld) -> void:
 	w.units.clear()
-	var n: int = 12 if w.battle_size >= CF.SIZE_GRAND else (6 if w.support_enabled else 4)
+	var n: int = CF.ARMY_UNIT_COUNT if w.battle_size >= CF.SIZE_ARMY else (12 if w.battle_size >= CF.SIZE_GRAND else (6 if w.support_enabled else 4))
 	for i in range(n):
 		w.units.append(w._new_unit(i))
 
@@ -361,6 +365,66 @@ static func _setup_grand_forces(w: SimWorld, md: Dictionary) -> void:
 		w._snap_unit_to_order(uid4)
 		w.units[uid4]["holding"] = true
 
+## Where a field army squad stands. 32 squads go along the friendly edge in
+## four columns of eight, each column 70 px further in from the edge.
+static func _army_anchor(w: SimWorld, md: Dictionary, team: int, si: int) -> Vector2:
+	var h: float = float(md["height"])
+	var ww: float = float(md["width"])
+	var rows: int = int(ceil(float(CF.SQUADS_ARMY) / 4.0))
+	var col: int = si / rows
+	var row: int = si % rows
+	var y: float = 120.0 + (h - 240.0) * (float(row) / float(maxi(1, rows - 1)))
+	var x: float = 90.0 + float(col) * 70.0 if team == CF.Team.US else ww - 90.0 - float(col) * 70.0
+	return Vector2(x, clampf(y, 90.0, h - 90.0))
+
+## Where one man of a field army squad stands around its anchor: three abreast,
+## four rows, tight enough to stay one squad on the map.
+static func _army_spawn_point(w: SimWorld, anchor: Vector2, j: int) -> Vector2:
+	var offs: Vector2 = Vector2((float(j % 3) - 1.0) * 26.0, (float(j / 3) - 1.5) * 22.0)
+	return w.clamp_world(anchor + offs, 32.0)
+
+## A field army: 32 squads of up to 12 men a side, the vehicles and the supply
+## points. Every squad is its own unit, so orders, spotting, morale and the AI
+## all work on it exactly as they do on a grand battle squad.
+static func _setup_army_forces(w: SimWorld, md: Dictionary) -> void:
+	var per_squad: int = CF.SQUAD_MEN_ARMY
+	var us_ids: Array[int] = CF.army_squad_ids(CF.Team.US)
+	var ins_ids: Array[int] = CF.army_squad_ids(CF.Team.INS)
+	for si in range(CF.SQUADS_ARMY):
+		var uid: int = us_ids[si]
+		var anchor: Vector2 = CFWorldScenario._army_anchor(w, md, CF.Team.US, si)
+		var roster: Array = w._squad_roster(w.us_faction, si, per_squad, w.with_tank)
+		if w.player_side == CF.Team.US and si < w.player_loadout.size():
+			CFLoadouts.apply_squad_option(roster, w.player_loadout[si], CF.Team.US, si)
+		if CFWorldScenario.ai_side(w) == CF.Team.US and si < w.ai_loadout.size():
+			CFLoadouts.apply_squad_option(roster, w.ai_loadout[si], CF.Team.US, si)
+		for j in range(roster.size()):
+			var sp: Vector2 = CFWorldScenario._army_spawn_point(w, anchor, j)
+			var s: CFSoldier = w._spawn_soldier(CF.Team.US, uid, roster[j], sp, 0.0)
+			(w.units[uid]["member_ids"] as Array).append(s.id)
+		var uid2: int = ins_ids[si]
+		var anchor2: Vector2 = CFWorldScenario._army_anchor(w, md, CF.Team.INS, si)
+		var roster2: Array = w._squad_roster(w.ins_faction, si, per_squad, w.with_tank)
+		if w.player_side == CF.Team.INS and si < w.player_loadout.size():
+			CFLoadouts.apply_squad_option(roster2, w.player_loadout[si], CF.Team.INS, si)
+		if CFWorldScenario.ai_side(w) == CF.Team.INS and si < w.ai_loadout.size():
+			CFLoadouts.apply_squad_option(roster2, w.ai_loadout[si], CF.Team.INS, si)
+		for j2 in range(roster2.size()):
+			var sp2: Vector2 = CFWorldScenario._army_spawn_point(w, anchor2, j2)
+			var s2: CFSoldier = w._spawn_soldier(CF.Team.INS, uid2, roster2[j2], sp2, PI)
+			(w.units[uid2]["member_ids"] as Array).append(s2.id)
+	CFWorldScenario._spawn_main_tank_at(w, md["us_spawn"])
+	CFWorldScenario._setup_supply_points_from_map(w, md)
+	for si2 in range(CF.SQUADS_ARMY):
+		var u3: int = us_ids[si2]
+		w.issue_move_order(u3, CFWorldScenario._army_anchor(w, md, CF.Team.US, si2), 0.0, 0.88)
+		w._snap_unit_to_order(u3)
+		w.units[u3]["holding"] = true
+		var u4: int = ins_ids[si2]
+		w.issue_move_order(u4, CFWorldScenario._army_anchor(w, md, CF.Team.INS, si2), PI, 0.88)
+		w._snap_unit_to_order(u4)
+		w.units[u4]["holding"] = true
+
 static func _setup_objectives(w: SimWorld) -> void:
 	w.objectives.clear()
 	w.defender_heat.clear()
@@ -516,6 +580,8 @@ static func spawn_map_vehicles(w: SimWorld, per_side: int = 0) -> void:
 static func _new_unit(w: SimWorld, id: int) -> Dictionary:
 	var us_fac: Dictionary = CFFactions.get_faction(w.us_faction)
 	var ins_fac: Dictionary = CFFactions.get_faction(w.ins_faction)
+	if w.battle_size >= CF.SIZE_ARMY and id >= CF.ARMY_US_SQUAD_BASE:
+		return CFWorldScenario._army_squad_unit(w, id, us_fac, ins_fac)
 	match id:
 		CF.UNIT_ALPHA:
 			var u: Dictionary = w._unit_dict(id, CF.Team.US, "infantry", "Alpha Squad", "ALPHA", String(us_fac["short"]) + "  ·  RIFLE SQUAD")
@@ -555,6 +621,24 @@ static func _new_unit(w: SimWorld, id: int) -> Dictionary:
 			var t11: String = "Red Cell 4" if w.ins_faction == "insurgents" else String(ins_fac["name"]) + " 4"
 			return w._grand_squad_unit(id, CF.Team.INS, t11, "CELL 4", ins_fac)
 	return {}
+
+## One squad of a field army, named by its place on its side.
+static func _army_squad_unit(w: SimWorld, id: int, us_fac: Dictionary, ins_fac: Dictionary) -> Dictionary:
+	var team: int = CF.Team.US if id < CF.ARMY_INS_SQUAD_BASE else CF.Team.INS
+	var i: int = CF.army_squad_index(id)
+	if i < 0:
+		i = 0
+	if team == CF.Team.US:
+		var names: Array[String] = ["Alpha Squad", "Bravo Squad", "Charlie Squad", "Delta Squad"]
+		var title: String = names[i] if i < names.size() else "Squad %02d" % [i + 1]
+		var us_short: String = "SQUAD %02d" % [i + 1] if i >= names.size() else String(names[i]).to_upper().replace(" SQUAD", "")
+		return w._grand_squad_unit(id, CF.Team.US, title, us_short, us_fac)
+	var ins_title: String = "Red Cell" if i == 0 else "Cell %d" % [i + 1]
+	var ins_short: String = "RED CELL" if i == 0 else "CELL %d" % [i + 1]
+	if w.ins_faction != "insurgents":
+		ins_title = String(ins_fac["name"]) if i == 0 else String(ins_fac["name"]) + " %d" % [i + 1]
+		ins_short = String(ins_fac["short"]) if i == 0 else String(ins_fac["short"]) + " %d" % [i + 1]
+	return w._grand_squad_unit(id, CF.Team.INS, ins_title, ins_short, ins_fac)
 
 static func _grand_squad_unit(w: SimWorld, id: int, team: int, title: String, short: String, fac: Dictionary) -> Dictionary:
 	var u: Dictionary = w._unit_dict(id, team, "infantry", title, short, String(fac["short"]) + "  ·  RIFLE SQUAD")

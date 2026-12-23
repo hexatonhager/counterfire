@@ -275,6 +275,9 @@ func _squad_roster(faction_id: String, squad_index: int, count: int, combined_ex
 func _setup_grand_forces(md: Dictionary) -> void:
 	CFWorldScenario._setup_grand_forces(self, md)
 
+func _setup_army_forces(md: Dictionary) -> void:
+	CFWorldScenario._setup_army_forces(self, md)
+
 func _setup_objectives() -> void:
 	CFWorldScenario._setup_objectives(self)
 
