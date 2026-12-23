@@ -39,6 +39,7 @@ func _initialize() -> void:
 	test_special_squads_hooks()
 	test_civ_hooks()
 	test_hud_art_hooks()
+	test_budget_art_hooks()
 	test_fail_plate_layout()
 	test_fail_plate_drawn_path()
 	test_fail_plate_art_path()
@@ -65,7 +66,7 @@ func test_hook_names() -> void:
 	check(CFArtHooks.SQUAD_MARK_ART["suicide_bomber"][0] == "res://art/cfsquadsheet/marks/suicide_bomber_48.png", "the suicide bomber mark tries the squad sheet mark at 48")
 	check(CFArtHooks.is_squad_mark("special_forces") and not CFArtHooks.is_squad_mark("rifle_squad"), "only the two special squads carry a mark")
 	var report: Array = CFArtHooks.hook_report()
-	check(report.size() == 49, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons and the four fight effects", str(report.size()))
+	check(report.size() == 67, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons, the four fight effects, the fifteen budget strips and the three budget icons", str(report.size()))
 	for row in report:
 		check(String((row as Dictionary)["name"]).begins_with("res://"), "the report names the art each hook tries: " + String((row as Dictionary)["hook"]))
 
@@ -287,6 +288,66 @@ func test_hud_art_hooks() -> void:
 	check(not last_tracer.is_empty() and int(last_tracer["region"].position.x) == 192, "the last tracer frame starts at column 2", str(last_tracer.get("region")))
 	var scorch: Dictionary = CFArt.fx_frame("ground_scorch", 0)
 	check(not scorch.is_empty() and int(scorch["cell"].x) == 56 and int(scorch["cell"].y) == 40, "the scorch mark reads as one 56x40 cell", str(scorch.get("cell")))
+
+# --- hook 9: the point budget strip and picker icons -----------------------
+
+func test_budget_art_hooks() -> void:
+	check(CFArtHooks.BUDGET_ART.size() == 18, "fifteen budget strips and three budget icons are named hooks", str(CFArtHooks.BUDGET_ART.size()))
+	check(CFArtHooks.BUDGET_STRIP_WIDTHS == [96, 144, 192], "the strip comes in three widths", str(CFArtHooks.BUDGET_STRIP_WIDTHS))
+	check(CFArtHooks.BUDGET_STRIP_H == 32, "the strip is 32 tall")
+	check(CFArtHooks.BUDGET_BAR_MARGIN == 4 and CFArtHooks.BUDGET_BAR_H == 10, "the bar keeps a 4 px margin and is 10 px tall")
+	for w in [96, 144, 192]:
+		for state in ["empty", "ok", "near", "full", "over"]:
+			var id: String = "strip_%d_%s" % [w, state]
+			check(CFArtHooks.is_budget_art(id), "the budget hook exists: " + id)
+			check(String(CFArtHooks.budget_paths(id)[0]) == "res://art/budget/" + id + ".png", "the budget hook names its sheet: " + id)
+			var tex: Texture2D = CFArtHooks.load_budget_art(id)
+			check(tex != null, "the budget strip loads: " + id)
+			if tex != null:
+				check(tex.get_width() == w and tex.get_height() == 32, "the strip is %d x 32: " % w + id, str(tex.get_size()))
+			else:
+				check(false, "the strip is %d x 32: " % w + id, "no texture")
+	for id in ["budget_ok", "budget_short", "budget_blocked"]:
+		check(CFArtHooks.is_budget_art(id), "the budget icon hook exists: " + id)
+		var itex: Texture2D = CFArtHooks.load_budget_art(id)
+		check(itex != null and itex.get_width() == 32 and itex.get_height() == 32, "the budget icon is 32x32: " + id, str(itex.get_size()) if itex != null else "no texture")
+	check(not CFArtHooks.is_budget_art("status_ok"), "a status icon is not a budget hook")
+	check(CFArtHooks.budget_paths("nope").is_empty(), "an unknown budget name has no paths")
+	check(CFArtHooks.load_budget_art("nope") == null, "an unknown budget name loads nothing")
+	# The five bar states at each width, through budget_bar().
+	for w in [96, 144, 192]:
+		var empty: Dictionary = CFArtHooks.budget_bar(w, "empty", 0.0)
+		check(String(empty["name"]) == "strip_%d_empty" % w, "the empty bar names the empty strip: %d" % w, str(empty.get("name")))
+		check(bool(empty["loaded"]), "the empty strip loads at %d" % w)
+		check(empty["well"] == Rect2(4, 11, w - 8, 10), "the well sits 4 px in: %d" % w, str(empty.get("well")))
+		var ok: Dictionary = CFArtHooks.budget_bar(w, "ok", 0.5)
+		check(String(ok["state"]) == "ok" and ok["fill_col"] == CFArtHooks.BUDGET_OK_COL, "the ok bar fills good green: %d" % w, str(ok.get("fill_col")))
+		var near: Dictionary = CFArtHooks.budget_bar(w, "near", 0.8)
+		check(near["fill_col"] == CFArtHooks.BUDGET_NEAR_COL, "the near bar fills gold: %d" % w, str(near.get("fill_col")))
+		var full: Dictionary = CFArtHooks.budget_bar(w, "full", 1.0)
+		check(String(full["name"]) == "strip_%d_full" % w and full["fill_col"] == CFArtHooks.BUDGET_NEAR_COL, "the full bar fills gold across: %d" % w, str(full.get("name")))
+		check(is_equal_approx(float(full["fill_ratio"]), 1.0), "the full bar fills to 1.0: %d" % w, str(full.get("fill_ratio")))
+		var over: Dictionary = CFArtHooks.budget_bar(w, "over", 1.2)
+		check(String(over["name"]) == "strip_%d_over" % w and over["fill_col"] == CFArtHooks.BUDGET_OVER_COL, "the over bar fills red: %d" % w, str(over.get("name")))
+		check(is_equal_approx(float(over["fill_ratio"]), 1.0), "the over bar clamps its ratio to 1.0: %d" % w, str(over.get("fill_ratio")))
+	# An unknown state and an odd width both fall back.
+	var odd: Dictionary = CFArtHooks.budget_bar(144, "nope", 0.3)
+	check(String(odd["state"]) == "empty" and String(odd["name"]) == "strip_144_empty", "an unknown state takes the empty strip", str(odd.get("name")))
+	check(CFArtHooks.budget_strip_width(120) == 96, "a 120 px room takes the 96 px strip", str(CFArtHooks.budget_strip_width(120)))
+	check(CFArtHooks.budget_strip_width(150) == 144, "a 150 px room takes the 144 px strip", str(CFArtHooks.budget_strip_width(150)))
+	check(CFArtHooks.budget_strip_width(400) == 192, "a wide room takes the 192 px strip", str(CFArtHooks.budget_strip_width(400)))
+	# The state rules: 0 empty, under 0.6 ok, 0.6 to 0.99 near, exactly full, over.
+	check(CFArtHooks.budget_state(0, 24) == "empty", "no spend is the empty state")
+	check(CFArtHooks.budget_state(12, 24) == "ok", "12 of 24 is ok")
+	check(CFArtHooks.budget_state(15, 24) == "near", "15 of 24 is near")
+	check(CFArtHooks.budget_state(23, 24) == "near", "23 of 24 is near")
+	check(CFArtHooks.budget_state(24, 24) == "full", "24 of 24 is full")
+	check(CFArtHooks.budget_state(27, 24) == "over", "27 of 24 is over")
+	# The three icons answer for a spend.
+	check(CFArtHooks.budget_icon("ok") == "budget_ok", "a fitting spend takes the ok icon")
+	check(CFArtHooks.budget_icon("over") == "budget_short", "an over spend takes the short icon")
+	check(CFArtHooks.budget_icon("blocked") == "budget_blocked", "an unpayable slot takes the blocked icon")
+	check(CFArtHooks.budget_icon("nope") == "", "an unknown state keeps the plain plate")
 
 # --- hook 2: the deploy picker squad marks ----------------------------------
 
