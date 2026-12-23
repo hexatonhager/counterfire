@@ -1,0 +1,154 @@
+{
+  "set": "cf_squad_icons",
+  "job": "art-cf-squads",
+  "source_of_truth": "CFSpecialSquads.ids() returns special_forces and suicide_bomber. Nothing else is drawn.",
+  "palette": {
+    "soot": "#1a1714",
+    "plate": "#24201c",
+    "bone": "#e2dccb",
+    "muted": "#948f7e",
+    "amber": "#c9a25a",
+    "gold": "#d8b26a"
+  },
+  "alpha": "hard 0 or 255",
+  "no_text": true,
+  "sizes": {
+    "icon": [
+      256,
+      192,
+      128,
+      96
+    ],
+    "badge": [
+      64,
+      48,
+      32
+    ],
+    "strip": [
+      256,
+      64
+    ]
+  },
+  "files": [
+    {
+      "file": "cfsquadicons/icon_special_forces_256.png",
+      "id": "cfsquadicon_special_forces_256",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_special_forces_192.png",
+      "id": "cfsquadicon_special_forces_192",
+      "size_px": [
+        192,
+        192
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_special_forces_128.png",
+      "id": "cfsquadicon_special_forces_128",
+      "size_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_special_forces_96.png",
+      "id": "cfsquadicon_special_forces_96",
+      "size_px": [
+        96,
+        96
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_special_forces_64.png",
+      "id": "cfsquadbadge_special_forces_64",
+      "size_px": [
+        64,
+        64
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_special_forces_48.png",
+      "id": "cfsquadbadge_special_forces_48",
+      "size_px": [
+        48,
+        48
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_special_forces_32.png",
+      "id": "cfsquadbadge_special_forces_32",
+      "size_px": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_suicide_bomber_256.png",
+      "id": "cfsquadicon_suicide_bomber_256",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_suicide_bomber_192.png",
+      "id": "cfsquadicon_suicide_bomber_192",
+      "size_px": [
+        192,
+        192
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_suicide_bomber_128.png",
+      "id": "cfsquadicon_suicide_bomber_128",
+      "size_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_suicide_bomber_96.png",
+      "id": "cfsquadicon_suicide_bomber_96",
+      "size_px": [
+        96,
+        96
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_suicide_bomber_64.png",
+      "id": "cfsquadbadge_suicide_bomber_64",
+      "size_px": [
+        64,
+        64
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_suicide_bomber_48.png",
+      "id": "cfsquadbadge_suicide_bomber_48",
+      "size_px": [
+        48,
+        48
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_suicide_bomber_32.png",
+      "id": "cfsquadbadge_suicide_bomber_32",
+      "size_px": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_strip_256x64.png",
+      "id": "cfsquadbadge_strip_256x64",
+      "size_px": [
+        256,
+        64
+      ]
+    }
+  ]
+}
