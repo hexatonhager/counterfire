@@ -50,3 +50,26 @@ and is the check, as the plan says.
 
 Steps 2 to 4 in one slot each: cover spots (273), projectiles (430), special
 squads (376). Stop and report after step 5.
+
+## Step 2: cover spots
+
+Branch `freebuff/cf-c3-world-step2`, off the step 1 head a3cd28d. New file
+`sim/cf_world_spots.gd`, `class_name CFWorldSpots`, 213 lines: the spot layout
+a map builds (`generate`, `generate_interior_spots`, `add_spots_for_rect`,
+`try_add_spot`, `append_interior_spot`), the two grids that keep spot checks
+cheap (`build_spot_valid_grid`, `rebuild_spot_grid`, `spot_cell`) and the
+validity tests (`spot_valid`, `interior_spot_clear`, `near_outer_door`).
+
+The ten old names stay on `SimWorld` as one line wrappers, so no call site
+changes. `_spot_grid`, `_sv_covers` and `_sv_blds` stay on the world; the two
+cell sizes live in `CFWorldSpots` as `SPOT_GRID_CELL` and `SPOT_VALID_CELL`,
+and the one place in the nav code that used the cell size reads
+`CFWorldSpots.SPOT_GRID_CELL`. The window loop variable inside
+`generate_interior_spots` is named `win`, so it cannot be mistaken for the
+world argument.
+
+`sim/sim_world.gd`: 9,511 lines before, 9,345 after. No public name moved, no
+save or load code touched, no spot, cover or count changed.
+
+Tests: main suite 1,501 passed, 0 failed. Only the main suite names these
+functions, so it is the check.

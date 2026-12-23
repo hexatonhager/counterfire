@@ -859,213 +859,47 @@ func _snap_unit_to_order(unit_id: int) -> void:
 			s.facing = float(unit["order_facing"])
 
 # ---------------------------------------------------------------------------
-# Cover spots
+# Cover spots (body in sim/cf_world_spots.gd, class CFWorldSpots)
 # ---------------------------------------------------------------------------
 
-func _generate_cover_spots() -> void:
-	cover_spots.clear()
-	_next_spot_id = 0
-	if map_id == CFMaps.GRAND_ID:
-		_build_occ_grid()
-		_build_spot_valid_grid()
-		_ensure_block_index()
-		_ensure_move_cache()
-	for c in covers:
-		_add_spots_for_rect(int(c["id"]), c["rect"], 15.0, 32.0, false)
-	# Cover spots around the outer walls of every building, skipping doorways.
-	for bi in range(buildings.size()):
-		var b: CFBuilding = buildings[bi]
-		var r: Rect2 = b.rect
-		var off: float = 16.0
-		var x0: float = r.position.x + 30.0
-		var x1: float = r.end.x - 30.0
-		var nx: int = maxi(1, int(round((x1 - x0) / 42.0)))
-		for i in range(nx + 1):
-			var x: float = lerpf(x0, x1, float(i) / float(maxi(1, nx)))
-			if not _near_outer_door(b, Vector2(x, r.position.y - off)):
-				_try_add_spot(-1, Vector2(x, r.position.y - off), Vector2(0, -1))
-			if not _near_outer_door(b, Vector2(x, r.end.y + off)):
-				_try_add_spot(-1, Vector2(x, r.end.y + off), Vector2(0, 1))
-		var y0: float = r.position.y + 30.0
-		var y1: float = r.end.y - 30.0
-		var ny: int = maxi(1, int(round((y1 - y0) / 42.0)))
-		for i in range(ny + 1):
-			var y: float = lerpf(y0, y1, float(i) / float(maxi(1, ny)))
-			if not _near_outer_door(b, Vector2(r.position.x - off, y)):
-				_try_add_spot(-1, Vector2(r.position.x - off, y), Vector2(-1, 0))
-			if not _near_outer_door(b, Vector2(r.end.x + off, y)):
-				_try_add_spot(-1, Vector2(r.end.x + off, y), Vector2(1, 0))
-		_generate_interior_spots(b, bi)
-	_rebuild_spot_grid()
-
-## Spatial hash of cover spots so per-tick cover checks stay fast on big maps.
-const SPOT_GRID_CELL: float = 64.0
 var _spot_grid: Dictionary = {}
-
-func _spot_cell(pos: Vector2) -> Vector2i:
-	return Vector2i(int(floor(pos.x / SPOT_GRID_CELL)), int(floor(pos.y / SPOT_GRID_CELL)))
-
-func _rebuild_spot_grid() -> void:
-	_spot_grid.clear()
-	for i in range(cover_spots.size()):
-		var sp: Dictionary = cover_spots[i]
-		var c: Vector2i = _spot_cell(sp["pos"])
-		if not _spot_grid.has(c):
-			_spot_grid[c] = []
-		(_spot_grid[c] as Array).append(i)
-
-func _near_outer_door(b: CFBuilding, pos: Vector2) -> bool:
-	for d in b.doors:
-		if bool(d["outer"]) and (d["pos"] as Vector2).distance_to(pos) <= 30.0:
-			return true
-	return false
-
-func _generate_interior_spots(b: CFBuilding, bi: int) -> void:
-	# Window firing positions on both floors: intact windows give good cover,
-	# broken windows leave less cover but a clean firing arc.
-	for w in b.windows:
-		var side: int = int(w["wall_side"])
-		var inward: Vector2 = Vector2.ZERO
-		match side:
-			CFBuilding.WALL_N: inward = Vector2(0, 1)
-			CFBuilding.WALL_E: inward = Vector2(-1, 0)
-			CFBuilding.WALL_S: inward = Vector2(0, -1)
-			CFBuilding.WALL_W: inward = Vector2(1, 0)
-		var pos: Vector2 = (w["pos"] as Vector2) + inward * 14.0
-		if _interior_spot_clear(b, pos, 0, w["rect"]):
-			for fl in range(2):
-				_append_interior_spot(-1, pos, inward, bi, int(w["room_a"]), fl, "window", int(w["id"]))
-	# Furniture cover spots inside each ground room.
-	for o in b.objects:
-		if not bool(o["solid"]) or int(o["floor"]) != 0:
-			continue
-		var r: Rect2 = o["rect"]
-		var candidates: Array[Vector2] = [
-			Vector2(r.position.x - 11.0, r.position.y + r.size.y * 0.5),
-			Vector2(r.end.x + 11.0, r.position.y + r.size.y * 0.5),
-			Vector2(r.position.x + r.size.x * 0.5, r.position.y - 12.0),
-			Vector2(r.position.x + r.size.x * 0.5, r.end.y + 12.0)
-		]
-		var added: int = 0
-		for cp in candidates:
-			if added >= 2:
-				break
-			if _interior_spot_clear(b, cp, 0, r):
-				var out_dir: Vector2 = (cp - (r.position + r.size * 0.5)).normalized()
-				_append_interior_spot(int(o["id"]), cp, out_dir, bi, int(o["room"]), 0, "furniture", -1)
-				added += 1
-
-func _interior_spot_clear(b: CFBuilding, pos: Vector2, floor: int, ignore_rect: Rect2) -> bool:
-	if b.room_at(pos, floor) < 0:
-		return false
-	for p in b.parts:
-		var k: String = String(p["kind"])
-		if k in ["wall", "window", "core", "door", "stairs"]:
-			if (p["rect"] as Rect2).grow(4.0).has_point(pos):
-				return false
-	for o in b.objects:
-		if not bool(o["solid"]) or int(o["floor"]) != floor:
-			continue
-		if (o["rect"] as Rect2) == ignore_rect:
-			continue
-		if (o["rect"] as Rect2).grow(5.0).has_point(pos):
-			return false
-	return true
-
-func _append_interior_spot(cover_id: int, pos: Vector2, out_dir: Vector2, bi: int, room: int, floor: int, kind: String, window_id: int) -> void:
-	cover_spots.append({
-		"id": _next_spot_id, "cover_id": cover_id, "pos": pos, "out_dir": out_dir.normalized(),
-		"occupant": -1, "interior": true, "building_id": bi, "room": room, "floor": floor,
-		"kind": kind, "window_id": window_id
-	})
-	_next_spot_id += 1
-
-func _add_spots_for_rect(cover_id: int, r: Rect2, offset: float, spacing: float, ignore_building: bool) -> void:
-	var h_count: int = maxi(1, int(round(r.size.x / spacing)))
-	for i in range(h_count):
-		var x: float = r.position.x + (float(i) + 0.5) * r.size.x / float(h_count)
-		_try_add_spot(cover_id, Vector2(x, r.position.y - offset), Vector2(0, -1), ignore_building)
-		_try_add_spot(cover_id, Vector2(x, r.end.y + offset), Vector2(0, 1), ignore_building)
-	var v_count: int = maxi(1, int(round(r.size.y / spacing)))
-	for i in range(v_count):
-		var y: float = r.position.y + (float(i) + 0.5) * r.size.y / float(v_count)
-		_try_add_spot(cover_id, Vector2(r.position.x - offset, y), Vector2(-1, 0), ignore_building)
-		_try_add_spot(cover_id, Vector2(r.end.x + offset, y), Vector2(1, 0), ignore_building)
-
-func _try_add_spot(cover_id: int, pos: Vector2, out_dir: Vector2, ignore_building: bool = false) -> void:
-	if not _spot_valid(pos, cover_id, ignore_building):
-		return
-	cover_spots.append({
-		"id": _next_spot_id, "cover_id": cover_id, "pos": pos, "out_dir": out_dir.normalized(),
-		"occupant": -1, "interior": false, "building_id": -1, "room": -1, "floor": 0,
-		"kind": "cover", "window_id": -1
-	})
-	_next_spot_id += 1
-
-const SPOT_VALID_CELL: float = 128.0
 var _sv_covers: Dictionary = {}
 var _sv_blds: Dictionary = {}
 
-## Grand Citadel validates about 15000 cover spots against 900 covers and 140
-## buildings. A coarse hash keeps each test to the local buckets.
+func _generate_cover_spots() -> void:
+	CFWorldSpots.generate(self)
+
+func _spot_cell(pos: Vector2) -> Vector2i:
+	return CFWorldSpots.spot_cell(self, pos)
+
+func _rebuild_spot_grid() -> void:
+	CFWorldSpots.rebuild_spot_grid(self)
+
+func _near_outer_door(b: CFBuilding, pos: Vector2) -> bool:
+	return CFWorldSpots.near_outer_door(self, b, pos)
+
+func _generate_interior_spots(b: CFBuilding, bi: int) -> void:
+	CFWorldSpots.generate_interior_spots(self, b, bi)
+
+func _interior_spot_clear(b: CFBuilding, pos: Vector2, floor: int, ignore_rect: Rect2) -> bool:
+	return CFWorldSpots.interior_spot_clear(self, b, pos, floor, ignore_rect)
+
+func _append_interior_spot(cover_id: int, pos: Vector2, out_dir: Vector2, bi: int, room: int, floor: int, kind: String, window_id: int) -> void:
+	CFWorldSpots.append_interior_spot(self, cover_id, pos, out_dir, bi, room, floor, kind, window_id)
+
+func _add_spots_for_rect(cover_id: int, r: Rect2, offset: float, spacing: float, ignore_building: bool) -> void:
+	CFWorldSpots.add_spots_for_rect(self, cover_id, r, offset, spacing, ignore_building)
+
+func _try_add_spot(cover_id: int, pos: Vector2, out_dir: Vector2, ignore_building: bool = false) -> void:
+	CFWorldSpots.try_add_spot(self, cover_id, pos, out_dir, ignore_building)
+
 func _build_spot_valid_grid() -> void:
-	_sv_covers.clear()
-	_sv_blds.clear()
-	for ci in range(covers.size()):
-		var r: Rect2 = (covers[ci] as Dictionary)["rect"]
-		var gr: Rect2 = r.grow(10.0)
-		var x0: int = int(floor(gr.position.x / SPOT_VALID_CELL))
-		var x1: int = int(floor(gr.end.x / SPOT_VALID_CELL))
-		var y0: int = int(floor(gr.position.y / SPOT_VALID_CELL))
-		var y1: int = int(floor(gr.end.y / SPOT_VALID_CELL))
-		for cy in range(y0, y1 + 1):
-			for cx in range(x0, x1 + 1):
-				var key: Vector2i = Vector2i(cx, cy)
-				if not _sv_covers.has(key):
-					_sv_covers[key] = []
-				(_sv_covers[key] as Array).append(ci)
-	for bi in range(buildings.size()):
-		var b: CFBuilding = buildings[bi]
-		var gr2: Rect2 = (b.rect as Rect2).grow(6.0)
-		var bx0: int = int(floor(gr2.position.x / SPOT_VALID_CELL))
-		var bx1: int = int(floor(gr2.end.x / SPOT_VALID_CELL))
-		var by0: int = int(floor(gr2.position.y / SPOT_VALID_CELL))
-		var by1: int = int(floor(gr2.end.y / SPOT_VALID_CELL))
-		for cy in range(by0, by1 + 1):
-			for cx in range(bx0, bx1 + 1):
-				var key2: Vector2i = Vector2i(cx, cy)
-				if not _sv_blds.has(key2):
-					_sv_blds[key2] = []
-				(_sv_blds[key2] as Array).append(bi)
+	CFWorldSpots.build_spot_valid_grid(self)
 
 func _spot_valid(pos: Vector2, ignore_cover_id: int, ignore_building: bool = false) -> bool:
-	if pos.x < 14.0 or pos.x > world_w - 14.0 or pos.y < 16.0 or pos.y > world_h - 14.0:
-		return false
-	if not _sv_covers.is_empty():
-		var key: Vector2i = Vector2i(int(floor(pos.x / SPOT_VALID_CELL)), int(floor(pos.y / SPOT_VALID_CELL)))
-		if not ignore_building:
-			var bb: Variant = _sv_blds.get(key)
-			if bb is Array:
-				for bi in (bb as Array):
-					if ((buildings[int(bi)] as CFBuilding).rect as Rect2).grow(5.0).has_point(pos):
-						return false
-		var cb: Variant = _sv_covers.get(key)
-		if cb is Array:
-			for ci in (cb as Array):
-				if int(covers[int(ci)]["id"]) == ignore_cover_id:
-					continue
-				if CFGeo.dist_to_rect(pos, covers[int(ci)]["rect"]) < 6.0:
-					return false
-		return true
-	if not ignore_building:
-		for b in buildings:
-			if (b.rect as Rect2).grow(5.0).has_point(pos):
-				return false
-	for c in covers:
-		if int(c["id"]) == ignore_cover_id:
-			continue
-		if CFGeo.dist_to_rect(pos, c["rect"]) < 6.0:
-			return false
+	return CFWorldSpots.spot_valid(self, pos, ignore_cover_id, ignore_building)
+
+
 	return true
 
 func _rebuild_nav(region: Rect2 = Rect2(), update_tank: bool = true) -> void:
@@ -3909,10 +3743,10 @@ func _ensure_move_cache() -> void:
 		if String(c["kind"]) == "rubble":
 			_rubble_rects.append(r.grow(2.0))
 		var nr: Rect2 = r.grow(20.0)
-		var nx0: int = int(floor(nr.position.x / SPOT_GRID_CELL))
-		var nx1: int = int(floor(nr.end.x / SPOT_GRID_CELL))
-		var ny0: int = int(floor(nr.position.y / SPOT_GRID_CELL))
-		var ny1: int = int(floor(nr.end.y / SPOT_GRID_CELL))
+		var nx0: int = int(floor(nr.position.x / CFWorldSpots.SPOT_GRID_CELL))
+		var nx1: int = int(floor(nr.end.x / CFWorldSpots.SPOT_GRID_CELL))
+		var ny0: int = int(floor(nr.position.y / CFWorldSpots.SPOT_GRID_CELL))
+		var ny1: int = int(floor(nr.end.y / CFWorldSpots.SPOT_GRID_CELL))
 		for gy in range(ny0, ny1 + 1):
 			for gx in range(nx0, nx1 + 1):
 				var ngc: Vector2i = Vector2i(gx, gy)
@@ -3922,10 +3756,10 @@ func _ensure_move_cache() -> void:
 		if not bool(c["blocks_move"]):
 			continue
 		var gr: Rect2 = r.grow(12.0)
-		var x0: int = int(floor(gr.position.x / SPOT_GRID_CELL))
-		var x1: int = int(floor(gr.end.x / SPOT_GRID_CELL))
-		var y0: int = int(floor(gr.position.y / SPOT_GRID_CELL))
-		var y1: int = int(floor(gr.end.y / SPOT_GRID_CELL))
+		var x0: int = int(floor(gr.position.x / CFWorldSpots.SPOT_GRID_CELL))
+		var x1: int = int(floor(gr.end.x / CFWorldSpots.SPOT_GRID_CELL))
+		var y0: int = int(floor(gr.position.y / CFWorldSpots.SPOT_GRID_CELL))
+		var y1: int = int(floor(gr.end.y / CFWorldSpots.SPOT_GRID_CELL))
 		for gy in range(y0, y1 + 1):
 			for gx in range(x0, x1 + 1):
 				var gc: Vector2i = Vector2i(gx, gy)
@@ -4095,7 +3929,7 @@ func _has_cover_between(target_pos: Vector2, threat_pos: Vector2) -> bool:
 		var seen_c: Dictionary = {}
 		var seg: Vector2 = threat_pos - target_pos
 		var seg_len: float = seg.length()
-		var steps: int = maxi(1, int(ceil(seg_len / (SPOT_GRID_CELL * 0.5))))
+		var steps: int = maxi(1, int(ceil(seg_len / (CFWorldSpots.SPOT_GRID_CELL * 0.5))))
 		for si in range(steps + 1):
 			var pt: Vector2 = target_pos + seg * (float(si) / float(steps))
 			var cc: Vector2i = _spot_cell(pt)
