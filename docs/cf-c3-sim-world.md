@@ -113,3 +113,33 @@ touched.
 
 Tests: main suite 1,501 passed, 0 failed. run_cf_special_squads 72/0,
 run_cf_squad_deploy 39/0, run_cf_bomber_ai_pick 26/0, run_cf_bomber_target 44/0.
+
+## Step 5: spotting and line of sight
+
+Branch `freebuff/cf-c3-world-step5`, off the step 4 head b657dd3. New file
+`sim/cf_world_sight.gd`, `class_name CFWorldSight`, 631 lines, sixteen
+functions: `has_los`, `_has_los_uncached`, the block index under it
+(`_invalidate_los`, `_current_tank_code`, `_ensure_block_index`,
+`_add_block_rect`, `_collect_block_cell`, `_block_candidates`), the spotting
+pass (`_refresh_spotting`, `_refresh_spotting_grand`, `_note_contact`,
+`_refresh_unit_spot_state`, `_update_spot_timers`) and the per-soldier and tank
+sight tests (`_can_soldier_spot_target`, `_can_soldier_spot_tank`,
+`_tank_can_spot_soldier`).
+
+The sixteen old names stay on `SimWorld` as one line wrappers, so no call site
+changes. The block index and its ten declarations (`BLOCK_CELL`, `_block_cells`,
+`_block_rects`, `_block_blds`, `_block_parts`, `_block_sig`,
+`_block_covers_serial`, `_block_epoch`, `_block_seen`, `_block_stamp`) stay on
+the world, so a cache warmed before the cut is the same after it. Spotting order
+and the world's own random number generator use do not move.
+
+`sim/sim_world.gd`: 8,794 lines before, 8,230 after. Save and load state are not
+touched.
+
+Tests: main suite 1,501 passed, 0 failed. run_cf_body_alarm 25/0,
+run_cf_special_squads 72/0, run_cf_bomber_target 44/0.
+
+## Where the split stands
+
+Steps 1 to 5 are done. `sim/sim_world.gd` went from 9,573 lines to 8,230. Stop
+here and report, as the plan says. Step 6 would be orders.
