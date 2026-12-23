@@ -1,7 +1,7 @@
 {
   "set": "cf_squad_icons",
   "job": "art-cf-squads",
-  "source_of_truth": "CFSpecialSquads.ids() returns special_forces and suicide_bomber. Nothing else is drawn.",
+  "source_of_truth": "CFSpecialSquads.ids() returns special_forces and suicide_bomber. The plain five kinds come from CFSpecialSquads.COST: rifle, assault, heavy, recon, at. Nothing else is drawn.",
   "palette": {
     "soot": "#1a1714",
     "plate": "#24201c",
@@ -25,8 +25,8 @@
       32
     ],
     "strip": [
-      256,
-      64
+      640,
+      128
     ]
   },
   "files": [
@@ -148,6 +148,294 @@
       "size_px": [
         256,
         64
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_rifle_256.png",
+      "id": "cfsquadicon_rifle_256",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_rifle_192.png",
+      "id": "cfsquadicon_rifle_192",
+      "size_px": [
+        192,
+        192
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_rifle_128.png",
+      "id": "cfsquadicon_rifle_128",
+      "size_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_rifle_96.png",
+      "id": "cfsquadicon_rifle_96",
+      "size_px": [
+        96,
+        96
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_assault_256.png",
+      "id": "cfsquadicon_assault_256",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_assault_192.png",
+      "id": "cfsquadicon_assault_192",
+      "size_px": [
+        192,
+        192
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_assault_128.png",
+      "id": "cfsquadicon_assault_128",
+      "size_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_assault_96.png",
+      "id": "cfsquadicon_assault_96",
+      "size_px": [
+        96,
+        96
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_heavy_256.png",
+      "id": "cfsquadicon_heavy_256",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_heavy_192.png",
+      "id": "cfsquadicon_heavy_192",
+      "size_px": [
+        192,
+        192
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_heavy_128.png",
+      "id": "cfsquadicon_heavy_128",
+      "size_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_heavy_96.png",
+      "id": "cfsquadicon_heavy_96",
+      "size_px": [
+        96,
+        96
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_recon_256.png",
+      "id": "cfsquadicon_recon_256",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_recon_192.png",
+      "id": "cfsquadicon_recon_192",
+      "size_px": [
+        192,
+        192
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_recon_128.png",
+      "id": "cfsquadicon_recon_128",
+      "size_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_recon_96.png",
+      "id": "cfsquadicon_recon_96",
+      "size_px": [
+        96,
+        96
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_at_256.png",
+      "id": "cfsquadicon_at_256",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_at_192.png",
+      "id": "cfsquadicon_at_192",
+      "size_px": [
+        192,
+        192
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_at_128.png",
+      "id": "cfsquadicon_at_128",
+      "size_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "cfsquadicons/icon_at_96.png",
+      "id": "cfsquadicon_at_96",
+      "size_px": [
+        96,
+        96
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_rifle_64.png",
+      "id": "cfsquadbadge_rifle_64",
+      "size_px": [
+        64,
+        64
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_rifle_48.png",
+      "id": "cfsquadbadge_rifle_48",
+      "size_px": [
+        48,
+        48
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_rifle_32.png",
+      "id": "cfsquadbadge_rifle_32",
+      "size_px": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_assault_64.png",
+      "id": "cfsquadbadge_assault_64",
+      "size_px": [
+        64,
+        64
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_assault_48.png",
+      "id": "cfsquadbadge_assault_48",
+      "size_px": [
+        48,
+        48
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_assault_32.png",
+      "id": "cfsquadbadge_assault_32",
+      "size_px": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_heavy_64.png",
+      "id": "cfsquadbadge_heavy_64",
+      "size_px": [
+        64,
+        64
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_heavy_48.png",
+      "id": "cfsquadbadge_heavy_48",
+      "size_px": [
+        48,
+        48
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_heavy_32.png",
+      "id": "cfsquadbadge_heavy_32",
+      "size_px": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_recon_64.png",
+      "id": "cfsquadbadge_recon_64",
+      "size_px": [
+        64,
+        64
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_recon_48.png",
+      "id": "cfsquadbadge_recon_48",
+      "size_px": [
+        48,
+        48
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_recon_32.png",
+      "id": "cfsquadbadge_recon_32",
+      "size_px": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_at_64.png",
+      "id": "cfsquadbadge_at_64",
+      "size_px": [
+        64,
+        64
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_at_48.png",
+      "id": "cfsquadbadge_at_48",
+      "size_px": [
+        48,
+        48
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_at_32.png",
+      "id": "cfsquadbadge_at_32",
+      "size_px": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "cfsquadicons/badge_strip_640x128.png",
+      "id": "cfsquadbadge_strip_640x128",
+      "size_px": [
+        640,
+        128
       ]
     }
   ]
