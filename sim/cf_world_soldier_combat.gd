@@ -22,6 +22,53 @@ static func _p(name: String, t0: int) -> void:
 	prof[name] = int(prof.get(name, 0)) + (Time.get_ticks_usec() - t0)
 	prof["n_" + name] = int(prof.get("n_" + name, 0)) + 1
 
+## Target pick grid. One bucket per team, one cell of CELL px a bucket, rebuilt
+## once a combat pass, so a pick looks at the men near it instead of every man on
+## the map. A pick still walks the candidates in soldiers array order after the
+## sort, so the man it chose before is the man it chooses now.
+const TARGET_CELL: float = 500.0
+static var _grid_world: int = 0
+static var _grid_tick: int = -1
+static var _grid: Array = [{}, {}]
+
+static func _build_target_grid(wd: SimWorld) -> void:
+	if _grid_world == wd.get_instance_id() and _grid_tick == wd.tick:
+		return
+	_grid_world = wd.get_instance_id()
+	_grid_tick = wd.tick
+	_grid = [{}, {}]
+	for i in range(wd.soldiers.size()):
+		var e: CFSoldier = wd.soldiers[i]
+		if e == null:
+			continue
+		if e.team < 0 or e.team > 1:
+			continue
+		var key: Vector2i = Vector2i(int(floor(e.pos.x / TARGET_CELL)), int(floor(e.pos.y / TARGET_CELL)))
+		var team_buckets: Dictionary = _grid[e.team]
+		if not team_buckets.has(key):
+			team_buckets[key] = []
+		(team_buckets[key] as Array).append(i)
+
+static func _grid_ids(wd: SimWorld, team: int, from: Vector2, reach: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	if team < 0 or team > 1:
+		return out
+	var buckets: Dictionary = _grid[team]
+	if buckets.is_empty():
+		return out
+	var c0x: int = int(floor((from.x - reach) / TARGET_CELL))
+	var c1x: int = int(floor((from.x + reach) / TARGET_CELL))
+	var c0y: int = int(floor((from.y - reach) / TARGET_CELL))
+	var c1y: int = int(floor((from.y + reach) / TARGET_CELL))
+	for cx in range(c0x, c1x + 1):
+		for cy in range(c0y, c1y + 1):
+			var key: Vector2i = Vector2i(cx, cy)
+			if buckets.has(key):
+				for i in (buckets[key] as Array):
+					out.append(int(i))
+	out.sort()
+	return out
+
 static func _start_reload(wd: SimWorld, s: CFSoldier, w: Dictionary) -> void:
 	s.reload_total = maxf(0.4, float(w.get("reload_time", 2.0)))
 	s.reload_timer = s.reload_total
@@ -83,6 +130,7 @@ static func _try_close_throw(wd: SimWorld, s: CFSoldier, unit: Dictionary, dt: f
 	wd._emit_event({"type": "shot", "sound": "rpg", "low": true, "weapon": wid, "weapon_class": "throwable", "pos": s.pos, "team": s.team})
 
 static func _update_soldier_combat(wd: SimWorld, s: CFSoldier, dt: float) -> void:
+	_build_target_grid(wd)
 	s.muzzle_timer = maxf(0.0, s.muzzle_timer - dt)
 	s.hit_flash = maxf(0.0, s.hit_flash - dt)
 	if not s.is_effective():
@@ -273,7 +321,8 @@ static func _pick_soldier_target_impl(wd: SimWorld, s: CFSoldier, w: Dictionary)
 	var best_id: int = -1
 	var best_score: float = 1.0e20
 	var wrange: float = float(w["range"])
-	for e in wd.soldiers:
+	for ci in _grid_ids(wd, 1 - s.team, s.pos, wrange):
+		var e: CFSoldier = wd.soldiers[ci]
 		if prof_on:
 			prof["scanned"] = int(prof.get("scanned", 0)) + 1
 		if not e.is_effective() or e.team == s.team:
