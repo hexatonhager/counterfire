@@ -6169,78 +6169,16 @@ func _spawn_explosion_effects(pos: Vector2, radius: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _next_seed() -> int:
-	_effect_counter += 1
-	return _effect_counter
+	return CFWorldFx.next_seed(self)
 
 func _add_effect(e: Dictionary) -> void:
-	if effects.size() >= 260:
-		effects.pop_front()
-	effects.append(e)
+	CFWorldFx.add_effect(self, e)
 
 func _add_decal(d: Dictionary) -> void:
-	if decals.size() >= 190:
-		decals.pop_front()
-	decals.append(d)
+	CFWorldFx.add_decal(self, d)
 
 func _update_effects(dt: float) -> void:
-	var i: int = 0
-	while i < effects.size():
-		var e: Dictionary = effects[i]
-		e["life"] = float(e["life"]) - dt
-		if float(e["life"]) <= 0.0:
-			effects.remove_at(i)
-			continue
-		e["pos"] = (e["pos"] as Vector2) + (e["vel"] as Vector2) * dt
-		i += 1
-	# Smoke, fire embers and ruin dust from every building with active damage or fires.
-	var any_fire: bool = false
-	for b in buildings:
-		if (b as CFBuilding).fires.size() > 0:
-			any_fire = true
-			break
-	_building_smoke_timer -= dt
-	if _building_smoke_timer <= 0.0:
-		if any_fire:
-			_building_smoke_timer = 0.20
-			var live_fires: Array = []
-			for b in buildings:
-				for f in (b as CFBuilding).fires:
-					live_fires.append(f)
-			if live_fires.size() > 0:
-				var f: Dictionary = live_fires[rng.randi_range(0, live_fires.size() - 1)]
-				var fpos: Vector2 = f["pos"]
-				_add_effect({"type": "smoke", "pos": fpos + Vector2(rng.randf_range(-8.0, 8.0), rng.randf_range(-8.0, 4.0)), "vel": Vector2(rng.randf_range(-5.0, 6.0), rng.randf_range(-24.0, -13.0)), "life": rng.randf_range(2.6, 4.0), "max_life": 4.0, "radius": rng.randf_range(15.0, 25.0), "seed": _next_seed()})
-				if rng.randf() < 0.7:
-					_add_effect({"type": "ember", "pos": fpos + Vector2(rng.randf_range(-10.0, 10.0), rng.randf_range(-8.0, 8.0)), "vel": Vector2(rng.randf_range(-6.0, 6.0), rng.randf_range(-28.0, -10.0)), "life": rng.randf_range(0.6, 1.2), "max_life": 1.2, "radius": 2.6, "seed": _next_seed()})
-		else:
-			_building_smoke_timer = 0.70
-			for b in buildings:
-				var bld: CFBuilding = b
-				if bld.state <= CF.BuildingState.SCARRED:
-					continue
-				if bld.state == CF.BuildingState.GROUND_CLEARED:
-					continue
-				if rng.randf() > (0.85 if bld.state >= CF.BuildingState.PARTIALLY_COLLAPSED else 0.45):
-					continue
-				var origin: Vector2 = bld.rect.position + Vector2(rng.randf_range(30.0, bld.rect.size.x - 30.0), rng.randf_range(24.0, bld.rect.size.y - 24.0))
-				if bld.breaches.size() > 0 and rng.randf() < 0.6:
-					origin = bld.breaches[rng.randi_range(0, bld.breaches.size() - 1)]["pos"]
-				var dark: bool = bld.state >= CF.BuildingState.PARTIALLY_COLLAPSED
-				_add_effect({"type": "smoke" if dark else "dust", "pos": origin, "vel": Vector2(rng.randf_range(-6.0, 9.0), rng.randf_range(-20.0, -9.0)), "life": rng.randf_range(1.8, 3.2), "max_life": 3.2, "radius": rng.randf_range(10.0, 18.0), "seed": _next_seed()})
-	# Smoke from the tank.
-	for v in vehicles:
-		if v.alive and v.hp < v.max_hp * 0.5:
-			v.smoke_timer -= dt
-			if v.smoke_timer <= 0.0:
-				v.smoke_timer = 0.25
-				_add_effect({"type": "smoke", "pos": v.pos + Vector2(rng.randf_range(-9.0, 9.0), rng.randf_range(-9.0, 4.0)), "vel": Vector2(rng.randf_range(-4.0, 4.0), -18.0), "life": 2.0, "max_life": 2.0, "radius": rng.randf_range(8.0, 13.0), "seed": _next_seed()})
-		elif not v.alive:
-			v.smoke_timer -= dt
-			if v.smoke_timer <= 0.0:
-				v.smoke_timer = 0.22
-				_add_effect({"type": "smoke", "pos": v.pos + Vector2(rng.randf_range(-18.0, 18.0), rng.randf_range(-12.0, 10.0)), "vel": Vector2(rng.randf_range(-5.0, 6.0), -22.0), "life": 2.6, "max_life": 2.6, "radius": rng.randf_range(12.0, 21.0), "seed": _next_seed()})
-				if rng.randf() < 0.5:
-					_add_effect({"type": "ember", "pos": v.pos + Vector2(rng.randf_range(-14.0, 14.0), rng.randf_range(-9.0, 9.0)), "vel": Vector2(rng.randf_range(-5.0, 5.0), -24.0), "life": 0.8, "max_life": 0.8, "radius": 2.6, "seed": _next_seed()})
+	CFWorldFx.update(self, dt)
 
 # ---------------------------------------------------------------------------
 # Tactical squad AI (insurgents and militia always; US squad when us_ai_enabled)
