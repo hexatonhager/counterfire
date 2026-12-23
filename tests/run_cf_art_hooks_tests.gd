@@ -40,6 +40,7 @@ func _initialize() -> void:
 	test_civ_hooks()
 	test_hud_art_hooks()
 	test_budget_art_hooks()
+	test_attach_art_hooks()
 	test_fail_plate_layout()
 	test_fail_plate_drawn_path()
 	test_fail_plate_art_path()
@@ -66,7 +67,7 @@ func test_hook_names() -> void:
 	check(CFArtHooks.SQUAD_MARK_ART["suicide_bomber"][0] == "res://art/cfsquadsheet/marks/suicide_bomber_48.png", "the suicide bomber mark tries the squad sheet mark at 48")
 	check(CFArtHooks.is_squad_mark("special_forces") and not CFArtHooks.is_squad_mark("rifle_squad"), "only the two special squads carry a mark")
 	var report: Array = CFArtHooks.hook_report()
-	check(report.size() == 67, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons, the four fight effects, the fifteen budget strips and the three budget icons", str(report.size()))
+	check(report.size() == 94, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons, the four fight effects, the fifteen budget strips, the three budget icons and the twenty seven attachment sheets", str(report.size()))
 	for row in report:
 		check(String((row as Dictionary)["name"]).begins_with("res://"), "the report names the art each hook tries: " + String((row as Dictionary)["hook"]))
 
@@ -348,6 +349,52 @@ func test_budget_art_hooks() -> void:
 	check(CFArtHooks.budget_icon("over") == "budget_short", "an over spend takes the short icon")
 	check(CFArtHooks.budget_icon("blocked") == "budget_blocked", "an unpayable slot takes the blocked icon")
 	check(CFArtHooks.budget_icon("nope") == "", "an unknown state keeps the plain plate")
+
+# --- hook 10: the attachment icons, slot frames and effect marks ------------
+
+func test_attach_art_hooks() -> void:
+	check(CFArtHooks.ATTACH_ART.size() == 27, "ten icons at two sizes, four frames and three marks are named hooks", str(CFArtHooks.ATTACH_ART.size()))
+	check(CFArtHooks.ATTACH_SIZES == [16, 32], "the icons come in 16 and 32", str(CFArtHooks.ATTACH_SIZES))
+	check(CFArtHooks.ATTACH_FRAME_WIDTHS == [96, 128], "the frames come in 96 and 128 wide", str(CFArtHooks.ATTACH_FRAME_WIDTHS))
+	check(CFArtHooks.ATTACH_FRAME_H == 32, "the frames are 32 tall")
+	for slot in ["scope", "gear"]:
+		var names: Array = ["iron", "acog", "thermal", "none"] if slot == "scope" else ["sling", "laser", "suppressor", "bipod", "mount", "none"]
+		for name in names:
+			for size in [16, 32]:
+				var id: String = "%s_%s_%d" % [slot, name, size]
+				check(CFArtHooks.is_attach_art(id), "the attachment hook exists: " + id)
+				check(String(CFArtHooks.attach_paths(id)[0]) == "res://art/attach/" + id + ".png", "the attachment hook names its sheet: " + id)
+				var tex: Texture2D = CFArtHooks.load_attach_art(id)
+				check(tex != null, "the attachment icon loads: " + id)
+				if tex != null:
+					check(tex.get_width() == size and tex.get_height() == size, "the icon is %d x %d: " % [size, size] + id, str(tex.get_size()))
+				else:
+					check(false, "the icon is %d x %d: " % [size, size] + id, "no texture")
+				check(CFArtHooks.attach_icon(slot, name, size) == id, "the icon name resolves: " + id, String(CFArtHooks.attach_icon(slot, name, size)))
+	# fallbacks
+	check(CFArtHooks.attach_icon("scope", "nope", 32) == "scope_none_32", "an unknown scope falls to the none icon", String(CFArtHooks.attach_icon("scope", "nope", 32)))
+	check(CFArtHooks.attach_icon("gear", "nope", 16) == "gear_none_16", "an unknown gear falls to the none icon", String(CFArtHooks.attach_icon("gear", "nope", 16)))
+	check(CFArtHooks.attach_icon("nope", "acog", 32) == "gear_acog_32" or CFArtHooks.attach_icon("nope", "acog", 32) == "gear_none_32", "an unknown slot takes the gear slot", String(CFArtHooks.attach_icon("nope", "acog", 32)))
+	check(CFArtHooks.attach_icon("scope", "acog", 20) == "scope_acog_16", "a size under 24 takes the 16 icon", String(CFArtHooks.attach_icon("scope", "acog", 20)))
+	check(CFArtHooks.attach_icon("scope", "acog", 40) == "scope_acog_32", "a size over 24 takes the 32 icon", String(CFArtHooks.attach_icon("scope", "acog", 40)))
+	# slot frames
+	for w in [96, 128]:
+		for filled in [false, true]:
+			var id: String = CFArtHooks.slot_frame(w, filled)
+			check(id == "slot_%d_%s" % [w, "filled" if filled else "empty"], "the slot frame name: %d" % w, id)
+			var ftex: Texture2D = CFArtHooks.load_attach_art(id)
+			check(ftex != null and ftex.get_width() == w and ftex.get_height() == 32, "the slot frame is %d x 32" % w, str(ftex.get_size()) if ftex != null else "no texture")
+	check(CFArtHooks.slot_frame(100, false) == "slot_96_empty", "a 100 px frame takes the 96 one", CFArtHooks.slot_frame(100, false))
+	check(CFArtHooks.slot_frame(200, true) == "slot_128_filled", "a wide frame takes the 128 one", CFArtHooks.slot_frame(200, true))
+	# effect marks
+	for id in ["eff_range", "eff_accuracy", "eff_spot"]:
+		check(CFArtHooks.effect_mark(id) == id, "the effect mark exists: " + id)
+		var mtex: Texture2D = CFArtHooks.load_attach_art(id)
+		check(mtex != null and mtex.get_width() == 16 and mtex.get_height() == 16, "the effect mark is 16x16: " + id, str(mtex.get_size()) if mtex != null else "no texture")
+	check(CFArtHooks.effect_mark("nope") == "", "an unknown effect kind keeps its plain text")
+	check(not CFArtHooks.is_attach_art("budget_ok"), "a budget icon is not an attachment hook")
+	check(CFArtHooks.attach_paths("nope").is_empty(), "an unknown attachment name has no paths")
+	check(CFArtHooks.load_attach_art("nope") == null, "an unknown attachment name loads nothing")
 
 # --- hook 2: the deploy picker squad marks ----------------------------------
 
