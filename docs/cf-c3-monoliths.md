@@ -4,7 +4,7 @@ Audit item C3: the three big files. This branch starts with `main.gd`, the
 smallest cut first, so the room can see the shape of the work before
 `sim_world.gd` is touched.
 
-## Step 1: the sound bank (this commit)
+## Step 1: the sound bank (9e62f33)
 
 `main.gd` 3,864 lines -> 3,712 lines.
 
@@ -21,14 +21,44 @@ smallest cut first, so the room can see the shape of the work before
   `AudioStreamPlayer2D`; it now reads the bank file for the pool and `main.gd`
   for the wrapper.
 
+## Step 2: the picker input (this commit)
+
+`main.gd` 3,712 lines -> 3,651 lines.
+
+- New `ui/cf_picker_input.gd`, `class CFPickerInput`: the pre-match force
+  picker's keys, pad buttons and left stick (`input`), and `picker_action`
+  (`action`). Both take the main node and write the same main fields the code
+  wrote before: `loadout_slot_index`, `loadout_last_index`, `loadout_dirty`,
+  `loadout_attach_open`, `menu_page` and `_stick_armed`.
+- `main.gd` keeps thin wrappers with the old names, so the menu still calls
+  `_picker_input(event)` and every test still calls `m._picker_input`. The stick
+  arming, the key echo guard and the one step per stick push are unchanged.
+- One test line in `tests/run_cf_picker_input_tests.gd` read `main.gd` for
+  `CFLoadoutNav.action_for(event)`; it now reads the picker file for it and
+  `main.gd` for the wrapper.
+
+Why this block and not the shot block: the picker has three suites on it
+(input, row, focus), so a mistake shows as a red check. The 560 line shot and
+benchmark block has no suite at all, so it stays where it is until it gets one.
+
 ## Tests
+
+Step 1:
 
 - New `tests/run_cf_c3_sound_bank_tests.gd`, 24 checks, 0 failures.
 - Main suite: 1501 passed, 0 failed.
 - Suites that load main and play sounds: run_cf_bomber_target 44/0,
   run_cf_briefing_screen 191/0, run_cf_civ_fail 32/0, run_cf_battle_start 21/0.
 
+Step 2:
+
+- run_cf_picker_input 110 checks, 1 failure, and that failure is the known
+  Escape one (`Escape returns to the step before the picker`) that
+  level-design fixes on `freebuff/ld-cf-picker-esc` (b02db77). It was 110/1
+  before this cut too. run_cf_picker_row 97/0, run_cf_picker_focus 117/0,
+  run_cf_briefing_screen 191/0, run_cf_battle_start 21/0.
+
 ## Next steps
 
-- `sim_world.gd` (about 9,567 lines) after the room says yes to the shape.
+- `sim_world.gd` (about 9,567 lines): plan first, the room says go or no.
 - `ui/game_ui.gd` (about 3,272 lines) after that.

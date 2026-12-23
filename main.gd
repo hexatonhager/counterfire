@@ -1775,72 +1775,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _picker_input(event):
 			get_viewport().set_input_as_handled()
 
-## The pre-match force picker takes keys, pad buttons and the left stick, so a
-## player on a phone with a pad can pick a force and start with no mouse.
-## Returns true when the picker used the event.
 func _picker_input(event: InputEvent) -> bool:
-	if screen != "menu" or menu_page != "custom_loadout":
-		return false
-	var action: String = CFLoadoutNav.action_for(event)
-	if action == "":
-		if event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) < CFLoadoutNav.STICK_DEADZONE:
-			_stick_armed = true
-		return false
-	if event is InputEventKey and (event as InputEventKey).echo:
-		# A held key repeats: the second copy would confirm or start again.
-		return false
-	if event is InputEventJoypadMotion:
-		# One step per stick push: the stick arms again only after it centres.
-		if not _stick_armed:
-			return false
-		_stick_armed = false
-	return picker_action(action)
+	return CFPickerInput.input(self, event)
 
-## One picker action: up and down move the row focus and wrap, left and right
-## change the focused squad and wrap, confirm takes the squad and starts the
-## battle from the last row, back leaves the picker and keeps the old choice.
+## Thin wrapper: the picker body is in ui/cf_picker_input.gd since audit item C3.
 func picker_action(action: String) -> bool:
-	if loadout_slots.is_empty():
-		return false
-	var count: int = loadout_slots.size()
-	# With the attachment panel open the pad reads the panel first: back closes
-	# it, confirm keeps the picks, and left and right change the first slot.
-	if loadout_attach_open:
-		var open_kind: String = String(loadout_choices[clampi(loadout_attach_slot, 0, maxi(0, loadout_choices.size() - 1))]) if not loadout_choices.is_empty() else ""
-		var open_slots: Array = CFSquadAttachments.slots_for(open_kind)
-		match action:
-			"back", "confirm":
-				loadout_attach_open = false
-				play_ui_sound()
-				return true
-			"left", "right":
-				if not open_slots.is_empty():
-					_handle_ui({"action": "loadout_attach_pick", "data": [String(open_slots[0]), -1 if action == "left" else 1], "rect": Rect2()}, Vector2.ZERO)
-				return true
-		return false
-	match action:
-		"up":
-			loadout_slot_index = CFLoadoutNav.step(loadout_slot_index, -1, count)
-			play_ui_sound()
-		"down":
-			loadout_slot_index = CFLoadoutNav.step(loadout_slot_index, 1, count)
-			play_ui_sound()
-		"left", "right":
-			var dir: int = -1 if action == "left" else 1
-			_handle_ui({"action": "loadout_step", "data": [loadout_slot_index, dir], "rect": Rect2()}, Vector2.ZERO)
-		"confirm":
-			loadout_dirty = true
-			play_ui_sound("ui_confirm")
-			if CFLoadoutNav.starts_battle(loadout_slot_index, count):
-				_handle_ui({"action": "custom_start", "data": null, "rect": Rect2()}, Vector2.ZERO)
-				return true
-		"back":
-			menu_page = "custom_briefing" if loadout_context == "custom" else "existing"
-			play_ui_sound()
-		_:
-			return false
-	loadout_last_index = loadout_slot_index
-	return true
+	return CFPickerInput.action(self, action)
 
 func _pointer_down(id: int, pos: Vector2) -> void:
 	sound.unlocked = true
