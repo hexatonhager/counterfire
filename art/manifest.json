@@ -167,7 +167,7 @@
     "seconds": 2.4
   },
   "summary": {
-    "sheet_entries": 434,
+    "sheet_entries": 438,
     "by_category": {
       "building": 13,
       "building_env": 14,
@@ -181,14 +181,14 @@
       "ui_emblem_sheet": 1,
       "ui_icon_sheet": 11,
       "ui_keyart_raw": 2,
-      "ui_runtime": 38,
+      "ui_runtime": 42,
       "ui_screen": 3,
       "vehicle": 17,
       "vehicle_crew_overlay": 2,
       "weapon_sprite": 1
     },
-    "art_png_files": 422,
-    "all_png_files_incl_previews": 486,
+    "art_png_files": 426,
+    "all_png_files_incl_previews": 492,
     "tracked_files_in_assets_excl_venv": 421,
     "soldier_actors": 59,
     "soldier_sheets": 177,
@@ -28277,6 +28277,98 @@
       "anchor_px": [
         24,
         24
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefpanel/panel_9slice.png",
+      "category": "ui_runtime",
+      "id": "briefpanel_9slice",
+      "label": "Briefing panel nine slice, 96x96 with a 16 px border: soot edge, bone rim, plate fill, amber corner cuts, 96x96",
+      "size_px": [
+        96,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefpanel/header_9slice.png",
+      "category": "ui_runtime",
+      "id": "briefpanel_header_9slice",
+      "label": "Briefing panel title bar nine slice, 96x32 with 12 px side borders: amber bar under a soot edge, 96x32",
+      "size_px": [
+        96,
+        32
+      ],
+      "cell_px": [
+        96,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefpanel/panel_edge_1280.png",
+      "category": "ui_runtime",
+      "id": "briefpanel_edge_1280",
+      "label": "Briefing panel frame at 1280x720, 612x436: the whole block with row hairlines, 612x436",
+      "size_px": [
+        612,
+        436
+      ],
+      "cell_px": [
+        612,
+        436
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "briefpanel/panel_edge_1080.png",
+      "category": "ui_runtime",
+      "id": "briefpanel_edge_1080",
+      "label": "Briefing panel frame at 1080x608, 612x364: the compact block with row hairlines, 612x364",
+      "size_px": [
+        612,
+        364
+      ],
+      "cell_px": [
+        612,
+        364
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
       ],
       "frames": 1,
       "fps": 1,
