@@ -5,7 +5,7 @@ You command a small force in close, cover-based firefights: pick your squads bef
 orders in the field, use cover, suppression, smoke, medics, vehicles and fire support, and take or
 hold objectives. The game is Android-first and also exports to the web.
 
-- **Engine:** Godot 4.8 (GL Compatibility renderer)
+- **Engine:** Godot 4.7.2 (built and tested on it; the project also loads on 4.8), GL Compatibility renderer
 - **Current version:** v0.11.0 (Phase 8: pre-match force picker, persistent in-game squad picker, slim HUD)
 - **Platforms:** Android (arm64-v8a, landscape) and Web
 - **Modes:** Firefight, Attack, Defense, combined arms, missions and a Test map; 32 vs 32 battles on the 8192 x 8192 Grand Citadel map
@@ -21,7 +21,8 @@ stays out, is listed in `docs/PUBLIC-EXPORT.md`.
 
 ## Open and run in Godot
 
-1. Install **Godot 4.8** (standard build, not .NET).
+1. Install a Godot 4 standard build (not .NET). The game is built and tested on **Godot 4.7.2** and
+   also loads on 4.8. The exact build version for each release is in its release notes.
 2. Open Godot and choose **Import**, then select `project.godot` from this repository.
 3. Let Godot import the assets on first open (it creates the `.godot/` cache, which is not committed).
 4. Press **F6** or **F5** to run the main scene (`main.tscn`). The desktop window starts at 1280 x 720.
@@ -53,7 +54,8 @@ godot --headless --path . -s tools/bench_sim.gd
 
 Requirements:
 
-- Godot 4.8 with the Android export templates installed (Editor > Manage Export Templates).
+- A Godot 4 standard build with the Android export templates installed (Editor > Manage Export
+  Templates). Releases are built with 4.7.2.
 - JDK 17 and an Android SDK with platform 36 and build-tools installed. Set `JAVA_HOME`,
   `ANDROID_HOME` and `ANDROID_SDK_ROOT` in your shell.
 - A release keystore of your own. The repository has no keystore or password; `export_presets.cfg`
@@ -96,7 +98,8 @@ godot --headless --path . --export-release "Web" build/web/index.html
 | `tests/` | Headless test suite (`tests/run_tests.gd`) |
 | `tools/` | Simulation benchmark, art/sound generators and icon tools |
 | `export_presets.cfg` | Web and Android export presets |
-| `docs/art-contract.md` | Art lookup contract between game code and art manifests |
+| `docs/DESIGN.md` | The game in one page: what you do, the modes and the core rules |
+| `docs/PUBLIC-EXPORT.md` | What ships in a public copy and what stays out |
 
 ## Notes
 

@@ -22,6 +22,10 @@
 /art_library/
 *.zip
 
+# Python cache from the art build scripts
+__pycache__/
+*.pyc
+
 # Local logs and temporary files
 *.log
 *.tmp
