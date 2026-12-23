@@ -718,7 +718,7 @@ func step() -> void:
 	tick += 1
 	time += CF.DT
 	# 1. Spotting (line of sight and concealment) at 15 Hz (10 Hz for 64-unit battles).
-	if tick % (6 if battle_size >= CF.SIZE_GRAND else SPOT_CHECK_EVERY) == 0:
+	if tick % (12 if battle_size >= CF.SIZE_ARMY else (6 if battle_size >= CF.SIZE_GRAND else SPOT_CHECK_EVERY)) == 0:
 		_refresh_spotting()
 	_update_spot_timers(CF.DT)
 	_refresh_unit_spot_state(CF.DT)
@@ -729,7 +729,7 @@ func step() -> void:
 			_ai_timer = 0.0
 			_queue_ai()
 		_run_ai_job()
-	if tick % STATUS_EVERY == 0:
+	if tick % (STATUS_EVERY * 2 if battle_size >= CF.SIZE_ARMY else STATUS_EVERY) == 0:
 		_assign_medics()
 		_check_surrenders()
 		_update_body_alarms()
@@ -740,6 +740,11 @@ func step() -> void:
 	# 4. Movement, stance and cover. Grand battles move half the men each tick
 	# with double dt, so 64-unit movement costs half as much per tick.
 	var _mov_dt: float = CF.DT * 2.0 if battle_size >= CF.SIZE_GRAND else CF.DT
+	# A field army runs every per-man pass on half the men a tick with double dt,
+	# the same trade the grand battle already makes for movement. No other size
+	# changes, so every pinned battle still steps exactly as it did.
+	var army: bool = battle_size >= CF.SIZE_ARMY
+	var _army_dt: float = CF.DT * 2.0 if army else CF.DT
 	for s in soldiers:
 		if s.alive:
 			if battle_size >= CF.SIZE_GRAND and ((s.id + tick) & 1) != 0:
@@ -750,7 +755,8 @@ func step() -> void:
 	_update_civilians(CF.DT)
 	_update_bombers(CF.DT)
 	_update_buildings(CF.DT)
-	if battle_size >= CF.SIZE_GRAND and tick % 2 == 1:
+	var cover_every: int = 3 if battle_size >= CF.SIZE_ARMY else 2
+	if battle_size >= CF.SIZE_GRAND and tick % cover_every != 0:
 		_cover_skip_dt += CF.DT
 	else:
 		_refresh_all_cover_and_stance(CF.DT + _cover_skip_dt)
@@ -762,12 +768,16 @@ func step() -> void:
 	# 5. Medical aid, bleeding, morale, supply points.
 	for s in soldiers:
 		if s.alive:
-			_update_soldier_status(s, CF.DT)
+			if army and ((s.id + tick) & 1) != 0:
+				continue
+			_update_soldier_status(s, _army_dt)
 	_update_supply_points(CF.DT)
 	# 6. Weapons.
 	for s in soldiers:
 		if s.alive:
-			_update_soldier_combat(s, CF.DT)
+			if army and ((s.id + tick) & 1) != 0:
+				continue
+			_update_soldier_combat(s, _army_dt)
 	for v in vehicles:
 		_update_vehicle_combat(v, CF.DT)
 	# 7. Real projectiles.
@@ -795,7 +805,8 @@ func step() -> void:
 		defend_remaining = maxf(0.0, defend_remaining - CF.DT)
 	_update_effects(CF.DT)
 	if map_id != CFMaps.GRAND_ID or tick % 6 == 0 or tick <= 2:
-		_refresh_building_occupancy()
+		if not army or tick % 2 == 0:
+			_refresh_building_occupancy()
 	# 9. Victory check.
 	_check_end()
 

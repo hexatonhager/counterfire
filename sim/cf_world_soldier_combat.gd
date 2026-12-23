@@ -184,7 +184,10 @@ static func _update_soldier_combat(wd: SimWorld, s: CFSoldier, dt: float) -> voi
 			CFWorldSoldierCombat._start_reload(wd, s, w)
 		return
 	if s.retarget_timer <= 0.0 or (s.aim_target_id == -1 and wd.battle_size < CF.SIZE_GRAND):
-		s.retarget_timer = 0.22
+		# A field army runs a man's combat on every second tick with double dt, so
+		# the retarget wait doubles too and a man still looks for a target about
+		# every 0.22 s of battle time.
+		s.retarget_timer = 0.44 if dt > CF.DT * 1.5 else 0.22
 		var new_target: int = wd._pick_soldier_target(s, w)
 		if new_target != s.aim_target_id:
 			s.aim_target_id = new_target
