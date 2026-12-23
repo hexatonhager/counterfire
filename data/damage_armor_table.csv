@@ -1,0 +1,30 @@
+# Counterfire damage and armour table.
+# One row per damage type, one column per armour class, each cell is the
+# multiplier applied to a hit's raw damage against that class.
+#
+# `default` is the armour class column used for a class this table does not
+# know, and the `default_damage` row is the row used for a damage type it does
+# not know. Neither falls back to zero.
+#
+# Every cell is 1.0 today. The game applies raw damage on these paths, and its
+# own rules stay where they are: the directional vehicle armour, the tank shell
+# overmatch and the grenade and molotov gate on open-top and light vehicles.
+# The table is the one place to tune a pair later, so no code change is needed.
+#
+# A new damage type is a new row. A new armour class is a new column. Both need
+# the same number of cells as the header, and nothing else.
+damage_type,soft_body,special_forces,light,medium,heavy,mrap,tank,building,bunker,crate,prop,aircraft
+bullet,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+heavy_bullet,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+sniper_bullet,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+missile,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+rocket,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+explosion,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+c4,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+fire,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+fall,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+crush,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+bash,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+blade,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+gas,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+script,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
