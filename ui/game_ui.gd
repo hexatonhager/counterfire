@@ -11,6 +11,14 @@ var _hits_start: int = 0
 ## Civilian count chip: the count comes from the sim every frame, and the lost
 ## hold is the chip's own 4 s timer.
 var civ_hud: CFCivHud = CFCivHud.new()
+## Jump bar layout cache, audit item C2. The layout depends on the viewport and
+## on how many squads and sectors there are, so it is built once for each set of
+## those and reused every frame until one of them changes.
+var _jump_vp: Vector2 = Vector2.ZERO
+var _jump_squads: int = -1
+var _jump_sectors: int = -1
+var _jump_cache: Dictionary = {}
+var jump_layout_builds: int = 0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1710,7 +1718,7 @@ func _draw_jump_bar(world: RefCounted, w: float, h: float, interactive: bool) ->
 	if game.has_method("_player_jump_squads"):
 		squads = game._player_jump_squads()
 	var sector_n: int = world.objectives.size()
-	var lay: Dictionary = big_battle_jump_layout(Vector2(w, h), squads.size(), sector_n)
+	var lay: Dictionary = jump_layout(Vector2(w, h), squads.size(), sector_n)
 	var btns: Array = lay["buttons"]
 	var gu: Variant = game.get("group_units")
 	var group_list: Array = gu if gu is Array else []
@@ -2155,6 +2163,19 @@ func _order_buttons(world: RefCounted) -> Array:
 			out.append({"id": "order_mark_mine", "label": "MARK MINE", "sub": "SPOTTED" if spotted_near else "NONE", "active": false, "emph": spotted_near, "row": 2})
 			out.append({"id": "order_clear_mine", "label": "CLEAR MINE", "sub": "2.0s" if clear_near else "NEARBY", "active": emode == "clear", "emph": clear_near, "row": 2})
 	return out
+
+## Cached jump bar layout. Returns the same dict while the viewport and the
+## squad and sector counts hold, so a squad dying, a sector changing or a resize
+## still lands in the same frame the caller reads it.
+func jump_layout(viewport: Vector2, squad_count: int, sector_count: int = 0) -> Dictionary:
+	if _jump_squads == squad_count and _jump_sectors == sector_count and _jump_vp == viewport:
+		return _jump_cache
+	_jump_vp = viewport
+	_jump_squads = squad_count
+	_jump_sectors = sector_count
+	_jump_cache = big_battle_jump_layout(viewport, squad_count, sector_count)
+	jump_layout_builds += 1
+	return _jump_cache
 
 ## Phone-friendly jump bar for 32 vs 32 battles: one button per squad, one per
 ## sector and one GROUP button, in rows under the top bar between the left cards
