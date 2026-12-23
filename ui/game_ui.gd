@@ -3238,15 +3238,17 @@ func _draw_debrief(w: float, h: float) -> void:
 	var pad: float = float(lay["pad"])
 	var state: String = String(d["state"])
 	var won: bool = bool(d["won"])
-	# The frame from the art hooks, scaled to the panel, with a plain plate of
-	# the same state colours when the sheet is not on the branch.
-	var frame_name: String = CFArtHooks.debrief_panel(int(panel.size.x * 0.5), state)
-	var frame: Texture2D = CFArtHooks.load_debrief_art(frame_name)
-	if frame != null:
-		draw_texture_rect(frame, panel, false)
-	else:
-		var edge: Color = CFTheme.COL_AMBER if won else (CFTheme.COL_BAD if state == "civ_fail" else CFTheme.COL_MUTED)
-		CFTheme.panel(self, panel, Color(0.055, 0.05, 0.045, 0.98), edge, edge)
+	# The end of mission card from art/cfendcard/, or the old frame when the set
+	# is not on the branch or CFEndcard.use_art is off.
+	var card: bool = CFEndcard.draw_card(self, panel, lay, won, state)
+	if not card:
+		var frame_name: String = CFArtHooks.debrief_panel(int(panel.size.x * 0.5), state)
+		var frame: Texture2D = CFArtHooks.load_debrief_art(frame_name)
+		if frame != null:
+			draw_texture_rect(frame, panel, false)
+		else:
+			var edge: Color = CFTheme.COL_AMBER if won else (CFTheme.COL_BAD if state == "civ_fail" else CFTheme.COL_MUTED)
+			CFTheme.panel(self, panel, Color(0.055, 0.05, 0.045, 0.98), edge, edge)
 	# The result word sits in the top bar of the frame.
 	var bar_text: Color = Color("#1b1410") if won else (CFTheme.COL_BAD if state == "civ_fail" else CFTheme.COL_TEXT)
 	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(panel.position.x + pad, panel.position.y + float(lay["bar_h"]) * 0.16), String(d["result"]), 20 if compact else 26, bar_text)
@@ -3255,7 +3257,8 @@ func _draw_debrief(w: float, h: float) -> void:
 	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(panel.position.x + pad, title_y), String(d["title"]), 17 if compact else 22, Color(0.96, 0.93, 0.85))
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(panel.position.x + pad, title_y + (3.0 if compact else 5.0)), String(d["side"]), 12 if compact else 14, CFTheme.COL_AMBER, HORIZONTAL_ALIGNMENT_RIGHT, panel.size.x - pad * 2.0)
 	# The one plain reason line, wrapped to two lines at most.
-	CFTheme.draw_wrapped(self, CFTheme.F_REG, String(d["reason"]), Vector2(panel.position.x + pad, lay["reason_y"]), 12 if compact else 14, Color(0.86, 0.84, 0.78), panel.size.x - pad * 2.0, float(lay["reason_step"]))
+	var inset: float = CFEndcard.reason_inset(card)
+	CFTheme.draw_wrapped(self, CFTheme.F_REG, String(d["reason"]), Vector2(panel.position.x + pad + inset, lay["reason_y"]), 12 if compact else 14, Color(0.86, 0.84, 0.78), panel.size.x - pad * 2.0 - inset, float(lay["reason_step"]))
 	# Objective rows: each marked done or failed with its word.
 	var rows: Array = d["rows"]
 	var obj_x: float = lay["obj_x"]
@@ -3288,6 +3291,12 @@ func _draw_debrief(w: float, h: float) -> void:
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(lx, sy + (2.0 if compact else 4.0)), String(st.get("label", "")), 11 if compact else 13, CFTheme.COL_MUTED)
 		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(stat_x, sy + (2.0 if compact else 4.0)), String(st.get("value", "")), 13 if compact else 15, Color(0.96, 0.93, 0.85), HORIZONTAL_ALIGNMENT_RIGHT, col_w)
 		sy += stat_row_h
-	# One CONTINUE to the next mission and one BACK to the mission list.
-	_draw_menu_button(lay["back"], "BACK", false, "debrief_back")
-	_draw_menu_button(lay["continue"], "CONTINUE", true, "debrief_continue")
+	# One CONTINUE to the next mission and one BACK to the mission list. The
+	# sheets draw first when the card set is on; the old vector buttons stay as
+	# the flag CFEndcard.art_buttons off path.
+	if not CFEndcard.draw_buttons(self, lay, get_local_mouse_position()):
+		_draw_menu_button(lay["back"], "BACK", false, "debrief_back")
+		_draw_menu_button(lay["continue"], "CONTINUE", true, "debrief_continue")
+	else:
+		_hit(lay["back"], "debrief_back")
+		_hit(lay["continue"], "debrief_continue")
