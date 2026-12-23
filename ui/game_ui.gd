@@ -760,6 +760,8 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 	var attaches: Array = game.get("loadout_attachments") if game.get("loadout_attachments") is Array else []
 	var attach_open: bool = bool(game.get("loadout_attach_open")) if game.get("loadout_attach_open") != null else false
 	var attach_row: int = int(game.get("loadout_attach_slot")) if game.get("loadout_attach_slot") != null else 0
+	var recall_restored: bool = bool(game.get("loadout_recall_restored")) if game.get("loadout_recall_restored") != null else false
+	var recall_spend: int = int(game.get("loadout_recall_spend")) if game.get("loadout_recall_spend") != null else 0
 	if slots.is_empty():
 		slots = CFLoadouts.slots(side, mode, bsize)
 		choices = CFLoadouts.default_choices(side, mode, bsize)
@@ -888,6 +890,19 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 		var att_line: String = CFSquadAttachments.squad_line(sel_id, sel_picks) + "  ·  TAP THE ROW AGAIN TO FIT SCOPE AND GEAR"
 		if ty < detail.end.y - 14.0:
 			ty = CFTheme.draw_wrapped(self, CFTheme.F_COND, att_line, Vector2(dx, ty), 18 if phone_lay else (10 if compact else 12), CFTheme.COL_GOOD, body_w, 23.0 if phone_lay else (12.5 if compact else 16.0)) + 3.0
+	# The force this map remembers, and the plain word that puts the default
+	# force back.
+	if recall_restored and ty < detail.end.y - 34.0:
+		var recall_px: int = 18 if phone_lay else (10 if compact else 12)
+		var recall_desc: String = CFLoadoutRecall.status_text(recall_spend)
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(dx, ty), recall_desc, recall_px, CFTheme.COL_GOOD, HORIZONTAL_ALIGNMENT_LEFT, body_w - 80.0)
+		var clear_w: float = 62.0 if phone_lay else 54.0
+		var clear_r: Rect2 = Rect2(dx + body_w - clear_w, ty - 3.0, clear_w, float(recall_px) + 12.0)
+		draw_rect(clear_r, Color(0.075, 0.095, 0.115, 0.96))
+		draw_rect(clear_r, CFTheme.COL_BORDER_BRIGHT, false, 1.0)
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(clear_r.position.x, clear_r.position.y + 3.0), CFLoadoutRecall.clear_word(), 13 if phone_lay else 10, Color(0.95, 0.92, 0.84), HORIZONTAL_ALIGNMENT_CENTER, clear_w)
+		_hit(clear_r, "loadout_recall_clear")
+		ty += float(recall_px) + 12.0
 	if not compact:
 		if phone_lay:
 			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(dx, detail.end.y - 86.0), CFLoadouts.slot_summary(side, mode, bsize), 18, CFTheme.COL_AMBER)

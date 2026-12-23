@@ -125,6 +125,17 @@ static func step_choice(budget: int, slot_list: Array, choices: Array, slot_inde
 	# Nothing in that direction fits: the pick stays where it was.
 	return cur
 
+## Points a list of picks spends, with no slot list in hand. Used where a force
+## is read back from the settings save.
+static func spend_choices(choices: Array) -> int:
+	var total: int = 0
+	for id in choices:
+		var cid: String = String(id)
+		if cid == "":
+			continue
+		total += cost_for(cid)
+	return total
+
 ## What a force spends with its scopes and gear fitted. Attachments cost no
 ## points, so this is the same sum as spend(). The picker and SimWorld both read
 ## the spend here, so the rule lives in one place.

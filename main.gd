@@ -57,6 +57,8 @@ var loadout_dirty: bool = false
 ## small dict of the slot entries the squad kind offers, and off means nothing
 ## fitted. They cost no budget points.
 var loadout_attachments: Array = []
+## True when the picker opened on the last force taken to this map.
+var loadout_recall_restored: bool = false
 ## The small attachment panel for one squad row, over the picker.
 var loadout_attach_open: bool = false
 var loadout_attach_slot: int = 0
@@ -309,6 +311,17 @@ func _start_mission(mission_id: String) -> void:
 
 ## Open the pre-match force screen. Context is "custom" for custom games or
 ## "existing" for Test-map skirmish modes. Fixed slots follow side, mode and size.
+## The map this pre-match force is fought on. Existing modes run on the Test
+## map; a custom game uses its chosen map, or Old District when a grand battle
+## is moved off the Test map.
+func _loadout_map() -> String:
+	var map_id: String = CFMaps.TEST_ID
+	if loadout_context != "existing":
+		map_id = custom_map_id
+		if CF.normalize_battle_size(loadout_size) >= CF.SIZE_GRAND and map_id == CFMaps.TEST_ID:
+			map_id = CFMaps.DISTRICT_ID
+	return map_id
+
 func _open_loadout(context: String) -> void:
 	loadout_context = context
 	if context == "existing":
@@ -337,6 +350,16 @@ func _open_loadout(context: String) -> void:
 	# Attachments follow the picks: a kind with no scope keeps the off entry, and
 	# a kept set that the kind no longer offers reads as off.
 	loadout_attachments = CFSquadAttachments.validate_all(loadout_slots, loadout_choices, loadout_attachments)
+	loadout_recall_restored = false
+	# A fresh picker open on a map the player has fought before comes back with
+	# the last force taken there: the squads, the scopes and gear, and the spend.
+	if not keep and CFLoadoutRecall.should_restore(settings, _loadout_map(), settings.saved_loadouts.has(key)):
+		var defaults_now: Array = CFLoadouts.default_choices(loadout_side, loadout_mode, loadout_size)
+		var recall: Dictionary = CFLoadoutRecall.restore(settings, _loadout_map(), loadout_slots, defaults_now, key)
+		if bool(recall.get("restored", false)):
+			loadout_choices = recall["choices"]
+			loadout_attachments = recall["attachments"]
+			loadout_recall_restored = true
 	loadout_slot_index = clampi(loadout_last_index, 0, maxi(0, loadout_slots.size() - 1))
 	# A fresh picker open clears the start guard, so the next battle can start.
 	battle_start_guard.arm()
@@ -364,12 +387,7 @@ func _loadout_attachments_now() -> Array:
 	return CFSquadAttachments.validate_all(loadout_slots, loadout_choices, loadout_attachments)
 
 func _loadout_budget() -> int:
-	var map_id: String = CFMaps.TEST_ID
-	if loadout_context != "existing":
-		map_id = custom_map_id
-		if CF.normalize_battle_size(loadout_size) >= CF.SIZE_GRAND and map_id == CFMaps.TEST_ID:
-			map_id = CFMaps.DISTRICT_ID
-	return CFSquadBudget.budget_for_map(map_id)
+	return CFSquadBudget.budget_for_map(_loadout_map())
 
 func _start_custom_game() -> void:
 	battle_mission_id = ""
@@ -390,6 +408,8 @@ func _start_custom_game() -> void:
 	if menu_page == "custom_loadout" and loadout_context == "custom" and loadout_side == battle_side and loadout_mode == battle_mode and loadout_size == battle_size:
 		chosen = CFLoadouts.validate_choices(slots_now, loadout_choices, defaults)
 		battle_attachments = CFSquadAttachments.validate_all(slots_now, chosen, _loadout_attachments_now())
+		# The force taken into a battle is the one this map remembers.
+		CFLoadoutRecall.save(settings, battle_map_id, chosen, battle_attachments, CFLoadouts.loadout_key(battle_side, battle_mode, battle_size))
 	else:
 		chosen = CFLoadouts.saved_choices(settings, battle_side, battle_mode, battle_size)
 		battle_attachments = CFSquadAttachments.validate_all(slots_now, chosen, [])
@@ -429,6 +449,7 @@ func _start_existing_from_loadout() -> void:
 		_sync_battle_from_settings()
 		battle_loadout = chosen
 		battle_attachments = picks
+		CFLoadoutRecall.save(settings, CFMaps.TEST_ID, chosen, picks, CFLoadouts.loadout_key(CF.Team.US, "firefight", CF.SIZE_SKIRMISH))
 		_start_battle()
 		return
 	match pending_existing_mode:
@@ -452,6 +473,7 @@ func _start_existing_from_loadout() -> void:
 	_sync_battle_from_settings()
 	battle_loadout = chosen
 	battle_attachments = picks
+	CFLoadoutRecall.save(settings, CFMaps.TEST_ID, chosen, picks, CFLoadouts.loadout_key(CF.Team.US, "firefight", CF.SIZE_SKIRMISH))
 	_start_battle()
 
 func _start_battle() -> void:
@@ -839,6 +861,8 @@ func _process(delta: float) -> void:
 				"loadout_saved": CFLoadouts.is_saved(settings, loadout_side, loadout_mode, loadout_size, loadout_choices),
 				"loadout_budget": _loadout_budget(), "loadout_spend": CFSquadBudget.spend(loadout_slots, loadout_choices),
 				"loadout_attachments": _loadout_attachments_now(), "loadout_attach_open": loadout_attach_open, "loadout_attach_slot": loadout_attach_slot,
+				"loadout_recall": CFLoadoutRecall.has(settings, _loadout_map()), "loadout_recall_restored": loadout_recall_restored,
+				"loadout_recall_spend": CFSquadBudget.spend_choices(loadout_choices),
 				"loadout_can_start": CFSquadBudget.start_ready(_loadout_budget(), loadout_slots, loadout_choices),
 				"tactical_map_open": tactical_map_open, "command_menu_open": command_menu_open, "orders_more_open": orders_more_open,
 				"field_guide_open": field_guide_open, "support_panel_open": support_panel_open,
@@ -1106,6 +1130,17 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			if not loadout_slots.is_empty():
 				CFLoadouts.save(settings, loadout_side, loadout_mode, loadout_size, loadout_choices)
 				play_ui_sound("ui_confirm")
+		"loadout_recall_clear":
+			# CLEAR puts the default force back and forgets this map's own force.
+			CFLoadoutRecall.clear(settings, _loadout_map())
+			loadout_choices = CFLoadouts.default_choices(loadout_side, loadout_mode, loadout_size)
+			loadout_attachments = CFSquadAttachments.validate_all(loadout_slots, loadout_choices, [])
+			loadout_recall_restored = false
+			loadout_attach_open = false
+			loadout_slot_index = 0
+			loadout_last_index = 0
+			loadout_dirty = true
+			play_ui_sound()
 		"loadout_reset":
 			CFLoadouts.reset_saved(settings, loadout_side, loadout_mode, loadout_size)
 			settings.save_to()
