@@ -73,3 +73,30 @@ save or load code touched, no spot, cover or count changed.
 
 Tests: main suite 1,501 passed, 0 failed. Only the main suite names these
 functions, so it is the check.
+
+## Step 3: projectiles
+
+Branch `freebuff/cf-c3-world-step3`, off the step 2 head 7757f46. New file
+`sim/cf_world_shots.gd`, `class_name CFWorldShots`, 441 lines: the whole
+shooting path a fired round takes, `_make_projectile`, `_update_projectiles`,
+`_update_bullet`, `_update_explosive`, `_on_local_damage`, `_dud`,
+`_detonate`, `_damage_building` and `_spawn_explosion_effects`.
+
+The nine old names stay on `SimWorld` as one line wrappers, so no call site
+changes. Round order, damage order, the world's own random number generator and
+every damage number do not move. Save and load state are not touched.
+
+`sim/sim_world.gd`: 9,345 lines before, 8,949 after.
+
+Tests: main suite 1,501 passed, 0 failed. The three suites that name these
+functions: run_cf_ct_launcher_speed 25/0, run_cf_special_squads 74/0,
+run_cf_squad_deploy 39/0.
+
+## Step 4: special squads
+
+Branch `freebuff/cf-c3-world-step4`, off the step 3 head. New file
+`sim/cf_world_special.gd`, `class_name CFWorldSpecial`, the suicide bomber's
+walk to his target and the heavy blast at his feet: `_update_bombers`,
+`_bomber_in_contact`, `_bomber_target` and `_detonate_bomber`. The old names
+stay on `SimWorld` as one line wrappers and the bomber's own fields stay on the
+soldier, so no call site changes. Save and load state are not touched.
