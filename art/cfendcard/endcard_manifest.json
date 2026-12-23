@@ -1,0 +1,141 @@
+{
+  "set": "cf_endcard",
+  "palette": {
+    "soot": "#1a1714",
+    "plate": "#24201c",
+    "bone": "#e2dccb",
+    "muted": "#948f7e",
+    "amber": "#c9a25a",
+    "gold": "#d8b26a",
+    "red": "#a8452f",
+    "objective_green": "#8aa37a"
+  },
+  "no_text": true,
+  "layouts": [
+    "1280x720",
+    "1080x608"
+  ],
+  "files": [
+    {
+      "path": "art/cfendcard/endcard_panel_9slice_384x384.png",
+      "w": 384,
+      "h": 384,
+      "kind": "9slice",
+      "no_text": true,
+      "margin": 40
+    },
+    {
+      "path": "art/cfendcard/endcard_band_win_9slice_640x96.png",
+      "w": 640,
+      "h": 96,
+      "kind": "9slice",
+      "no_text": true,
+      "margin": 28
+    },
+    {
+      "path": "art/cfendcard/endcard_band_fail_9slice_640x96.png",
+      "w": 640,
+      "h": 96,
+      "kind": "9slice",
+      "no_text": true,
+      "margin": 28
+    },
+    {
+      "path": "art/cfendcard/endcard_rule_512x8.png",
+      "w": 512,
+      "h": 8,
+      "kind": "sheet",
+      "no_text": true
+    },
+    {
+      "path": "art/cfendcard/endcard_reason_9slice_512x112.png",
+      "w": 512,
+      "h": 112,
+      "kind": "9slice",
+      "no_text": true,
+      "margin": 20
+    },
+    {
+      "path": "art/cfendcard/endcard_pay_9slice_448x64.png",
+      "w": 448,
+      "h": 64,
+      "kind": "9slice",
+      "no_text": true,
+      "margin": 14
+    },
+    {
+      "path": "art/cfendcard/endcard_button_9slice_256x72.png",
+      "w": 256,
+      "h": 72,
+      "kind": "9slice",
+      "no_text": true,
+      "margin": 16
+    },
+    {
+      "path": "art/cfendcard/endcard_button_hover_9slice_256x72.png",
+      "w": 256,
+      "h": 72,
+      "kind": "9slice",
+      "no_text": true,
+      "margin": 16
+    },
+    {
+      "path": "art/cfendcard/endcard_button_secondary_9slice_256x72.png",
+      "w": 256,
+      "h": 72,
+      "kind": "9slice",
+      "no_text": true,
+      "margin": 16
+    },
+    {
+      "path": "art/cfendcard/endcard_button_secondary_hover_9slice_256x72.png",
+      "w": 256,
+      "h": 72,
+      "kind": "9slice",
+      "no_text": true,
+      "margin": 16
+    },
+    {
+      "path": "art/cfendcard/endcard_badge_win_128.png",
+      "w": 128,
+      "h": 128,
+      "kind": "sheet",
+      "no_text": true
+    },
+    {
+      "path": "art/cfendcard/endcard_badge_win_96.png",
+      "w": 96,
+      "h": 96,
+      "kind": "sheet",
+      "no_text": true
+    },
+    {
+      "path": "art/cfendcard/endcard_badge_win_64.png",
+      "w": 64,
+      "h": 64,
+      "kind": "sheet",
+      "no_text": true
+    },
+    {
+      "path": "art/cfendcard/endcard_badge_fail_128.png",
+      "w": 128,
+      "h": 128,
+      "kind": "sheet",
+      "no_text": true
+    },
+    {
+      "path": "art/cfendcard/endcard_badge_fail_96.png",
+      "w": 96,
+      "h": 96,
+      "kind": "sheet",
+      "no_text": true
+    },
+    {
+      "path": "art/cfendcard/endcard_badge_fail_64.png",
+      "w": 64,
+      "h": 64,
+      "kind": "sheet",
+      "no_text": true
+    }
+  ]
+}

@@ -167,7 +167,7 @@
     "seconds": 2.4
   },
   "summary": {
-    "sheet_entries": 456,
+    "sheet_entries": 472,
     "by_category": {
       "building": 13,
       "building_env": 14,
@@ -181,14 +181,14 @@
       "ui_emblem_sheet": 1,
       "ui_icon_sheet": 12,
       "ui_keyart_raw": 2,
-      "ui_runtime": 60,
+      "ui_runtime": 76,
       "ui_screen": 3,
       "vehicle": 17,
       "vehicle_crew_overlay": 2,
       "weapon_sprite": 1
     },
-    "art_png_files": 444,
-    "all_png_files_incl_previews": 512,
+    "art_png_files": 460,
+    "all_png_files_incl_previews": 530,
     "tracked_files_in_assets_excl_venv": 421,
     "soldier_actors": 59,
     "soldier_sheets": 177,
@@ -28776,6 +28776,374 @@
       ],
       "cell_px": [
         256,
+        64
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_panel_9slice_384x384.png",
+      "category": "ui_runtime",
+      "id": "endcard_panel_9slice",
+      "label": "End of mission card panel nine slice, 384x384 with a 40 px border: soot edge, bone rim, plate fill, amber corner cuts, 384x384",
+      "size_px": [
+        384,
+        384
+      ],
+      "cell_px": [
+        384,
+        384
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_band_win_9slice_640x96.png",
+      "category": "ui_runtime",
+      "id": "endcard_band_win_9slice",
+      "label": "Win result band nine slice, 640x96 with a 28 px border: amber fill under a soot edge, gold hairline, dark left cap, 640x96",
+      "size_px": [
+        640,
+        96
+      ],
+      "cell_px": [
+        640,
+        96
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_band_fail_9slice_640x96.png",
+      "category": "ui_runtime",
+      "id": "endcard_band_fail_9slice",
+      "label": "Fail result band nine slice, 640x96 with a 28 px border: red fill under a soot edge, bone hairline, dark left cap, 640x96",
+      "size_px": [
+        640,
+        96
+      ],
+      "cell_px": [
+        640,
+        96
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_rule_512x8.png",
+      "category": "ui_runtime",
+      "id": "endcard_rule_512x8",
+      "label": "Debrief rule, 512x8: bone hairline with an amber tick at each end, tiles in x, 512x8",
+      "size_px": [
+        512,
+        8
+      ],
+      "cell_px": [
+        512,
+        8
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_reason_9slice_512x112.png",
+      "category": "ui_runtime",
+      "id": "endcard_reason_9slice",
+      "label": "Reason line well nine slice, 512x112 with a 20 px border: inset dark well, muted left bar, 512x112",
+      "size_px": [
+        512,
+        112
+      ],
+      "cell_px": [
+        512,
+        112
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_pay_9slice_448x64.png",
+      "category": "ui_runtime",
+      "id": "endcard_pay_9slice",
+      "label": "Pay row nine slice, 448x64 with a 14 px border: raised plate with an amber tick at the left, 448x64",
+      "size_px": [
+        448,
+        64
+      ],
+      "cell_px": [
+        448,
+        64
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_button_9slice_256x72.png",
+      "category": "ui_runtime",
+      "id": "endcard_button_9slice",
+      "label": "Debrief primary button nine slice, 256x72 with a 16 px border: amber outline, cut corner, 256x72",
+      "size_px": [
+        256,
+        72
+      ],
+      "cell_px": [
+        256,
+        72
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_button_hover_9slice_256x72.png",
+      "category": "ui_runtime",
+      "id": "endcard_button_hover_9slice",
+      "label": "Debrief primary button hover nine slice, 256x72 with a 16 px border: gold outline, brighter fill, 256x72",
+      "size_px": [
+        256,
+        72
+      ],
+      "cell_px": [
+        256,
+        72
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_button_secondary_9slice_256x72.png",
+      "category": "ui_runtime",
+      "id": "endcard_button_secondary_9slice",
+      "label": "Debrief secondary button nine slice, 256x72 with a 16 px border: muted outline, plate fill, 256x72",
+      "size_px": [
+        256,
+        72
+      ],
+      "cell_px": [
+        256,
+        72
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_button_secondary_hover_9slice_256x72.png",
+      "category": "ui_runtime",
+      "id": "endcard_button_secondary_hover_9slice",
+      "label": "Debrief secondary button hover nine slice, 256x72 with a 16 px border: bone outline, brighter fill, 256x72",
+      "size_px": [
+        256,
+        72
+      ],
+      "cell_px": [
+        256,
+        72
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_badge_win_128.png",
+      "category": "ui_runtime",
+      "id": "endcard_badge_win_128",
+      "label": "Win shield mark, 128x128: amber shield, gold rim, chevron and bar, 128x128",
+      "size_px": [
+        128,
+        128
+      ],
+      "cell_px": [
+        128,
+        128
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_badge_win_96.png",
+      "category": "ui_runtime",
+      "id": "endcard_badge_win_96",
+      "label": "Win shield mark, 96x96, 96x96",
+      "size_px": [
+        96,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_badge_win_64.png",
+      "category": "ui_runtime",
+      "id": "endcard_badge_win_64",
+      "label": "Win shield mark, 64x64, card row size, 64x64",
+      "size_px": [
+        64,
+        64
+      ],
+      "cell_px": [
+        64,
+        64
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_badge_fail_128.png",
+      "category": "ui_runtime",
+      "id": "endcard_badge_fail_128",
+      "label": "Fail shield mark, 128x128: red shield, broken bar and a crack, 128x128",
+      "size_px": [
+        128,
+        128
+      ],
+      "cell_px": [
+        128,
+        128
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_badge_fail_96.png",
+      "category": "ui_runtime",
+      "id": "endcard_badge_fail_96",
+      "label": "Fail shield mark, 96x96, 96x96",
+      "size_px": [
+        96,
+        96
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfendcard/endcard_badge_fail_64.png",
+      "category": "ui_runtime",
+      "id": "endcard_badge_fail_64",
+      "label": "Fail shield mark, 64x64, card row size, 64x64",
+      "size_px": [
+        64,
+        64
+      ],
+      "cell_px": [
+        64,
         64
       ],
       "columns": 1,
