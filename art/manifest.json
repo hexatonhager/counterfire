@@ -167,7 +167,7 @@
     "seconds": 2.4
   },
   "summary": {
-    "sheet_entries": 434,
+    "sheet_entries": 437,
     "by_category": {
       "building": 13,
       "building_env": 14,
@@ -181,14 +181,14 @@
       "ui_emblem_sheet": 1,
       "ui_icon_sheet": 11,
       "ui_keyart_raw": 2,
-      "ui_runtime": 38,
+      "ui_runtime": 41,
       "ui_screen": 3,
       "vehicle": 17,
       "vehicle_crew_overlay": 2,
       "weapon_sprite": 1
     },
-    "art_png_files": 422,
-    "all_png_files_incl_previews": 486,
+    "art_png_files": 425,
+    "all_png_files_incl_previews": 491,
     "tracked_files_in_assets_excl_venv": 421,
     "soldier_actors": 59,
     "soldier_sheets": 177,
@@ -28277,6 +28277,75 @@
       "anchor_px": [
         24,
         24
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "missselect/bg_1280.png",
+      "category": "ui_runtime",
+      "id": "missselect_bg_1280",
+      "label": "Mission select backdrop, 1280x720: night town on the horizon, a road in, vignette on the left and the bottom, 1280x720",
+      "size_px": [
+        1280,
+        720
+      ],
+      "cell_px": [
+        1280,
+        720
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "missselect/bg_1920.png",
+      "category": "ui_runtime",
+      "id": "missselect_bg_1920",
+      "label": "Mission select backdrop, 1920x1080: the same scene at 1080p, 1920x1080",
+      "size_px": [
+        1920,
+        1080
+      ],
+      "cell_px": [
+        1920,
+        1080
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "missselect/bg_960.png",
+      "category": "ui_runtime",
+      "id": "missselect_bg_960",
+      "label": "Mission select backdrop, 960x540: the small-screen cut, 960x540",
+      "size_px": [
+        960,
+        540
+      ],
+      "cell_px": [
+        960,
+        540
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
       ],
       "frames": 1,
       "fps": 1,
