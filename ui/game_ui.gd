@@ -2953,6 +2953,10 @@ func _draw_menu_button(rect: Rect2, label: String, primary: bool, id: String) ->
 	_hit(rect, id)
 
 func _draw_settings(w: float, h: float) -> void:
+	# The CONTROLLER page is its own sheet, opened from the row at the bottom.
+	if bool(game.settings_pad_page):
+		_draw_settings_pad(w, h)
+		return
 	# Settings sheet: audio and mission options. Only its own buttons are clickable.
 	var st: CFGameSettings = game.settings
 	draw_rect(Rect2(0, 0, w, h), Color(0.015, 0.02, 0.02, 0.76))
@@ -2983,7 +2987,7 @@ func _draw_settings(w: float, h: float) -> void:
 	_draw_toggle(Rect2(r.end.x - 36.0 - 168.0, y + 4.0, 46.0, 40.0), "-", false, "vol_down")
 	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.end.x - 36.0 - 118.0, y + 10), "%d%%" % vol_pct, 21, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, 68.0)
 	_draw_toggle(Rect2(r.end.x - 36.0 - 46.0, y + 4.0, 46.0, 40.0), "+", false, "vol_up")
-	y += 62.0
+	y += 56.0
 	# Volume bar.
 	_draw_bar(Rect2(x0, y, bw, 8.0), st.volume, CFTheme.COL_AMBER)
 	y += 22.0
@@ -2995,28 +2999,65 @@ func _draw_settings(w: float, h: float) -> void:
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "LET AI COMMAND ALPHA", 20, CFTheme.COL_TEXT)
 	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "US AI issues Alpha orders. Off: you command Alpha.", 12, CFTheme.COL_MUTED)
 	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 2.0, 112.0, 40.0), "ON" if st.us_ai_command else "OFF", st.us_ai_command, "toggle_ai_command")
-	y += 58.0
+	y += 52.0
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "COMBINED ARMS  ·  ARMOR + AT TEAMS", 20, CFTheme.COL_TEXT)
 	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "Adds Warhorse MBT, MRAP, APC, ATGM and recoilless teams against scout car and technicals. Off by default; applies on restart.", 12, CFTheme.COL_MUTED)
 	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 2.0, 112.0, 40.0), "ON" if st.mission_tank else "OFF", st.mission_tank, "toggle_mission_tank")
-	y += 58.0
+	y += 52.0
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "DESTRUCTION TEST MAP", 20, CFTheme.COL_TEXT)
 	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "Test map with the tank on and four destructible buildings. Applies next battle.", 12, CFTheme.COL_MUTED)
 	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 2.0, 112.0, 40.0), "ON" if st.destruction_test else "OFF", st.destruction_test, "toggle_destruction_test")
-	y += 58.0
+	y += 52.0
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "FIRE SUPPORT BATTLE  ·  MORTAR + ARTILLERY", 20, CFTheme.COL_TEXT)
 	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "Mortar teams, artillery, smoke, drone, one air pass. Applies next battle.", 12, CFTheme.COL_MUTED)
 	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 2.0, 112.0, 40.0), "ON" if st.support_battle else "OFF", st.support_battle, "toggle_support_battle")
-	y += 58.0
+	y += 52.0
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "ENEMY AI DIFFICULTY", 20, CFTheme.COL_TEXT)
 	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "EASY, NORMAL or HARD. Higher difficulty calls more artillery, mortars and smoke.", 12, CFTheme.COL_MUTED)
 	_draw_toggle(Rect2(r.end.x - 36.0 - 130.0, y + 2.0, 130.0, 40.0), CFSupport.diff_name(st.ai_difficulty), false, "cycle_difficulty")
-	y += 58.0
+	y += 52.0
 	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y), "Mission options are saved and apply to the next battle.", 12, CFTheme.COL_DIM)
 	y += 22.0
-	# Reset and close.
+	# Controller page, reset and close.
+	_draw_menu_button(Rect2(x0, y, bw, 44.0), "CONTROLLER  ·  PAD BUTTONS", false, "settings_pad_open")
+	y += 52.0
 	_draw_menu_button(Rect2(x0, y, 190.0, 44.0), "RESET DEFAULTS", false, "settings_reset")
 	_draw_menu_button(Rect2(r.end.x - 36.0 - 190.0, y, 190.0, 44.0), "CLOSE", true, "settings_close")
+
+## The CONTROLLER page: one row per pad action with the button it holds now, a
+## row to reset the whole layout, and a way back. A row that waits for a button
+## says so, and the next pad press binds it in main.gd.
+func _draw_settings_pad(w: float, h: float) -> void:
+	var st: CFGameSettings = game.settings
+	draw_rect(Rect2(0, 0, w, h), Color(0.015, 0.02, 0.02, 0.76))
+	var pw: float = minf(560.0, w - 50.0)
+	var ph: float = minf(704.0, h - 24.0)
+	var r: Rect2 = Rect2(w * 0.5 - pw * 0.5, h * 0.5 - ph * 0.5, pw, ph)
+	draw_rect(Rect2(r.position + Vector2(6, 7), r.size), Color(0, 0, 0, 0.4))
+	CFTheme.panel(self, r, Color(0.050, 0.058, 0.048, 0.99), CFTheme.COL_BORDER_BRIGHT, CFTheme.COL_AMBER)
+	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 16), "CONTROLLER", 38, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, pw)
+	CFTheme.text(self, CFTheme.F_COND, Vector2(r.position.x, r.position.y + 58), "Tap a row, then press the pad button you want. Escape cancels.", 14, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, pw)
+	var x0: float = r.position.x + 36.0
+	var bw: float = pw - 72.0
+	var y: float = r.position.y + 92.0
+	var awaiting: String = String(game.pad_awaiting)
+	var bindings: Dictionary = CFControls.clean(st.pad_bindings)
+	for row in CFControls.rows(bindings):
+		var rd: Dictionary = row
+		var id: String = String(rd["id"])
+		var waiting: bool = awaiting == id
+		draw_rect(Rect2(x0, y - 4.0, bw, 46.0), Color(0.08, 0.09, 0.08, 0.75) if awaiting != "" and not waiting else Color(0.06, 0.07, 0.06, 0.55))
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0 + 12.0, y + 8), String(rd["label"]), 20, CFTheme.COL_AMBER if waiting else CFTheme.COL_TEXT)
+		var label: String = "PRESS A BUTTON" if waiting else String(rd["button_name"])
+		_draw_toggle(Rect2(r.end.x - 36.0 - 186.0, y + 1.0, 186.0, 36.0), label, waiting, "pad_rebind")
+		_hits[_hits.size() - 1]["data"] = id
+		y += 52.0
+	draw_line(Vector2(x0, y), Vector2(r.end.x - 36.0, y), CFTheme.COL_BORDER, 1.0)
+	y += 14.0
+	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y), "Keyboard keys keep their own layout and are not remapped.", 12, CFTheme.COL_DIM)
+	y += 24.0
+	_draw_menu_button(Rect2(x0, y, 190.0, 44.0), "RESET PAD", false, "pad_reset")
+	_draw_menu_button(Rect2(r.end.x - 36.0 - 190.0, y, 190.0, 44.0), "BACK", true, "settings_pad_back")
 
 func _draw_toggle(rect: Rect2, label: String, on: bool, id: String) -> void:
 	if on:

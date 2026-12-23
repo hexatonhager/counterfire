@@ -12,6 +12,10 @@ var layer: CanvasLayer = null
 var light_canvas: CanvasLayer = null
 var settings: CFGameSettings = CFGameSettings.new()
 var settings_open: bool = false
+## The CONTROLLER page of the settings sheet, and the action that waits for the
+## next pad button to be pressed.
+var settings_pad_page: bool = false
+var pad_awaiting: String = ""
 var combined_arms: bool = false
 
 # Phase 4 menu pages, custom game choices and active battle configuration.
@@ -1262,9 +1266,29 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			_toggle_pause()
 		"settings_open":
 			settings_open = true
+			settings_pad_page = false
+			pad_awaiting = ""
 			play_ui_sound()
+		"settings_pad_open":
+			settings_pad_page = true
+			pad_awaiting = ""
+			play_ui_sound()
+		"settings_pad_back":
+			settings_pad_page = false
+			pad_awaiting = ""
+			play_ui_sound()
+		"pad_rebind":
+			pad_awaiting = String(data) if data != null else ""
+			play_ui_sound()
+		"pad_reset":
+			settings.pad_bindings = CFControls.defaults()
+			settings.save_to()
+			pad_awaiting = ""
+			play_ui_sound("ui_confirm")
 		"settings_close":
 			settings_open = false
+			settings_pad_page = false
+			pad_awaiting = ""
 			play_ui_sound()
 		"toggle_sound":
 			settings.toggle_sound()
@@ -1292,6 +1316,7 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			settings.support_battle = false
 			settings.ai_difficulty = 1
 			settings.reset_loadouts()
+			settings.pad_bindings = CFControls.defaults()
 			combined_arms = false
 			settings.save_to()
 			if screen == "menu":
@@ -1740,6 +1765,22 @@ func _civ_detail_close() -> void:
 # ---------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	# A controller row that waits for a button takes the next pad press. Escape or
+	# a tap anywhere else cancels, so a player is never stuck on the page.
+	if pad_awaiting != "":
+		if event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed:
+			settings.pad_bindings = CFControls.rebind(settings.pad_bindings, pad_awaiting, (event as InputEventJoypadButton).button_index)
+			settings.save_to()
+			pad_awaiting = ""
+			play_ui_sound("ui_confirm")
+			if get_viewport() != null:
+				get_viewport().set_input_as_handled()
+			return
+		if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).keycode == KEY_ESCAPE:
+			pad_awaiting = ""
+			if get_viewport() != null:
+				get_viewport().set_input_as_handled()
+			return
 	# While the civilian panel is open every pad button goes to the panel: B
 	# closes it, any other button does nothing, and none reaches the battle.
 	if civ_detail_open and event is InputEventJoypadButton:
