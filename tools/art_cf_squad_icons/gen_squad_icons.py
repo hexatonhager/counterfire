@@ -107,67 +107,82 @@ def tile(d, k, corner=True):
                    width=max(1, int(round(4 * k))))
 
 
-def bust(d, k, half=82, base=232, shoulder=184, neckx=26, neck=150):
+def bust(d, k, half=82, base=232, shoulder=184, neckx=26, neck=150, heady=110):
     """Head, neck and shoulders as one silhouette, filling the tile."""
     pts = [(128 - half, base), (128 - half + 12, shoulder), (128 - 54, shoulder - 12),
            (128 - neckx, neck), (128 + neckx, neck),
            (128 + 54, shoulder - 12), (128 + half - 12, shoulder), (128 + half, base)]
     d.polygon(P(pts, k), fill=BONE)
     d.line(P(pts + [pts[0]], k), fill=SOOT, width=max(1, int(round(3 * k))))
-    d.ellipse([(128 - 34) * k, (110 - 40) * k, (128 + 34) * k, (110 + 40) * k], fill=BONE)
-    d.ellipse([(128 - 34) * k, (110 - 40) * k, (128 + 34) * k, (110 + 40) * k],
+    d.ellipse([(128 - 34) * k, (heady - 40) * k, (128 + 34) * k, (heady + 40) * k], fill=BONE)
+    d.ellipse([(128 - 34) * k, (heady - 40) * k, (128 + 34) * k, (heady + 40) * k],
               outline=SOOT, width=max(1, int(round(3 * k))))
 
 
-def special_forces():
+def special_forces(detail=True):
     img, d, k = canvas(256)
     tile(d, k)
-    bust(d, k)
-    # helment dome and brim, drawn over the head
-    d.ellipse([(128 - 48) * k, (96 - 36) * k, (128 + 48) * k, (96 + 26) * k], fill=BONE)
-    d.ellipse([(128 - 48) * k, (96 - 36) * k, (128 + 48) * k, (96 + 26) * k],
+    # One bust silhouette: sloped shoulders, a trapezoid neck, then the helmet.
+    # No floating parts, so the shape still reads as a soldier at 32.
+    sh = [(20, 240), (54, 198), (90, 176), (166, 176), (202, 198), (236, 240)]
+    d.polygon(P(sh, k), fill=BONE)
+    d.line(P(sh + [sh[0]], k), fill=SOOT, width=max(1, int(round(4 * k))))
+    # Helmet dome, a brim past the head, then a dark visor band on the face.
+    d.ellipse([(128 - 42) * k, (124 - 42) * k, (128 + 42) * k, (124 + 42) * k], fill=BONE)
+    d.ellipse([(128 - 42) * k, (124 - 42) * k, (128 + 42) * k, (124 + 42) * k],
               outline=SOOT, width=max(1, int(round(3 * k))))
-    d.rectangle([(128 - 50) * k, 120 * k, (128 + 50) * k, 130 * k], fill=BONE)
-    d.rectangle([(128 - 50) * k, 120 * k, (128 + 50) * k, 130 * k],
-                outline=SOOT, width=max(1, int(round(3 * k))))
-    # soot visor slit under the brim, amber chevron on the crown
-    d.rectangle([(128 - 36) * k, 104 * k, (128 + 36) * k, 116 * k], fill=SOOT)
-    d.polygon(P([(106, 86), (128, 70), (150, 86), (150, 98), (128, 82), (106, 98)], k),
+    d.ellipse([(128 - 44) * k, (92 - 36) * k, (128 + 44) * k, (92 + 36) * k], fill=BONE)
+    d.rectangle([58 * k, 120 * k, 198 * k, 136 * k], fill=BONE)
+    d.rectangle([58 * k, 120 * k, 198 * k, 136 * k], outline=SOOT,
+                width=max(1, int(round(4 * k))))
+    d.rectangle([104 * k, 136 * k, 152 * k, 150 * k], fill=SOOT)
+    # amber chevron on the crown
+    d.polygon(P([(102, 84), (128, 62), (154, 84), (154, 98), (128, 76), (102, 98)], k),
               fill=AMBER)
-    # amber rank tabs on the shoulders
-    d.polygon(P([(58, 208), (86, 198), (90, 212), (62, 222)], k), fill=AMBER)
-    d.polygon(P([(198, 208), (170, 198), (166, 212), (194, 222)], k), fill=AMBER)
-    # a dagger held across the right chest, guard and blade
-    d.polygon(P([(150, 216), (196, 178), (202, 186), (156, 224)], k), fill=MUTED)
-    d.polygon(P([(190, 170), (204, 172), (204, 184), (190, 182)], k), fill=AMBER)
-    d.line(P([(196, 178), (202, 186)], k), fill=SOOT, width=max(1, int(round(2 * k))))
+    # amber rank tabs on both shoulders
+    d.polygon(P([(44, 212), (78, 200), (82, 216), (48, 228)], k), fill=AMBER)
+    d.polygon(P([(212, 212), (178, 200), (174, 216), (208, 228)], k), fill=AMBER)
+    if detail:
+        # Dagger held point down across the chest: amber pommel, amber guard,
+        # a wide muted blade with a soot keyline so it reads at 96.
+        d.polygon(P([(158, 180), (172, 180), (196, 220), (180, 226)], k), fill=MUTED)
+        d.line(P([(158, 180), (172, 180), (196, 220), (180, 226), (158, 180)], k),
+               fill=SOOT, width=max(1, int(round(3 * k))))
+        d.polygon(P([(146, 172), (182, 172), (184, 184), (144, 184)], k), fill=AMBER)
+        d.polygon(P([(154, 158), (172, 158), (170, 170), (156, 170)], k), fill=AMBER)
     return img
 
 
-def suicide_bomber():
+def suicide_bomber(detail=True):
     img, d, k = canvas(256)
     tile(d, k)
-    bust(d, k, half=76)
-    # flat cap, amber, straight across the crown
-    d.rectangle([(128 - 32) * k, 72 * k, (128 + 32) * k, 90 * k], fill=AMBER)
-    d.rectangle([(128 - 32) * k, 72 * k, (128 + 32) * k, 90 * k],
+    bust(d, k, half=84, base=236, shoulder=188, neckx=24, neck=150)
+    # Flat cap with a band, so the head does not read as a bare egg.
+    d.rectangle([(128 - 34) * k, 66 * k, (128 + 34) * k, 88 * k], fill=AMBER)
+    d.rectangle([(128 - 34) * k, 66 * k, (128 + 34) * k, 88 * k],
+                outline=SOOT, width=max(1, int(round(4 * k))))
+    d.rectangle([(128 - 40) * k, 88 * k, (128 + 40) * k, 98 * k], fill=AMBER)
+    d.rectangle([(128 - 40) * k, 88 * k, (128 + 40) * k, 98 * k],
                 outline=SOOT, width=max(1, int(round(3 * k))))
-    # charge vest over the chest: bone body, three amber sticks, soot gaps
-    d.rectangle([(128 - 50) * k, 168 * k, (128 + 50) * k, 232 * k], fill=BONE)
-    d.rectangle([(128 - 50) * k, 168 * k, (128 + 50) * k, 232 * k],
+    # Charge vest over the chest: bone plate, three amber sticks, soot gaps.
+    d.rectangle([(128 - 54) * k, 164 * k, (128 + 54) * k, 236 * k], fill=BONE)
+    d.rectangle([(128 - 54) * k, 164 * k, (128 + 54) * k, 236 * k],
                 outline=SOOT, width=max(1, int(round(4 * k))))
     for i in (-1, 0, 1):
-        x0 = 128 + i * 30 - 9
-        d.rectangle([x0 * k, 178 * k, (x0 + 18) * k, 224 * k], fill=AMBER)
-        d.rectangle([x0 * k, 178 * k, (x0 + 18) * k, 224 * k],
+        x0 = 128 + i * 32 - 10
+        d.rectangle([x0 * k, 176 * k, (x0 + 20) * k, 228 * k], fill=AMBER)
+        d.rectangle([x0 * k, 176 * k, (x0 + 20) * k, 228 * k],
                     outline=SOOT, width=max(1, int(round(3 * k))))
-    # fuse line up to a detonator in the raised right hand, with a spark
-    d.line(P([(172, 172), (200, 152), (206, 130)], k), fill=MUTED,
-           width=max(1, int(round(7 * k))))
-    d.rectangle([194 * k, 108 * k, 214 * k, 132 * k], fill=BONE)
-    d.rectangle([194 * k, 108 * k, 214 * k, 132 * k], outline=SOOT,
-                width=max(1, int(round(3 * k))))
-    d.polygon(P([(204, 96), (212, 82), (208, 98), (218, 92), (208, 106)], k), fill=AMBER)
+    if detail:
+        # Fuse from the vest up to a detonator in the raised hand, with a spark.
+        d.line(P([(176, 168), (204, 148), (212, 126)], k), fill=SOOT,
+               width=max(1, int(round(13 * k))))
+        d.line(P([(176, 168), (204, 148), (212, 126)], k), fill=MUTED,
+               width=max(1, int(round(7 * k))))
+        d.rectangle([198 * k, 100 * k, 220 * k, 128 * k], fill=BONE)
+        d.rectangle([198 * k, 100 * k, 220 * k, 128 * k], outline=SOOT,
+                    width=max(1, int(round(3 * k))))
+        d.polygon(P([(208, 78), (220, 62), (214, 84), (228, 76), (214, 98)], k), fill=AMBER)
     return img
 
 
@@ -177,8 +192,21 @@ ICONS = {
 }
 
 
+# The badge is its own drawing, not a shrunken icon: no corner cuts and no small
+# dagger or fuse, so the helmet or the vest still reads at 32.
+BADGES = {
+    "special_forces": lambda: special_forces(detail=False),
+    "suicide_bomber": lambda: suicide_bomber(detail=False),
+}
+
+
 def render(kind, size):
     img = ICONS[kind]()
+    return snap(img.resize((size, size), Image.LANCZOS))
+
+
+def render_badge(kind, size):
+    img = BADGES[kind]()
     return snap(img.resize((size, size), Image.LANCZOS))
 
 
@@ -188,8 +216,8 @@ def badge_strip(entries, size=48, w=256, h=64):
     y = (h - size) // 2
     left = (w // 2 - size) // 2 + 4
     right = w // 2 + (w // 2 - size) // 2 + 4
-    out.alpha_composite(render(entries[0], size), (left, y))
-    out.alpha_composite(render(entries[1], size), (right, y))
+    out.alpha_composite(render_badge(entries[0], size), (left, y))
+    out.alpha_composite(render_badge(entries[1], size), (right, y))
     d = ImageDraw.Draw(out)
     x = w // 2
     d.line([(x, 12), (x, h - 13)], fill=BONE)
@@ -209,7 +237,7 @@ def main():
             files["art/cfsquadicons/icon_%s_%d.png" % (kind, size)] = os.path.getsize(path)
         for size in BADGE_SIZES:
             path = os.path.join(ART, "badge_%s_%d.png" % (kind, size))
-            img = render(kind, size)
+            img = render_badge(kind, size)
             img.save(path, "PNG", optimize=True)
             files["art/cfsquadicons/badge_%s_%d.png" % (kind, size)] = os.path.getsize(path)
     strip = badge_strip(list(ICONS.keys()))
@@ -325,7 +353,7 @@ def main():
         d = ImageDraw.Draw(card)
         d.rectangle([x, 12, x + cw, 12 + ch], fill=PLATE, outline=SOOT)
         d.rectangle([x + 4, 20, x + 8, 20 + ch - 16], fill=AMBER)
-        badge = render(kind, 48)
+        badge = render_badge(kind, 48)
         card.paste(badge, (x + 20, 12 + (ch - 48) // 2), badge)
         if font is not None:
             title = "SPECIAL FORCES" if kind == "special_forces" else "SUICIDE BOMBER"
@@ -339,7 +367,7 @@ def main():
     sheet = Image.new("RGB", (max(bw, 256 + 24), 64 + 48 + 64 + 40), panels["panel"])
     for i, kind in enumerate(ICONS):
         for j, size in enumerate(BADGE_SIZES):
-            b = render(kind, size)
+            b = render_badge(kind, size)
             sheet.paste(b, (12 + j * 76, 12 + i * 76), b)
     sheet.paste(strip, (12, 12 + 2 * 76 - 12), strip)
     sheet.save(os.path.join(PREV, "badges_and_strip.png"), optimize=True)

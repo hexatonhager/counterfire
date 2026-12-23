@@ -102,3 +102,25 @@ Nothing in the game code was changed by this job.
 Run: `godot --headless --path . -s tests/run_cf_squad_icons_tests.gd`
 (use `--import` first in a fresh clone, or the art suites fail on missing
 `.import` files).
+
+## Final pass (2026-12-23)
+
+The set is taken to final. Two changes to the drawing:
+
+- **special forces** is one bust silhouette now: sloped shoulders, a helmet dome
+  with an amber chevron, a bone brim that runs past the head and a narrow soot
+  visor slit on the face. The old drawing had a floating brim and a neck block
+  that read as a pedestal at 96, and a hairline dagger. The dagger is now point
+  down on the chest: amber pommel, amber guard, a wide muted blade with a soot
+  keyline.
+- **suicide bomber** keeps its shape. The cap gained a band and a wider peak,
+  and the fuse is drawn as a soot line under a muted line, so it still reads on
+  the light panel.
+
+The badges are their own drawing now, not a shrunken icon: no corner cuts, no
+dagger and no fuse, and the head and shoulders are bigger in the tile, so the
+helmet or the vest still reads at 32. `gen_squad_icons.py` has
+`render_badge()` and a `detail` flag on both figures for this.
+
+`tests/run_cf_squad_icons_tests.gd` is unchanged and still passes, 172 checks,
+0 failures. Previews regenerated in `docs/art-previews/cfsquadicons/`.
