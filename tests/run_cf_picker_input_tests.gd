@@ -63,6 +63,8 @@ func _picker_main() -> Node:
 	m.custom_mode = "firefight"
 	m.custom_side = CF.Team.US
 	m.custom_battle_size = CF.SIZE_GRAND
+	# The picker opens from the briefing, where START is pressed.
+	m.menu_page = "custom_briefing"
 	m._open_loadout("custom")
 	return m
 
@@ -193,7 +195,7 @@ func test_remembered_choice() -> void:
 	check(m.loadout_dirty, "a changed squad marks the force as changed in this session")
 	# Back out and open the picker again in the same pre-match session.
 	check(m._picker_input(_key(KEY_ESCAPE)), "Escape leaves the picker")
-	check(m.menu_page == "custom_difficulty", "Escape returns to the step before the picker", String(m.menu_page))
+	check(m.menu_page == "custom_briefing", "Escape returns to the briefing that opened the picker", String(m.menu_page))
 	m._open_loadout("custom")
 	check(m.menu_page == "custom_loadout", "the picker opens again")
 	check(String(m.loadout_choices[0]) == picked, "the picker keeps the squad picked before, not the saved one", picked + " vs " + String(m.loadout_choices[0]))

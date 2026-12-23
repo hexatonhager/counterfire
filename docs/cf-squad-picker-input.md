@@ -36,7 +36,8 @@ down for buffy-3:
    picker works end to end. On any other row, A takes the focused squad and
    leaves the focus there, ready for the next move.
 2. **Back keeps the picks in memory and leaves them unsaved.** Escape and pad B
-   return to the step before the picker. The squads picked in this session stay
+   return to the step before the picker: the briefing where START was pressed in
+   the custom flow, and the existing mode's menu in Existing Modes. The squads picked in this session stay
    in memory, so opening the picker again shows them. Nothing is written to the
    saved loadout until SAVE LOADOUT is pressed.
 3. **The picker remembers its row.** It opens on the row that was picked last in
