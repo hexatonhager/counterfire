@@ -134,7 +134,12 @@ func test_causes_and_classes() -> void:
 
 ## The sim damage path reads the table, and the numbers are what they were.
 func test_damage_path() -> void:
-	var sim_src: String = FileAccess.get_file_as_string("res://sim/sim_world.gd")
+	# The sim is split into files now, so read every script under sim/ and look
+	# for the calls in all of them rather than only in sim_world.gd.
+	var sim_src: String = ""
+	for file_name in DirAccess.get_files_at("res://sim"):
+		if file_name.ends_with(".gd"):
+			sim_src += FileAccess.get_file_as_string("res://sim/" + file_name)
 	check(sim_src.contains("CFDamageTable.soldier_damage(amount, cause, s)"), "the soldier damage path reads the table")
 	check(sim_src.contains("CFDamageTable.vehicle_damage(1.0, proj.kind, v.kind)"), "the rocket hull hit reads the table")
 	check(sim_src.contains("CFDamageTable.vehicle_damage(1.0, p.kind, v.kind)"), "the throwable hit reads the table")
