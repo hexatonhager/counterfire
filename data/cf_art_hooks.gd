@@ -955,6 +955,83 @@ static func budget_line_path() -> String:
 static func load_budget_line() -> Texture2D:
 	return load_texture([budget_line_path()])
 
+## The mission debrief: three panel states at two widths, ten stat marks
+## and three grade stamps.
+const DEBRIEF_ART: Dictionary = {
+	"debrief_win_320": ["res://art/debrief/debrief_win_320.png"],
+	"debrief_win_240": ["res://art/debrief/debrief_win_240.png"],
+	"debrief_loss_320": ["res://art/debrief/debrief_loss_320.png"],
+	"debrief_loss_240": ["res://art/debrief/debrief_loss_240.png"],
+	"debrief_civ_fail_320": ["res://art/debrief/debrief_civ_fail_320.png"],
+	"debrief_civ_fail_240": ["res://art/debrief/debrief_civ_fail_240.png"],
+	"stat_kills": ["res://art/debrief/stat_kills.png"],
+	"stat_civ": ["res://art/debrief/stat_civ.png"],
+	"stat_squads": ["res://art/debrief/stat_squads.png"],
+	"stat_time": ["res://art/debrief/stat_time.png"],
+	"stat_points": ["res://art/debrief/stat_points.png"],
+	"stat_grade_1": ["res://art/debrief/stat_grade_1.png"],
+	"stat_grade_2": ["res://art/debrief/stat_grade_2.png"],
+	"stat_grade_3": ["res://art/debrief/stat_grade_3.png"],
+	"stat_grade_4": ["res://art/debrief/stat_grade_4.png"],
+	"stat_grade_5": ["res://art/debrief/stat_grade_5.png"],
+	"grade_a": ["res://art/debrief/grade_a.png"],
+	"grade_b": ["res://art/debrief/grade_b.png"],
+	"grade_fail": ["res://art/debrief/grade_fail.png"],
+}
+## The two debrief panel widths and the three panel states.
+const DEBRIEF_PANEL_WIDTHS: Array = [240, 320]
+const DEBRIEF_STATES: Array = ["win", "loss", "civ_fail"]
+## The five plain stat marks and the five grade pip marks.
+const DEBRIEF_STATS: Array = ["stat_kills", "stat_civ", "stat_squads", "stat_time", "stat_points"]
+const DEBRIEF_GRADE_MARKS: Array = ["stat_grade_1", "stat_grade_2", "stat_grade_3", "stat_grade_4", "stat_grade_5"]
+## The three grade stamps.
+const DEBRIEF_STAMPS: Array = ["grade_a", "grade_b", "grade_fail"]
+
+static func is_debrief_art(art_id: String) -> bool:
+	return DEBRIEF_ART.has(art_id)
+
+static func debrief_paths(art_id: String) -> Array:
+	return DEBRIEF_ART.get(art_id, [])
+
+## One debrief sheet, or null when the art is not on this branch and the UI
+## keeps its drawn plate.
+static func load_debrief_art(art_id: String) -> Texture2D:
+	return load_texture(debrief_paths(art_id))
+
+## The panel frame name for a width and a state. 320 or more takes the 320
+## frame, anything narrower the 240 one. An unknown state falls to win, so a
+## caller always gets a frame.
+static func debrief_panel(w: int, state: String) -> String:
+	var width: int = 320 if w >= 280 else 240
+	var use_state: String = state if DEBRIEF_STATES.has(state) else "win"
+	return "debrief_%s_%d" % [use_state, width]
+
+## The 16x16 stat mark for a stat, or empty when the stat has no mark and the
+## row keeps its plain text. "stat_civ_limit" is the same mark as stat_civ.
+static func stat_mark(name: String) -> String:
+	if DEBRIEF_STATS.has(name):
+		return name
+	if DEBRIEF_GRADE_MARKS.has(name):
+		return name
+	if name == "stat_civ_limit":
+		return "stat_civ"
+	return ""
+
+## The 48x48 grade stamp for a grade: a, b or fail. An unknown grade falls to
+## grade_b, the middle one.
+static func grade_stamp(name: String) -> String:
+	var use: String = name
+	if use == "a" or use == "A" or use == "grade_a":
+		return "grade_a"
+	if use == "fail" or use == "f" or use == "F" or use == "grade_fail":
+		return "grade_fail"
+	return "grade_b"
+
+## The grade pip mark for a 1 to 5 grade, clamped to that range.
+static func grade_mark(n: int) -> String:
+	var v: int = 1 if n < 1 else (5 if n > 5 else n)
+	return "stat_grade_%d" % v
+
 # ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
@@ -991,4 +1068,6 @@ static func hook_report(vp: Vector2 = Vector2(1280, 720)) -> Array:
 		out.append({"hook": "attach " + String(id), "name": first_path(ATTACH_ART[id]), "loaded": load_attach_art(String(id)) != null})
 	for id in BRIEF_ART.keys():
 		out.append({"hook": "brief " + String(id), "name": first_path(BRIEF_ART[id]), "loaded": load_brief_art(String(id)) != null})
+	for id in DEBRIEF_ART.keys():
+		out.append({"hook": "debrief " + String(id), "name": first_path(DEBRIEF_ART[id]), "loaded": load_debrief_art(String(id)) != null})
 	return out
