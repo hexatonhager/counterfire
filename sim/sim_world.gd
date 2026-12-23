@@ -1176,7 +1176,11 @@ func unit_alive_count(unit_id: int) -> int:
 func unit_effective_count(unit_id: int) -> int:
 	var unit: Dictionary = units[unit_id]
 	if unit["kind"] == "tank":
-		return 1 if vehicles.size() > 0 and vehicles[int(unit["vehicle_id"])].alive else 0
+		# A tank unit whose vehicle is missing or gone counts as no men left.
+		var vid := int(unit.get("vehicle_id", -1))
+		if vid < 0 or vid >= vehicles.size():
+			return 0
+		return 1 if vehicles[vid].alive else 0
 	var n: int = 0
 	for mid in unit["member_ids"]:
 		if soldiers[mid].is_effective():

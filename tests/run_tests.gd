@@ -33,6 +33,7 @@ func _initialize() -> void:
 	test_bullets_ammo_reload()
 	test_wounds_medic_aid_and_bleedout()
 	test_morale_surrender()
+	test_tank_unit_missing_vehicle()
 	test_orders_hold_suppress_rally()
 	test_resupply_point()
 	test_tank_regressions()
@@ -900,6 +901,20 @@ func test_wounds_medic_aid_and_bleedout() -> void:
 # ---------------------------------------------------------------------------
 # Morale, surrender
 # ---------------------------------------------------------------------------
+
+func test_tank_unit_missing_vehicle() -> void:
+	# A tank unit that points at a vehicle which is gone must count as no men
+	# left, not throw an out of bounds error inside the victory check.
+	var w: SimWorld = SimWorld.new(77, false)
+	w.ai_enabled = false
+	_hold_all(w)
+	var uid: int = CF.UNIT_WARHORSE
+	w.units[uid]["vehicle_id"] = w.vehicles.size() + 4
+	check(w.unit_effective_count(uid) == 0, "tank unit with a missing vehicle counts as no effective men")
+	w.units[uid]["vehicle_id"] = -1
+	check(w.unit_effective_count(uid) == 0, "tank unit with vehicle id -1 counts as no effective men")
+	w.units[uid]["vehicle_id"] = 0
+	check(w.unit_effective_count(uid) == (1 if w.vehicles[0].alive else 0), "tank unit with a real vehicle still counts its vehicle")
 
 func test_morale_surrender() -> void:
 	# Insurgent squad: leader down, everyone suppressed and low morale -> surrenders.
