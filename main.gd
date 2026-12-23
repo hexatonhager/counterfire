@@ -3,13 +3,6 @@ extends Node2D
 ## touch/mouse input, order marker dragging, fixed-step simulation loop, positional audio,
 ## settings, lighting pass, screenshot scenarios and benchmark hook.
 
-const SOUND_NAMES: Array[String] = [
-	"shot_smg", "shot_rifle", "shot_lmg", "shot_dmr", "rpg", "cannon", "explosion", "collapse",
-	"ricochet", "ricochet2", "reload", "wounded", "wounded2", "radio", "radio_ack", "aid", "ammo",
-	"ui", "ui_confirm", "hit", "alert", "tank", "rifle", "saw", "ak",
-	"mortar_fire", "incoming_whistle", "smoke_pop", "drone_buzz", "jet_pass"
-]
-const RADIO_SOUNDS: Array[String] = ["radio", "radio_ack", "alert"]
 
 var world: SimWorld = null
 var view: CFWorldView = null
@@ -145,16 +138,8 @@ var _last_empty_tap_time: float = -10.0
 var _last_empty_tap_pos: Vector2 = Vector2.ZERO
 var _unit_alive_prev: Array = [true, true, true, true, true, true]
 
-var _audio_streams: Dictionary = {}
-var _audio_players: Array = []
-var _audio_next: int = 0
-var _pos_streams: Dictionary = {}
-var _pos_players: Array = []
-var _engine_player: AudioStreamPlayer2D = null
-var _pos_next: int = 0
-var _sound_last_ms: Dictionary = {}
-var _sound_seq: int = 0
-var _audio_unlocked: bool = true
+## Sound banks and pools, audit item C3. The wrappers below keep the old names.
+var sound: CFSoundBank = CFSoundBank.new()
 
 var _benchmark_mode: bool = false
 var _benchmark_elapsed: float = 0.0
@@ -198,7 +183,9 @@ func _ready() -> void:
 	layer.add_child(ui)
 	ui.size = screen_size
 	ui.position = Vector2.ZERO
-	_audio_unlocked = not OS.has_feature("web")
+	sound.name = "SoundBank"
+	add_child(sound)
+	sound.unlocked = not OS.has_feature("web")
 	_setup_audio()
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if "--perf" in args and debug_switches_allowed():
@@ -1856,7 +1843,7 @@ func picker_action(action: String) -> bool:
 	return true
 
 func _pointer_down(id: int, pos: Vector2) -> void:
-	_audio_unlocked = true
+	sound.unlocked = true
 	# A tap on the civilian fail panel goes back to the menu.
 	if screen == "civ_fail":
 		pointers.clear()
@@ -2591,7 +2578,7 @@ func _right_click(pos: Vector2) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
-	_audio_unlocked = true
+	sound.unlocked = true
 	var key: int = event.keycode
 	if key == KEY_F3 and debug_switches_allowed():
 		show_perf = not show_perf
@@ -3026,163 +3013,25 @@ func _handle_events(events: Array) -> void:
 				pass
 
 func _update_engine_audio() -> void:
-	if _engine_player == null:
-		return
-	var ready_audio: bool = _audio_unlocked and settings.sound_enabled and settings.volume > 0.001 and screen == "battle" and world != null and world.result == ""
-	if not ready_audio or world == null:
-		if _engine_player.playing:
-			_engine_player.stop()
-		return
-	var pv: CFVehicle = null
-	for v in world.vehicles:
-		if v.alive and v.team == CF.Team.US and v.unit_id == CF.UNIT_WARHORSE:
-			pv = v
-			break
-	if pv == null:
-		for v in world.vehicles:
-			if v.alive and v.team == CF.Team.US:
-				pv = v
-				break
-	if pv == null or pv.module_dead("engine"):
-		if _engine_player.playing:
-			_engine_player.stop()
-		return
-	if not _engine_player.playing:
-		_engine_player.play()
-	_engine_player.position = pv.pos
-	var rev: float = clampf(pv.rpm, 0.0, 1.0)
-	var gear_boost: float = 0.06 * float(maxi(1, pv.gear)) if pv.gear > 0 else 0.0
-	_engine_player.pitch_scale = clampf(0.62 + rev * 0.72 + gear_boost, 0.55, 1.75)
-	var vol: float = -24.0 + rev * 11.0 + (4.0 if pv.speed > 3.0 or pv.pivoting else 0.0)
-	_engine_player.volume_db = _master_db(vol)
+	sound.settings = settings
+	sound.update_engine(world, screen == "battle")
 
 func _setup_audio() -> void:
-	for sname in SOUND_NAMES:
-		var path: String = "res://assets/sounds/%s.wav" % sname
-		if ResourceLoader.exists(path):
-			var res: Resource = load(path)
-			if res != null:
-				_audio_streams[sname] = res
-				_pos_streams[sname] = res
-	# Non-positional players for UI and radio beeps.
-	for i in range(10):
-		var p: AudioStreamPlayer = AudioStreamPlayer.new()
-		p.bus = "Master"
-		add_child(p)
-		_audio_players.append(p)
-	# Positional 2D players parented to the world view so world positions pan and attenuate.
-	for i in range(16):
-		var p2: AudioStreamPlayer2D = AudioStreamPlayer2D.new()
-		p2.bus = "Master"
-		p2.max_distance = 950.0
-		p2.attenuation = 1.35
-		p2.panning_strength = 0.85
-		p2.volume_db = 0.0
-		view.add_child(p2)
-		_pos_players.append(p2)
-	# Looping engine hum for the player's vehicle, driven by gear and revs.
-	var epath: String = "res://assets/sounds/engine_loop.wav"
-	if ResourceLoader.exists(epath):
-		var eres: Resource = load(epath)
-		if eres is AudioStreamWAV:
-			var eloop: AudioStreamWAV = (eres as AudioStreamWAV).duplicate()
-			eloop.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			eloop.loop_begin = 0
-			eloop.loop_end = int(eloop.get_length() * float(eloop.mix_rate))
-			_engine_player = AudioStreamPlayer2D.new()
-			_engine_player.bus = "Master"
-			_engine_player.stream = eloop
-			_engine_player.max_distance = 900.0
-			_engine_player.attenuation = 1.2
-			_engine_player.volume_db = -80.0
-			view.add_child(_engine_player)
-
-func _sound_gap_ms(sname: String) -> int:
-	match sname:
-		"shot_smg": return 42
-		"shot_rifle": return 36
-		"shot_lmg": return 52
-		"shot_dmr": return 70
-		"rpg", "cannon": return 120
-		"ricochet", "ricochet2": return 70
-		"reload": return 180
-		"wounded", "wounded2": return 240
-		"radio", "radio_ack": return 260
-		"aid", "ammo": return 180
-		"hit": return 50
-		"explosion": return 90
-		"collapse": return 160
-		"alert": return 400
-		"ui", "ui_confirm": return 35
-		"mortar_fire": return 160
-		"incoming_whistle": return 160
-		"smoke_pop": return 140
-		"drone_buzz": return 2600
-		"jet_pass": return 2500
-	return 30
-
-func _pitch_jitter() -> float:
-	_sound_seq += 1
-	var so: float = sin(float(_sound_seq) * 12.9898) * 43758.5453
-	so = so - floor(so)
-	return (so - 0.5) * 0.14
-
-func _volume_ok(sname: String, volume_db: float) -> bool:
-	if not _audio_unlocked:
-		return false
-	if RADIO_SOUNDS.has(sname):
-		if not settings.radio_enabled:
-			return false
-	elif not settings.sound_enabled:
-		return false
-	if settings.volume <= 0.001:
-		return false
-	if not _audio_streams.has(sname):
-		return false
-	var now: int = Time.get_ticks_msec()
-	var gap: int = _sound_gap_ms(sname)
-	if _sound_last_ms.has(sname) and now - int(_sound_last_ms[sname]) < gap:
-		return false
-	_sound_last_ms[sname] = now
-	return true
-
-func _master_db(extra_db: float) -> float:
-	return extra_db + settings.volume_db()
+	sound.setup(view, self, settings)
 
 ## Positional world sound (gunfire, ricochets, reloads, cries, effects).
 func play_world_sound(sname: String, world_pos: Vector2, volume_db: float = 0.0, pitch_jitter: float = 0.0) -> void:
-	if not _volume_ok(sname, volume_db):
-		return
-	if _pos_players.is_empty():
-		return
-	var player: AudioStreamPlayer2D = _pos_players[_pos_next]
-	_pos_next = (_pos_next + 1) % _pos_players.size()
-	player.stream = _pos_streams[sname]
-	player.position = world_pos
-	player.volume_db = _master_db(volume_db - 4.0)
-	player.pitch_scale = clampf(1.0 + _pitch_jitter() + pitch_jitter, 0.8, 1.25)
-	player.play()
+	sound.settings = settings
+	sound.play_world(sname, world_pos, volume_db, pitch_jitter)
 
 func play_ui_sound(sname: String = "ui", volume_db: float = 0.0, pitch_jitter: float = 0.0) -> void:
-	if not _volume_ok(sname, volume_db):
-		return
-	if _audio_players.is_empty():
-		return
-	var player: AudioStreamPlayer = _audio_players[_audio_next]
-	_audio_next = (_audio_next + 1) % _audio_players.size()
-	player.stream = _audio_streams[sname]
-	player.volume_db = _master_db(volume_db)
-	if sname == "ui" or sname == "ui_confirm":
-		player.pitch_scale = 1.0 + _pitch_jitter() * 0.4
-	else:
-		player.pitch_scale = clampf(1.0 + _pitch_jitter() + pitch_jitter, 0.8, 1.25)
-	player.play()
+	sound.settings = settings
+	sound.play_ui(sname, volume_db, pitch_jitter)
 
 ## Non-positional radio beeps and contact alerts, controlled by the radio toggle.
 func play_radio_sound(sname: String, volume_db: float = 0.0) -> void:
-	if not RADIO_SOUNDS.has(sname):
-		return
-	play_ui_sound(sname, volume_db)
+	sound.settings = settings
+	sound.play_radio(sname, volume_db)
 
 ## F3, F1, --perf and --shot / ?shot= are for a debug build only, so a release
 ## APK cannot switch the FPS overlay on or start a screenshot scenario.
