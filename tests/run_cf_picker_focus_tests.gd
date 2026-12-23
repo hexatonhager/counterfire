@@ -40,7 +40,7 @@ func test_visible_rows() -> void:
 	check(CFGameUI.loadout_visible_rows(Vector2(1080.0, 608.0)) == 5, "1080x608 shows 5 rows at the 53 px floor", str(CFGameUI.loadout_visible_rows(Vector2(1080.0, 608.0))))
 	check(CFGameUI.loadout_row_min_height(Vector2(1080.0, 608.0)) == 53.0 and CFGameUI.loadout_row_min_height(Vector2(1280.0, 720.0)) == 44.0, "the narrow canvas raises the row floor to 53 px, the wide one keeps 44")
 	check(CFGameUI.loadout_visible_rows(Vector2(1558.0, 720.0)) == 5, "1558x720 phone shows 5 rows", str(CFGameUI.loadout_visible_rows(Vector2(1558.0, 720.0))))
-	check(CFGameUI.loadout_visible_rows(Vector2(844.0, 390.0)) >= 99, "the short screen shows every chip, so it never scrolls")
+	check(CFGameUI.loadout_visible_rows(Vector2(844.0, 390.0)) == 15, "the short screen shows the chips that keep a 44 px width, so 12 show and 33 scroll", str(CFGameUI.loadout_visible_rows(Vector2(844.0, 390.0))))
 	check(CFLoadoutNav.visible_rows(100.0, 600.0, 6.0, 44.0) == 10, "the row count follows the gap and the smallest row", str(CFLoadoutNav.visible_rows(100.0, 600.0, 6.0, 44.0)))
 	check(CFLoadoutNav.visible_rows(100.0, 140.0, 6.0, 44.0) == 1, "a short list still shows one row")
 
