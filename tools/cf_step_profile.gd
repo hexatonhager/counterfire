@@ -9,6 +9,8 @@ var acc: Dictionary = {}
 func _add(name: String, t0: int) -> void:
 	var d: int = Time.get_ticks_usec() - t0
 	acc[name] = int(acc.get(name, 0)) + d
+	if d > int(acc.get("max_" + name, 0)):
+		acc["max_" + name] = d
 
 var cuts: bool = false
 var army: bool = false
@@ -105,10 +107,12 @@ func _report(total_ticks: int, ms_total: float) -> void:
 	print("--- step sections, %.2f ms per step, %d ticks ---" % [ms_total / float(total_ticks), total_ticks])
 	var rows: Array = []
 	for k in acc.keys():
+		if String(k).begins_with("max_"):
+			continue
 		rows.append([float(int(acc[k])) / 1000.0 / float(total_ticks), String(k)])
 	rows.sort_custom(func(a, b): return float(a[0]) > float(b[0]))
 	for r in rows:
-		print("  %7.2f ms  %s" % [float(r[0]), String(r[1])])
+		print("  %7.2f ms  %s   (worst tick %.2f ms)" % [float(r[0]), String(r[1]), float(int(acc.get("max_" + String(r[1]), 0))) / 1000.0])
 
 func _initialize() -> void:
 	var per_side: int = int(OS.get_environment("CF_MEN_PER_SIDE")) if OS.get_environment("CF_MEN_PER_SIDE") != "" else 384
@@ -133,6 +137,9 @@ func _initialize() -> void:
 		made2 += 1
 	army = OS.get_environment("CF_ARMY") == "1"
 	cuts = OS.get_environment("CF_CUTS") == "1"
+	if army and OS.get_environment("CF_REALWORLD") == "1":
+		var loadout: Array = CFLoadouts.default_choices(CF.Team.US, "firefight", CF.SIZE_ARMY)
+		w = SimWorld.new(7711, true, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "", CF.SIZE_ARMY, loadout)
 	if army:
 		w.battle_size = CF.SIZE_ARMY
 	print("=== step profile, %d men a side, army %s, cuts %s ===" % [per_side, str(army), str(cuts)])
