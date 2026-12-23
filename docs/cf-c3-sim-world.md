@@ -94,9 +94,22 @@ run_cf_squad_deploy 39/0.
 
 ## Step 4: special squads
 
-Branch `freebuff/cf-c3-world-step4`, off the step 3 head. New file
-`sim/cf_world_special.gd`, `class_name CFWorldSpecial`, the suicide bomber's
-walk to his target and the heavy blast at his feet: `_update_bombers`,
-`_bomber_in_contact`, `_bomber_target` and `_detonate_bomber`. The old names
-stay on `SimWorld` as one line wrappers and the bomber's own fields stay on the
-soldier, so no call site changes. Save and load state are not touched.
+Branch `freebuff/cf-c3-world-step4`, off the step 3 head a5faf15. New file
+`sim/cf_world_special.gd`, `class_name CFWorldSpecial`, 204 lines: the suicide
+bomber's walk to his target and the heavy blast at his feet.
+`_update_bombers`, `_bomber_in_contact`, `_bomber_target`, `_ai_bomber_target`,
+`_bomber_cell_reachable`, `_bomber_candidates`, `_nearest_bomber_target`,
+`_detonate_bomber`, and the three the player's pick goes through,
+`unit_bomber_ready`, `unit_bomber_waiting` and `order_bomber_target`.
+
+Eleven old names stay on `SimWorld` as one line wrappers, main.gd's calls
+included, so no call site changes. The bomber's own fields stay on the soldier.
+`_update_soldier_movement` is every soldier's movement, not the bomber's, so it
+stays where it is. The reach constant moves with the bomber code as
+`CFWorldSpecial.BOMBER_SPOT_REACH_M`.
+
+`sim/sim_world.gd`: 8,950 lines before, 8,794 after. Save and load state are not
+touched.
+
+Tests: main suite 1,501 passed, 0 failed. run_cf_special_squads 72/0,
+run_cf_squad_deploy 39/0, run_cf_bomber_ai_pick 26/0, run_cf_bomber_target 44/0.
