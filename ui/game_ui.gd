@@ -3046,10 +3046,19 @@ func _draw_settings_pad(w: float, h: float) -> void:
 		var rd: Dictionary = row
 		var id: String = String(rd["id"])
 		var waiting: bool = awaiting == id
-		draw_rect(Rect2(x0, y - 4.0, bw, 46.0), Color(0.08, 0.09, 0.08, 0.75) if awaiting != "" and not waiting else Color(0.06, 0.07, 0.06, 0.55))
-		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0 + 12.0, y + 8), String(rd["label"]), 20, CFTheme.COL_AMBER if waiting else CFTheme.COL_TEXT)
+		# Every row that is not the one waiting drops to the dim style, so the
+		# armed row is the only bright thing on the page.
+		var dimmed: bool = awaiting != "" and not waiting
+		var rr: Rect2 = Rect2(x0, y - 4.0, bw, 46.0)
+		if waiting:
+			draw_rect(rr, Color(0.129, 0.110, 0.075, 0.92))
+			draw_rect(Rect2(rr.position.x, rr.position.y, 3.0, rr.size.y), CFTheme.COL_AMBER)
+		else:
+			draw_rect(rr, Color(0.067, 0.075, 0.063, 0.55))
+		var name_col: Color = CFTheme.COL_AMBER if waiting else (CFTheme.COL_DIM if dimmed else CFTheme.COL_TEXT)
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0 + 12.0, y + 8), String(rd["label"]), 20, name_col)
 		var label: String = "PRESS A BUTTON" if waiting else String(rd["button_name"])
-		_draw_toggle(Rect2(r.end.x - 36.0 - 186.0, y + 1.0, 186.0, 36.0), label, waiting, "pad_rebind")
+		_draw_pad_pill(Rect2(r.end.x - 36.0 - 186.0, y + 1.0, 186.0, 36.0), label, waiting, dimmed, "pad_rebind")
 		_hits[_hits.size() - 1]["data"] = id
 		y += 52.0
 	draw_line(Vector2(x0, y), Vector2(r.end.x - 36.0, y), CFTheme.COL_BORDER, 1.0)
@@ -3058,6 +3067,21 @@ func _draw_settings_pad(w: float, h: float) -> void:
 	y += 24.0
 	_draw_menu_button(Rect2(x0, y, 190.0, 44.0), "RESET PAD", false, "pad_reset")
 	_draw_menu_button(Rect2(r.end.x - 36.0 - 190.0, y, 190.0, 44.0), "BACK", true, "settings_pad_back")
+
+## One pad row pill. Idle is a dark fill with a muted label, armed is solid amber
+## with near black text, and a dimmed row keeps the dark fill with a quieter
+## label. The toggle above keeps its own green; only the pad rows use amber.
+func _draw_pad_pill(rect: Rect2, label: String, armed: bool, dimmed: bool, id: String) -> void:
+	if armed:
+		draw_rect(rect, CFTheme.COL_AMBER)
+		draw_rect(rect, Color(0.906, 0.851, 0.690, 0.85), false, 1.0)
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(rect.position.x, rect.position.y + 8), label, 22, Color(0.078, 0.071, 0.055), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x)
+	else:
+		draw_rect(rect, Color(0.054, 0.060, 0.051, 0.97) if dimmed else Color(0.102, 0.102, 0.090, 0.97))
+		draw_rect(rect, CFTheme.COL_BORDER, false, 1.2)
+		var tcol: Color = CFTheme.COL_DIM if dimmed else CFTheme.COL_MUTED
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(rect.position.x, rect.position.y + 8), label, 22, tcol, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x)
+	_hit(rect, id)
 
 func _draw_toggle(rect: Rect2, label: String, on: bool, id: String) -> void:
 	if on:
