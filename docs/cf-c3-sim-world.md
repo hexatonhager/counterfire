@@ -189,3 +189,27 @@ One test change: `tests/run_cf_damage_table_tests.gd` used to read
 `res://sim/sim_world.gd` as text and look for the table calls in it. It now reads
 every script under `res://sim/` and looks in all of them, so it keeps holding as
 the sim splits.
+
+## Step 8: tank combat
+
+Branch `freebuff/cf-c3-world-step8`, off the step 7 head e734dde. New file
+`sim/cf_world_tank_combat.gd`, `class_name CFWorldTankCombat`, 611 lines,
+twenty one functions: the vehicle combat updates and target picking
+(`_update_vehicle_combat`, `_update_tank_combat`, `_pick_tank_target`,
+`_pick_coax_target`, `_tank_cluster_aim`, `_tank_fire_shell`,
+`_tank_fire_coax_shot`, `_pick_vehicle_main_target`, `_update_light_vehicle_combat`,
+`_fire_light_main`), the module and brew up hits, the rocket and throwable hits,
+and the calls the rest of the game makes for damage and death
+(`_damage_tank`, `_destroy_tank`, `damage_vehicle_module`, `brew_up_vehicle`,
+`_destroy_vehicle`, `_hit_tank_with_rocket`, `_hit_vehicle_with_throwable`,
+`_vehicle_hold_fire`, `vehicle_shot_spread_deg`, `_friendly_near`,
+`_apply_vehicle_module_hit`).
+
+The twenty one old names stay on `SimWorld` as one line wrappers, so no call
+site changes. No declarations moved.
+
+`sim/sim_world.gd`: 7,348 lines before, 6,812 after. Save and load state are not
+touched.
+
+Tests: main suite 1,501 passed, 0 failed. run_cf_vehicle_fleet 8/0,
+run_cf_damage_table 658/0, run_cf_ct_launcher_speed 25/0, run_cf_squad_deploy 39/0.
