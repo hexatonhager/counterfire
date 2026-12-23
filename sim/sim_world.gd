@@ -150,6 +150,11 @@ var player_side: int = CF.Team.US
 var battle_size: int = CF.SIZE_SKIRMISH
 ## Phase 8: player's pre-match loadout choices. Empty means the normal setup.
 var player_loadout: Array = []
+## The AI side works from the same squad budget as the player. Its own picks
+## come from the map's default setup when the budget pays for it, and never
+## cost more than the budget. Empty means the normal setup.
+var ai_loadout: Array = []
+var squad_budget: int = CFSquadBudget.DEFAULT_BUDGET
 var mission_id: String = ""
 var mission_name: String = ""
 var mission_desc: String = ""
@@ -184,6 +189,9 @@ func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: Strin
 	for lv in p_loadout:
 		player_loadout.append(String(lv))
 	mission_id = p_mission_id if CFMissions.has_mission(p_mission_id) else ""
+	# Both sides work from the same point budget, worked out from the map.
+	squad_budget = CFSquadBudget.budget_for_map(map_id)
+	ai_loadout = _ai_budget_choices()
 	var md: Dictionary = CFMaps.get_map(map_id)
 	map_name = String(md["name"])
 	map_subtitle = String(md["subtitle"])
@@ -217,6 +225,17 @@ func _add_building(b_rect: Rect2, house_id: String, name: String, short: String)
 	var b: CFBuilding = CFBuilding.new(b_rect, house_id, name, short)
 	buildings.append(b)
 	return b
+
+## The side the AI commands in this battle: the other side from the player.
+func ai_side() -> int:
+	return CF.Team.INS if player_side == CF.Team.US else CF.Team.US
+
+## The AI side works from the same budget as the player. It takes the map's
+## default setup when the budget pays for it, and a cheaper force when it does
+## not, so its spend never goes over the budget.
+func _ai_budget_choices() -> Array:
+	var side: int = CF.Team.INS if player_side == CF.Team.US else CF.Team.US
+	return CFSquadBudget.ai_choices(CFLoadouts.slots(side, mode, battle_size), squad_budget, CFLoadouts.default_choices(side, mode, battle_size))
 
 func _setup() -> void:
 	if map_id == CFMaps.TEST_ID:
@@ -259,6 +278,8 @@ func _setup_test_map() -> void:
 		us_roster = us_roster.duplicate(true)
 		if player_side == CF.Team.US and player_loadout.size() > 0:
 			CFLoadouts.apply_squad_option(us_roster, player_loadout[0], CF.Team.US, 0)
+		if ai_side() == CF.Team.US and ai_loadout.size() > 0:
+			CFLoadouts.apply_squad_option(us_roster, ai_loadout[0], CF.Team.US, 0)
 		for i in range(us_roster.size()):
 			var entry: Dictionary = us_roster[i]
 			var up: Vector2 = Vector2(190.0 + float(i % 3) * 24.0, 586.0 + float(i / 3) * 22.0)
@@ -270,6 +291,8 @@ func _setup_test_map() -> void:
 		ins_roster = ins_roster.duplicate(true)
 		if player_side == CF.Team.INS and player_loadout.size() > 0:
 			CFLoadouts.apply_squad_option(ins_roster, player_loadout[0], CF.Team.INS, 0)
+		if ai_side() == CF.Team.INS and ai_loadout.size() > 0:
+			CFLoadouts.apply_squad_option(ins_roster, ai_loadout[0], CF.Team.INS, 0)
 		for i in range(ins_roster.size()):
 			var entry2: Dictionary = ins_roster[i]
 			var rp: Vector2 = Vector2(806.0 + float(i % 3) * 24.0, 360.0 + float(i / 3) * 22.0)
@@ -344,6 +367,8 @@ func _setup_large_map() -> void:
 		us_roster = us_roster.duplicate(true)
 		if player_side == CF.Team.US and player_loadout.size() > 0:
 			CFLoadouts.apply_squad_option(us_roster, player_loadout[0], CF.Team.US, 0)
+		if ai_side() == CF.Team.US and ai_loadout.size() > 0:
+			CFLoadouts.apply_squad_option(us_roster, ai_loadout[0], CF.Team.US, 0)
 		for i in range(us_roster.size()):
 			var up: Vector2 = us_pts[i % us_pts.size()] if us_pts.size() > 0 else md["us_spawn"]
 			var s: CFSoldier = _spawn_soldier(CF.Team.US, CF.UNIT_ALPHA, us_roster[i], up, 0.0)
@@ -352,6 +377,8 @@ func _setup_large_map() -> void:
 		ins_roster = ins_roster.duplicate(true)
 		if player_side == CF.Team.INS and player_loadout.size() > 0:
 			CFLoadouts.apply_squad_option(ins_roster, player_loadout[0], CF.Team.INS, 0)
+		if ai_side() == CF.Team.INS and ai_loadout.size() > 0:
+			CFLoadouts.apply_squad_option(ins_roster, ai_loadout[0], CF.Team.INS, 0)
 		for i in range(ins_roster.size()):
 			var rp: Vector2 = ins_pts[i % ins_pts.size()] if ins_pts.size() > 0 else md["ins_spawn"]
 			var s2: CFSoldier = _spawn_soldier(CF.Team.INS, CF.UNIT_RED_CELL, ins_roster[i], rp, PI)
@@ -421,12 +448,16 @@ func _setup_duel_forces(md: Dictionary) -> void:
 	var us_roster: Array = _squad_roster(us_faction, 0, 1, false)
 	if player_side == CF.Team.US and player_loadout.size() > 0:
 		CFLoadouts.apply_duel_option(us_roster, player_loadout[0], CF.Team.US)
+	if ai_side() == CF.Team.US and ai_loadout.size() > 0:
+		CFLoadouts.apply_duel_option(us_roster, ai_loadout[0], CF.Team.US)
 	var us_pos: Vector2 = md["us_spawn"]
 	var s: CFSoldier = _spawn_soldier(CF.Team.US, CF.UNIT_ALPHA, us_roster[0], us_pos, 0.0)
 	units[CF.UNIT_ALPHA]["member_ids"].append(s.id)
 	var ins_roster: Array = _squad_roster(ins_faction, 0, 1, false)
 	if player_side == CF.Team.INS and player_loadout.size() > 0:
 		CFLoadouts.apply_duel_option(ins_roster, player_loadout[0], CF.Team.INS)
+	if ai_side() == CF.Team.INS and ai_loadout.size() > 0:
+		CFLoadouts.apply_duel_option(ins_roster, ai_loadout[0], CF.Team.INS)
 	var ins_pos: Vector2 = md["ins_spawn"]
 	var s2: CFSoldier = _spawn_soldier(CF.Team.INS, CF.UNIT_RED_CELL, ins_roster[0], ins_pos, PI)
 	units[CF.UNIT_RED_CELL]["member_ids"].append(s2.id)
@@ -513,6 +544,8 @@ func _setup_grand_forces(md: Dictionary) -> void:
 		var roster: Array = _squad_roster(us_faction, si, 8, with_tank)
 		if player_side == CF.Team.US and si < player_loadout.size():
 			CFLoadouts.apply_squad_option(roster, player_loadout[si], CF.Team.US, si)
+		if ai_side() == CF.Team.US and si < ai_loadout.size():
+			CFLoadouts.apply_squad_option(roster, ai_loadout[si], CF.Team.US, si)
 		for j in range(roster.size()):
 			var sp: Vector2 = us_pts[si * 8 + j] if us_pts.size() >= si * 8 + j + 1 else _spawn_block_point(anchor, j)
 			var s: CFSoldier = _spawn_soldier(CF.Team.US, uid, roster[j], sp, 0.0)
@@ -522,6 +555,8 @@ func _setup_grand_forces(md: Dictionary) -> void:
 		var roster2: Array = _squad_roster(ins_faction, si, 8, with_tank)
 		if player_side == CF.Team.INS and si < player_loadout.size():
 			CFLoadouts.apply_squad_option(roster2, player_loadout[si], CF.Team.INS, si)
+		if ai_side() == CF.Team.INS and si < ai_loadout.size():
+			CFLoadouts.apply_squad_option(roster2, ai_loadout[si], CF.Team.INS, si)
 		for j in range(roster2.size()):
 			var sp2: Vector2 = ins_pts[si * 8 + j] if ins_pts.size() >= si * 8 + j + 1 else _spawn_block_point(anchor2, j)
 			var s2: CFSoldier = _spawn_soldier(CF.Team.INS, uid2, roster2[j], sp2, PI)

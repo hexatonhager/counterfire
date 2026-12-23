@@ -717,6 +717,12 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 	if ctx == "existing":
 		summary = "EXISTING MODE  ·  TEST MAP  ·  %s  ·  %s  ·  %s" % [CFMaps.mode_name(mode), CF.battle_size_name(bsize), CFMaps.side_name(side)]
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(50, top - (1.0 if phone else 3.0)), summary, 15 if phone else (12 if not compact else 11), CFTheme.COL_MUTED)
+	# Force points: what the picks spend and the map's budget, right of the head.
+	var map_id: String = CFMaps.TEST_ID if ctx == "existing" else String(game.custom_map_id)
+	var budget: int = CFSquadBudget.budget_for_map(map_id)
+	var spend_now: int = CFSquadBudget.spend(slots, choices)
+	var budget_col: Color = CFTheme.COL_BAD if spend_now > budget else CFTheme.COL_GOOD
+	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(w - 260.0, top - (26.0 if phone else 24.0)), CFSquadBudget.points_text(spend_now, budget), 19 if phone else 15, budget_col, HORIZONTAL_ALIGNMENT_RIGHT, 210.0)
 	_draw_menu_back(w, h)
 	var lay: Dictionary = loadout_layout(Vector2(w, h), slots.size())
 	var font_scale: float = CFCivHud.font_scale(Vector2(w, h))
@@ -733,6 +739,8 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 		var chosen: String = String(choices[i]) if i < choices.size() else ""
 		var op: Dictionary = _loadout_option(sd, chosen)
 		var selected: bool = i == sel_i
+		# A squad the budget cannot pay for is greyed out and cannot be picked.
+		var unpaid: bool = CFSquadBudget.slot_unpaid(budget, slots, choices, i)
 		draw_rect(card, Color(0.085, 0.105, 0.12, 0.98) if selected else Color(0.06, 0.078, 0.095, 0.94))
 		# The focused row carries the lit border: a 2 px amber edge, a soft inner
 		# line and the amber bar on the left.
@@ -740,6 +748,10 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 		if selected:
 			draw_rect(card.grow(-3.5), Color(CFTheme.COL_AMBER.r, CFTheme.COL_AMBER.g, CFTheme.COL_AMBER.b, 0.38), false, 1.0)
 			draw_rect(Rect2(card.position.x, card.position.y, 4.0, card.size.y), CFTheme.COL_AMBER)
+		if unpaid:
+			# Grey plate over the row a budget cannot pay for, under the text.
+			draw_rect(card, Color(0.03, 0.04, 0.05, 0.55))
+			draw_rect(card, CFTheme.COL_BORDER, false, 1.0)
 		# Special squad mark from the art set, at 48 in its well, and the row text
 		# moves right by the mark inset. Rows without a special squad keep 0.
 		var mark_inset: float = CFArtHooks.draw_squad_mark(self, card, chosen)
@@ -760,6 +772,8 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 			CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(float(row["text_x"]) + float(row["text_w"]) - float(row["count_w"]), row["count_y"]), men_txt, row["count_px"], CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, float(row["count_w"]) + 2.0)
 			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(row["text_x"], row["name_y"]), String(op.get("name", "")), row["name_px"], Color(0.95, 0.92, 0.84), HORIZONTAL_ALIGNMENT_LEFT, row["text_w"])
 			CFTheme.text(self, CFTheme.F_COND, Vector2(row["text_x"], row["effect_y"]), effect_txt, row["effect_px"], CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, row["text_w"])
+		if unpaid:
+			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(card.end.x - 130.0, card.position.y + (11.0 if phone_lay else 5.0)), "OVER BUDGET", 14 if phone_lay else 10, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_RIGHT, 118.0)
 		_hit(card, "loadout_slot", i)
 	# Scroll track, inside the row list only: a thin rail in the gap before the
 	# detail panel. The panel and the bottom buttons never move.
@@ -816,7 +830,12 @@ func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
 	var start_r: Rect2 = lay["start"]
 	_draw_menu_action_button(lay["reset"], "DEFAULTS", "loadout_reset")
 	_draw_menu_action_button(lay["save"], "SAVE LOADOUT", "loadout_save")
-	_draw_menu_action_button(start_r, "DEPLOY  ·  START BATTLE" if ctx == "existing" else "START CUSTOM GAME", "custom_start", true)
+	# The start button is lit only when a squad is picked and the spend fits the
+	# map's budget. While it is off the reason stands beside it.
+	var can_start: bool = CFSquadBudget.start_ready(budget, slots, choices)
+	_draw_menu_action_button(start_r, "DEPLOY  ·  START BATTLE" if ctx == "existing" else "START CUSTOM GAME", "custom_start", can_start)
+	if not can_start:
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(start_r.position.x, start_r.end.y + 2.0), CFSquadBudget.start_block_text(budget, slots, choices), 12 if not phone_lay else 15, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_CENTER, start_r.size.x)
 
 func _draw_menu_existing(w: float, h: float, top: float) -> void:
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "EXISTING MODES  /  TEST MAP", 18, CFTheme.COL_AMBER)

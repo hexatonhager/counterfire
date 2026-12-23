@@ -331,6 +331,18 @@ func _open_loadout(context: String) -> void:
 	orders_more_open = false
 	field_guide_open = false
 
+## Point budget of the map this pre-match force fights on. Existing modes run on
+## the Test map; a custom game uses its chosen map, or Old District when a grand
+## battle is moved off the Test map, which is the same swap _start_custom_game
+## makes before the battle loads.
+func _loadout_budget() -> int:
+	var map_id: String = CFMaps.TEST_ID
+	if loadout_context != "existing":
+		map_id = custom_map_id
+		if CF.normalize_battle_size(loadout_size) >= CF.SIZE_GRAND and map_id == CFMaps.TEST_ID:
+			map_id = CFMaps.DISTRICT_ID
+	return CFSquadBudget.budget_for_map(map_id)
+
 func _start_custom_game() -> void:
 	battle_mission_id = ""
 	battle_size = CF.normalize_battle_size(custom_battle_size)
@@ -790,6 +802,8 @@ func _process(delta: float) -> void:
 				"loadout_key": CFLoadouts.loadout_key(loadout_side, loadout_mode, loadout_size),
 				"loadout_choices": loadout_choices.duplicate(), "loadout_slot_index": loadout_slot_index,
 				"loadout_saved": CFLoadouts.is_saved(settings, loadout_side, loadout_mode, loadout_size, loadout_choices),
+				"loadout_budget": _loadout_budget(), "loadout_spend": CFSquadBudget.spend(loadout_slots, loadout_choices),
+				"loadout_can_start": CFSquadBudget.start_ready(_loadout_budget(), loadout_slots, loadout_choices),
 				"tactical_map_open": tactical_map_open, "command_menu_open": command_menu_open, "orders_more_open": orders_more_open,
 				"field_guide_open": field_guide_open, "support_panel_open": support_panel_open,
 				"picker_rects": p_arr, "roster_rect": roster_arr, "tactical_panel": overlay_arr,
@@ -970,9 +984,11 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 					if String((opts[oi] as Dictionary)["id"]) == cur_id:
 						ci = oi
 						break
-				var ni: int = posmod(ci + int((data as Array)[1]), opts.size())
-				if si < loadout_choices.size():
-					loadout_choices[si] = String((opts[ni] as Dictionary)["id"])
+				# A squad the force cannot pay for is greyed out and skipped, so one
+				# tap never takes the spend over the map's budget.
+				var next_id: String = CFSquadBudget.step_choice(_loadout_budget(), loadout_slots, loadout_choices, si, int((data as Array)[1]))
+				if si < loadout_choices.size() and next_id != "" and next_id != cur_id:
+					loadout_choices[si] = next_id
 					loadout_dirty = true
 				loadout_slot_index = si
 				loadout_last_index = si
@@ -990,6 +1006,11 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			loadout_dirty = true
 			play_ui_sound()
 		"custom_start":
+			# The start button stays off until a squad is picked and the spend fits
+			# the map's budget, so no force deploys over budget.
+			if menu_page == "custom_loadout" and not CFSquadBudget.start_ready(_loadout_budget(), loadout_slots, loadout_choices):
+				play_ui_sound()
+				return
 			if battle_start_guard.take():
 				if menu_page == "custom_loadout":
 					if loadout_context == "existing":
