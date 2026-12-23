@@ -335,6 +335,15 @@ static func _update_supply_points(wd: SimWorld, _dt: float) -> void:
 
 ## A body in sight raises the alarm for the squad that sees it. See CFBodyAlarm.
 static func _update_body_alarms(w: SimWorld) -> void:
+	# The one list of bodies on the ground for this pass. Without it every man
+	# walked all 768 men to find no body at all, which is the 4 Hz spike.
+	var bodies: Array = []
+	for b in w.soldiers:
+		if b.alive or b.death_time < 0.0:
+			continue
+		bodies.append(b)
+	if bodies.is_empty():
+		return
 	for s in w.soldiers:
 		if not s.is_effective():
 			continue
@@ -346,9 +355,7 @@ static func _update_body_alarms(w: SimWorld) -> void:
 		if CFBodyAlarm.is_alert(w.time, float(unit["body_alert_until"])):
 			continue
 		var seen: Array = unit["body_seen_bodies"]
-		for b in w.soldiers:
-			if b.alive or b.death_time < 0.0:
-				continue
+		for b in bodies:
 			if b.id in seen:
 				continue
 			if not CFBodyAlarm.fresh(w.time - b.death_time):
