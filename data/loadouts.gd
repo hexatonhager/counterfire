@@ -314,9 +314,14 @@ static func _is_launcher(e: Dictionary) -> bool:
 static func _is_ordinary(e: Dictionary) -> bool:
 	return not _is_leader(e) and not _is_medic(e) and not _is_engineer(e) and not _is_mg(e)
 
-## Modify a squad roster in place for the player's chosen slot option.
-## option_id "rifle" keeps the canonical roster exactly as the game builds it.
+## Modify a squad roster in place for the player's chosen slot option, then fill
+## the weapon roles the squad type is missing. The mix changes no men count.
 static func apply_squad_option(roster: Array, option_id: String, side: int, squad_index: int = 0) -> void:
+	_apply_base_option(roster, option_id, side, squad_index)
+	CFSquadMix.apply_to_roster(roster, option_id, side)
+
+## The option on its own, before the squad mix fills missing roles.
+static func _apply_base_option(roster: Array, option_id: String, side: int, squad_index: int = 0) -> void:
 	if option_id == "" or option_id == "rifle":
 		return
 	if CFSpecialSquads.apply_to_roster(roster, option_id, side):
