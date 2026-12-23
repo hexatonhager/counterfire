@@ -89,3 +89,27 @@ that every choice has a name and an effect, the off default, a choice saved and
 restored, a row that changes kind, the effect numbers in the effect line, the row
 words, the step and the wrap, that the budget and the AI spend are unchanged, and
 the panel reading at a nine, a seven and a five row picker. It runs 560 checks.
+
+## The last force of a map
+
+`data/loadout_recall.gd` holds `CFLoadoutRecall`. It keeps the force a player
+last fought on each map: the squad of every row and the attachments, kept in the
+save file under `[loadouts] maps`. The spend is never stored. It is worked out
+from the picks again, so the line always matches the budget in play.
+
+- The force is kept when the player starts a battle, custom or skirmish, for the
+  map that was fought.
+- The picker opens on that force when the map comes up again.
+- The force key (side, mode and battle size) rides along. A map fought as Attack
+  does not fill the Defense picker, and a smaller battle size keeps its own force.
+  A saved loadout for that side, mode and size wins over the map force.
+- The detail panel shows `LAST FORCE FOR THIS MAP  ·  n POINTS` with a tappable
+  `CLEAR`. `CLEAR` throws the map force away, and the picker goes back to the
+  default force of that side, mode and size. The word is plain, not a mark.
+- An old save with no `maps` entry opens on the default force and never crashes.
+  A broken entry is read row by row, and a kind or a set the picker does not
+  offer falls back to the default.
+
+The recall test is `tests/run_cf_loadout_recall_tests.gd` and runs 68 checks:
+save, restore on the same map, one force per map, the force key, the clear word,
+and an old save with no map force.

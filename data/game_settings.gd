@@ -9,6 +9,10 @@ extends RefCounted
 
 const DEFAULT_PATH: String = "user://counterfire_settings.cfg"
 
+## The file this settings object reads and writes. load_from() and save_to()
+## take the path of the file in hand, so a test can use its own file.
+var save_path: String = DEFAULT_PATH
+
 var sound_enabled: bool = true
 var radio_enabled: bool = true
 var volume: float = 0.8
@@ -22,10 +26,16 @@ var completed_missions: Array[String] = []
 ## Phase 8: saved pre-match force loadouts, keyed by side + mode + battle size.
 ## Old settings files load with an empty dictionary and use the default loadouts.
 var saved_loadouts: Dictionary = {}
+## The last force taken into a battle on each map: squads, scopes and gear, and
+## the points they spent. An old settings file has no entry and loads empty, so
+## the picker opens on the default force.
+var map_loadouts: Dictionary = {}
 
-func load_from(path: String = DEFAULT_PATH) -> void:
+func load_from(path: String = "") -> void:
+	if path != "":
+		save_path = path
 	var cfg: ConfigFile = ConfigFile.new()
-	if cfg.load(path) != OK:
+	if cfg.load(save_path) != OK:
 		return
 	sound_enabled = bool(cfg.get_value("audio", "sound_enabled", sound_enabled))
 	radio_enabled = bool(cfg.get_value("audio", "radio_enabled", radio_enabled))
@@ -52,8 +62,17 @@ func load_from(path: String = DEFAULT_PATH) -> void:
 				for item in (lv as Array):
 					clean.append(String(item))
 				saved_loadouts[String(lk)] = clean
+	map_loadouts.clear()
+	var raw_maps: Variant = cfg.get_value("loadouts", "maps", {})
+	if raw_maps is Dictionary:
+		for mk in (raw_maps as Dictionary).keys():
+			var mv: Variant = (raw_maps as Dictionary)[mk]
+			if mv is Dictionary:
+				map_loadouts[String(mk)] = _clean_map_loadout(mv)
 
-func save_to(path: String = DEFAULT_PATH) -> bool:
+func save_to(path: String = "") -> bool:
+	if path != "":
+		save_path = path
 	var cfg: ConfigFile = ConfigFile.new()
 	cfg.set_value("audio", "sound_enabled", sound_enabled)
 	cfg.set_value("audio", "radio_enabled", radio_enabled)
@@ -65,7 +84,27 @@ func save_to(path: String = DEFAULT_PATH) -> bool:
 	cfg.set_value("mission", "ai_difficulty", ai_difficulty)
 	cfg.set_value("missions", "completed", completed_missions)
 	cfg.set_value("loadouts", "saved", saved_loadouts)
-	return cfg.save(path) == OK
+	cfg.set_value("loadouts", "maps", map_loadouts)
+	return cfg.save(save_path) == OK
+
+## One map's stored force, read from the file as plain strings and numbers, so a
+## hand edited or older file can never put a bad value in the picker.
+func _clean_map_loadout(raw: Dictionary) -> Dictionary:
+	var choices: Array = []
+	var raw_choices: Variant = raw.get("choices", [])
+	if raw_choices is Array:
+		for id in (raw_choices as Array):
+			choices.append(String(id))
+	var attachments: Array = []
+	var raw_att: Variant = raw.get("attachments", [])
+	if raw_att is Array:
+		for row in (raw_att as Array):
+			var clean: Dictionary = {}
+			if row is Dictionary:
+				for slot in (row as Dictionary).keys():
+					clean[String(slot)] = String((row as Dictionary)[slot])
+			attachments.append(clean)
+	return {"choices": choices, "attachments": attachments, "spend": int(raw.get("spend", 0)), "key": String(raw.get("key", ""))}
 
 func tank_enabled() -> bool:
 	return mission_tank or destruction_test or support_battle
@@ -96,3 +135,4 @@ func mark_mission_done(id: String) -> void:
 
 func reset_loadouts() -> void:
 	saved_loadouts.clear()
+	map_loadouts.clear()
