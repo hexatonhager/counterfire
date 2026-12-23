@@ -887,6 +887,74 @@ static func effect_mark(name: String) -> String:
 		return name
 	return ""
 
+## The mission briefing panel: three map card states at two widths, six
+## objective icons at two sizes and the one points budget line icon.
+const BRIEF_ART: Dictionary = {
+	"frame_plain_192": ["res://art/briefing/frame_plain_192.png"],
+	"frame_plain_256": ["res://art/briefing/frame_plain_256.png"],
+	"frame_picked_192": ["res://art/briefing/frame_picked_192.png"],
+	"frame_picked_256": ["res://art/briefing/frame_picked_256.png"],
+	"frame_locked_192": ["res://art/briefing/frame_locked_192.png"],
+	"frame_locked_256": ["res://art/briefing/frame_locked_256.png"],
+	"obj_hold_32": ["res://art/briefing/obj_hold_32.png"],
+	"obj_hold_16": ["res://art/briefing/obj_hold_16.png"],
+	"obj_take_32": ["res://art/briefing/obj_take_32.png"],
+	"obj_take_16": ["res://art/briefing/obj_take_16.png"],
+	"obj_escort_32": ["res://art/briefing/obj_escort_32.png"],
+	"obj_escort_16": ["res://art/briefing/obj_escort_16.png"],
+	"obj_survive_32": ["res://art/briefing/obj_survive_32.png"],
+	"obj_survive_16": ["res://art/briefing/obj_survive_16.png"],
+	"obj_civ_safe_32": ["res://art/briefing/obj_civ_safe_32.png"],
+	"obj_civ_safe_16": ["res://art/briefing/obj_civ_safe_16.png"],
+	"obj_civ_limit_32": ["res://art/briefing/obj_civ_limit_32.png"],
+	"obj_civ_limit_16": ["res://art/briefing/obj_civ_limit_16.png"],
+	"budget_line": ["res://art/briefing/budget_line.png"],
+}
+
+## The two map card widths and the card states.
+const BRIEF_CARD_WIDTHS: Array = [192, 256]
+const BRIEF_CARD_STATES: Array = ["plain", "picked", "locked"]
+## The two objective icon sizes and the six objective names.
+const BRIEF_ICON_SIZES: Array = [16, 32]
+const BRIEF_OBJECTIVES: Array = ["obj_hold", "obj_take", "obj_escort", "obj_survive", "obj_civ_safe", "obj_civ_limit"]
+
+static func is_brief_art(art_id: String) -> bool:
+	return BRIEF_ART.has(art_id)
+
+static func brief_paths(art_id: String) -> Array:
+	return BRIEF_ART.get(art_id, [])
+
+## One briefing sheet, or null when the art is not on this branch and the UI
+## keeps its drawn plate.
+static func load_brief_art(art_id: String) -> Texture2D:
+	return load_texture(brief_paths(art_id))
+
+## The map card frame name for a width and a state. A width of 224 or more takes
+## the 256 card, anything narrower the 192 one. An unknown state falls to plain,
+## so a caller always gets a frame.
+static func map_card(w: int, state: String) -> String:
+	var width: int = 256 if w >= 224 else 192
+	var use_state: String = state if BRIEF_CARD_STATES.has(state) else "plain"
+	return "frame_%s_%d" % [use_state, width]
+
+## The objective icon name for an objective and a size, or empty when the
+## objective has no icon and the row keeps its plain text. A size that is not 16
+## or 32 takes the nearest one.
+static func objective_icon(name: String, size: int) -> String:
+	var px_size: int = size
+	if px_size != 16 and px_size != 32:
+		px_size = 16 if px_size < 24 else 32
+	if not BRIEF_OBJECTIVES.has(name):
+		return ""
+	return "%s_%d" % [name, px_size]
+
+## The 24x24 points budget line icon for the briefing spend row.
+static func budget_line_path() -> String:
+	return "res://art/briefing/budget_line.png"
+
+static func load_budget_line() -> Texture2D:
+	return load_texture([budget_line_path()])
+
 # ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
@@ -921,4 +989,6 @@ static func hook_report(vp: Vector2 = Vector2(1280, 720)) -> Array:
 		out.append({"hook": "budget " + String(id), "name": first_path(BUDGET_ART[id]), "loaded": load_budget_art(String(id)) != null})
 	for id in ATTACH_ART.keys():
 		out.append({"hook": "attach " + String(id), "name": first_path(ATTACH_ART[id]), "loaded": load_attach_art(String(id)) != null})
+	for id in BRIEF_ART.keys():
+		out.append({"hook": "brief " + String(id), "name": first_path(BRIEF_ART[id]), "loaded": load_brief_art(String(id)) != null})
 	return out

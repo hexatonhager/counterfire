@@ -41,6 +41,7 @@ func _initialize() -> void:
 	test_hud_art_hooks()
 	test_budget_art_hooks()
 	test_attach_art_hooks()
+	test_brief_art_hooks()
 	test_fail_plate_layout()
 	test_fail_plate_drawn_path()
 	test_fail_plate_art_path()
@@ -67,7 +68,7 @@ func test_hook_names() -> void:
 	check(CFArtHooks.SQUAD_MARK_ART["suicide_bomber"][0] == "res://art/cfsquadsheet/marks/suicide_bomber_48.png", "the suicide bomber mark tries the squad sheet mark at 48")
 	check(CFArtHooks.is_squad_mark("special_forces") and not CFArtHooks.is_squad_mark("rifle_squad"), "only the two special squads carry a mark")
 	var report: Array = CFArtHooks.hook_report()
-	check(report.size() == 94, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons, the four fight effects, the fifteen budget strips, the three budget icons and the twenty seven attachment sheets", str(report.size()))
+	check(report.size() == 113, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons, the four fight effects, the fifteen budget strips, the three budget icons, the twenty seven attachment sheets and the nineteen briefing sheets", str(report.size()))
 	for row in report:
 		check(String((row as Dictionary)["name"]).begins_with("res://"), "the report names the art each hook tries: " + String((row as Dictionary)["hook"]))
 
@@ -395,6 +396,55 @@ func test_attach_art_hooks() -> void:
 	check(not CFArtHooks.is_attach_art("budget_ok"), "a budget icon is not an attachment hook")
 	check(CFArtHooks.attach_paths("nope").is_empty(), "an unknown attachment name has no paths")
 	check(CFArtHooks.load_attach_art("nope") == null, "an unknown attachment name loads nothing")
+
+# --- hook 11: the briefing map cards, objective icons and budget line -------
+
+func test_brief_art_hooks() -> void:
+	check(CFArtHooks.BRIEF_ART.size() == 19, "six map frames, twelve objective icons and the budget line are named hooks", str(CFArtHooks.BRIEF_ART.size()))
+	check(CFArtHooks.BRIEF_CARD_WIDTHS == [192, 256], "the map cards come in 192 and 256 wide", str(CFArtHooks.BRIEF_CARD_WIDTHS))
+	check(CFArtHooks.BRIEF_CARD_STATES == ["plain", "picked", "locked"], "the map cards have three states", str(CFArtHooks.BRIEF_CARD_STATES))
+	for st in ["plain", "picked", "locked"]:
+		for w in [192, 256]:
+			var id: String = "frame_%s_%d" % [st, w]
+			var h: int = 120 if w == 192 else 160
+			check(CFArtHooks.is_brief_art(id), "the map frame hook exists: " + id)
+			check(String(CFArtHooks.brief_paths(id)[0]) == "res://art/briefing/" + id + ".png", "the map frame hook names its sheet: " + id)
+			var tex: Texture2D = CFArtHooks.load_brief_art(id)
+			check(tex != null, "the map frame loads: " + id)
+			if tex != null:
+				check(tex.get_width() == w and tex.get_height() == h, "the map frame is %d x %d: " % [w, h] + id, str(tex.get_size()))
+			else:
+				check(false, "the map frame is %d x %d: " % [w, h] + id, "no texture")
+			check(CFArtHooks.map_card(w, st) == id, "the map frame name resolves: " + id, CFArtHooks.map_card(w, st))
+	check(CFArtHooks.map_card(200, "picked") == "frame_picked_192", "a 200 px card takes the 192 frame", CFArtHooks.map_card(200, "picked"))
+	check(CFArtHooks.map_card(240, "locked") == "frame_locked_256", "a 240 px card takes the 256 frame", CFArtHooks.map_card(240, "locked"))
+	check(CFArtHooks.map_card(256, "nope") == "frame_plain_256", "an unknown card state falls to plain", CFArtHooks.map_card(256, "nope"))
+	for name in ["obj_hold", "obj_take", "obj_escort", "obj_survive", "obj_civ_safe", "obj_civ_limit"]:
+		for size in [16, 32]:
+			var id: String = "%s_%d" % [name, size]
+			check(CFArtHooks.is_brief_art(id), "the objective icon hook exists: " + id)
+			var tex: Texture2D = CFArtHooks.load_brief_art(id)
+			check(tex != null, "the objective icon loads: " + id)
+			if tex != null:
+				check(tex.get_width() == size and tex.get_height() == size, "the objective icon is %d x %d: " % [size, size] + id, str(tex.get_size()))
+			else:
+				check(false, "the objective icon is %d x %d: " % [size, size] + id, "no texture")
+			check(CFArtHooks.objective_icon(name, size) == id, "the objective icon name resolves: " + id, CFArtHooks.objective_icon(name, size))
+	check(CFArtHooks.objective_icon("obj_hold", 20) == "obj_hold_16", "a size under 24 takes the 16 icon", CFArtHooks.objective_icon("obj_hold", 20))
+	check(CFArtHooks.objective_icon("obj_hold", 40) == "obj_hold_32", "a size over 24 takes the 32 icon", CFArtHooks.objective_icon("obj_hold", 40))
+	check(CFArtHooks.objective_icon("obj_nope", 32) == "", "an unknown objective keeps its plain text", CFArtHooks.objective_icon("obj_nope", 32))
+	check(not CFArtHooks.is_brief_art("obj_nope_32"), "an unknown objective is not a briefing hook")
+	check(CFArtHooks.budget_line_path() == "res://art/briefing/budget_line.png", "the budget line names its sheet")
+	var bl: Texture2D = CFArtHooks.load_budget_line()
+	check(bl != null, "the budget line loads")
+	if bl != null:
+		check(bl.get_width() == 24 and bl.get_height() == 24, "the budget line is 24x24", str(bl.get_size()))
+	else:
+		check(false, "the budget line is 24x24", "no texture")
+	check(CFArtHooks.is_brief_art("budget_line"), "the budget line is a briefing hook")
+	check(not CFArtHooks.is_brief_art("attach_scope_iron"), "an attachment icon is not a briefing hook")
+	check(CFArtHooks.brief_paths("nope").is_empty(), "an unknown briefing name has no paths")
+	check(CFArtHooks.load_brief_art("nope") == null, "an unknown briefing name loads nothing")
 
 # --- hook 2: the deploy picker squad marks ----------------------------------
 
