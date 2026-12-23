@@ -463,6 +463,24 @@ static func warhorse_vehicle_ids(w: SimWorld) -> Array:
 ## Spawn the map's vehicle fleet after the main tank exists. Old battles use
 ## 3 vehicles per side (6 total). Grand battles default to 4 per side (8 total);
 ## pass per_side = 3 to measure the old 6-vehicle cap on a big battle.
+## The entries a side may keep after the hard per-side armour limits. The
+## kinds the side already has on the map count against the limits first.
+static func _allowed_armour(entries: Array, already_kinds: Array) -> Array:
+	var counts: Dictionary = {}
+	for k0 in already_kinds:
+		var k: String = String(k0)
+		counts[k] = int(counts.get(k, 0)) + 1
+	var out: Array = []
+	for e0 in entries:
+		var e: Dictionary = e0
+		var kind: String = String(e["kind"])
+		var lim: int = CFLoadouts.armour_limit_for(kind)
+		if lim > 0 and int(counts.get(kind, 0)) >= lim:
+			continue
+		counts[kind] = int(counts.get(kind, 0)) + 1
+		out.append(e)
+	return out
+
 static func spawn_map_vehicles(w: SimWorld, per_side: int = 0) -> void:
 	if w.vehicles.is_empty() or w.map_id == CFMaps.TEST_ID:
 		return
@@ -471,20 +489,29 @@ static func spawn_map_vehicles(w: SimWorld, per_side: int = 0) -> void:
 	if per_side <= 0 and w.player_side == CF.Team.US and w.battle_size >= CF.SIZE_GRAND and w.player_loadout.size() > 4:
 		us_cap = CFLoadouts.vehicle_cap_for(w.player_loadout[4], cap)
 	var md: Dictionary = CFMaps.get_map(w.map_id)
+	# The US main tank is already on the map. It counts as one of the side's
+	# vehicles and against the hard per-side armour limits.
 	var us_vs: Array = md.get("us_vehicle_spawns", [])
+	var us_entries: Array = []
 	for i in range(1, mini(us_cap, us_vs.size())):
-		var ue: Dictionary = us_vs[i]
-		CFWorldScenario.spawn_vehicle(w, String(ue["kind"]), CF.Team.US, CF.UNIT_WARHORSE, ue["pos"], float(ue["facing"]), String(ue.get("name", "")))
+		us_entries.append(us_vs[i])
 	if us_cap >= 4 and md.has("us_extra_vehicle"):
-		var xe: Dictionary = md["us_extra_vehicle"]
-		CFWorldScenario.spawn_vehicle(w, String(xe["kind"]), CF.Team.US, CF.UNIT_WARHORSE, xe["pos"], float(xe["facing"]), String(xe.get("name", "")))
+		us_entries.append(md["us_extra_vehicle"])
+	var us_have: Array = []
+	if us_vs.size() > 0:
+		us_have.append(String((us_vs[0] as Dictionary)["kind"]))
+	for e0 in CFWorldScenario._allowed_armour(us_entries, us_have):
+		var ue: Dictionary = e0
+		CFWorldScenario.spawn_vehicle(w, String(ue["kind"]), CF.Team.US, CF.UNIT_WARHORSE, ue["pos"], float(ue["facing"]), String(ue.get("name", "")))
 	var ins_vs: Array = md.get("ins_vehicle_spawns", [])
+	var ins_entries: Array = []
 	for i in range(mini(cap, ins_vs.size())):
-		var ie: Dictionary = ins_vs[i]
-		CFWorldScenario.spawn_vehicle(w, String(ie["kind"]), CF.Team.INS, CF.UNIT_RED_CELL, ie["pos"], float(ie["facing"]), String(ie.get("name", "")))
+		ins_entries.append(ins_vs[i])
 	if cap >= 4 and md.has("ins_extra_vehicle"):
-		var ixe: Dictionary = md["ins_extra_vehicle"]
-		CFWorldScenario.spawn_vehicle(w, String(ixe["kind"]), CF.Team.INS, CF.UNIT_RED_CELL, ixe["pos"], float(ixe["facing"]), String(ixe.get("name", "")))
+		ins_entries.append(md["ins_extra_vehicle"])
+	for e1 in CFWorldScenario._allowed_armour(ins_entries, []):
+		var ie: Dictionary = e1
+		CFWorldScenario.spawn_vehicle(w, String(ie["kind"]), CF.Team.INS, CF.UNIT_RED_CELL, ie["pos"], float(ie["facing"]), String(ie.get("name", "")))
 
 static func _new_unit(w: SimWorld, id: int) -> Dictionary:
 	var us_fac: Dictionary = CFFactions.get_faction(w.us_faction)

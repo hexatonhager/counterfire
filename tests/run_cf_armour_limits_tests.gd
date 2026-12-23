@@ -1,0 +1,123 @@
+extends SceneTree
+## Armour limits suite: a hard per-side count for MRAP and for light armour,
+## read by the loadout cap and enforced by the scenario spawner.
+## Run: godot --headless --path . -s res://tests/run_cf_armour_limits_tests.gd
+
+var passed: int = 0
+var failed: int = 0
+var failures: Array = []
+
+func check(cond: bool, name: String, detail: String = "") -> void:
+	if cond:
+		passed += 1
+		print("PASS  ", name)
+	else:
+		failed += 1
+		failures.append(name)
+		print("FAIL  ", name, ("  [" + detail + "]") if detail != "" else "")
+
+func _world(map_id: String, size: int, loadout: Array = []) -> SimWorld:
+	var w: SimWorld = SimWorld.new(4207, true, "us_army", "insurgents", false, false, 1, map_id, "firefight", CF.Team.US, "", size, loadout)
+	w.spawn_map_vehicles()
+	return w
+
+func _count_kind(w: SimWorld, team: int, kind: String) -> int:
+	var n: int = 0
+	for v in w.vehicles:
+		if v != null and v.team == team and v.kind == kind:
+			n += 1
+	return n
+
+func _count_team(w: SimWorld, team: int) -> int:
+	var n: int = 0
+	for v in w.vehicles:
+		if v != null and v.team == team:
+			n += 1
+	return n
+
+func _over_limit(w: SimWorld) -> String:
+	for team in [CF.Team.US, CF.Team.INS]:
+		var counts: Dictionary = {}
+		for v in w.vehicles:
+			if v == null or v.team != team:
+				continue
+			var kind: String = v.kind
+			counts[kind] = int(counts.get(kind, 0)) + 1
+			var lim: int = CFLoadouts.armour_limit_for(kind)
+			if lim > 0 and int(counts[kind]) > lim:
+				return "team %d kind %s count %d over %d" % [team, kind, int(counts[kind]), lim]
+	return ""
+
+func _initialize() -> void:
+	print("=== Counterfire armour limits tests ===")
+
+	# The stated hard numbers.
+	check(CFLoadouts.ARMOUR_LIMIT_MRAP == 2, "the MRAP limit per side is 2", str(CFLoadouts.ARMOUR_LIMIT_MRAP))
+	check(CFLoadouts.ARMOUR_LIMIT_LIGHT == 1, "the light armour limit per side is 1", str(CFLoadouts.ARMOUR_LIMIT_LIGHT))
+	check(CFLoadouts.armour_limit_for("mrap") == 2, "mrap reads the MRAP limit")
+	check(CFLoadouts.armour_limit_for("armored_car") == 1, "the scout armoured car reads the light armour limit")
+	check(CFLoadouts.armour_limit_for("mbt") == 0, "the main battle tank has no limit of its own")
+	check(CFLoadouts.armour_limit_for("technical_mg") == 0, "an unarmoured technical is not light armour")
+	check(not CFLoadouts.is_light_armour("technical_mg"), "a technical is not light armour")
+	check(CFLoadouts.is_light_armour("armored_car"), "the scout car is light armour")
+
+	# The clamp itself.
+	var clamped: Array = CFLoadouts.clamp_fleet_kinds(["mrap", "mrap", "mrap"])
+	check(clamped.size() == 2, "the clamp drops a third MRAP", str(clamped))
+	var clamped2: Array = CFLoadouts.clamp_fleet_kinds(["armored_car", "armored_car"])
+	check(clamped2.size() == 1, "the clamp drops a second light armour", str(clamped2))
+	var clamped3: Array = CFLoadouts.clamp_fleet_kinds(["technical_mg", "technical_rocket", "mrap", "apc"])
+	check(clamped3.size() == 4, "the clamp keeps everything under the limits", str(clamped3))
+
+	# The full armoured column in a grand battle: the most a US side may field.
+	var big_maps: Array = []
+	for id in CFMaps.all_ids():
+		if String(id) != CFMaps.TEST_ID:
+			big_maps.append(id)
+	for mid in big_maps:
+		var wg: SimWorld = _world(String(mid), CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", "armored"])
+		check(_over_limit(wg) == "", "grand %s armored: no side is over a limit" % String(mid), _over_limit(wg))
+		check(_count_kind(wg, CF.Team.US, "mrap") == CFLoadouts.ARMOUR_LIMIT_MRAP, "grand %s armored: US fields the MRAP limit, 2" % String(mid), str(_count_kind(wg, CF.Team.US, "mrap")))
+		check(_count_kind(wg, CF.Team.INS, "mrap") <= CFLoadouts.ARMOUR_LIMIT_MRAP, "grand %s armored: INS stays at or under the MRAP limit" % String(mid), str(_count_kind(wg, CF.Team.INS, "mrap")))
+		check(_count_kind(wg, CF.Team.INS, "armored_car") <= CFLoadouts.ARMOUR_LIMIT_LIGHT, "grand %s armored: INS stays at or under the light armour limit" % String(mid), str(_count_kind(wg, CF.Team.INS, "armored_car")))
+		check(_count_team(wg, CF.Team.US) <= 4, "grand %s armored: US fleet stays at 4 vehicles" % String(mid), str(_count_team(wg, CF.Team.US)))
+		check(_count_team(wg, CF.Team.INS) <= 4, "grand %s armored: INS fleet stays at 4 vehicles" % String(mid), str(_count_team(wg, CF.Team.INS)))
+
+	# The smaller shelves on the district map cap the fleet harder.
+	var w2: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", "tank_mrap"])
+	check(_count_kind(w2, CF.Team.US, "mrap") == 1, "tank + MRAP shelf fields one US MRAP", str(_count_kind(w2, CF.Team.US, "mrap")))
+	check(_count_team(w2, CF.Team.US) == 2, "tank + MRAP shelf fields 2 US vehicles", str(_count_team(w2, CF.Team.US)))
+	check(_over_limit(w2) == "", "tank + MRAP shelf: no side is over a limit", _over_limit(w2))
+
+	var w3: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", "tank_only"])
+	check(_count_kind(w3, CF.Team.US, "mrap") == 0, "the light armour shelf fields no US MRAP", str(_count_kind(w3, CF.Team.US, "mrap")))
+	check(_count_team(w3, CF.Team.US) == 1, "the light armour shelf fields 1 US vehicle", str(_count_team(w3, CF.Team.US)))
+	check(_over_limit(w3) == "", "light armour shelf: no side is over a limit", _over_limit(w3))
+
+	# The limit is per side. The AI side's own fleet does not spend the US
+	# allowance, and the US fleet does not spend the AI side's.
+	var w4: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", "armored"])
+	var us_mrap: int = _count_kind(w4, CF.Team.US, "mrap")
+	var ins_light: int = _count_kind(w4, CF.Team.INS, "armored_car")
+	check(us_mrap == CFLoadouts.ARMOUR_LIMIT_MRAP and ins_light == CFLoadouts.ARMOUR_LIMIT_LIGHT, "both sides hold their own limit at once", "%d and %d" % [us_mrap, ins_light])
+
+	# Old skirmish cap of 3 per side is unchanged.
+	var w5: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_SKIRMISH)
+	check(_count_team(w5, CF.Team.US) == 3, "skirmish: US still fields 3 vehicles", str(_count_team(w5, CF.Team.US)))
+	check(_count_team(w5, CF.Team.INS) == 3, "skirmish: INS still fields 3 vehicles", str(_count_team(w5, CF.Team.INS)))
+	check(_over_limit(w5) == "", "skirmish: no side is over a limit", _over_limit(w5))
+
+	# A map asking for more than the limit is clamped.
+	var raw: Array = [
+		{"kind": "mrap", "pos": Vector2.ZERO}, {"kind": "mrap", "pos": Vector2.ZERO},
+		{"kind": "mrap", "pos": Vector2.ZERO}, {"kind": "armored_car", "pos": Vector2.ZERO},
+		{"kind": "armored_car", "pos": Vector2.ZERO}
+	]
+	var allow: Array = CFWorldScenario._allowed_armour(raw, [])
+	check(allow.size() == 3, "a map listing 3 MRAP and 2 scout cars keeps 2 and 1", str(allow.size()))
+	var allow2: Array = CFWorldScenario._allowed_armour([{"kind": "mrap", "pos": Vector2.ZERO}], ["mrap", "mrap"])
+	check(allow2.is_empty(), "a side already at the MRAP limit gets no more", str(allow2.size()))
+
+	print("=== RESULT: ", passed, " passed, ", failed, " failed ===")
+	if failed > 0:
+		print("FAILED: ", failures)

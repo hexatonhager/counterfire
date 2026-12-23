@@ -456,6 +456,40 @@ static func apply_duel_option(roster: Array, option_id: String, side: int) -> vo
 		_:
 			pass
 
+## Hard per-side armour limits for beta. A side never fields more than this
+## many of a kind, whatever the shelf option, the map or the battle size says.
+## The spawner reads these numbers for both sides.
+const ARMOUR_LIMIT_MRAP: int = 2
+const ARMOUR_LIMIT_LIGHT: int = 1
+
+## Light armour is the scout armoured car. Technicals are marked light in the
+## vehicle table, but they carry no armour, so they are not counted here.
+static func is_light_armour(kind: String) -> bool:
+	return kind == "armored_car"
+
+## The hard per-side limit for one vehicle kind. 0 means the kind has no limit
+## of its own.
+static func armour_limit_for(kind: String) -> int:
+	if kind == "mrap":
+		return ARMOUR_LIMIT_MRAP
+	if is_light_armour(kind):
+		return ARMOUR_LIMIT_LIGHT
+	return 0
+
+## Clamp a side's vehicle kinds to the hard limits. The list is kept in order;
+## a kind past its limit is dropped.
+static func clamp_fleet_kinds(kinds: Array) -> Array:
+	var out: Array = []
+	var counts: Dictionary = {}
+	for k0 in kinds:
+		var k: String = String(k0)
+		var lim: int = armour_limit_for(k)
+		if lim > 0 and int(counts.get(k, 0)) >= lim:
+			continue
+		counts[k] = int(counts.get(k, 0)) + 1
+		out.append(k)
+	return out
+
 ## Vehicle cap for the player's armor slot choice. AI keeps its normal fleet.
 static func vehicle_cap_for(option_id: String, default_cap: int) -> int:
 	match option_id:
