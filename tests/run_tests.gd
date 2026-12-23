@@ -3887,10 +3887,8 @@ func test_phase3b_budget_with_support() -> void:
 	atgm.smokes_left = 0
 	_spawn_soldier_at(w, CF.Team.US, CF.UNIT_ALPHA, {"name": "Dante Brooks", "rank": "PFC", "role": "Recoilless Gunner", "weapon": "recoilless", "faction": "us_army", "actor": "psf_at_gunner"}, Vector2(280.0, 684.0), -0.2)
 	_spawn_soldier_at(w, CF.Team.INS, CF.UNIT_RED_CELL, {"name": "Bashir Qasim", "rank": "", "role": "Recoilless Gunner", "weapon": "recoilless", "faction": "insurgents", "actor": "ins_rpg_leader"}, Vector2(896.0, 370.0), PI)
-	var tank: CFVehicle = w.vehicles[0]
-	var mrap: CFVehicle = w.spawn_vehicle("mrap", CF.Team.US, CF.UNIT_WARHORSE, Vector2(240.0, 398.0), -0.08, "Cougar")
-	var apc: CFVehicle = w.spawn_vehicle("apc", CF.Team.US, CF.UNIT_WARHORSE, Vector2(212.0, 474.0), -0.15, "Mule")
-	w.units[CF.UNIT_WARHORSE]["vehicle_ids"] = [tank.id, mrap.id, apc.id]
+	w.spawn_vehicle("mrap", CF.Team.US, CF.UNIT_WARHORSE, Vector2(240.0, 398.0), -0.08, "Cougar")
+	w.spawn_vehicle("apc", CF.Team.US, CF.UNIT_WARHORSE, Vector2(212.0, 474.0), -0.15, "Mule")
 	w.spawn_vehicle("technical_mg", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(1092.0, 392.0), PI)
 	w.spawn_vehicle("technical_rocket", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(1148.0, 470.0), PI)
 	w.spawn_vehicle("armored_car", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(1070.0, 646.0), -2.95)
@@ -4921,7 +4919,7 @@ func test_phase4_missions_and_completion() -> void:
 	m.shot_mode = false
 	m._start_mission("hold_the_line")
 	check(m.screen == "battle" and m.world.map_id == CFMaps.DISTRICT_ID and m.world.mode == "attack" and m.world.defend_time == 75.0, "Hold the Line mission loads Old District Attack")
-	check(m.world.vehicles.size() >= 4 and m.world.units[CF.UNIT_WARHORSE]["vehicle_ids"].size() == 3, "combined-arms mission adds vehicles on the big map", str(m.world.vehicles.size()))
+	check(m.world.vehicles.size() >= 4 and m.world.warhorse_vehicle_ids().size() == 3, "combined-arms mission adds vehicles on the big map", str(m.world.vehicles.size()))
 	# Custom game flow: pick map, mode, side, difficulty, start.
 	m._to_menu()
 	_main_ui(m, "menu_page", "custom_map")
@@ -5134,10 +5132,10 @@ func test_phase5_grand_setup_and_modes() -> void:
 			else:
 				v_ins += 1
 		check(wv.vehicles.size() == 8 and v_us == 4 and v_ins == 4, map_id + ": raised cap gives 8 vehicles, 4 per side", "total=%d us=%d ins=%d" % [wv.vehicles.size(), v_us, v_ins])
-		check((wv.units[CF.UNIT_WARHORSE]["vehicle_ids"] as Array).size() == 4, map_id + ": 32 vs 32 tank card can cycle 4 US vehicles")
+		check(wv.warhorse_vehicle_ids().size() == 4, map_id + ": 32 vs 32 tank card can cycle 4 US vehicles")
 		var wc: SimWorld = SimWorld.new(9060 + maps.find(map_id), true, "us_army", "insurgents", false, false, 1, map_id, "firefight", CF.Team.US, "", CF.SIZE_GRAND)
 		wc.spawn_map_vehicles(3)
-		check(wc.vehicles.size() == 6 and (wc.units[CF.UNIT_WARHORSE]["vehicle_ids"] as Array).size() == 3, map_id + ": old 6-vehicle cap still works on 32 vs 32", str(wc.vehicles.size()))
+		check(wc.vehicles.size() == 6 and wc.warhorse_vehicle_ids().size() == 3, map_id + ": old 6-vehicle cap still works on 32 vs 32", str(wc.vehicles.size()))
 	# 1 vs 1 and standard 6 vs 6 still work, on the Test map and the big maps.
 	var wd: SimWorld = SimWorld.new(9070, true, "us_army", "insurgents", false, false, 1, CFMaps.TEST_ID, "firefight", CF.Team.US, "", CF.SIZE_DUEL)
 	check(wd.unit_total_count(CF.UNIT_ALPHA) == 1 and wd.unit_total_count(CF.UNIT_RED_CELL) == 1 and wd.player_squad_ids().size() == 1, "1 vs 1 duel still spawns one leader per side")

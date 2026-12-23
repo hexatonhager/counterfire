@@ -2749,7 +2749,7 @@ func _draw_building_card(world: RefCounted, r: Rect2) -> void:
 
 func _draw_tank_card(world: RefCounted, r: Rect2, interactive: bool = true) -> void:
 	var unit_v: Dictionary = world.units[CF.UNIT_WARHORSE]
-	var vids: Array = unit_v.get("vehicle_ids", [int(unit_v.get("vehicle_id", 0))])
+	var vids: Array = world.warhorse_vehicle_ids() if world.has_method("warhorse_vehicle_ids") else [int(unit_v.get("vehicle_id", 0))]
 	var vi: int = int(unit_v.get("vehicle_id", 0))
 	if vi < 0 or vi >= world.vehicles.size():
 		vi = 0

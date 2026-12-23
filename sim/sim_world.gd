@@ -670,6 +670,16 @@ func vehicle_by_id(vid: int) -> CFVehicle:
 		return null
 	return vehicles[vid]
 
+## The player's US vehicle fleet, in spawn order. The fleet is read from the
+## vehicle list itself, so there is no second copy of it to fall out of date.
+## The active vehicle is units[CF.UNIT_WARHORSE]["vehicle_id"].
+func warhorse_vehicle_ids() -> Array:
+	var out: Array = []
+	for v in vehicles:
+		if v != null and v.team == CF.Team.US and v.unit_id == CF.UNIT_WARHORSE:
+			out.append(v.id)
+	return out
+
 ## Spawn the map's vehicle fleet after the main tank exists. Old battles use
 ## 3 vehicles per side (6 total). Grand battles default to 4 per side (8 total);
 ## pass per_side = 3 to measure the old 6-vehicle cap on a big battle.
@@ -681,17 +691,13 @@ func spawn_map_vehicles(per_side: int = 0) -> void:
 	if per_side <= 0 and player_side == CF.Team.US and battle_size >= CF.SIZE_GRAND and player_loadout.size() > 4:
 		us_cap = CFLoadouts.vehicle_cap_for(player_loadout[4], cap)
 	var md: Dictionary = CFMaps.get_map(map_id)
-	var vids: Array = [vehicles[0].id]
 	var us_vs: Array = md.get("us_vehicle_spawns", [])
 	for i in range(1, mini(us_cap, us_vs.size())):
 		var ue: Dictionary = us_vs[i]
-		var uv: CFVehicle = spawn_vehicle(String(ue["kind"]), CF.Team.US, CF.UNIT_WARHORSE, ue["pos"], float(ue["facing"]), String(ue.get("name", "")))
-		vids.append(uv.id)
+		spawn_vehicle(String(ue["kind"]), CF.Team.US, CF.UNIT_WARHORSE, ue["pos"], float(ue["facing"]), String(ue.get("name", "")))
 	if us_cap >= 4 and md.has("us_extra_vehicle"):
 		var xe: Dictionary = md["us_extra_vehicle"]
-		var xv: CFVehicle = spawn_vehicle(String(xe["kind"]), CF.Team.US, CF.UNIT_WARHORSE, xe["pos"], float(xe["facing"]), String(xe.get("name", "")))
-		vids.append(xv.id)
-	units[CF.UNIT_WARHORSE]["vehicle_ids"] = vids
+		spawn_vehicle(String(xe["kind"]), CF.Team.US, CF.UNIT_WARHORSE, xe["pos"], float(xe["facing"]), String(xe.get("name", "")))
 	var ins_vs: Array = md.get("ins_vehicle_spawns", [])
 	for i in range(mini(cap, ins_vs.size())):
 		var ie: Dictionary = ins_vs[i]
