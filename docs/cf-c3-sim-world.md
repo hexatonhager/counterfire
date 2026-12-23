@@ -213,3 +213,21 @@ touched.
 
 Tests: main suite 1,501 passed, 0 failed. run_cf_vehicle_fleet 8/0,
 run_cf_damage_table 658/0, run_cf_ct_launcher_speed 25/0, run_cf_squad_deploy 39/0.
+
+## Step 9: wounds, medics, morale and resupply
+
+Branch `freebuff/cf-c3-world-step9`, off the step 8 head 841c010. New file
+`sim/cf_world_wounds.gd`, `class_name CFWorldWounds`, 1,126 lines, thirty five
+functions: wounds and bleeding, the medic's aid and revive, downed and carried
+men, morale and suppression recovery, and resupply at a supply point. It is the
+largest single cut so far.
+
+The thirty five old names stay on `SimWorld` as one line wrappers, so no call
+site changes. No declarations moved.
+
+`sim/sim_world.gd`: 6,812 lines before, 5,807 after. Save and load state are not
+touched.
+
+Tests: main suite 1,501 passed, 0 failed. run_cf_art_hooks 936/0,
+run_cf_damage_table 658/0, run_cf_roster_text 291/0, run_cf_squad_card_readout
+166/0, run_cf_civilians 28/0.
