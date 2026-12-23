@@ -32,6 +32,10 @@ func _initialize() -> void:
 
 	var w: SimWorld = _world(CF.Team.US)
 	check(w.battle_size == CF.SIZE_ARMY, "the world keeps the field army size", str(w.battle_size))
+	check(is_equal_approx(w.step_dt, CF.DT * 2.0), "the field army steps at 30 Hz, twice a normal tick", str(w.step_dt))
+	var wg: SimWorld = SimWorld.new(7701, true, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "", CF.SIZE_GRAND, [])
+	check(is_equal_approx(wg.step_dt, CF.DT), "a grand battle still steps at 60 Hz", str(wg.step_dt))
+	check(is_equal_approx(SimWorld.new(7701, true, "us_army", "insurgents", false, false, 1, CFMaps.TEST_ID, "firefight", CF.Team.US, "", CF.SIZE_SKIRMISH, []).step_dt, CF.DT), "skirmish still steps at 60 Hz")
 	check(w.units.size() == CF.ARMY_UNIT_COUNT, "the world holds 68 units, no id gaps", str(w.units.size()))
 
 	# Every squad is a unit with 12 men.

@@ -781,14 +781,16 @@ func _process(delta: float) -> void:
 		var t0: int = Time.get_ticks_usec()
 		tick_accum += minf(delta, 0.08) * float(speed)
 		var steps: int = 0
+		# A field army steps at 30 Hz, so its interval is twice a normal tick.
+		var interval: float = world.step_dt if world != null else CF.DT
 		var max_steps: int = 5 * speed
-		while tick_accum >= CF.DT and steps < max_steps and not shot_freeze and world.result == "":
+		while tick_accum >= interval and steps < max_steps and not shot_freeze and world.result == "":
 			world.step()
-			tick_accum -= CF.DT
+			tick_accum -= interval
 			steps += 1
 		if shot_freeze:
 			tick_accum = 0.0
-		if tick_accum > CF.DT * 6.0:
+		if tick_accum > interval * 6.0:
 			tick_accum = 0.0
 		var elapsed_ms: float = float(Time.get_ticks_usec() - t0) / 1000.0
 		_sim_accum_ms += elapsed_ms

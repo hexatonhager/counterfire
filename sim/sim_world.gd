@@ -29,6 +29,7 @@ const RESUPPLY_MAG_FRACTION: float = 0.5
 
 var seed_value: int = 20261216
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var step_dt: float = CF.DT
 var tick: int = 0
 var time: float = 0.0
 var with_tank: bool = true
@@ -179,6 +180,7 @@ func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: Strin
 	seed_value = p_seed
 	rng.seed = p_seed
 	battle_size = CF.normalize_battle_size(p_battle_size)
+	step_dt = CF.DT * 2.0 if battle_size >= CF.SIZE_ARMY else CF.DT
 	destruction_test = p_destruction_test
 	support_enabled = p_support
 	difficulty = clampi(p_difficulty, 0, 2)
@@ -716,19 +718,21 @@ func unit_status_text(unit_id: int, viewer_team: int = CF.Team.US) -> String:
 # ---------------------------------------------------------------------------
 
 func step() -> void:
+	# A field army steps at 30 Hz, so one step covers step_dt of battle time.
+	var dt: float = step_dt
 	if result != "":
 		return
 	tick += 1
-	time += CF.DT
+	time += dt
 	# 1. Spotting (line of sight and concealment) at 15 Hz (10 Hz for 64-unit battles).
 	if tick % (12 if battle_size >= CF.SIZE_ARMY else (6 if battle_size >= CF.SIZE_GRAND else SPOT_CHECK_EVERY)) == 0:
 		_refresh_spotting()
-	_update_spot_timers(CF.DT)
-	_refresh_unit_spot_state(CF.DT)
+	_update_spot_timers(dt)
+	_refresh_unit_spot_state(dt)
 	# 2. AI decisions at 4 Hz and surrender checks at 4 Hz.
 	if ai_enabled:
-		_ai_timer += CF.DT
-		if _ai_timer >= float(AI_EVERY) * CF.DT:
+		_ai_timer += dt
+		if _ai_timer >= float(AI_EVERY) * dt:
 			_ai_timer = 0.0
 			_queue_ai()
 		_run_ai_job()
@@ -739,42 +743,42 @@ func step() -> void:
 		if result != "":
 			return
 	# 3. Unit order timers.
-	_update_unit_timers(CF.DT)
+	_update_unit_timers(dt)
 	# 4. Movement, stance and cover. Grand battles move half the men each tick
 	# with double dt, so 64-unit movement costs half as much per tick.
-	var _mov_dt: float = CF.DT * 2.0 if battle_size >= CF.SIZE_GRAND else CF.DT
+	var _mov_dt: float = dt * 2.0 if battle_size >= CF.SIZE_GRAND else dt
 	# A field army runs every per-man pass on half the men a tick with double dt,
 	# the same trade the grand battle already makes for movement. No other size
 	# changes, so every pinned battle still steps exactly as it did.
 	var army: bool = battle_size >= CF.SIZE_ARMY
-	var _army_dt: float = CF.DT * 2.0 if army else CF.DT
+	var _army_dt: float = dt * 2.0 if army else dt
 	for s in soldiers:
 		if s.alive:
 			if battle_size >= CF.SIZE_GRAND and ((s.id + tick) & 1) != 0:
 				continue
 			_update_soldier_movement(s, _mov_dt)
 	for v in vehicles:
-		_update_vehicle_movement(v, CF.DT)
-	_update_civilians(CF.DT)
-	_update_bombers(CF.DT)
-	_update_buildings(CF.DT)
+		_update_vehicle_movement(v, dt)
+	_update_civilians(dt)
+	_update_bombers(dt)
+	_update_buildings(dt)
 	var cover_every: int = 3 if battle_size >= CF.SIZE_ARMY else 2
 	if battle_size >= CF.SIZE_GRAND and tick % cover_every != 0:
-		_cover_skip_dt += CF.DT
+		_cover_skip_dt += dt
 	else:
-		_refresh_all_cover_and_stance(CF.DT + _cover_skip_dt)
+		_refresh_all_cover_and_stance(dt + _cover_skip_dt)
 		_cover_skip_dt = 0.0
 	if battle_size < CF.SIZE_GRAND:
 		_refresh_building_occupancy()
 	# 4b. Phase 3C mines, IEDs and engineer clearing.
-	_update_mines(CF.DT)
+	_update_mines(dt)
 	# 5. Medical aid, bleeding, morale, supply points.
 	for s in soldiers:
 		if s.alive:
 			if army and ((s.id + tick) & 1) != 0:
 				continue
 			_update_soldier_status(s, _army_dt)
-	_update_supply_points(CF.DT)
+	_update_supply_points(dt)
 	# 6. Weapons.
 	for s in soldiers:
 		if s.alive:
@@ -782,31 +786,31 @@ func step() -> void:
 				continue
 			_update_soldier_combat(s, _army_dt)
 	for v in vehicles:
-		_update_vehicle_combat(v, CF.DT)
+		_update_vehicle_combat(v, dt)
 	# 7. Real projectiles.
-	_update_projectiles(CF.DT)
+	_update_projectiles(dt)
 	# 7b. Phase 3B support: mortars, artillery, air, drones, smoke clouds.
-	_update_support_systems(CF.DT)
+	_update_support_systems(dt)
 	if ai_enabled and support_enabled:
-		_support_ai_timer += CF.DT
+		_support_ai_timer += dt
 		if _support_ai_timer >= 0.25:
 			_update_support_ai(_support_ai_timer)
 			_support_ai_timer = 0.0
 	if ai_enabled:
-		_engineer_ai_timer += CF.DT
+		_engineer_ai_timer += dt
 		if _engineer_ai_timer >= 0.25:
 			_update_engineer_ai(_engineer_ai_timer)
 			_engineer_ai_timer = 0.0
 		if mode == "defense":
-			_defender_ai_timer += CF.DT
+			_defender_ai_timer += dt
 			if _defender_ai_timer >= 0.5:
 				_update_defender_ai(_defender_ai_timer)
 				_defender_ai_timer = 0.0
 	# 8. Objectives, defend timer and cosmetic effects.
-	_update_objectives(CF.DT)
+	_update_objectives(dt)
 	if mode == "attack" and result == "":
-		defend_remaining = maxf(0.0, defend_remaining - CF.DT)
-	_update_effects(CF.DT)
+		defend_remaining = maxf(0.0, defend_remaining - dt)
+	_update_effects(dt)
 	if map_id != CFMaps.GRAND_ID or tick % 6 == 0 or tick <= 2:
 		if not army or tick % 2 == 0:
 			_refresh_building_occupancy()
