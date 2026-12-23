@@ -1325,57 +1325,10 @@ func step() -> void:
 # Spotting and line of sight
 # ---------------------------------------------------------------------------
 
-func _invalidate_los() -> void:
-	_los_epoch += 1
-	if _los_cache.size() > 3500:
-		_los_cache.clear()
+# ---------------------------------------------------------------------------
+# Spotting and line of sight (body in sim/cf_world_sight.gd, class CFWorldSight)
+# ---------------------------------------------------------------------------
 
-func _current_tank_code() -> int:
-	if _tank_code_tick == tick:
-		return _tank_code_val
-	var tc: int = 0
-	for vv in vehicles:
-		if vv.alive:
-			tc += int(vv.pos.x * 0.125) + int(vv.pos.y * 0.125) * 200 + vv.id * 37
-	_tank_code_tick = tick
-	_tank_code_val = tc
-	return tc
-
-func has_los(a: Vector2, b: Vector2, floor_a: int = 0, floor_b: int = 0) -> bool:
-	if a.distance_squared_to(b) < 1.0:
-		return true
-	var tank_code: int = _current_tank_code()
-	var ax: int = clampi(int(a.x * 0.5), 0, 4095)
-	var ay: int = clampi(int(a.y * 0.5), 0, 4095)
-	var bx: int = clampi(int(b.x * 0.5), 0, 4095)
-	var by: int = clampi(int(b.y * 0.5), 0, 4095)
-	var ord: int = int(a.x * 100000.0 + a.y * 10.0) <= int(b.x * 100000.0 + b.y * 10.0)
-	if ord == 0:
-		var tx: int = ax
-		ax = bx
-		bx = tx
-		var ty: int = ay
-		ay = by
-		by = ty
-		var tf: int = floor_a
-		floor_a = floor_b
-		floor_b = tf
-	var ka: int = ax | (ay << 12)
-	var kb: int = bx | (by << 12) | ((floor_a & 3) << 24) | ((floor_b & 3) << 26)
-	var kc: int = (cover_serial & 2047) | ((_fire_epoch & 1023) << 11) | ((_smoke_epoch & 1023) << 21)
-	var kd: int = _los_epoch ^ (tank_code * 7919)
-	var key: Vector4i = Vector4i(ka, kb, kc, kd)
-	if _los_cache.has(key):
-		return bool(_los_cache[key])
-	var res: bool = _has_los_uncached(a, b, floor_a, floor_b)
-	if _los_cache.size() > 4500:
-		_los_cache.clear()
-	_los_cache[key] = res
-	return res
-
-## Spatial index of bullet and sight blockers (intact wall/core parts and tall
-## covers). Rebuilt only when a building wall or cover changes, so dense maps
-## do not scan every wall for every bullet and sight pair.
 const BLOCK_CELL: float = 128.0
 var _block_cells: Dictionary = {}
 var _block_rects: Array[Rect2] = []
@@ -1387,571 +1340,54 @@ var _block_epoch: int = -1
 var _block_seen: PackedInt32Array = PackedInt32Array()
 var _block_stamp: int = 0
 
+func _invalidate_los() -> void:
+	return CFWorldSight._invalidate_los(self)
+
+func _current_tank_code() -> int:
+	return CFWorldSight._current_tank_code(self)
+
+func has_los(a: Vector2, b: Vector2, floor_a: int = 0, floor_b: int = 0) -> bool:
+	return CFWorldSight.has_los(self, a, b, floor_a, floor_b)
+
 func _ensure_block_index() -> void:
-	var grand_static: bool = battle_size >= CF.SIZE_GRAND
-	if grand_static:
-		# Grand Citadel keeps one static index of every wall, core and tall cover.
-		# Breaches, crushed covers and wrecked states are filtered per query, so
-		# combat never pays for a full 4,600-rect rebuild.
-		if _block_sig >= 0:
-			return
-	else:
-		var sig: int = 7
-		for bi in range(buildings.size()):
-			var b: CFBuilding = buildings[bi]
-			sig = (sig * 131 + b.wall_serial * 17 + b.state * 3 + int(b.rect.size.x)) & 0x7fffffff
-		if sig == _block_sig and cover_serial == _block_covers_serial:
-			return
-		_block_sig = sig
-	_block_covers_serial = cover_serial
-	_block_cells.clear()
-	_block_rects.clear()
-	_block_blds.clear()
-	_block_parts.clear()
-	for bld in buildings:
-		var bb: CFBuilding = bld
-		if not grand_static and bb.state >= CF.BuildingState.RUINED:
-			continue
-		for p in bb.parts:
-			var k: String = String(p["kind"])
-			if k != "wall" and k != "core":
-				continue
-			if grand_static or not bool(p["breached"]):
-				_add_block_rect(p["rect"], bb, p)
-	for c in covers:
-		if grand_static:
-			if not bool(c["tall"]):
-				continue
-		else:
-			if bool(c["crushed"]) or not bool(c["tall"]):
-				continue
-		_add_block_rect(c["rect"], null, c)
-	if grand_static:
-		_block_sig = 1
-		_block_seen.resize(_block_rects.size())
-		_block_seen.fill(0)
-		_block_stamp = 0
+	return CFWorldSight._ensure_block_index(self)
 
 func _add_block_rect(r: Rect2, bld: Variant, part: Dictionary) -> void:
-	var idx: int = _block_rects.size()
-	_block_rects.append(r)
-	_block_blds.append(bld)
-	_block_parts.append(part)
-	var x0: int = int(floor(r.position.x / BLOCK_CELL))
-	var x1: int = int(floor((r.end.x - 0.001) / BLOCK_CELL))
-	var y0: int = int(floor(r.position.y / BLOCK_CELL))
-	var y1: int = int(floor((r.end.y - 0.001) / BLOCK_CELL))
-	for cy in range(y0, y1 + 1):
-		for cx in range(x0, x1 + 1):
-			var key: Vector2i = Vector2i(cx, cy)
-			if not _block_cells.has(key):
-				_block_cells[key] = []
-			(_block_cells[key] as Array).append(idx)
+	return CFWorldSight._add_block_rect(self, r, bld, part)
 
 func _collect_block_cell(cell: Vector2i, out: Array[int]) -> void:
-	var bucket: Variant = _block_cells.get(cell)
-	if not (bucket is Array):
-		return
-	for idxv in (bucket as Array):
-		var idx: int = int(idxv)
-		if _block_seen[idx] != _block_stamp:
-			_block_seen[idx] = _block_stamp
-			out.append(idx)
+	return CFWorldSight._collect_block_cell(self, cell, out)
 
 func _block_candidates(a: Vector2, b: Vector2) -> Array[int]:
-	var out: Array[int] = []
-	if not (battle_size >= CF.SIZE_GRAND):
-		var x0: int = int(floor(minf(a.x, b.x) / BLOCK_CELL))
-		var x1: int = int(floor(maxf(a.x, b.x) / BLOCK_CELL))
-		var y0: int = int(floor(minf(a.y, b.y) / BLOCK_CELL))
-		var y1: int = int(floor(maxf(a.y, b.y) / BLOCK_CELL))
-		var cand: Array[int] = []
-		for cy in range(y0, y1 + 1):
-			for cx in range(x0, x1 + 1):
-				var bucket: Variant = _block_cells.get(Vector2i(cx, cy))
-				if bucket is Array:
-					for idx in (bucket as Array):
-						cand.append(int(idx))
-		if cand.size() <= 1:
-			return cand
-		cand.sort()
-		var prev: int = -1
-		for idx in cand:
-			if idx != prev:
-				out.append(idx)
-				prev = idx
-		return out
-	# Walk the block cells the segment crosses instead of its whole bounding box.
-	_block_stamp += 1
-	var d: Vector2 = b - a
-	var cx: int = int(floor(a.x / BLOCK_CELL))
-	var cy: int = int(floor(a.y / BLOCK_CELL))
-	var ex: int = int(floor(b.x / BLOCK_CELL))
-	var ey: int = int(floor(b.y / BLOCK_CELL))
-	if _block_seen.size() <= _block_rects.size() - 1:
-		_block_seen.resize(_block_rects.size())
-	_collect_block_cell(Vector2i(cx, cy), out)
-	if cx == ex and cy == ey:
-		return out
-	var sx: int = 0
-	var sy: int = 0
-	var tmaxx: float = INF
-	var tmaxy: float = INF
-	var tdelx: float = INF
-	var tdely: float = INF
-	if d.x > 0.0:
-		sx = 1
-		tmaxx = (float(cx + 1) * BLOCK_CELL - a.x) / d.x
-		tdelx = BLOCK_CELL / d.x
-	elif d.x < 0.0:
-		sx = -1
-		tmaxx = (float(cx) * BLOCK_CELL - a.x) / d.x
-		tdelx = -BLOCK_CELL / d.x
-	if d.y > 0.0:
-		sy = 1
-		tmaxy = (float(cy + 1) * BLOCK_CELL - a.y) / d.y
-		tdely = BLOCK_CELL / d.y
-	elif d.y < 0.0:
-		sy = -1
-		tmaxy = (float(cy) * BLOCK_CELL - a.y) / d.y
-		tdely = -BLOCK_CELL / d.y
-	var guard: int = 0
-	while (cx != ex or cy != ey) and guard < 512:
-		guard += 1
-		if tmaxx < tmaxy:
-			cx += sx
-			tmaxx += tdelx
-			_collect_block_cell(Vector2i(cx, cy), out)
-		elif tmaxy < tmaxx:
-			cy += sy
-			tmaxy += tdely
-			_collect_block_cell(Vector2i(cx, cy), out)
-		else:
-			_collect_block_cell(Vector2i(cx + sx, cy), out)
-			_collect_block_cell(Vector2i(cx, cy + sy), out)
-			cx += sx
-			cy += sy
-			tmaxx += tdelx
-			tmaxy += tdely
-			_collect_block_cell(Vector2i(cx, cy), out)
-		if absf(cx - ex) > 2 and (cx < mini(int(floor(a.x / BLOCK_CELL)), ex) or cx > maxi(int(floor(a.x / BLOCK_CELL)), ex)):
-			break
-	return out
+	return CFWorldSight._block_candidates(self, a, b)
 
 func _has_los_uncached(a: Vector2, b: Vector2, floor_a: int = 0, floor_b: int = 0) -> bool:
-	# Smoke clouds block sight both ways. They grow quickly and thin at the end.
-	for c in smoke_clouds:
-		if float(c["life"]) <= 0.15:
-			continue
-		var grow: float = clampf(float(c["age"]) / 0.55, 0.45, 1.0)
-		var thin: float = clampf(float(c["life"]) / 2.5, 0.35, 1.0)
-		if CFGeo.seg_point_dist(a, b, c["pos"]) <= float(c["radius"]) * grow * (0.72 + 0.28 * thin):
-			return false
-	if floor_a != floor_b:
-		for bld in buildings:
-			if bld.room_at(a, floor_a) >= 0 and bld.room_at(b, floor_b) >= 0:
-				return false
-	for bld in buildings:
-		var bb: CFBuilding = bld
-		# Active fire smoke blocks line of sight.
-		for f in bb.fires:
-			if float(f["life"]) > 0.0 and CFGeo.seg_point_dist(a, b, f["pos"]) <= 50.0:
-				return false
-	_ensure_block_index()
-	for bi in _block_candidates(a, b):
-		if _block_blds[bi] != null:
-			if battle_size >= CF.SIZE_GRAND:
-				var gb_l: CFBuilding = _block_blds[bi]
-				if gb_l.state >= CF.BuildingState.RUINED or bool((_block_parts[bi] as Dictionary).get("breached", false)):
-					continue
-			if CFGeo.seg_rect_intersects(a, b, _block_rects[bi].grow(0.3)):
-				return false
-		else:
-			if battle_size >= CF.SIZE_GRAND:
-				var gc_l: Dictionary = _block_parts[bi]
-				if bool(gc_l.get("crushed", false)) or not bool(gc_l.get("tall", false)):
-					continue
-			if CFGeo.seg_rect_intersects(a, b, _block_rects[bi]):
-				return false
-	for v in vehicles:
-		if v.alive and a.distance_to(v.pos) > 34.0 and b.distance_to(v.pos) > 34.0:
-			var vr: float = maxf(16.0, v.radius - 2.0)
-			if CFGeo.seg_rect_intersects(a, b, Rect2(v.pos - Vector2(vr, vr), Vector2(vr * 2.0, vr * 2.0))):
-				return false
-	return true
+	return CFWorldSight._has_los_uncached(self, a, b, floor_a, floor_b)
 
 func _refresh_spotting() -> void:
-	if battle_size >= CF.SIZE_GRAND:
-		_refresh_spotting_grand()
-		return
-	# Soldiers observe. Wounded, surrendered and dead men take no part.
-	for o in soldiers:
-		if not o.is_effective():
-			continue
-		var base: float
-		match o.stance:
-			CF.Stance.CROUCH: base = BASE_SPOT_CROUCH
-			CF.Stance.PRONE: base = BASE_SPOT_PRONE
-			_: base = BASE_SPOT_STAND
-		if o.moving:
-			base *= 0.94
-		var fwd: Vector2 = Vector2.from_angle(o.facing)
-		if o.blind_timer > 0.0:
-			base *= 0.48
-		var max_r: float = base * 1.55
-		var max_r2: float = max_r * max_r
-		var tank_r: float = maxf(135.0, base * 0.95)
-		var tank_r2: float = tank_r * tank_r
-		for t in soldiers:
-			if t.team == o.team:
-				continue
-			var ddx: float = t.pos.x - o.pos.x
-			var ddy: float = t.pos.y - o.pos.y
-			if ddx * ddx + ddy * ddy > max_r2:
-				continue
-			if not t.is_effective():
-				continue
-			if _can_soldier_spot_target(o, t, base, fwd):
-				t.set_spot_timer(o.team, 0.42)
-				if o.team == CF.Team.US:
-					t.last_seen_us = t.pos
-				else:
-					t.last_seen_ins = t.pos
-				_note_contact(o.team, t.unit_id)
-		for v in vehicles:
-			if not v.alive or v.team == o.team:
-				continue
-			var dvx: float = v.pos.x - o.pos.x
-			var dvy: float = v.pos.y - o.pos.y
-			if dvx * dvx + dvy * dvy > tank_r2:
-				continue
-			if _can_soldier_spot_tank(o, v, base, fwd):
-				v.set_spot_timer(o.team, 0.42)
-				if o.team == CF.Team.US:
-					v.last_seen_us = v.pos
-				else:
-					v.last_seen_ins = v.pos
-				_note_contact(o.team, v.unit_id)
-	# The tank observes with its optics.
-	for v in vehicles:
-		if not v.alive:
-			continue
-		var tmax: float = maxf(135.0, TANK_SPOT_RANGE * 1.4 * v.optics_spot_factor())
-		var tmax2: float = tmax * tmax
-		for t in soldiers:
-			if t.team == v.team:
-				continue
-			var tdx: float = t.pos.x - v.pos.x
-			var tdy: float = t.pos.y - v.pos.y
-			if tdx * tdx + tdy * tdy > tmax2:
-				continue
-			if not t.is_effective():
-				continue
-			if _tank_can_spot_soldier(v, t):
-				t.set_spot_timer(v.team, 0.42)
-				t.last_seen_us = t.pos
-				_note_contact(v.team, t.unit_id)
-	# Recon drones spot enemies inside their radius unless smoke or walls block sight.
-	for dr in drone_list:
-		if not bool(dr["alive"]):
-			continue
-		var dteam: int = int(dr["team"])
-		var dpos: Vector2 = dr["pos"]
-		var srad: float = float(dr["spot_radius"])
-		for t in soldiers:
-			if not t.is_effective() or t.team == dteam:
-				continue
-			if dpos.distance_to(t.pos) > srad:
-				continue
-			if has_los(dpos, t.pos, 0, t.floor_level):
-				t.set_spot_timer(dteam, 0.42)
-				if dteam == CF.Team.US:
-					t.last_seen_us = t.pos
-				else:
-					t.last_seen_ins = t.pos
-				_note_contact(dteam, t.unit_id)
-		for v in vehicles:
-			if not v.alive or v.team == dteam:
-				continue
-			if dpos.distance_to(v.pos) > srad:
-				continue
-			if has_los(dpos, v.pos, 0, 0):
-				v.set_spot_timer(dteam, 0.42)
-				if dteam == CF.Team.US:
-					v.last_seen_us = v.pos
-				else:
-					v.last_seen_ins = v.pos
-				_note_contact(dteam, v.unit_id)
-	# Vehicle crews also watch for other vehicles.
-	for v in vehicles:
-		if not v.alive:
-			continue
-		var vrange: float = 620.0 * v.optics_spot_factor()
-		for o in vehicles:
-			if not o.alive or o.team == v.team or o.id == v.id:
-				continue
-			if v.pos.distance_to(o.pos) > vrange:
-				continue
-			if has_los(v.pos, o.pos, 0, 0):
-				o.set_spot_timer(v.team, 0.42)
-				if v.team == CF.Team.US:
-					o.last_seen_us = o.pos
-				else:
-					o.last_seen_ins = o.pos
-	# Phase 3C: engineers and recon drones spot hidden enemy mines.
-	_update_mine_detection()
+	return CFWorldSight._refresh_spotting(self)
 
-## Grand-battle spotting: check whole squads first and skip squads that are out
-## of range, so 64 observers do not run 4096 pair tests every refresh.
 func _refresh_spotting_grand() -> void:
-	var entries: Array = []
-	for uid in range(units.size()):
-		var u: Dictionary = units[uid]
-		var mids: Array = u["member_ids"]
-		if mids.is_empty():
-			continue
-		var effs: Array = []
-		var sum: Vector2 = Vector2.ZERO
-		for mid in mids:
-			var ms: CFSoldier = soldiers[int(mid)]
-			if ms.is_effective():
-				effs.append(ms)
-				sum += ms.pos
-		if effs.is_empty():
-			continue
-		var cen: Vector2 = sum / float(effs.size())
-		var rad: float = 0.0
-		for ms in effs:
-			rad = maxf(rad, cen.distance_to((ms as CFSoldier).pos))
-		entries.append({"team": int(u["team"]), "cen": cen, "rad": rad, "sols": effs})
-	for o in soldiers:
-		if not o.is_effective():
-			continue
-		var base: float
-		match o.stance:
-			CF.Stance.CROUCH: base = BASE_SPOT_CROUCH
-			CF.Stance.PRONE: base = BASE_SPOT_PRONE
-			_: base = BASE_SPOT_STAND
-		if o.moving:
-			base *= 0.94
-		var fwd: Vector2 = Vector2.from_angle(o.facing)
-		if o.blind_timer > 0.0:
-			base *= 0.48
-		var max_r: float = base * 1.55
-		var max_r2: float = max_r * max_r
-		var tank_r: float = maxf(135.0, base * 0.95)
-		var tank_r2: float = tank_r * tank_r
-		for ent in entries:
-			if int(ent["team"]) == o.team:
-				continue
-			var ec: Vector2 = ent["cen"]
-			var reach: float = max_r + float(ent["rad"])
-			var edx: float = ec.x - o.pos.x
-			var edy: float = ec.y - o.pos.y
-			if edx * edx + edy * edy > reach * reach:
-				continue
-			for tsi in (ent["sols"] as Array):
-				var t: CFSoldier = tsi
-				var ddx: float = t.pos.x - o.pos.x
-				var ddy: float = t.pos.y - o.pos.y
-				if ddx * ddx + ddy * ddy > max_r2:
-					continue
-				if _can_soldier_spot_target(o, t, base, fwd):
-					t.set_spot_timer(o.team, 0.42)
-					if o.team == CF.Team.US:
-						t.last_seen_us = t.pos
-					else:
-						t.last_seen_ins = t.pos
-					_note_contact(o.team, t.unit_id)
-		for v in vehicles:
-			if not v.alive or v.team == o.team:
-				continue
-			var dvx: float = v.pos.x - o.pos.x
-			var dvy: float = v.pos.y - o.pos.y
-			if dvx * dvx + dvy * dvy > tank_r2:
-				continue
-			if _can_soldier_spot_tank(o, v, base, fwd):
-				v.set_spot_timer(o.team, 0.42)
-				if o.team == CF.Team.US:
-					v.last_seen_us = v.pos
-				else:
-					v.last_seen_ins = v.pos
-				_note_contact(o.team, v.unit_id)
-	for v in vehicles:
-		if not v.alive:
-			continue
-		var tmax: float = maxf(135.0, TANK_SPOT_RANGE * 1.4 * v.optics_spot_factor())
-		var tmax2: float = tmax * tmax
-		for ent in entries:
-			if int(ent["team"]) == v.team:
-				continue
-			var ec2: Vector2 = ent["cen"]
-			var reach2: float = tmax + float(ent["rad"])
-			var edx2: float = ec2.x - v.pos.x
-			var edy2: float = ec2.y - v.pos.y
-			if edx2 * edx2 + edy2 * edy2 > reach2 * reach2:
-				continue
-			for tsi in (ent["sols"] as Array):
-				var t: CFSoldier = tsi
-				var tdx: float = t.pos.x - v.pos.x
-				var tdy: float = t.pos.y - v.pos.y
-				if tdx * tdx + tdy * tdy > tmax2:
-					continue
-				if _tank_can_spot_soldier(v, t):
-					t.set_spot_timer(v.team, 0.42)
-					t.last_seen_us = t.pos
-					_note_contact(v.team, t.unit_id)
-	for dr in drone_list:
-		if not bool(dr["alive"]):
-			continue
-		var dteam: int = int(dr["team"])
-		var dpos: Vector2 = dr["pos"]
-		var srad: float = float(dr["spot_radius"])
-		var srad2: float = srad * srad
-		for ent in entries:
-			if int(ent["team"]) == dteam:
-				continue
-			var ec3: Vector2 = ent["cen"]
-			var reach3: float = srad + float(ent["rad"])
-			var edx3: float = ec3.x - dpos.x
-			var edy3: float = ec3.y - dpos.y
-			if edx3 * edx3 + edy3 * edy3 > reach3 * reach3:
-				continue
-			for tsi in (ent["sols"] as Array):
-				var t: CFSoldier = tsi
-				if t.pos.distance_squared_to(dpos) > srad2:
-					continue
-				if has_los(dpos, t.pos, 0, t.floor_level):
-					t.set_spot_timer(dteam, 0.42)
-					if dteam == CF.Team.US:
-						t.last_seen_us = t.pos
-					else:
-						t.last_seen_ins = t.pos
-					_note_contact(dteam, t.unit_id)
-		for v in vehicles:
-			if not v.alive or v.team == dteam:
-				continue
-			if dpos.distance_to(v.pos) > srad:
-				continue
-			if has_los(dpos, v.pos, 0, 0):
-				v.set_spot_timer(dteam, 0.42)
-				if dteam == CF.Team.US:
-					v.last_seen_us = v.pos
-				else:
-					v.last_seen_ins = v.pos
-				_note_contact(dteam, v.unit_id)
-	for v in vehicles:
-		if not v.alive:
-			continue
-		var vrange: float = 620.0 * v.optics_spot_factor()
-		var vrange2: float = vrange * vrange
-		for o in vehicles:
-			if not o.alive or o.team == v.team or o.id == v.id:
-				continue
-			var vdx: float = v.pos.x - o.pos.x
-			var vdy: float = v.pos.y - o.pos.y
-			if vdx * vdx + vdy * vdy > vrange2:
-				continue
-			if has_los(v.pos, o.pos, 0, 0):
-				o.set_spot_timer(v.team, 0.42)
-				if v.team == CF.Team.US:
-					o.last_seen_us = o.pos
-				else:
-					o.last_seen_ins = o.pos
-	_update_mine_detection()
+	return CFWorldSight._refresh_spotting_grand(self)
 
 func _note_contact(observer_team: int, enemy_unit_id: int) -> void:
-	var key: String = "ever_us" if observer_team == CF.Team.US else "ever_ins"
-	if not bool(units[enemy_unit_id][key]):
-		units[enemy_unit_id][key] = true
-		if first_contact_time < 0.0:
-			first_contact_time = time
-		_emit_event({"type": "contact", "team": observer_team, "unit": enemy_unit_id, "pos": unit_center_pos(enemy_unit_id)})
+	return CFWorldSight._note_contact(self, observer_team, enemy_unit_id)
 
 func _can_soldier_spot_target(o: CFSoldier, t: CFSoldier, base: float, fwd: Vector2) -> bool:
-	var to: Vector2 = t.pos - o.pos
-	var dist: float = to.length()
-	if dist > base * 1.55:
-		return false
-	if t.is_special_forces and dist > CFSpecialSquads.SPECIAL_HIDE_RANGE_M and time - t.last_shot_time > CFSpecialSquads.SPECIAL_REVEAL_S:
-		return false
-	var conceal: float = 1.0
-	if t.in_cover:
-		conceal *= 0.78
-	if t.stance == CF.Stance.CROUCH:
-		conceal *= 0.90
-	elif t.stance == CF.Stance.PRONE:
-		conceal *= 0.68
-	if t.moving:
-		conceal *= 0.84
-	if time - t.last_shot_time < 0.85:
-		conceal *= 1.40
-	var eff: float = base * conceal
-	if dist > 115.0:
-		# Observers notice movement behind them less easily.
-		if to.normalized().dot(fwd) < -0.25:
-			eff *= 0.74
-		if dist > eff:
-			return false
-	if o.blind_timer > 0.0 and dist > 150.0:
-		return false
-	return has_los(o.pos, t.pos, o.floor_level, t.floor_level)
+	return CFWorldSight._can_soldier_spot_target(self, o, t, base, fwd)
 
 func _can_soldier_spot_tank(o: CFSoldier, v: CFVehicle, base: float, fwd: Vector2) -> bool:
-	var to: Vector2 = v.pos - o.pos
-	var dist: float = to.length()
-	var eff: float = base * 0.95
-	if dist > 135.0:
-		if to.normalized().dot(fwd) < -0.25:
-			eff *= 0.78
-		if dist > eff:
-			return false
-	return has_los(o.pos, v.pos, o.floor_level, 0)
+	return CFWorldSight._can_soldier_spot_tank(self, o, v, base, fwd)
 
 func _tank_can_spot_soldier(v: CFVehicle, t: CFSoldier) -> bool:
-	var dist: float = v.pos.distance_to(t.pos)
-	if t.is_special_forces and dist > CFSpecialSquads.SPECIAL_HIDE_RANGE_M and time - t.last_shot_time > CFSpecialSquads.SPECIAL_REVEAL_S:
-		return false
-	var conceal: float = 1.0
-	if t.in_cover:
-		conceal *= 0.78
-	if t.stance == CF.Stance.CROUCH:
-		conceal *= 0.90
-	elif t.stance == CF.Stance.PRONE:
-		conceal *= 0.68
-	if t.moving:
-		conceal *= 0.84
-	if time - t.last_shot_time < 0.85:
-		conceal *= 1.40
-	if v.optics_lost() and dist > 110.0:
-		return false
-	if dist > 135.0 and dist > TANK_SPOT_RANGE * conceal * v.optics_spot_factor():
-		return false
-	return has_los(v.pos, t.pos, 0, t.floor_level)
+	return CFWorldSight._tank_can_spot_soldier(self, v, t)
 
 func _update_spot_timers(dt: float) -> void:
-	for s in soldiers:
-		s.spot_us = maxf(0.0, s.spot_us - dt)
-		s.spot_ins = maxf(0.0, s.spot_ins - dt)
-	for v in vehicles:
-		v.spot_us = maxf(0.0, v.spot_us - dt)
-		v.spot_ins = maxf(0.0, v.spot_ins - dt)
+	return CFWorldSight._update_spot_timers(self, dt)
 
 func _refresh_unit_spot_state(dt: float) -> void:
-	for unit_id in range(units.size()):
-		var unit: Dictionary = units[unit_id]
-		for team in [CF.Team.US, CF.Team.INS]:
-			var vis: bool = unit_is_spotted_by(team, unit_id)
-			var suffix: String = "us" if team == CF.Team.US else "ins"
-			if vis:
-				unit["spotted_" + suffix] = true
-				if not bool(unit["ever_" + suffix]):
-					unit["ever_" + suffix] = true
-				unit["last_" + suffix] = unit_center_pos(unit_id)
-				unit["lost_" + suffix] = 0.0
-			else:
-				unit["spotted_" + suffix] = false
-				unit["lost_" + suffix] = float(unit["lost_" + suffix]) + dt
+	return CFWorldSight._refresh_unit_spot_state(self, dt)
+
 
 # ---------------------------------------------------------------------------
 # Orders
