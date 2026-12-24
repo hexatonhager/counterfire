@@ -1,10 +1,13 @@
 extends SceneTree
-## Tick cost at 384 a side, measured two ways in one run: the clock window
-## (240 ticks after 6 warmup, the number used so far) and the contact window
-## (240 ticks after first contact, opposite pair within 400 px).
+## Tick cost, measured two ways in one run: the clock window (every tick from the
+## start, after 6 warmup ticks) and the contact window (every tick after first
+## contact, an opposite pair within 400 px).
+## Every window counts ticks over both a 60 Hz frame (16.7 ms) and a 30 Hz frame
+## (33.3 ms). Before this change the line said 16.7 ms and counted 33.3 ms.
 ## Run: godot --headless --path . -s res://tools/cf_contact_window.gd -- [size] [ticks] [map] [seed]
 
 const RANGE_SQ: float = 400.0 * 400.0
+const FRAME_60: float = 1000.0 / 60.0
 const FRAME_30: float = 1000.0 / 30.0
 
 func _line(label: String, vals: Array) -> void:
@@ -14,13 +17,16 @@ func _line(label: String, vals: Array) -> void:
 	var srt: Array = vals.duplicate()
 	srt.sort()
 	var mean: float = 0.0
-	var over: int = 0
+	var over60: int = 0
+	var over30: int = 0
 	for v in vals:
 		mean += float(v)
+		if float(v) > FRAME_60:
+			over60 += 1
 		if float(v) > FRAME_30:
-			over += 1
+			over30 += 1
 	mean /= float(vals.size())
-	print("--- %s %d ticks: mean %.2f  median %.2f  worst %.2f ms  over 16.7 ms: %d" % [label, vals.size(), mean, float(srt[srt.size() / 2]), float(srt[srt.size() - 1]), over])
+	print("--- %s %d ticks: mean %.2f  median %.2f  worst %.2f ms  over 16.7 ms: %d  over 33.3 ms: %d" % [label, vals.size(), mean, float(srt[srt.size() / 2]), float(srt[srt.size() - 1]), over60, over30])
 
 func _contact(w: SimWorld) -> bool:
 	var us: Array = []
