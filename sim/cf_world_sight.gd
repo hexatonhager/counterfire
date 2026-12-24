@@ -149,6 +149,7 @@ static func _ensure_block_index(w: SimWorld) -> void:
 	w._block_rects.clear()
 	w._block_blds.clear()
 	w._block_parts.clear()
+	w._block_grown.clear()
 	for bld in w.buildings:
 		var bb: CFBuilding = bld
 		if not grand_static and bb.state >= CF.BuildingState.RUINED:
@@ -176,6 +177,7 @@ static func _ensure_block_index(w: SimWorld) -> void:
 static func _add_block_rect(w: SimWorld, r: Rect2, bld: Variant, part: Dictionary) -> void:
 	var idx: int = w._block_rects.size()
 	w._block_rects.append(r)
+	w._block_grown.append(r.grow(0.3) if bld != null else r)
 	w._block_blds.append(bld)
 	w._block_parts.append(part)
 	var x0: int = int(floor(r.position.x / w.BLOCK_CELL))
@@ -311,31 +313,53 @@ static func _has_los_uncached(w: SimWorld, a: Vector2, b: Vector2, floor_a: int 
 		for bld in w.buildings:
 			if bld.room_at(a, floor_a) >= 0 and bld.room_at(b, floor_b) >= 0:
 				return false
-	for bld in w.buildings:
-		var bb: CFBuilding = bld
-		# Active fire smoke blocks line of sight.
-		for f in bb.fires:
-			if float(f["life"]) > 0.0 and CFGeo.seg_point_dist(a, b, f["pos"]) <= 50.0:
-				return false
+	# Active fire smoke blocks line of sight. The list is built once a tick and
+	# again whenever a fire is lit, so this line does not walk every building.
+	if w._fire_pts_tick != w.tick or w._fire_pts_epoch != w._fire_epoch:
+		w._fire_pts_tick = w.tick
+		w._fire_pts_epoch = w._fire_epoch
+		w._fire_pts.clear()
+		for bld in w.buildings:
+			var bb: CFBuilding = bld
+			for f in bb.fires:
+				if float(f["life"]) > 0.0:
+					w._fire_pts.append(f["pos"])
+	for fp in w._fire_pts:
+		if CFGeo.seg_point_dist(a, b, fp) <= 50.0:
+			return false
 	CFWorldSight._ensure_block_index(w)
 	CFWorldSight._block_candidates_into(w, a, b)
 	var cands: Array[int] = w._cand_buf
 	var n_cand: int = w._cand_n
+	# The segment's own box, so a candidate whose grown rect cannot hold any point
+	# of the line is rejected with four compares and no geometry call.
+	var sminx: float = minf(a.x, b.x)
+	var smaxx: float = maxf(a.x, b.x)
+	var sminy: float = minf(a.y, b.y)
+	var smaxy: float = maxf(a.y, b.y)
+	var grand: bool = w.battle_size >= CF.SIZE_GRAND
+	var grown: Array[Rect2] = w._block_grown
 	for ci in range(n_cand):
 		var bi: int = cands[ci]
 		if w._block_blds[bi] != null:
-			if w.battle_size >= CF.SIZE_GRAND:
+			if grand:
 				var gb_l: CFBuilding = w._block_blds[bi]
 				if gb_l.state >= CF.BuildingState.RUINED or bool((w._block_parts[bi] as Dictionary).get("breached", false)):
 					continue
-			if CFGeo.seg_rect_intersects(a, b, w._block_rects[bi].grow(0.3)):
+			var wg: Rect2 = grown[bi]
+			if wg.end.x < sminx or wg.position.x > smaxx or wg.end.y < sminy or wg.position.y > smaxy:
+				continue
+			if CFGeo.seg_rect_intersects(a, b, wg):
 				return false
 		else:
-			if w.battle_size >= CF.SIZE_GRAND:
+			if grand:
 				var gc_l: Dictionary = w._block_parts[bi]
 				if bool(gc_l.get("crushed", false)) or not bool(gc_l.get("tall", false)):
 					continue
-			if CFGeo.seg_rect_intersects(a, b, w._block_rects[bi]):
+			var cg: Rect2 = grown[bi]
+			if cg.end.x < sminx or cg.position.x > smaxx or cg.end.y < sminy or cg.position.y > smaxy:
+				continue
+			if CFGeo.seg_rect_intersects(a, b, cg):
 				return false
 	for v in w.vehicles:
 		if v.alive and a.distance_to(v.pos) > 34.0 and b.distance_to(v.pos) > 34.0:
