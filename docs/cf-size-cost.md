@@ -220,3 +220,27 @@ themselves, not the allocation.
 Cutting that means changing which route comes back, and a route is what every
 man in the squad follows, so the battle moves. That is a decision, not a
 cleanup.
+
+## Spreading the squad order over ticks
+
+The route search is the last wedge, so at the field army size an AI move or hold
+order is queued and run on a later tick, one a tick, while the squad keeps
+walking the path it already has. The order keeps its own route; what moves is
+when the men are given it. No route cache, no shorter guard.
+
+Paired runs, base d01d6de against the branch, back to back, 384 a side, 240
+ticks, three each:
+
+| Run | Base mean | Base worst | Branch mean | Branch worst |
+| --- | --- | --- | --- | --- |
+| 1 | 9.18 ms | 19.57 ms | 8.71 ms | 18.18 ms |
+| 2 | 9.31 ms | 24.42 ms | 8.48 ms | 18.68 ms |
+| 3 | 9.25 ms | 19.96 ms | 8.39 ms | 17.44 ms |
+
+Ticks over 16.7 ms in 240: base 10, 11, 9. Branch 5, 5, 3.
+
+This one moves the battle, by design. Battle pin at the three pinned seeds:
+contact 28.80 s on the base, 28.40 s here; down counts 51/165, 113/154, 92/160
+on the base against 55/160, 84/146, 79/146 here; the three fingerprints moved.
+Buffy took that trade at 2395: hold contact and bot times as the proof, not the
+pin.
