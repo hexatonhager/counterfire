@@ -266,3 +266,28 @@ to 15077143, 1689615366, 863671873. Buffy took that trade at 2395: hold
 contact and bot times as the proof, not the pin. The pin moved on a reviewed
 route spread, re-pinned only on another reviewed trade; 55/160 and 84/146 were
 read from a truncated log and corrected at 2407.
+
+## The contact window at the field army size (buffy's call at 2423)
+
+The clock window measures a walk on one branch and a fight on the other, so the
+number this doc records is 240 ticks after first contact (an opposite pair
+within 400 px). The clock window is printed beside it. Both lines come from one
+run of tools/cf_contact_window.gd: 384 a side, 768 men, seed 7711, district,
+both sides on AI.
+
+| Branch | First contact | Contact window mean / worst / over 16.7 ms | Clock window mean / worst / over 16.7 ms |
+| --- | --- | --- | --- |
+| cf-perf-spikes d95942f | 37.10 s | 22.56 / 152.51 ms / 44 of 240 | 10.26 / 22.71 ms / 0 |
+| cf-grand-meet 6cb18a5 | 24.23 s | 40.73 / 291.56 ms / 70 of 240 | 10.67 / 25.75 ms / 0 |
+
+The clock windows agree inside measurement noise, so the meeting line costs
+nothing in the walk. The contact window is where it costs more: 40.73 against
+22.56 ms mean. That is the design doing its job, because both armies now meet on
+one band and all 768 men are in the same fight at once, where the two columns
+used to touch a squad at a time. The first contact tick carries the worst tick
+of each run (291.56 and 152.51 ms), which is the sight and cover work for both
+sides landing together.
+
+If 384 a side has to hold 30 fps on a phone, the fighting case is the one to
+fix, and the place to start is the per-tick sight and cover passes over the men
+in contact.
