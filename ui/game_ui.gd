@@ -3098,162 +3098,277 @@ func _draw_menu_button(rect: Rect2, label: String, primary: bool, id: String) ->
 		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(rect.position.x, rect.position.y + 11), label, 24, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x)
 	_hit(rect, id)
 
-func _draw_settings(w: float, h: float) -> void:
-	# The CONTROLLER page is its own sheet, opened from the row at the bottom.
-	if bool(game.settings_pad_page):
-		if bool(game.settings_keys_page):
-			_draw_settings_keys(w, h)
-		else:
-			_draw_settings_pad(w, h)
-		return
-	# Settings sheet: audio and mission options. Only its own buttons are clickable.
-	var st: CFGameSettings = game.settings
-	draw_rect(Rect2(0, 0, w, h), Color(0.015, 0.02, 0.02, 0.76))
-	var pw: float = minf(560.0, w - 50.0)
-	var ph: float = minf(704.0, h - 24.0)
-	var r: Rect2 = Rect2(w * 0.5 - pw * 0.5, h * 0.5 - ph * 0.5, pw, ph)
-	draw_rect(Rect2(r.position + Vector2(6, 7), r.size), Color(0, 0, 0, 0.4))
-	CFTheme.panel(self, r, Color(0.050, 0.058, 0.048, 0.99), CFTheme.COL_BORDER_BRIGHT, CFTheme.COL_AMBER)
-	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 16), "SETTINGS", 38, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, pw)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(r.position.x, r.position.y + 58), "Audio, radio and mission options.", 14, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, pw)
-	var x0: float = r.position.x + 36.0
-	var bw: float = pw - 72.0
-	var y: float = r.position.y + 86.0
-	# Sound effects toggle.
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 10), "SOUND EFFECTS", 20, CFTheme.COL_TEXT)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 31), "Gunshots, ricochets, reloads, explosions, wounded cries, aid and ammo", 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 4.0, 112.0, 40.0), "ON" if st.sound_enabled else "OFF", st.sound_enabled, "toggle_sound")
-	y += 66.0
-	# Radio toggle.
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 10), "RADIO & ALERTS", 20, CFTheme.COL_TEXT)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 31), "Radio squelch, acknowledgements and contact alert tones", 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 4.0, 112.0, 40.0), "ON" if st.radio_enabled else "OFF", st.radio_enabled, "toggle_radio")
-	y += 66.0
-	# Volume.
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 10), "MASTER VOLUME", 20, CFTheme.COL_TEXT)
-	var vol_pct: int = int(round(st.volume * 100.0))
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 31), "Current level  ·  %d%%" % vol_pct, 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 168.0, y + 4.0, 46.0, 40.0), "-", false, "vol_down")
-	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.end.x - 36.0 - 118.0, y + 10), "%d%%" % vol_pct, 21, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, 68.0)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 46.0, y + 4.0, 46.0, 40.0), "+", false, "vol_up")
-	y += 56.0
-	# Volume bar.
-	_draw_bar(Rect2(x0, y, bw, 8.0), st.volume, CFTheme.COL_AMBER)
-	y += 22.0
-	# Mission options.
-	draw_line(Vector2(x0, y), Vector2(r.end.x - 36.0, y), CFTheme.COL_BORDER, 1.0)
-	y += 10.0
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y), "MISSION OPTIONS", 15, CFTheme.COL_AMBER)
-	y += 22.0
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "LET AI COMMAND ALPHA", 20, CFTheme.COL_TEXT)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "US AI issues Alpha orders. Off: you command Alpha.", 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 2.0, 112.0, 40.0), "ON" if st.us_ai_command else "OFF", st.us_ai_command, "toggle_ai_command")
-	y += 52.0
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "COMBINED ARMS  ·  ARMOR + AT TEAMS", 20, CFTheme.COL_TEXT)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "Adds Warhorse MBT, MRAP, APC, ATGM and recoilless teams against scout car and technicals. Off by default; applies on restart.", 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 2.0, 112.0, 40.0), "ON" if st.mission_tank else "OFF", st.mission_tank, "toggle_mission_tank")
-	y += 52.0
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "DESTRUCTION TEST MAP", 20, CFTheme.COL_TEXT)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "Test map with the tank on and four destructible buildings. Applies next battle.", 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 2.0, 112.0, 40.0), "ON" if st.destruction_test else "OFF", st.destruction_test, "toggle_destruction_test")
-	y += 52.0
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "FIRE SUPPORT BATTLE  ·  MORTAR + ARTILLERY", 20, CFTheme.COL_TEXT)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "Mortar teams, artillery, smoke, drone, one air pass. Applies next battle.", 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 112.0, y + 2.0, 112.0, 40.0), "ON" if st.support_battle else "OFF", st.support_battle, "toggle_support_battle")
-	y += 52.0
-	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "ENEMY AI DIFFICULTY", 20, CFTheme.COL_TEXT)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "EASY, NORMAL or HARD. Higher difficulty calls more artillery, mortars and smoke.", 12, CFTheme.COL_MUTED)
-	_draw_toggle(Rect2(r.end.x - 36.0 - 130.0, y + 2.0, 130.0, 40.0), CFSupport.diff_name(st.ai_difficulty), false, "cycle_difficulty")
-	y += 52.0
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y), "Mission options are saved and apply to the next battle.", 12, CFTheme.COL_DIM)
-	y += 22.0
-	# Controller page, reset and close.
-	_draw_menu_button(Rect2(x0, y, bw, 44.0), "CONTROLLER  ·  PAD BUTTONS", false, "settings_pad_open")
-	y += 52.0
-	_draw_menu_button(Rect2(x0, y, 190.0, 44.0), "RESET DEFAULTS", false, "settings_reset")
-	_draw_menu_button(Rect2(r.end.x - 36.0 - 190.0, y, 190.0, 44.0), "CLOSE", true, "settings_close")
+## The settings sheet, in tabs: AUDIO, MISSION, CONTROLS and KEYS. Every tab is
+## built to fit the panel at 844x390 and at 1280x720, so no row and no button
+## ever lands off the screen on a phone.
+const SETTINGS_TABS: Array = [
+	{"id": "audio", "label": "AUDIO"},
+	{"id": "mission", "label": "MISSION"},
+	{"id": "controls", "label": "CONTROLS"},
+	{"id": "keys", "label": "KEYS"},
+]
+const SETTINGS_EDGE: float = 36.0
+const SETTINGS_TAB_H: float = 40.0
+const SETTINGS_FOOT_H: float = 44.0
+const SETTINGS_MISSION_ROWS: Array = [
+	{"id": "toggle_ai_command", "label": "LET AI COMMAND ALPHA", "short": "AI ALPHA", "desc": "US AI issues Alpha orders. Off: you command Alpha.", "kind": "toggle", "flag": "us_ai_command"},
+	{"id": "toggle_mission_tank", "label": "COMBINED ARMS  ·  ARMOR + AT TEAMS", "short": "COMBINED ARMS", "desc": "Adds Warhorse MBT, MRAP, APC, ATGM and recoilless teams against scout car and technicals. Off by default; applies on restart.", "kind": "toggle", "flag": "mission_tank"},
+	{"id": "toggle_destruction_test", "label": "DESTRUCTION TEST MAP", "short": "DESTRUCTION MAP", "desc": "Test map with the tank on and four destructible buildings. Applies next battle.", "kind": "toggle", "flag": "destruction_test"},
+	{"id": "toggle_support_battle", "label": "FIRE SUPPORT BATTLE  ·  MORTAR + ARTILLERY", "short": "FIRE SUPPORT", "desc": "Mortar teams, artillery, smoke, drone, one air pass. Applies next battle.", "kind": "toggle", "flag": "support_battle"},
+	{"id": "cycle_difficulty", "label": "ENEMY AI DIFFICULTY", "short": "AI DIFFICULTY", "desc": "EASY, NORMAL or HARD. Higher difficulty calls more artillery, mortars and smoke.", "kind": "cycle", "flag": ""},
+]
 
-## The CONTROLLER page: one row per pad action with the button it holds now, a
-## row to reset the whole layout, and a way back. A row that waits for a button
-## says so, and the next pad press binds it in main.gd.
-func _draw_settings_pad(w: float, h: float) -> void:
-	var st: CFGameSettings = game.settings
-	draw_rect(Rect2(0, 0, w, h), Color(0.015, 0.02, 0.02, 0.76))
+## The panel, the tab row and the content box, from the viewport alone, so a test
+## can measure a tab without a screen. The content box always ends above the
+## footer, whatever the screen height.
+static func settings_frame(viewport: Vector2) -> Dictionary:
+	var w: float = viewport.x
+	var h: float = viewport.y
 	var pw: float = minf(560.0, w - 50.0)
 	var ph: float = minf(704.0, h - 24.0)
 	var r: Rect2 = Rect2(w * 0.5 - pw * 0.5, h * 0.5 - ph * 0.5, pw, ph)
+	var x0: float = r.position.x + SETTINGS_EDGE
+	var bw: float = pw - SETTINGS_EDGE * 2.0
+	var tab_y: float = r.position.y + 62.0
+	var content_top: float = tab_y + SETTINGS_TAB_H + 10.0
+	var foot_y: float = r.end.y - 14.0 - SETTINGS_FOOT_H
+	return {
+		"panel": r,
+		"x0": x0,
+		"bw": bw,
+		"tab_y": tab_y,
+		"content": Rect2(x0, content_top, bw, maxf(40.0, foot_y - 12.0 - content_top)),
+		"foot_y": foot_y,
+	}
+
+## The three tab rects, in row order, inside the panel.
+static func settings_tab_area(viewport: Vector2) -> Array:
+	var f: Dictionary = settings_frame(viewport)
+	var tab_y: float = float(f["tab_y"])
+	var x0: float = float(f["x0"])
+	var bw: float = float(f["bw"])
+	var gap: float = 8.0
+	var tw: float = (bw - gap * float(SETTINGS_TABS.size() - 1)) / float(SETTINGS_TABS.size())
+	var out: Array = []
+	for i in range(SETTINGS_TABS.size()):
+		out.append({
+			"id": String((SETTINGS_TABS[i] as Dictionary)["id"]),
+			"label": String((SETTINGS_TABS[i] as Dictionary)["label"]),
+			"rect": Rect2(x0 + float(i) * (tw + gap), tab_y, tw, SETTINGS_TAB_H),
+		})
+	return out
+
+## How many rows fit in a box and how tall each one is. Rows go to more columns
+## before they get shorter than min_h, so a phone keeps every row tappable.
+static func settings_grid(count: int, area: Rect2, ideal_h: float, min_h: float, gap: float) -> Dictionary:
+	if count <= 0:
+		return {"cols": 1, "per_col": 0, "row_h": ideal_h, "col_w": area.size.x}
+	var cols: int = 1
+	for c in [1, 2, 3]:
+		var per: int = int(ceil(float(count) / float(c)))
+		var hh: float = minf(ideal_h, (area.size.y - gap * float(per - 1)) / float(per))
+		cols = c
+		if hh >= min_h:
+			break
+	var per_col: int = int(ceil(float(count) / float(cols)))
+	var row_h: float = clampf((area.size.y - gap * float(per_col - 1)) / float(per_col), 8.0, ideal_h)
+	var col_w: float = (area.size.x - gap * float(cols - 1)) / float(cols)
+	return {"cols": cols, "per_col": per_col, "row_h": row_h, "col_w": col_w}
+
+## One tab of the sheet. The open tab reads amber.
+func _draw_tab(rect: Rect2, label: String, on: bool, id: String) -> void:
+	if on:
+		draw_rect(rect, CFTheme.COL_AMBER)
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(rect.position.x, rect.position.y + 9), label, 20, Color("#1b1410"), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x)
+	else:
+		draw_rect(rect, Color(0.09, 0.11, 0.10, 0.95))
+		draw_rect(rect, CFTheme.COL_BORDER, false, 1.0)
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(rect.position.x, rect.position.y + 10), label, 19, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x)
+	_hit(rect, id)
+
+func _draw_settings(w: float, h: float) -> void:
+	var f: Dictionary = settings_frame(Vector2(w, h))
+	var r: Rect2 = f["panel"]
+	draw_rect(Rect2(0, 0, w, h), Color(0.015, 0.02, 0.02, 0.76))
 	draw_rect(Rect2(r.position + Vector2(6, 7), r.size), Color(0, 0, 0, 0.4))
 	CFTheme.panel(self, r, Color(0.050, 0.058, 0.048, 0.99), CFTheme.COL_BORDER_BRIGHT, CFTheme.COL_AMBER)
-	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 16), "CONTROLLER", 38, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, pw)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(r.position.x, r.position.y + 58), "Tap a row, then press the pad button you want. Escape cancels.", 14, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, pw)
-	var x0: float = r.position.x + 36.0
-	var bw: float = pw - 72.0
-	var y: float = r.position.y + 92.0
+	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 12), "SETTINGS", 34, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+	var page: String = String(game.settings_page())
+	for t in settings_tab_area(Vector2(w, h)):
+		var td: Dictionary = t
+		var id: String = String(td["id"])
+		var on: bool = id == page
+		_draw_tab(td["rect"], String(td["label"]), on, "settings_tab")
+		_hits[_hits.size() - 1]["data"] = id
+	match page:
+		"mission":
+			_draw_settings_mission(f)
+		"controls":
+			_draw_settings_pad(f)
+		"keys":
+			_draw_settings_keys(f)
+		_:
+			_draw_settings_audio(f)
+	var fy: float = float(f["foot_y"])
+	var x0: float = float(f["x0"])
+	var reset_id: String = "settings_reset"
+	var reset_label: String = "RESET DEFAULTS"
+	if page == "controls":
+		reset_id = "pad_reset"
+		reset_label = "RESET PAD"
+	elif page == "keys":
+		reset_id = "key_reset"
+		reset_label = "RESET KEYS"
+	_draw_menu_button(Rect2(x0, fy, 205.0, SETTINGS_FOOT_H), reset_label, false, reset_id)
+	_draw_menu_button(Rect2(r.end.x - SETTINGS_EDGE - 176.0, fy, 176.0, SETTINGS_FOOT_H), "CLOSE", true, "settings_close")
+
+## The AUDIO tab: sound, radio and volume. The one line under each row is dropped
+## when the panel is short, so the three controls stay on screen on a phone.
+func _draw_settings_audio(f: Dictionary) -> void:
+	var st: CFGameSettings = game.settings
+	var area: Rect2 = f["content"]
+	var r: Rect2 = f["panel"]
+	var x0: float = area.position.x
+	var bw: float = area.size.x
+	var wide: bool = area.size.y >= 300.0
+	var step: float = clampf(area.size.y / 4.0, 42.0, 66.0)
+	var label_size: int = 20 if wide else 17
+	var y: float = area.position.y
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "SOUND EFFECTS", label_size, CFTheme.COL_TEXT)
+	if wide:
+		CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "Gunshots, ricochets, reloads, explosions, wounded cries, aid and ammo", 12, CFTheme.COL_MUTED)
+	_draw_toggle(Rect2(r.end.x - SETTINGS_EDGE - 112.0, y + 2.0, 112.0, 36.0), "ON" if st.sound_enabled else "OFF", st.sound_enabled, "toggle_sound")
+	y += step
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "RADIO & ALERTS", label_size, CFTheme.COL_TEXT)
+	if wide:
+		CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "Radio squelch, acknowledgements and contact alert tones", 12, CFTheme.COL_MUTED)
+	_draw_toggle(Rect2(r.end.x - SETTINGS_EDGE - 112.0, y + 2.0, 112.0, 36.0), "ON" if st.radio_enabled else "OFF", st.radio_enabled, "toggle_radio")
+	y += step
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "MASTER VOLUME", label_size, CFTheme.COL_TEXT)
+	var vol_pct: int = int(round(st.volume * 100.0))
+	if wide:
+		CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y + 29), "Current level  ·  %d%%" % vol_pct, 12, CFTheme.COL_MUTED)
+	_draw_toggle(Rect2(r.end.x - SETTINGS_EDGE - 168.0, y + 2.0, 46.0, 36.0), "-", false, "vol_down")
+	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.end.x - SETTINGS_EDGE - 118.0, y + 8), "%d%%" % vol_pct, 21, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, 68.0)
+	_draw_toggle(Rect2(r.end.x - SETTINGS_EDGE - 46.0, y + 2.0, 46.0, 36.0), "+", false, "vol_up")
+	y += step
+	_draw_bar(Rect2(x0, minf(y, area.end.y - 10.0), bw, 8.0), st.volume, CFTheme.COL_AMBER)
+
+## The MISSION tab: the five mission options, one row each, with the save note
+## under them when there is room.
+func _draw_settings_mission(f: Dictionary) -> void:
+	var st: CFGameSettings = game.settings
+	var area: Rect2 = f["content"]
+	var r: Rect2 = f["panel"]
+	var hint_h: float = 18.0 if area.size.y >= 260.0 else 0.0
+	var grid_area: Rect2 = Rect2(area.position, Vector2(area.size.x, area.size.y - hint_h))
+	var g: Dictionary = settings_grid(SETTINGS_MISSION_ROWS.size(), grid_area, 62.0, 46.0, 6.0)
+	var row_h: float = float(g["row_h"])
+	var col_w: float = float(g["col_w"])
+	var per_col: int = int(g["per_col"])
+	var with_desc: bool = row_h >= 56.0 and col_w >= 300.0
+	for i in range(SETTINGS_MISSION_ROWS.size()):
+		var rd: Dictionary = SETTINGS_MISSION_ROWS[i]
+		var col: int = i / per_col
+		var line: int = i % per_col
+		var rx: float = grid_area.position.x + float(col) * (col_w + 6.0)
+		var ry: float = grid_area.position.y + float(line) * (row_h + 6.0)
+		var label: String = String(rd["label"]) if with_desc else String(rd["short"])
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(rx, ry + 8.0), label, 20 if with_desc else 16, CFTheme.COL_TEXT)
+		if with_desc:
+			CFTheme.text(self, CFTheme.F_COND, Vector2(rx, ry + 29.0), String(rd["desc"]), 12, CFTheme.COL_MUTED)
+		var tw: float = 130.0 if String(rd["kind"]) == "cycle" else 112.0
+		var on: bool = false
+		var text: String = ""
+		if String(rd["kind"]) == "cycle":
+			text = CFSupport.diff_name(st.ai_difficulty)
+			_draw_toggle(Rect2(rx + col_w - tw, ry + (row_h - 34.0) * 0.5, tw, 34.0), text, false, "cycle_difficulty")
+		else:
+			match String(rd["flag"]):
+				"us_ai_command":
+					on = st.us_ai_command
+				"mission_tank":
+					on = st.mission_tank
+				"destruction_test":
+					on = st.destruction_test
+				"support_battle":
+					on = st.support_battle
+			text = "ON" if on else "OFF"
+			_draw_toggle(Rect2(rx + col_w - tw, ry + (row_h - 34.0) * 0.5, tw, 34.0), text, on, String(rd["id"]))
+	if hint_h > 0.0:
+		CFTheme.text(self, CFTheme.F_COND, Vector2(area.position.x, area.end.y - 14.0), "Mission options are saved and apply to the next battle.", 12, CFTheme.COL_DIM)
+
+## The CONTROLS tab: one row per pad action with the button it holds now. A row
+## that waits for a button says so and the next pad press binds it in main.gd.
+## The rows fall into two columns when one column cannot keep them tappable.
+func _draw_settings_pad(f: Dictionary) -> void:
+	var st: CFGameSettings = game.settings
+	var area: Rect2 = f["content"]
 	var awaiting: String = String(game.pad_awaiting)
 	var bindings: Dictionary = CFControls.clean(st.pad_bindings)
-	for row in CFControls.rows(bindings):
-		var rd: Dictionary = row
-		var id: String = String(rd["id"])
-		var waiting: bool = awaiting == id
-		draw_rect(Rect2(x0, y - 4.0, bw, 46.0), Color(0.08, 0.09, 0.08, 0.75) if awaiting != "" and not waiting else Color(0.06, 0.07, 0.06, 0.55))
-		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(x0 + 12.0, y + 8), String(rd["label"]), 20, CFTheme.COL_AMBER if waiting else CFTheme.COL_TEXT)
-		var label: String = "PRESS A BUTTON" if waiting else String(rd["button_name"])
-		_draw_toggle(Rect2(r.end.x - 36.0 - 186.0, y + 1.0, 186.0, 36.0), label, waiting, "pad_rebind")
-		_hits[_hits.size() - 1]["data"] = id
-		y += 52.0
-	draw_line(Vector2(x0, y), Vector2(r.end.x - 36.0, y), CFTheme.COL_BORDER, 1.0)
-	y += 8.0
-	_draw_menu_button(Rect2(x0, y, bw, 44.0), "KEYBOARD  ·  DESKTOP KEYS", false, "settings_keys_open")
-	y += 52.0
-	_draw_menu_button(Rect2(x0, y, 190.0, 44.0), "RESET PAD", false, "pad_reset")
-	_draw_menu_button(Rect2(r.end.x - 36.0 - 190.0, y, 190.0, 44.0), "BACK", true, "settings_pad_back")
-
-## The KEYBOARD page: one row per desktop action with the key it holds now, a
-## row to reset the whole layout, and a way back to the pad page. A row that
-## waits for a key says so, and the next key press binds it in main.gd. The rows
-## fall into two columns when one column cannot keep them tall enough to tap.
-func _draw_settings_keys(w: float, h: float) -> void:
-	var st: CFGameSettings = game.settings
-	draw_rect(Rect2(0, 0, w, h), Color(0.015, 0.02, 0.02, 0.76))
-	var pw: float = minf(560.0, w - 50.0)
-	var ph: float = minf(704.0, h - 24.0)
-	var r: Rect2 = Rect2(w * 0.5 - pw * 0.5, h * 0.5 - ph * 0.5, pw, ph)
-	draw_rect(Rect2(r.position + Vector2(6, 7), r.size), Color(0, 0, 0, 0.4))
-	CFTheme.panel(self, r, Color(0.050, 0.058, 0.048, 0.99), CFTheme.COL_BORDER_BRIGHT, CFTheme.COL_AMBER)
-	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 16), "KEYBOARD", 38, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, pw)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(r.position.x, r.position.y + 58), "Tap a row, then press the key you want. Escape cancels.", 14, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, pw)
-	var x0: float = r.position.x + 36.0
-	var bw: float = pw - 72.0
-	var y: float = r.position.y + 92.0
-	var awaiting: String = String(game.key_awaiting)
-	var bindings: Dictionary = CFControls.clean_keys(st.key_bindings)
-	var rows: Array = CFControls.key_rows(bindings)
-	var foot: float = 52.0
-	var avail: float = r.end.y - 16.0 - y - foot
-	var cols: int = 1 if rows.size() > 0 and avail / float(rows.size()) >= 30.0 else 2
-	var per_col: int = int(ceil(float(rows.size()) / float(cols)))
-	if per_col < 1:
-		per_col = 1
-	var row_h: float = clampf(avail / float(per_col), 24.0, 46.0)
-	var col_w: float = (bw - 10.0 * float(cols - 1)) / float(cols)
+	var rows: Array = CFControls.rows(bindings)
+	var g: Dictionary = settings_grid(rows.size(), area, 46.0, 40.0, 6.0)
+	var row_h: float = float(g["row_h"])
+	var col_w: float = float(g["col_w"])
+	var per_col: int = int(g["per_col"])
+	var small: bool = col_w < 400.0
+	var tw: float = clampf(col_w * 0.44, 130.0, 186.0)
 	for i in range(rows.size()):
 		var rd: Dictionary = rows[i]
 		var id: String = String(rd["id"])
 		var waiting: bool = awaiting == id
 		var col: int = i / per_col
 		var line: int = i % per_col
-		var rx: float = x0 + float(col) * (col_w + 10.0)
-		var ry: float = y + float(line) * row_h
-		draw_rect(Rect2(rx, ry, col_w, row_h - 4.0), Color(0.09, 0.10, 0.09, 0.8) if waiting else Color(0.06, 0.07, 0.06, 0.55))
-		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(rx + 10.0, ry + 6.0), String(rd["label"]), int(clampf(row_h * 0.42, 11.0, 18.0)), CFTheme.COL_AMBER if waiting else CFTheme.COL_TEXT)
-		var label: String = "PRESS A KEY" if waiting else String(rd["key_name"])
-		_draw_toggle(Rect2(rx + col_w - 8.0 - 96.0, ry + 1.0, 96.0, row_h - 8.0), label, waiting, "key_rebind")
+		var rx: float = area.position.x + float(col) * (col_w + 6.0)
+		var ry: float = area.position.y + float(line) * (row_h + 6.0)
+		draw_rect(Rect2(rx, ry, col_w, row_h), Color(0.08, 0.09, 0.08, 0.75) if awaiting != "" and not waiting else Color(0.06, 0.07, 0.06, 0.55))
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(rx + 10.0, ry + maxf(4.0, (row_h - 18.0) * 0.5)), String(rd["label"]), 15 if small else 20, CFTheme.COL_AMBER if waiting else CFTheme.COL_TEXT)
+		var label: String = "PRESS A BUTTON" if waiting else String(rd["button_name"])
+		_draw_toggle(Rect2(rx + col_w - 6.0 - tw, ry + (row_h - 32.0) * 0.5, tw, 32.0), label, waiting, "pad_rebind")
 		_hits[_hits.size() - 1]["data"] = id
-	var fy: float = y + float(per_col) * row_h + 8.0
-	draw_line(Vector2(x0, fy), Vector2(r.end.x - 36.0, fy), CFTheme.COL_BORDER, 1.0)
-	fy += 8.0
-	_draw_menu_button(Rect2(x0, fy, 190.0, 44.0), "RESET KEYS", false, "key_reset")
-	_draw_menu_button(Rect2(r.end.x - 36.0 - 190.0, fy, 190.0, 44.0), "BACK", true, "settings_keys_back")
+
+## The KEYBOARD tab: one row per desktop action with the key it holds now. A row
+## that waits for a key says so and the next key press binds it in main.gd.
+func _draw_settings_keys(f: Dictionary) -> void:
+	var st: CFGameSettings = game.settings
+	var area: Rect2 = f["content"]
+	var awaiting: String = String(game.key_awaiting)
+	var bindings: Dictionary = CFControls.clean_keys(st.key_bindings)
+	var rows: Array = CFControls.key_rows(bindings)
+	var g: Dictionary = settings_grid(rows.size(), area, 42.0, 34.0, 6.0)
+	var row_h: float = float(g["row_h"])
+	var col_w: float = float(g["col_w"])
+	var per_col: int = int(g["per_col"])
+	var small: bool = col_w < 400.0
+	var tw: float = clampf(col_w * 0.34, 74.0, 120.0)
+	for i in range(rows.size()):
+		var rd: Dictionary = rows[i]
+		var id: String = String(rd["id"])
+		var waiting: bool = awaiting == id
+		var col: int = i / per_col
+		var line: int = i % per_col
+		var rx: float = area.position.x + float(col) * (col_w + 6.0)
+		var ry: float = area.position.y + float(line) * (row_h + 6.0)
+		draw_rect(Rect2(rx, ry, col_w, row_h), Color(0.09, 0.10, 0.09, 0.8) if waiting else Color(0.06, 0.07, 0.06, 0.55))
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(rx + 8.0, ry + maxf(4.0, (row_h - 16.0) * 0.5)), _key_short(id, String(rd["label"])), 14 if small else 17, CFTheme.COL_AMBER if waiting else CFTheme.COL_TEXT)
+		var label: String = "PRESS A KEY" if waiting else String(rd["key_name"])
+		_draw_toggle(Rect2(rx + col_w - 6.0 - tw, ry + (row_h - 30.0) * 0.5, tw, 30.0), label, waiting, "key_rebind")
+		_hits[_hits.size() - 1]["data"] = id
+
+## A short label for a key row in a narrow column, so no word is cut in half.
+func _key_short(id: String, full: String) -> String:
+	match id:
+		"clear":
+			return "CLEAR ORD"
+		"hold_fire":
+			return "HOLD FIRE"
+		"fire_mode":
+			return "FIRE MODE"
+		"resupply":
+			return "RESUPPLY"
+		"suppress":
+			return "SUPPRESS"
+	return full
 
 func _draw_toggle(rect: Rect2, label: String, on: bool, id: String) -> void:
 	if on:

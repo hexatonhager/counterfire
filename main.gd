@@ -12,6 +12,15 @@ var layer: CanvasLayer = null
 var light_canvas: CanvasLayer = null
 var settings: CFGameSettings = CFGameSettings.new()
 var settings_open: bool = false
+## The tab of the settings sheet that is on screen: audio, mission, controls or
+## keys. The UI reads it so one place says which page is up.
+func settings_page() -> String:
+	if settings_keys_page:
+		return "keys"
+	if settings_pad_page:
+		return "controls"
+	return "mission" if settings_mission_page else "audio"
+
 ## The CONTROLLER page of the settings sheet, and the action that waits for the
 ## next pad button to be pressed.
 var settings_pad_page: bool = false
@@ -20,6 +29,9 @@ var pad_awaiting: String = ""
 ## next key to be pressed.
 var settings_keys_page: bool = false
 var key_awaiting: String = ""
+## The MISSION tab of the settings sheet. The sheet reads its tab from here, so
+## one name always says which page is on screen.
+var settings_mission_page: bool = false
 var combined_arms: bool = false
 
 # Phase 4 menu pages, custom game choices and active battle configuration.
@@ -1356,18 +1368,29 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			settings_open = true
 			settings_pad_page = false
 			settings_keys_page = false
+			settings_mission_page = false
+			pad_awaiting = ""
+			key_awaiting = ""
+			play_ui_sound()
+		"settings_tab":
+			var tab: String = String(data) if data != null else "audio"
+			settings_pad_page = tab == "controls" or tab == "keys"
+			settings_keys_page = tab == "keys"
+			settings_mission_page = tab == "mission"
 			pad_awaiting = ""
 			key_awaiting = ""
 			play_ui_sound()
 		"settings_pad_open":
 			settings_pad_page = true
 			settings_keys_page = false
+			settings_mission_page = false
 			pad_awaiting = ""
 			key_awaiting = ""
 			play_ui_sound()
 		"settings_pad_back":
 			settings_pad_page = false
 			settings_keys_page = false
+			settings_mission_page = false
 			pad_awaiting = ""
 			key_awaiting = ""
 			play_ui_sound()
@@ -1388,7 +1411,6 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			play_ui_sound()
 		"settings_keys_back":
 			settings_keys_page = false
-			pad_awaiting = ""
 			key_awaiting = ""
 			play_ui_sound()
 		"key_rebind":
@@ -1404,6 +1426,7 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			settings_open = false
 			settings_pad_page = false
 			settings_keys_page = false
+			settings_mission_page = false
 			pad_awaiting = ""
 			key_awaiting = ""
 			play_ui_sound()
