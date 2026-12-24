@@ -2392,21 +2392,52 @@ func _ai_update_unit_body(uid: int) -> void:
 
 ## Pick each grand-battle squad's sector. Squads rotate across the objectives and
 ## take a small lateral offset so two squads do not stack on the same spot.
+## The line the two armies meet on: the midpoint between the two spawn lines,
+## read once from where the men stand when the battle opens. Both sides walk to
+## the same point from opposite edges, so they meet head on.
+var _meet_x: float = -1.0
+
+func _read_meet_x() -> float:
+	var us_sum: float = 0.0
+	var us_n: int = 0
+	var ins_sum: float = 0.0
+	var ins_n: int = 0
+	for s in soldiers:
+		if not s.alive:
+			continue
+		if s.team == CF.Team.US:
+			us_sum += s.pos.x
+			us_n += 1
+		else:
+			ins_sum += s.pos.x
+			ins_n += 1
+	if us_n == 0 or ins_n == 0:
+		return world_w * 0.5
+	return (us_sum / float(us_n) + ins_sum / float(ins_n)) * 0.5
+
+## One lane a squad owns: its objective slot on the meet line. Both sides take
+## the same slot for the same index, so squad i of each side walks the same lane
+## and the two columns meet across the line between them.
 func _grand_squad_target(uid: int, team: int, centroid: Vector2) -> Vector2:
+	if _meet_x < 0.0:
+		_meet_x = _read_meet_x()
 	var squads: Array[int] = team_squad_ids(team)
 	var sidx: int = squads.find(uid)
 	if sidx < 0:
 		sidx = 0
 	if not objectives.is_empty():
-		var oi: int = sidx % objectives.size()
-		if objectives.size() > 4 and team == CF.Team.INS:
-			oi = (sidx + 4) % objectives.size()
-		var o: Dictionary = objectives[oi]
+		var n: int = objectives.size()
+		var o: Dictionary = objectives[sidx % n]
 		var base: Vector2 = o["pos"]
-		var off_y: float = (float(sidx) - 1.5) * 42.0
-		var lane: Vector2 = base + Vector2(0.0, off_y)
+		var slot_i: float = float(sidx)
+		if squads.size() > n:
+			# More squads than objectives: four share a slot, so the band stays
+			# one squad wide per objective instead of running down the column.
+			slot_i = float(sidx / n)
+		var off_y: float = (slot_i - 1.5) * 42.0
+		var lane: Vector2 = Vector2(_meet_x, base.y + off_y)
 		if lane.distance_to(centroid) < 85.0:
-			lane = base + Vector2(0.0, 46.0 if sidx % 2 == 0 else -46.0)
+			lane = Vector2(_meet_x, base.y + (46.0 if sidx % 2 == 0 else -46.0))
 		return clamp_world(lane, 55.0)
 	var enemy_team: int = 1 - team
 	var best: Vector2 = map_ins_hold() if team == CF.Team.US else map_us_hold()
@@ -2428,17 +2459,20 @@ func _ai_grand_firefight(uid: int, team: int, centroid: Vector2) -> void:
 	unit["ai_think"] = 1.5
 	if time - float(unit["ai_order_time"]) < 2.2 and bool(unit["has_order"]):
 		return
-	# Finish the current bound before issuing another order.
+	# Pace. A squad takes a new lane step once it has moved 240 px since its
+	# last one, or 4 s have passed, whichever comes first, so the opening runs at
+	# walk speed instead of standing on a finished bound.
 	if not bool(unit["holding"]):
-		var moving_n: int = 0
-		for mid in unit["member_ids"]:
-			var ms: CFSoldier = soldiers[int(mid)]
-			if ms.is_effective() and ms.has_move_target:
-				moving_n += 1
-		if moving_n > 0 and time - float(unit["ai_order_time"]) < 8.0:
+		var moved_px: float = 1.0e9
+		if unit.has("lane_from"):
+			moved_px = centroid.distance_to(unit["lane_from"])
+		var since_lane: float = time - float(unit.get("lane_time", -100.0))
+		if moved_px < 240.0 and since_lane < 4.0 and time - float(unit["ai_order_time"]) < 8.0:
 			return
 	var target: Vector2 = _grand_squad_target(uid, team, centroid)
 	var dist: float = centroid.distance_to(target)
+	unit["lane_from"] = centroid
+	unit["lane_time"] = time
 	if dist <= 95.0:
 		if not bool(unit["holding"]):
 			issue_hold_order(uid)
@@ -2450,7 +2484,7 @@ func _ai_grand_firefight(uid: int, team: int, centroid: Vector2) -> void:
 		return
 	if dist > 80.0:
 		var dir: Vector2 = (target - centroid).normalized()
-		var step: float = minf(150.0, dist - 60.0)
+		var step: float = minf(300.0, dist - 60.0)
 		var pt: Vector2 = clamp_world(centroid + dir * step, 40.0)
 		if nav_inf.is_blocked_point(pt):
 			pt = clamp_world(nav_inf.nearest_free_world(pt), 32.0)
