@@ -45,9 +45,9 @@ and no patch shows on the plate.
 
 | font | state | names tried |
 | --- | --- | --- |
-| 1.0 | all kept | `safebanner_1280_font100.png`, `_allkept_m48.png`, `_allkept_m32.png` |
+| 1.0 | all kept | `safebanner_1280_font100.png`, `_allkept_m32.png` |
 | 1.0 | some kept | `safebanner_1280_font100_somekept_m48.png`, `_somekept_m32.png` |
-| 1.3 | all kept | `safebanner_1080_font130.png`, `_allkept_m48.png`, `_allkept_m32.png` |
+| 1.3 | all kept | `safebanner_1080_font130.png`, `_allkept_m32.png` |
 | 1.3 | some kept | `safebanner_1080_font130_somekept_m48.png`, `_somekept_m32.png` |
 
 All under `res://art/cfcivsafebanner/`. The title is baked in the art, so the

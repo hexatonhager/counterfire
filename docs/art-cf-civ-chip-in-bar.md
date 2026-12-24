@@ -75,12 +75,6 @@ three states pass.
 
 ## Files
 
-    civchip_live_1280.png            the chip still, 119x40, live
-    civchip_lost_1280.png            the chip still, 119x40, lost
-    civchip_zero_1280.png            the chip still, 120x40, zero
-    civchip_live_1080.png            the chip still at font 1.3, 146x42
-    civchip_lost_1080.png            the same, lost
-    civchip_zero_1080.png            the same, zero
     civbar_live_1280.png             the real 1280 bar with the chip in place
     civbar_lost_1280.png             the same, lost
     civbar_zero_1280.png             the same, zero
@@ -91,6 +85,10 @@ three states pass.
     civbar_longest_1080.png          the 1080 bar with the longest objective line
     civchip_sizes_1to1.png           all six chip stills at 1:1 on the bar colour
     cfcivchipbar_manifest.json       every number above
+
+The six chip stills (`civchip_live/lost/zero_1280.png` and `_1080.png`) were
+byte-for-byte copies of the HUD chips and were deleted; see
+`docs/cf-duplicate-art.md`. The bar rows keep the chip in place.
 
 ## Build
 

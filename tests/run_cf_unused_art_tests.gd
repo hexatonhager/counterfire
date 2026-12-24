@@ -1,5 +1,5 @@
 extends SceneTree
-## Unused art suite: the 32 art PNGs that no code names and the art manifest
+## Unused art suite: the 27 art PNGs that no code names and the art manifest
 ## does not list are check sheets that show a screen at 1080 and 1280 for a doc.
 ## The docs keep the picture, the phone build does not carry it.
 ## The list is kept by hand on purpose: art that code builds a path for at run
@@ -19,13 +19,8 @@ const SHEETS: Array = [
 	"art/cfcivchipbar/civbar_lost_1280.png",
 	"art/cfcivchipbar/civbar_zero_1080.png",
 	"art/cfcivchipbar/civbar_zero_1280.png",
-	"art/cfcivchipbar/civchip_live_1080.png",
-	"art/cfcivchipbar/civchip_live_1280.png",
-	"art/cfcivchipbar/civchip_lost_1080.png",
-	"art/cfcivchipbar/civchip_lost_1280.png",
 	"art/cfcivchipbar/civchip_sizes_1to1.png",
 	"art/cfcivfailbanner/marks/civilian_48.png",
-	"art/cfcivsafebanner/marks/civilian_48.png",
 	"art/cfcivsafebanner/read_apart_18px.png",
 	"art/cfslimcheck/slim_1080_font100.png",
 	"art/cfslimcheck/slim_1080_font130.png",
@@ -110,7 +105,7 @@ func _initialize() -> void:
 		if not excluded.has(p):
 			shipped.append(p)
 		total += FileAccess.get_file_as_bytes("res://" + p).size()
-	check(SHEETS.size() == 32, "the sheet list holds 32 files", str(SHEETS.size()))
+	check(SHEETS.size() == 27, "the sheet list holds 27 files", str(SHEETS.size()))
 	check(missing.is_empty(), "every sheet is still on disk", ", ".join(missing))
 	check(named.is_empty(), "no sheet is named in code or the manifest", ", ".join(named))
 	check(shipped.is_empty(), "no sheet ships in the Android pack", ", ".join(shipped))

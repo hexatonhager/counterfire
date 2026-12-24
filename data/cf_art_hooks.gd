@@ -71,7 +71,6 @@ const SAFE_PLATE_ART: Dictionary = {
 	1.0: {
 		"all": [
 			"res://art/cfcivsafebanner/safebanner_1280_font100.png",
-			"res://art/cfcivsafebanner/safebanner_1280_font100_allkept_m48.png",
 			"res://art/cfcivsafebanner/safebanner_1280_font100_allkept_m32.png",
 		],
 		"some": [
@@ -82,7 +81,6 @@ const SAFE_PLATE_ART: Dictionary = {
 	1.3: {
 		"all": [
 			"res://art/cfcivsafebanner/safebanner_1080_font130.png",
-			"res://art/cfcivsafebanner/safebanner_1080_font130_allkept_m48.png",
 			"res://art/cfcivsafebanner/safebanner_1080_font130_allkept_m32.png",
 		],
 		"some": [
