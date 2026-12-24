@@ -520,7 +520,7 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 					v.last_seen_ins = v.pos
 				w._note_contact(o.team, v.unit_id)
 	if SimWorld.step_prof_on:
-		SimWorld.sp_mark("spot_tanks")
+		SimWorld.sp_mark("spot_soldier_vs_tank")
 	for v in w.vehicles:
 		if not v.alive:
 			continue
