@@ -284,14 +284,46 @@ static func _draw_menu_custom_side(v, w: float, h: float, top: float) -> void:
 		"Insurgent Cell uses Red Cell and Hornet."
 	])
 
-static func _draw_size_pick_button(v, r: Rect2, label: String, sub: String, active: bool, size_value: int) -> void:
+## One small pick box: a name line and a short line under it, the whole box a
+## tap target for the action and value it carries.
+static func _draw_pick_chip(v, r: Rect2, label: String, sub: String, active: bool, action_id: String, data: Variant = null, lsz: int = 17, ssz: int = 10) -> void:
 	v.draw_rect(r, CFTheme.COL_AMBER if active else Color(0.075, 0.095, 0.115, 0.96))
 	v.draw_rect(r, CFTheme.COL_AMBER if active else CFTheme.COL_BORDER_BRIGHT, false, 1.3)
 	var lcol: Color = Color("1b1410") if active else Color(0.95, 0.92, 0.84)
 	var scol: Color = Color(0.20, 0.16, 0.10, 0.86) if active else CFTheme.COL_MUTED
-	CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 4), label, 17, lcol, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
-	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(r.position.x, r.position.y + 25), sub, 10, scol, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
-	v._hit(r, "custom_pick_size", size_value)
+	var ty: float = maxf(2.0, (r.size.y - float(lsz) * 1.15 - float(ssz) * 1.15 - 2.0) * 0.5)
+	CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + ty), label, lsz, lcol, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(r.position.x, r.position.y + ty + float(lsz) * 1.15 + 2.0), sub, ssz, scol, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+	v._hit(r, action_id, data)
+
+static func _draw_size_pick_button(v, r: Rect2, label: String, sub: String, active: bool, size_value: int) -> void:
+	# A narrow box gets the same two lines at a smaller size, so four sizes fit
+	# one row on a phone.
+	var lsz: int = 15 if r.size.x < 170.0 else 17
+	var ssz: int = 9 if r.size.x < 170.0 else 10
+	CFMenuDraw._draw_pick_chip(v, r, label, sub, active, "custom_pick_size", size_value, lsz, ssz)
+
+## The short name of a battle size for its pick box, where the full name is too
+## long for the box.
+static func _size_chip_label(n: int) -> String:
+	match CF.normalize_battle_size(n):
+		CF.SIZE_ARMY:
+			return "384 VS 384"
+		CF.SIZE_GRAND:
+			return "32 VS 32"
+		CF.SIZE_DUEL:
+			return "1 VS 1"
+	return "6 VS 6"
+
+static func _size_chip_sub(n: int) -> String:
+	match CF.normalize_battle_size(n):
+		CF.SIZE_ARMY:
+			return "32 squads of 12"
+		CF.SIZE_GRAND:
+			return "4 squads of 8"
+		CF.SIZE_DUEL:
+			return "one man a side"
+	return "the classic battle"
 
 static func _draw_menu_custom_difficulty(v, w: float, h: float, top: float) -> void:
 	# Legacy label kept for the Phase 5/7 source checks.
@@ -299,33 +331,36 @@ static func _draw_menu_custom_difficulty(v, w: float, h: float, top: float) -> v
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "CUSTOM GAME  /  STEP 4 OF 5: DIFFICULTY & BATTLE SIZE", 18, CFTheme.COL_AMBER)
 	CFMenuDraw._draw_menu_back(v, w, h)
 	var names: Array = ["EASY", "NORMAL", "HARD"]
-	var bw: float = minf(600.0, w - 76.0)
+	var subs: Array = ["Slow and forgiving AI.", "Standard AI speed and accuracy.", "Sharp and aggressive AI."]
 	var cur_size: int = CF.normalize_battle_size(int(v.game.custom_battle_size))
 	var summary: String = "%s  ·  %s  ·  %s  ·  %s" % [CFMaps.map_name(String(v.game.custom_map_id)), CFMaps.mode_name(String(v.game.custom_mode)), CFMaps.side_name(int(v.game.custom_side)), CF.battle_size_name(cur_size)]
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 2.0), summary, 13, CFTheme.COL_MUTED)
-	var rs: Array = v.menu_button_layout(Vector2(w, h), 3, top + 16.0, 190.0, 600.0)
+	var lay: Dictionary = CFGameUI.custom_difficulty_layout(Vector2(w, h))
+	var compact: bool = bool(lay["compact"])
+	var rs: Array = lay["diff"]
 	for i in range(3):
 		var r: Rect2 = rs[i]
 		var selected: bool = int(v.game.custom_difficulty) == i
-		CFMenuDraw._draw_big_menu_button(v, r, "%s" % names[i], ["Slow and forgiving AI.", "Standard AI speed and accuracy.", "Sharp and aggressive AI."][i], "custom_pick_difficulty", i, selected)
-	var size_y: float = (rs[2] as Rect2).end.y + 8.0
+		if compact:
+			CFMenuDraw._draw_pick_chip(v, r, String(names[i]), String(subs[i]), selected, "custom_pick_difficulty", i, 15, 9)
+		else:
+			CFMenuDraw._draw_big_menu_button(v, r, "%s" % names[i], String(subs[i]), "custom_pick_difficulty", i, selected)
+	var size_y: float = float(lay["size_label_y"])
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(46, size_y), "BATTLE SIZE", 12, CFTheme.COL_AMBER)
-	var sizes: Array[int] = [CF.SIZE_DUEL, CF.SIZE_SKIRMISH, CF.SIZE_GRAND]
-	var sgap: float = 6.0
-	var sw: float = (bw - sgap * 2.0) / 3.0
-	for si in range(3):
+	var sizes: Array[int] = CFGameUI.battle_size_choices()
+	var srs: Array = lay["size"]
+	for si in range(sizes.size()):
 		var sv: int = sizes[si]
-		var sr: Rect2 = Rect2(46.0 + float(si) * (sw + sgap), size_y + 16.0, sw, 44.0)
-		CFMenuDraw._draw_size_pick_button(v, sr, CF.battle_size_name(sv), CF.battle_size_desc(sv), cur_size == sv, sv)
-	var start_y: float = size_y + 68.0
-	CFMenuDraw._draw_big_menu_button(v, Rect2(46, start_y, bw, 56.0), "NEXT: PICK YOUR FORCE", summary + "  ·  then choose your loadout", "custom_pick_force", null, true)
+		CFMenuDraw._draw_size_pick_button(v, srs[si], CFMenuDraw._size_chip_label(sv), CFMenuDraw._size_chip_sub(sv), cur_size == sv, sv)
+	var nxt: Rect2 = lay["next"]
+	CFMenuDraw._draw_big_menu_button(v, nxt, "NEXT: PICK YOUR FORCE", CFGameUI.size_detail_line(cur_size) + "  ·  then choose your loadout", "custom_pick_force", null, true)
 	CFMenuDraw._draw_menu_side_card(v, w, h, "CUSTOM GAME", [
 		"Map: " + CFMaps.map_name(String(v.game.custom_map_id)),
 		"Mode: " + CFMaps.mode_desc(String(v.game.custom_mode)),
 		"Side: " + CFMaps.side_name(int(v.game.custom_side)) + ". Difficulty: " + String(names[clampi(int(v.game.custom_difficulty), 0, 2)]) + ".",
 		"Battle size: " + CF.battle_size_desc(cur_size),
 		"Next: pick your force. Fixed slots match the battle size. You can save the loadout. The AI uses its normal setup.",
-		"32 vs 32 uses any big map: Old District, Twin Valley, Citadel Quarter or Grand Citadel. The Test map is changed to Old District for 32 vs 32."
+		"32 vs 32 and 384 vs 384 use any big map: Old District, Twin Valley, Citadel Quarter or Grand Citadel. The Test map is changed to Old District for both."
 	])
 
 ## The briefing panel that opens before the squad picker. Everything is one
