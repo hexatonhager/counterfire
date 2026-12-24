@@ -12,14 +12,24 @@ extends SceneTree
 ##    992: us down 113, ins down 154, fingerprint 51919902
 ##   4242: us down 92, ins down 160, fingerprint 287192861
 ##
+## Re-pinned on the route spread (freebuff/cf-perf-spikes 8db8b8d), which was a
+## reviewed trade, not drift. At the field army size an AI squad order now runs
+## on a later tick, so the men are given their path one tick later and the fight
+## shifts. Buffy took it at room 2401: contact 28.80 to 28.40 s, and the counts
+## below. Re-pin again only on another reviewed trade, never to make a red gate
+## green.
+##   7711: us down 135, ins down 150, fingerprint 15077143, contact 28.40 s
+##    992: us down 108, ins down 123, fingerprint 1689615366
+##   4242: us down 79, ins down 146, fingerprint 863671873
+##
 ## Run: godot --headless --path . -s res://tests/run_cf_battle_pin_tests.gd
 ## Env CF_PIN_SEED=<seed> runs one seed only, so the gate can be split across
 ## jobs; with no env it runs all three. CF_PIN_TICKS overrides 1800.
 
 const PINNED: Dictionary = {
-	7711: {"us": 51, "ins": 165, "fp": 1438840883},
-	992: {"us": 113, "ins": 154, "fp": 51919902},
-	4242: {"us": 92, "ins": 160, "fp": 287192861},
+	7711: {"us": 135, "ins": 150, "fp": 15077143},
+	992: {"us": 108, "ins": 123, "fp": 1689615366},
+	4242: {"us": 79, "ins": 146, "fp": 863671873},
 }
 
 var checks: int = 0
