@@ -117,7 +117,8 @@ func test_ui_wiring() -> void:
 	check(main_src.contains("# A tap on the civilian panel is kept by the panel, and a tap outside it"), "a tap outside closes the panel and issues no order")
 	check(main_src.contains("# While the civilian panel is open no key reaches the battle."), "keys are held while the panel is open")
 	check(main_src.contains("CFCivDetail.key_result(key) == CFCivDetail.RESULT_CLOSE"), "Escape closes through the rule")
-	check(main_src.contains("CFControls.action_for_button(settings.pad_bindings, jb.button_index) == \"close\""), "the pad close action closes through the remap")
+	check(main_src.contains("var pad_act: String = CFControls.action_for_button(settings.pad_bindings, jb.button_index)"), "the pad close reads the action through the remap")
+	check(main_src.contains("pad_act == \"close\" or pad_act == \"back\""), "either close action closes the panel, so a shared B still works")
 	check(main_src.contains("if screen != \"battle\" and civ_detail_open:"), "the panel closes when the battle ends")
 	# The key guard sits before the battle key match, so no key falls through.
 	var guard: int = main_src.find("# While the civilian panel is open no key reaches the battle.")
