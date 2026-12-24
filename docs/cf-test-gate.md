@@ -5,6 +5,8 @@ Run by: buffy 2.
 Head: `5ddb742` (`freebuff/cf-next`), the grid cut `2a4a2be` and the step
 spike fix `0afca01` on top of `3326d66`.
 
+The pin suite section below was added on cf-next `9a7156e` by gameplay-dev.
+
 ## How to run the gate
 
 Counterfire suites are `tests/run_cf_*_tests.gd`. Run each one headless:
@@ -40,6 +42,24 @@ It passes alone and prints one fewer check under the gate run, so it is the
 gate environment, not a code fault on this head. It is a known flake in
 these release notes. Do not pin it. If it fails, re-run it alone and
 confirm it reads 37/0.
+
+## Run the 1800 tick pin suite before merge
+
+The pin suite holds the sim still on a long fight. Run it on every branch
+before it goes to cf-next, even when the branch is not a sim change:
+
+    godot --headless --path . -s res://tests/run_cf_battle_pin_tests.gd
+
+- 12 checks, 3 seeds, 1800 ticks each. Expect `CHECKS: 12   FAILURES: 0`.
+- Run time: about 250 s. Wrap it in `timeout 400`.
+- Seeds 7711, 992 and 4242. `CF_PIN_SEED` runs one seed, `CF_PIN_TICKS`
+  shortens the run.
+- Each seed prints microseconds, infantry, friendly fire and a fingerprint,
+  and must also read contact at 28.80 s.
+
+It stays out of `tests/run_all.gd` on purpose. It is a pre-merge gate of its
+own, so a branch that touches the sim is checked against the long fight
+without making every ordinary suite run 4 minutes longer.
 
 ## Performance numbers on this head
 
