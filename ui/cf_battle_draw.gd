@@ -26,7 +26,9 @@ static func _draw_hud_button(v, r: Rect2, label: String, active: bool, interacti
 static func _draw_text_button(v, rect: Rect2, label: String, size: int, active: bool, interactive: bool, id: String, data: Variant = null) -> void:
 	v.draw_rect(rect, CFTheme.COL_AMBER_SOFT if active else Color(0.09, 0.12, 0.15, 0.96))
 	v.draw_rect(rect, CFTheme.COL_AMBER if active else CFTheme.COL_BORDER, false, 1.2)
-	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(rect.position.x, rect.position.y + (rect.size.y - float(v.size) * 1.15) * 0.5), label, v.size, CFTheme.COL_AMBER if active else CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x)
+	# The font size is the function's own size argument. The node is v, so a
+	# bare size here is the parameter and never the node's own size.
+	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(rect.position.x, rect.position.y + (rect.size.y - float(size) * 1.15) * 0.5), label, size, CFTheme.COL_AMBER if active else CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x)
 	v._hit(rect, id, data, interactive)
 
 static func _draw_building_chip(v, world: RefCounted, r: Rect2, interactive: bool) -> void:

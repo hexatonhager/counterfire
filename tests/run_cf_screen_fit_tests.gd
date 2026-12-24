@@ -150,7 +150,50 @@ func test_numbers() -> void:
 	check(ui_src.contains("var slim: bool = bh < 58.0"), "a mission row fits the room under the title")
 	check(ui_src.contains("if not slim:"), "a short mission row drops its description line")
 
+## A draw that hits a script error still returns, so before this guard a red
+## draw could leave every fit box where it was and the suite looked green. The
+## engine writes a script error to stderr and the script API has no counter for
+## it, so the suite draws every screen once more in a child process of itself
+## and counts what that child printed. Any script error fails the suite.
+const PROBE_ARG: String = "fit-probe"
+
+func _count_script_errors(text: String) -> int:
+	var n: int = 0
+	for line in text.split("\n"):
+		if line.contains("SCRIPT ERROR"):
+			n += 1
+	return n
+
+func test_no_script_errors() -> void:
+	var out: Array = []
+	var args: PackedStringArray = PackedStringArray([
+		"--headless", "--path", ProjectSettings.globalize_path("res://"),
+		"-s", "res://tests/run_cf_screen_fit_tests.gd", "--", PROBE_ARG,
+	])
+	var code: int = OS.execute(OS.get_executable_path(), args, out, true)
+	var text: String = ""
+	for chunk in out:
+		text += String(chunk)
+	var errors: int = _count_script_errors(text)
+	check(errors == 0, "drawing every screen prints no script error", str(errors))
+	check(code == 0, "the drawing pass ends clean", str(code))
+
+## The child pass: draw every screen and stop. It checks nothing, so the only
+## thing it adds is what the engine prints while it draws.
+func _probe() -> void:
+	main = load("res://main.gd").new()
+	get_root().add_child(main)
+	await process_frame
+	main.shot_mode = false
+	await test_screens()
+	await test_extra_sheets()
+	main.free()
+	quit(0)
+
 func _initialize() -> void:
+	if OS.get_cmdline_user_args().has(PROBE_ARG):
+		await _probe()
+		return
 	print("=== Counterfire screen fit tests ===")
 	main = load("res://main.gd").new()
 	get_root().add_child(main)
@@ -160,8 +203,9 @@ func _initialize() -> void:
 	await test_extra_sheets()
 	test_numbers()
 	test_sheet_numbers()
+	test_no_script_errors()
 	print("CHECKS: %d   FAILURES: %d" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
 	main.free()
-	quit()
+	quit(0 if failed == 0 else 1)
