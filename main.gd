@@ -2072,199 +2072,34 @@ func _cancel_drag() -> void:
 	rotate_pointer_id = -1
 
 func _player_marker_units() -> Array:
-	var out: Array = []
-	if world == null:
-		return out
-	if world.battle_size >= CF.SIZE_GRAND:
-		for uid in world.player_squad_ids():
-			out.append(uid)
-		if world.player_side == CF.Team.US and world.vehicles.size() > 0:
-			out.append(CF.UNIT_WARHORSE)
-		return out
-	var pu: int = world.player_unit_id()
-	if pu >= 0:
-		out.append(pu)
-	if world.player_side == CF.Team.US:
-		out.append(CF.UNIT_WARHORSE)
-		if world.units.size() > CF.UNIT_MORTAR:
-			out.append(CF.UNIT_MORTAR)
-	elif world.units.size() > CF.UNIT_HORNET:
-		out.append(CF.UNIT_HORNET)
-	return out
+	return CFMarkerOrders._player_marker_units(self)
 
-## Unit cards shown on the left column. Grand battles show every player squad
-## plus the tank; small and standard battles keep the original card list.
 func _player_card_units() -> Array:
-	var out: Array = []
-	if world == null:
-		return out
-	if world.battle_size >= CF.SIZE_GRAND:
-		for uid in world.player_squad_ids():
-			out.append(uid)
-		if world.player_side == CF.Team.US and world.vehicles.size() > 0:
-			out.append(CF.UNIT_WARHORSE)
-		return out
-	out.append(world.player_unit_id())
-	if world.vehicles.size() > 0 and world.player_side == CF.Team.US:
-		out.append(CF.UNIT_WARHORSE)
-	if world.units.size() > CF.UNIT_MORTAR and world.unit_is_alive(CF.UNIT_MORTAR) and world.player_side == CF.Team.US:
-		out.append(CF.UNIT_MORTAR)
-	if world.player_side == CF.Team.INS and world.units.size() > CF.UNIT_HORNET and world.unit_is_alive(CF.UNIT_HORNET):
-		out.append(CF.UNIT_HORNET)
-	return out
+	return CFMarkerOrders._player_card_units(self)
 
 func _player_jump_squads() -> Array[int]:
-	var out: Array[int] = []
-	if world == null:
-		return out
-	for uid in world.player_squad_ids():
-		if world.unit_total_count(uid) > 0 and world.unit_is_alive(uid):
-			out.append(uid)
-	if out.is_empty():
-		var pu: int = world.player_unit_id()
-		if pu >= 0:
-			out.append(pu)
-	return out
+	return CFMarkerOrders._player_jump_squads(self)
 
-## The same list, built once per sim tick. The jump bar asks for it on every
-## frame it draws, and a frame can draw many times between two ticks. The list
-## only changes when the sim steps or the battle swaps in a new world, so the
-## cache is keyed on both. Treat what comes back as read only; the bar only
-## reads it.
 func player_jump_squads_cached() -> Array[int]:
-	if world == null:
-		_jump_cache_world = 0
-		_jump_cache_tick = -1
-		return []
-	var wid: int = int(world.get_instance_id())
-	if _jump_cache_tick == world.tick and _jump_cache_world == wid:
-		return _jump_cache
-	_jump_cache = _player_jump_squads()
-	_jump_cache_tick = world.tick
-	_jump_cache_world = wid
-	jump_cache_builds += 1
-	return _jump_cache
+	return CFMarkerOrders.player_jump_squads_cached(self)
 
 func _jump_squad(uid: int) -> void:
-	if screen != "battle" or world == null or uid < 0 or uid >= world.units.size():
-		return
-	if not world.unit_is_alive(uid):
-		return
-	_cancel_support_mode()
-	_cancel_engineer_mode()
-	if world.battle_size < CF.SIZE_GRAND or not group_units.has(uid):
-		_select_unit(uid)
-	else:
-		selected_unit = uid
-		if String(world.units[uid]["kind"]) == "infantry":
-			selected_man = -1
-			for mid in world.units[uid]["member_ids"]:
-				var js: CFSoldier = world.soldiers[int(mid)]
-				if js.alive:
-					selected_man = js.id
-					break
-	cam_center = world.unit_center_pos(uid)
-	_clamp_camera()
-	play_ui_sound()
+	CFMarkerOrders._jump_squad(self, uid)
 
 func _jump_sector(index: int) -> void:
-	if screen != "battle" or world == null or index < 0 or index >= world.objectives.size():
-		return
-	cam_center = world.objectives[index]["pos"]
-	_clamp_camera()
-	play_ui_sound()
+	CFMarkerOrders._jump_sector(self, index)
 
 func _toggle_group_all() -> void:
-	if screen != "battle" or world == null:
-		return
-	if world.battle_size < CF.SIZE_GRAND:
-		return
-	var squads: Array[int] = _player_jump_squads()
-	if squads.size() <= 1:
-		group_units.clear()
-		play_ui_sound()
-		return
-	var already: bool = group_units.size() == squads.size()
-	if already:
-		for uid in squads:
-			if not group_units.has(uid):
-				already = false
-				break
-	if already:
-		group_units.clear()
-		_show_banner("GROUP CLEARED", CFTheme.COL_AMBER, 1.4)
-	else:
-		group_units = squads.duplicate()
-		selected_unit = squads[0]
-		selected_man = -1
-		for mid in world.units[selected_unit]["member_ids"]:
-			var gs: CFSoldier = world.soldiers[int(mid)]
-			if gs.alive:
-				selected_man = gs.id
-				break
-		_show_banner("GROUP READY  ·  %d SQUADS" % squads.size(), CFTheme.COL_US, 1.8)
-	play_ui_sound("ui_confirm" if group_units.size() > 1 else "ui")
+	CFMarkerOrders._toggle_group_all(self)
 
 func _issue_group_move_order(target_pos: Vector2, facing: float, frontage: float, anchor_uid: int) -> void:
-	if group_units.size() > 1 and group_units.has(anchor_uid):
-		var anchor_now: Vector2 = world.unit_marker_pos(anchor_uid)
-		var delta: Vector2 = target_pos - anchor_now
-		for uid in group_units:
-			if uid < 0 or uid >= world.units.size() or not world.unit_is_alive(uid):
-				continue
-			if uid == CF.UNIT_WARHORSE and world.vehicles.is_empty():
-				continue
-			var p: Vector2 = world.clamp_world(world.unit_marker_pos(uid) + delta, 26.0)
-			world.issue_move_order(uid, p, facing, frontage)
-	else:
-		world.issue_move_order(anchor_uid, target_pos, facing, frontage)
+	CFMarkerOrders._issue_group_move_order(self, target_pos, facing, frontage, anchor_uid)
 
 func _pick_candidate(wp: Vector2, spos: Vector2) -> Dictionary:
-	# Friendly soldiers first.
-	var best_man: CFSoldier = null
-	var best_d: float = 22.0
-	for s in world.soldiers:
-		if not s.alive or s.team != world.player_side:
-			continue
-		var d: float = _world_to_screen(s.pos).distance_to(spos)
-		if d < best_d:
-			best_d = d
-			best_man = s
-	if best_man != null:
-		return {"type": "soldier", "unit": best_man.unit_id, "man": best_man.id}
-	# Friendly tank (combined-arms variant only).
-	if world.player_side == CF.Team.US and world.vehicles.size() > 0 and world.unit_is_alive(CF.UNIT_WARHORSE):
-		var best_v: CFVehicle = null
-		var best_vd: float = 32.0
-		for v in world.vehicles:
-			if not v.alive or v.team != CF.Team.US:
-				continue
-			var vd: float = _world_to_screen(v.pos).distance_to(spos)
-			if vd < best_vd:
-				best_vd = vd
-				best_v = v
-		if best_v != null:
-			return {"type": "tank"}
-	# Buildings: pick the nearest one whose footprint contains the tap.
-	if not _point_hits_marker_screen(spos):
-		var best_bi: int = -1
-		var best_area: float = 1.0e20
-		for bi in range(world.buildings.size()):
-			var bld: CFBuilding = world.buildings[bi]
-			if bld.rect.grow(6.0).has_point(wp):
-				var area: float = bld.rect.size.x * bld.rect.size.y
-				if area < best_area:
-					best_area = area
-					best_bi = bi
-		if best_bi >= 0:
-			return {"type": "building", "index": best_bi}
-	return {}
+	return CFMarkerOrders._pick_candidate(self, wp, spos)
 
 func _point_hits_marker_screen(spos: Vector2) -> bool:
-	for uid in _player_marker_units():
-		if uid < world.units.size() and world.unit_is_alive(uid) and _world_to_screen(world.unit_marker_pos(uid)).distance_to(spos) <= 36.0:
-			return true
-	return false
+	return CFMarkerOrders._point_hits_marker_screen(self, spos)
 
 func _pointer_move(id: int, pos: Vector2) -> void:
 	if support_mode != "" and screen == "battle":
