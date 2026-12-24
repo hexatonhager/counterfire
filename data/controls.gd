@@ -10,7 +10,8 @@ extends RefCounted
 ## close the civilian panel.
 
 ## The actions the pad drives, in listing order, with the label the settings
-## screen shows and the button each one starts on.
+## screen shows and the button each one starts on. The keyboard has its own
+## table below (KEY_ACTIONS), with the same shape.
 const ACTIONS: Array = [
 	{"id": "up", "label": "MOVE UP", "button": JOY_BUTTON_DPAD_UP},
 	{"id": "down", "label": "MOVE DOWN", "button": JOY_BUTTON_DPAD_DOWN},
@@ -48,6 +49,34 @@ const BUTTONS: Array = [
 	JOY_BUTTON_BACK, JOY_BUTTON_START,
 	JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT,
 	JOY_BUTTON_LEFT_STICK, JOY_BUTTON_RIGHT_STICK,
+]
+
+## The desktop keys the battle drives, in listing order, with the label the
+## settings screen shows and the key each one starts on. A key is a Godot
+## KEY_* value. The digits, Escape, Enter and the zoom keys keep their fixed
+## place, so a player can never take a key the game needs to get back out.
+const KEY_ACTIONS: Array = [
+	{"id": "pause", "label": "PAUSE", "key": KEY_SPACE},
+	{"id": "suppress", "label": "SUPPRESS", "key": KEY_S},
+	{"id": "rally", "label": "RALLY", "key": KEY_R},
+	{"id": "resupply", "label": "RESUPPLY", "key": KEY_A},
+	{"id": "hold", "label": "HOLD", "key": KEY_O},
+	{"id": "prone", "label": "PRONE", "key": KEY_P},
+	{"id": "hold_fire", "label": "HOLD FIRE", "key": KEY_H},
+	{"id": "fire_mode", "label": "FIRE MODE", "key": KEY_F},
+	{"id": "support", "label": "FIRE SUPPORT", "key": KEY_M},
+	{"id": "mine", "label": "LAY MINE", "key": KEY_V},
+	{"id": "ied", "label": "LAY IED", "key": KEY_I},
+	{"id": "clear", "label": "CLEAR ORDNANCE", "key": KEY_C},
+]
+
+## The keys a rebind row can put an action on, in listing order: the letters and
+## the space bar. Escape, Enter, the digits and the zoom keys are left out on
+## purpose, so no rebind can lock the player out of the screens.
+const KEYS: Array = [
+	KEY_A, KEY_B, KEY_C, KEY_D, KEY_E, KEY_F, KEY_G, KEY_H, KEY_I, KEY_J,
+	KEY_K, KEY_L, KEY_M, KEY_N, KEY_O, KEY_P, KEY_Q, KEY_R, KEY_S, KEY_T,
+	KEY_U, KEY_V, KEY_W, KEY_X, KEY_Y, KEY_Z, KEY_SPACE,
 ]
 
 ## The action ids in listing order.
@@ -110,8 +139,8 @@ static func action_for_button(bindings: Dictionary, button: int) -> String:
 			return id
 	return ""
 
-## The action an event asks for. Only pad buttons are remapped; keys keep their
-## own fixed layout so a keyboard player is never locked out by a pad rebind.
+## The action a pad event asks for. Keys have their own table (KEY_ACTIONS) and
+## their own lookup (key_action_for), so a pad rebind never moves a key.
 static func action_for_event(bindings: Dictionary, event: InputEvent) -> String:
 	if event is InputEventJoypadButton:
 		var b: InputEventJoypadButton = event
@@ -158,5 +187,99 @@ static func rows(bindings: Dictionary) -> Array:
 			"label": label(id),
 			"button": b,
 			"button_name": button_name(b),
+		})
+	return out
+
+# ---------------------------------------------------------------------------
+# Desktop keyboard
+# ---------------------------------------------------------------------------
+
+## The keyboard action ids in listing order.
+static func key_ids() -> Array:
+	var out: Array = []
+	for a in KEY_ACTIONS:
+		out.append(String((a as Dictionary)["id"]))
+	return out
+
+## The label a settings row shows for a keyboard action.
+static func key_label(action: String) -> String:
+	for a in KEY_ACTIONS:
+		if String((a as Dictionary)["id"]) == action:
+			return String((a as Dictionary)["label"])
+	return action.to_upper()
+
+## The keyboard layout a new game starts with.
+static func key_defaults() -> Dictionary:
+	var out: Dictionary = {}
+	for a in KEY_ACTIONS:
+		out[String((a as Dictionary)["id"])] = int((a as Dictionary)["key"])
+	return out
+
+## One clean keyboard layout from what a settings file held: every action is
+## present, every value is a key the game lists, and an action the file does not
+## name keeps its default.
+static func clean_keys(raw: Variant) -> Dictionary:
+	var out: Dictionary = key_defaults()
+	if not (raw is Dictionary):
+		return out
+	var src: Dictionary = raw
+	for a in KEY_ACTIONS:
+		var id: String = String((a as Dictionary)["id"])
+		var v: Variant = src.get(id, null)
+		var k: int = -1
+		if v is int or v is float:
+			k = int(v)
+		if KEYS.has(k):
+			out[id] = k
+	return out
+
+## The key an action sits on.
+static func key_for(bindings: Dictionary, action: String) -> int:
+	return int(bindings.get(action, -1))
+
+## The plain name of a key, so a row reads "SPACE" or "S" instead of a number.
+static func key_name(key: int) -> String:
+	var s: String = OS.get_keycode_string(key)
+	if s == "":
+		return str(key)
+	return s.to_upper()
+
+## The action a pressed key asks for, or "" for a key the game does not use.
+## When two actions share a key, the first in KEY_ACTIONS wins.
+static func key_action_for(bindings: Dictionary, key: int) -> String:
+	for a in KEY_ACTIONS:
+		var id: String = String((a as Dictionary)["id"])
+		if int(bindings.get(id, -1)) == key:
+			return id
+	return ""
+
+## Put one action on one key. The key is taken from any other action that holds
+## it, and that action is left with the key this one gave up, so no action is
+## ever left with no key at all.
+static func key_rebind(bindings: Dictionary, action: String, key: int) -> Dictionary:
+	if not key_ids().has(action) or not KEYS.has(key):
+		return bindings.duplicate()
+	var out: Dictionary = bindings.duplicate()
+	var old: int = int(out.get(action, -1))
+	for a in KEY_ACTIONS:
+		var id: String = String((a as Dictionary)["id"])
+		if id != action and int(out.get(id, -1)) == key:
+			out[id] = old
+			break
+	out[action] = key
+	return out
+
+## Every keyboard action with the key it holds now, in listing order, for a
+## settings screen to draw one row each.
+static func key_rows(bindings: Dictionary) -> Array:
+	var out: Array = []
+	for a in KEY_ACTIONS:
+		var id: String = String((a as Dictionary)["id"])
+		var k: int = key_for(bindings, id)
+		out.append({
+			"id": id,
+			"label": key_label(id),
+			"key": k,
+			"key_name": key_name(k),
 		})
 	return out

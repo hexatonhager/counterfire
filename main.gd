@@ -16,6 +16,10 @@ var settings_open: bool = false
 ## next pad button to be pressed.
 var settings_pad_page: bool = false
 var pad_awaiting: String = ""
+## The KEYBOARD page of the settings sheet, and the action that waits for the
+## next key to be pressed.
+var settings_keys_page: bool = false
+var key_awaiting: String = ""
 var combined_arms: bool = false
 
 # Phase 4 menu pages, custom game choices and active battle configuration.
@@ -1351,28 +1355,57 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 		"settings_open":
 			settings_open = true
 			settings_pad_page = false
+			settings_keys_page = false
 			pad_awaiting = ""
+			key_awaiting = ""
 			play_ui_sound()
 		"settings_pad_open":
 			settings_pad_page = true
+			settings_keys_page = false
 			pad_awaiting = ""
+			key_awaiting = ""
 			play_ui_sound()
 		"settings_pad_back":
 			settings_pad_page = false
+			settings_keys_page = false
 			pad_awaiting = ""
+			key_awaiting = ""
 			play_ui_sound()
 		"pad_rebind":
 			pad_awaiting = String(data) if data != null else ""
+			key_awaiting = ""
 			play_ui_sound()
 		"pad_reset":
 			settings.pad_bindings = CFControls.defaults()
 			settings.save_to()
 			pad_awaiting = ""
 			play_ui_sound("ui_confirm")
+		"settings_keys_open":
+			settings_pad_page = true
+			settings_keys_page = true
+			pad_awaiting = ""
+			key_awaiting = ""
+			play_ui_sound()
+		"settings_keys_back":
+			settings_keys_page = false
+			pad_awaiting = ""
+			key_awaiting = ""
+			play_ui_sound()
+		"key_rebind":
+			key_awaiting = String(data) if data != null else ""
+			pad_awaiting = ""
+			play_ui_sound()
+		"key_reset":
+			settings.key_bindings = CFControls.key_defaults()
+			settings.save_to()
+			key_awaiting = ""
+			play_ui_sound("ui_confirm")
 		"settings_close":
 			settings_open = false
 			settings_pad_page = false
+			settings_keys_page = false
 			pad_awaiting = ""
+			key_awaiting = ""
 			play_ui_sound()
 		"toggle_sound":
 			settings.toggle_sound()
@@ -1401,6 +1434,7 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			settings.ai_difficulty = 1
 			settings.reset_loadouts()
 			settings.pad_bindings = CFControls.defaults()
+			settings.key_bindings = CFControls.key_defaults()
 			combined_arms = false
 			settings.save_to()
 			if screen == "menu":
@@ -2642,6 +2676,42 @@ func _right_click(pos: Vector2) -> void:
 # Desktop keyboard
 # ---------------------------------------------------------------------------
 
+## Run one remapped keyboard action in the battle. Every action the key table
+## names is here, so a key press and a rebind both end in the same call.
+func _run_key_action(action: String) -> bool:
+	match action:
+		"pause":
+			_toggle_pause()
+		"suppress":
+			_order_suppress()
+		"rally":
+			_order_rally()
+		"resupply":
+			_order_resupply()
+		"hold":
+			_order_hold()
+		"prone":
+			_toggle_prone()
+		"hold_fire":
+			_toggle_hold_fire()
+		"fire_mode":
+			_toggle_fire_mode()
+		"support":
+			if world.player_side == CF.Team.US:
+				support_panel_open = not support_panel_open
+			_cancel_support_mode()
+			_cancel_engineer_mode()
+			play_ui_sound()
+		"mine":
+			_toggle_engineer_mode("av_mine")
+		"ied":
+			_toggle_engineer_mode("ap_ied")
+		"clear":
+			_toggle_engineer_mode("clear")
+		_:
+			return false
+	return true
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
@@ -2649,6 +2719,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key: int = event.keycode
 	if key == KEY_F3 and debug_switches_allowed():
 		show_perf = not show_perf
+		return
+	# A KEYBOARD row that waits for a key takes the next key press. Escape
+	# cancels and keeps the old key, so a player is never stuck on the page.
+	if key_awaiting != "":
+		if key == KEY_ESCAPE:
+			key_awaiting = ""
+			play_ui_sound()
+			return
+		settings.key_bindings = CFControls.key_rebind(settings.key_bindings, key_awaiting, key)
+		settings.save_to()
+		key_awaiting = ""
+		play_ui_sound("ui_confirm")
 		return
 	if settings_open:
 		if key == KEY_ESCAPE or key == KEY_ENTER or key == KEY_KP_ENTER:
@@ -2676,10 +2758,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 					else:
 						_start_custom_game()
 		"paused":
-			if key == KEY_SPACE or key == KEY_ENTER or key == KEY_ESCAPE:
+			# The key the player put PAUSE on also lifts the pause.
+			var pause_key: int = CFControls.key_for(CFControls.clean_keys(settings.key_bindings), "pause")
+			if key == pause_key or key == KEY_ENTER or key == KEY_ESCAPE:
 				screen = "battle"
 				play_ui_sound()
-			elif key == KEY_R:
+			elif key == KEY_R and CFControls.key_action_for(CFControls.clean_keys(settings.key_bindings), key) == "":
 				_start_battle()
 		"report":
 			if key == KEY_ENTER or key == KEY_KP_ENTER:
@@ -2696,9 +2780,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				_to_menu()
 				menu_page = "missions"
 		"battle":
+			# The remapped battle keys come first, so a key the player moved acts on
+			# its own action and never on the one it used to hold.
+			var battle_key: String = CFControls.key_action_for(CFControls.clean_keys(settings.key_bindings), key)
+			if battle_key != "":
+				_run_key_action(battle_key)
+				return
 			match key:
-				KEY_SPACE:
-					_toggle_pause()
 				KEY_ESCAPE:
 					if bomber_pick_open:
 						_cancel_bomber_pick()
@@ -2735,21 +2823,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				KEY_3:
 					if world.units.size() > CF.UNIT_MORTAR:
 						_select_unit(CF.UNIT_MORTAR)
-				KEY_M:
-					if world.player_side == CF.Team.US:
-						support_panel_open = not support_panel_open
-					_cancel_support_mode()
-					_cancel_engineer_mode()
-					play_ui_sound()
 				KEY_G:
 					if selected_unit == world.player_unit_id() and world.player_side == CF.Team.US:
 						_toggle_support_mode("squad_smoke")
-				KEY_V:
-					_toggle_engineer_mode("av_mine")
-				KEY_I:
-					_toggle_engineer_mode("ap_ied")
-				KEY_C:
-					_toggle_engineer_mode("clear")
 				KEY_K:
 					_engineer_mark_nearest()
 				KEY_B:
@@ -2761,18 +2837,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 					play_ui_sound()
 				KEY_T:
 					_order_stairs()
-				KEY_P:
-					_toggle_prone()
-				KEY_H:
-					_toggle_hold_fire()
-				KEY_S:
-					_order_suppress()
-				KEY_R:
-					_order_rally()
-				KEY_A:
-					_order_resupply()
-				KEY_O:
-					_order_hold()
 				KEY_Q:
 					_rotate_order(-deg_to_rad(15.0))
 				KEY_E:
@@ -2781,8 +2845,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 					_change_frontage(-0.10)
 				KEY_X:
 					_change_frontage(0.10)
-				KEY_F:
-					_toggle_fire_mode()
 				KEY_EQUAL, KEY_KP_ADD:
 					_zoom_at(screen_size * 0.5, 1.12)
 				KEY_MINUS, KEY_KP_SUBTRACT:

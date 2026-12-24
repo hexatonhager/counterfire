@@ -3074,7 +3074,18 @@ func _draw_pause(w: float, h: float) -> void:
 	_draw_menu_button(Rect2(bx, by + 134, bw, 52), "SETTINGS", false, "settings_open")
 	_draw_menu_button(Rect2(bx, by + 198, bw, 52), "MAIN MENU", false, "pause_menu")
 	CFTheme.text(self, CFTheme.F_COND, Vector2(r.position.x, r.position.y + ph - 46), "The battle is frozen. Resume when both thumbs are ready.", 15, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, pw)
-	CFTheme.text(self, CFTheme.F_COND, Vector2(r.position.x, r.position.y + ph - 26), "Desktop: Space pause  ·  S suppress  ·  R rally  ·  A resupply  ·  O hold", 12, CFTheme.COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, pw)
+	CFTheme.text(self, CFTheme.F_COND, Vector2(r.position.x, r.position.y + ph - 26), _desktop_hint(), 12, CFTheme.COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, pw)
+
+## One line of the desktop keys in play, read from the keyboard layout, so a
+## player who moves a key reads the key they moved it to.
+func _desktop_hint() -> String:
+	var kb: Dictionary = CFControls.clean_keys(game.settings.key_bindings)
+	return "Desktop: %s pause  ·  %s suppress  ·  %s rally  ·  %s resupply  ·  %s hold" % [
+		CFControls.key_name(CFControls.key_for(kb, "pause")),
+		CFControls.key_name(CFControls.key_for(kb, "suppress")),
+		CFControls.key_name(CFControls.key_for(kb, "rally")),
+		CFControls.key_name(CFControls.key_for(kb, "resupply")),
+		CFControls.key_name(CFControls.key_for(kb, "hold"))]
 
 func _draw_menu_button(rect: Rect2, label: String, primary: bool, id: String) -> void:
 	if primary:
@@ -3090,7 +3101,10 @@ func _draw_menu_button(rect: Rect2, label: String, primary: bool, id: String) ->
 func _draw_settings(w: float, h: float) -> void:
 	# The CONTROLLER page is its own sheet, opened from the row at the bottom.
 	if bool(game.settings_pad_page):
-		_draw_settings_pad(w, h)
+		if bool(game.settings_keys_page):
+			_draw_settings_keys(w, h)
+		else:
+			_draw_settings_pad(w, h)
 		return
 	# Settings sheet: audio and mission options. Only its own buttons are clickable.
 	var st: CFGameSettings = game.settings
@@ -3188,11 +3202,58 @@ func _draw_settings_pad(w: float, h: float) -> void:
 		_hits[_hits.size() - 1]["data"] = id
 		y += 52.0
 	draw_line(Vector2(x0, y), Vector2(r.end.x - 36.0, y), CFTheme.COL_BORDER, 1.0)
-	y += 14.0
-	CFTheme.text(self, CFTheme.F_COND, Vector2(x0, y), "Keyboard keys keep their own layout and are not remapped.", 12, CFTheme.COL_DIM)
-	y += 24.0
+	y += 8.0
+	_draw_menu_button(Rect2(x0, y, bw, 44.0), "KEYBOARD  ·  DESKTOP KEYS", false, "settings_keys_open")
+	y += 52.0
 	_draw_menu_button(Rect2(x0, y, 190.0, 44.0), "RESET PAD", false, "pad_reset")
 	_draw_menu_button(Rect2(r.end.x - 36.0 - 190.0, y, 190.0, 44.0), "BACK", true, "settings_pad_back")
+
+## The KEYBOARD page: one row per desktop action with the key it holds now, a
+## row to reset the whole layout, and a way back to the pad page. A row that
+## waits for a key says so, and the next key press binds it in main.gd. The rows
+## fall into two columns when one column cannot keep them tall enough to tap.
+func _draw_settings_keys(w: float, h: float) -> void:
+	var st: CFGameSettings = game.settings
+	draw_rect(Rect2(0, 0, w, h), Color(0.015, 0.02, 0.02, 0.76))
+	var pw: float = minf(560.0, w - 50.0)
+	var ph: float = minf(704.0, h - 24.0)
+	var r: Rect2 = Rect2(w * 0.5 - pw * 0.5, h * 0.5 - ph * 0.5, pw, ph)
+	draw_rect(Rect2(r.position + Vector2(6, 7), r.size), Color(0, 0, 0, 0.4))
+	CFTheme.panel(self, r, Color(0.050, 0.058, 0.048, 0.99), CFTheme.COL_BORDER_BRIGHT, CFTheme.COL_AMBER)
+	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x, r.position.y + 16), "KEYBOARD", 38, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, pw)
+	CFTheme.text(self, CFTheme.F_COND, Vector2(r.position.x, r.position.y + 58), "Tap a row, then press the key you want. Escape cancels.", 14, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, pw)
+	var x0: float = r.position.x + 36.0
+	var bw: float = pw - 72.0
+	var y: float = r.position.y + 92.0
+	var awaiting: String = String(game.key_awaiting)
+	var bindings: Dictionary = CFControls.clean_keys(st.key_bindings)
+	var rows: Array = CFControls.key_rows(bindings)
+	var foot: float = 52.0
+	var avail: float = r.end.y - 16.0 - y - foot
+	var cols: int = 1 if rows.size() > 0 and avail / float(rows.size()) >= 30.0 else 2
+	var per_col: int = int(ceil(float(rows.size()) / float(cols)))
+	if per_col < 1:
+		per_col = 1
+	var row_h: float = clampf(avail / float(per_col), 24.0, 46.0)
+	var col_w: float = (bw - 10.0 * float(cols - 1)) / float(cols)
+	for i in range(rows.size()):
+		var rd: Dictionary = rows[i]
+		var id: String = String(rd["id"])
+		var waiting: bool = awaiting == id
+		var col: int = i / per_col
+		var line: int = i % per_col
+		var rx: float = x0 + float(col) * (col_w + 10.0)
+		var ry: float = y + float(line) * row_h
+		draw_rect(Rect2(rx, ry, col_w, row_h - 4.0), Color(0.09, 0.10, 0.09, 0.8) if waiting else Color(0.06, 0.07, 0.06, 0.55))
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(rx + 10.0, ry + 6.0), String(rd["label"]), int(clampf(row_h * 0.42, 11.0, 18.0)), CFTheme.COL_AMBER if waiting else CFTheme.COL_TEXT)
+		var label: String = "PRESS A KEY" if waiting else String(rd["key_name"])
+		_draw_toggle(Rect2(rx + col_w - 8.0 - 96.0, ry + 1.0, 96.0, row_h - 8.0), label, waiting, "key_rebind")
+		_hits[_hits.size() - 1]["data"] = id
+	var fy: float = y + float(per_col) * row_h + 8.0
+	draw_line(Vector2(x0, fy), Vector2(r.end.x - 36.0, fy), CFTheme.COL_BORDER, 1.0)
+	fy += 8.0
+	_draw_menu_button(Rect2(x0, fy, 190.0, 44.0), "RESET KEYS", false, "key_reset")
+	_draw_menu_button(Rect2(r.end.x - 36.0 - 190.0, fy, 190.0, 44.0), "BACK", true, "settings_keys_back")
 
 func _draw_toggle(rect: Rect2, label: String, on: bool, id: String) -> void:
 	if on:

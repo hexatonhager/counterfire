@@ -80,7 +80,7 @@ func _initialize() -> void:
 	check(ui_src.contains("\"pad_rebind\"") and ui_src.contains("\"pad_reset\""), "the rows and the reset are wired")
 	check(ui_src.contains("\"settings_pad_back\""), "the page has a way back")
 	check(ui_src.contains("\"settings_pad_open\""), "the audio page carries the CONTROLLER row")
-	check(ui_src.contains("Keyboard keys keep their own layout"), "the page says keys are not remapped")
+	check(ui_src.contains("\"settings_keys_open\""), "the page opens the KEYBOARD page for the desktop keys")
 	# The old audio rows are still there.
 	check(ui_src.contains("\"toggle_sound\"") and ui_src.contains("\"vol_up\"") and ui_src.contains("\"settings_reset\""), "the audio page keeps its rows")
 	print("CHECKS: %d FAILURES: %d" % [passed, failed])
