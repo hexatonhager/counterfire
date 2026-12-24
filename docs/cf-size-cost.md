@@ -162,3 +162,105 @@ phone core is slower by a factor of about 2.5 to 4 on this kind of code. At 9.1
 ms on the cloud, the 384 tier is roughly 23 to 36 ms on a phone before the
 draw, so 384 at 30 fps is not proven by this and needs a real device run. The
 small tiers have room to spare either way.
+
+# Gap 5: the slow ticks at 384
+
+One step at 768 men costs about 8 to 10 ms on average, well inside a 30 fps
+frame, but a few ticks in every 240 cost 20 to 28 ms. Those are the ticks that
+would break a 60 fps frame, and on a slower machine they are the ones that break
+a 30 fps frame too. `tools/cf_tick_spike.gd` records every phase of every step
+and names what carries the excess.
+
+## Where the spikes come from
+
+Measured on d01d6de, 384 a side, district, seed 7711, 240 ticks after 6 warmup:
+
+- the cover pass, every 3 ticks: 4.5 ms on the tick it runs, 0.0 ms on the others
+- the spotting pass, every 12 ticks: 4.2 ms, half of it the soldier-sees-tank scan
+- the AI job, one squad a tick: 0.2 ms when it only looks, 7 to 15 ms when it
+  gives the squad a move order, and 90 per cent of that is `issue_move_order`
+- building occupancy: 0.9 ms on half the ticks
+
+Mean cost per phase across all 240 ticks: cover 1.7, combat 1.8, soldier status
+1.5, men movement 1.4, AI 0.8, spotting 0.7, objectives 0.6, occupancy 0.5.
+
+## The cut: a per-man cover cache
+
+`_refresh_soldier_cover` answers one question: is there a usable cover spot
+within 20 px of this man. The answer depends only on the man's own spot, his
+position, his floor, the occupant of his spot, and the spot layout. When none of
+those has moved the answer cannot change, so the pass keeps it and skips the
+scan. `_cover_rev` counts spot layout changes and crushed covers, and the cached
+answer is written back on every pass, because other code sets `in_cover`
+directly and the pass always overwrites it.
+
+That last line matters: the first build returned early without writing, the
+battle pin caught it (9 failures, 3 seeds), and the pin went green once the
+cached value was written back.
+
+Paired runs, base d01d6de against the branch, back to back, 384 a side, 240
+ticks, three each:
+
+| Run | Base mean | Base worst | Branch mean | Branch worst |
+| --- | --- | --- | --- | --- |
+| 1 | 10.95 ms | 21.76 ms | 9.89 ms | 21.81 ms |
+| 2 | 11.97 ms | 24.10 ms | 10.78 ms | 21.16 ms |
+| 3 | 11.18 ms | 22.72 ms | 9.81 ms | 19.86 ms |
+
+Mean a step: 11.37 ms base against 10.16 ms on the branch, 1.21 ms and 10.6 per
+cent. The mean was already inside budget; the spikes are not gone. The worst
+tick still sits at 20 to 22 ms.
+
+## What is left, and why it needs a decision
+
+The three burst passes are deterministic and periodic. Each one asks the whole
+world a question at once, so the answer lands on one tick. Cutting them further
+without a behaviour change means making the question cheaper, not rarer. Making
+them rarer means spreading a pass over two or three ticks, and that changes when
+spotting, cover and the AI read the world, so it changes the battle. It needs a
+yes before I take it.
+
+Until then the honest number is: worst tick at 384 is 20 to 22 ms, not 16.7.
+
+## The AI burst is one route search
+
+The AI job's sub-parts, same run, 300 ticks at 384: `_ai_update_unit` 214 ms
+total over the run, `issue_move_order` 144 ms of it, and `find_path` for the
+squad route 123 ms of that, worst 7.1 ms for one order. The enemy scan over all
+768 men is 0.24 ms a job. The cover scan is 0.28 ms worst. The per-man loop that
+gives twelve men their paths is 0.13 ms worst.
+
+So one squad move order carries one route search on the whole map, and the slow
+ones are searches that run out of guard and fall back to a second full search.
+Keeping the coarse search arrays between calls (resetting only the touched
+cells, the same trade the fine search already makes) changed nothing measurable:
+121.55 ms against 123.16 ms, worst 7.04 against 7.14. The cost is the expansions
+themselves, not the allocation.
+
+Cutting that means changing which route comes back, and a route is what every
+man in the squad follows, so the battle moves. That is a decision, not a
+cleanup.
+
+## Spreading the squad order over ticks
+
+The route search is the last wedge, so at the field army size an AI move or hold
+order is queued and run on a later tick, one a tick, while the squad keeps
+walking the path it already has. The order keeps its own route; what moves is
+when the men are given it. No route cache, no shorter guard.
+
+Paired runs, base d01d6de against the branch, back to back, 384 a side, 240
+ticks, three each:
+
+| Run | Base mean | Base worst | Branch mean | Branch worst |
+| --- | --- | --- | --- | --- |
+| 1 | 9.18 ms | 19.57 ms | 8.71 ms | 18.18 ms |
+| 2 | 9.31 ms | 24.42 ms | 8.48 ms | 18.68 ms |
+| 3 | 9.25 ms | 19.96 ms | 8.39 ms | 17.44 ms |
+
+Ticks over 16.7 ms in 240: base 10, 11, 9. Branch 5, 5, 3.
+
+This one moves the battle, by design. Battle pin at the three pinned seeds:
+contact 28.80 s on the base, 28.40 s here; down counts 51/165, 113/154, 92/160
+on the base against 55/160, 84/146, 79/146 here; the three fingerprints moved.
+Buffy took that trade at 2395: hold contact and bot times as the proof, not the
+pin.

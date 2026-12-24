@@ -60,6 +60,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 		return
 	if unit["kind"] != "infantry" and unit["kind"] != "mortar":
 		return
+	var _tp: int = Time.get_ticks_usec()
 	if unit["kind"] == "mortar":
 		unit["mortar_setup"] = 0.0
 		unit["mortar_ready"] = false
@@ -135,6 +136,8 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 				if os.is_effective() and os.unit_id != unit_id:
 					continue
 			available.append(sp)
+	if w.step_prof_on:
+		w.ai_sub_add("order/cover_scan", Time.get_ticks_usec() - _tp)
 	# Assign cover greedily, leaders and specialists first, then the rest.
 	var priority: Array[int] = []
 	for i in range(n):
@@ -178,8 +181,12 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 		for s_l in living:
 			cen += (s_l as CFSoldier).pos
 		cen /= float(n)
+		var _ts: int = Time.get_ticks_usec()
 		shared_path = w.nav_inf.find_path(cen, target_pos)
 		shared_ok = shared_path.size() > 0
+		if w.step_prof_on:
+			w.ai_sub_add("order/shared_path", Time.get_ticks_usec() - _ts)
+	var _tm: int = Time.get_ticks_usec()
 	var shared_start: Vector2 = shared_path[0] if shared_ok else Vector2.ZERO
 	var shared_end: Vector2 = shared_path[shared_path.size() - 1] if shared_ok else Vector2.ZERO
 	for i in range(n):
@@ -233,6 +240,10 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 				s.path = w.nav_inf.find_path(s.pos, dest)
 		s.path_index = 0
 		s.moving = s.path.size() > 0 and s.pos.distance_to(dest) > 3.0
+
+	if w.step_prof_on:
+		w.ai_sub_add("order/men_loop", Time.get_ticks_usec() - _tm)
+		w.ai_sub_add("order/total", Time.get_ticks_usec() - _tp)
 
 static func _clear_area_fire(w: SimWorld, unit_id: int) -> void:
 	var unit: Dictionary = w.units[unit_id]
