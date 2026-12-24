@@ -257,7 +257,47 @@ static func _has_los_uncached(w: SimWorld, a: Vector2, b: Vector2, floor_a: int 
 				return false
 	return true
 
+## Can-spot reuse, proved by branch freebuff/cf-can-spot. Off by default.
+##
+## The concealment multiplier and the special forces hide test read only the man
+## being looked at: his cover, his stance, his movement, when he last fired. No
+## observer state enters them and nothing in the spotting pass changes them. So
+## one copy per man per tick gives the same numbers every observer would get on
+## his own, and the answer is identical, not approximate.
+static func _spot_reuse_on(w: SimWorld) -> bool:
+	if not w.can_spot_reuse_checked:
+		w.can_spot_reuse_checked = true
+		w.can_spot_reuse = OS.get_environment("CF_CAN_SPOT_REUSE") == "1"
+	return w.can_spot_reuse
+
+static func _spot_target_inputs(w: SimWorld) -> void:
+	if w._spot_inputs_tick == w.tick:
+		return
+	w._spot_inputs_tick = w.tick
+	var n: int = w.soldiers.size()
+	if w._spot_conceal.size() != n:
+		w._spot_conceal.resize(n)
+		w._spot_sf_hidden.resize(n)
+	for i in range(n):
+		var t: CFSoldier = w.soldiers[i]
+		var conceal: float = 1.0
+		if t.in_cover:
+			conceal *= 0.78
+		if t.stance == CF.Stance.CROUCH:
+			conceal *= 0.90
+		elif t.stance == CF.Stance.PRONE:
+			conceal *= 0.68
+		if t.moving:
+			conceal *= 0.84
+		if w.time - t.last_shot_time < 0.85:
+			conceal *= 1.40
+		w._spot_conceal[i] = conceal
+		w._spot_sf_hidden[i] = 1 if (t.is_special_forces and w.time - t.last_shot_time > CFSpecialSquads.SPECIAL_REVEAL_S) else 0
+
 static func _refresh_spotting(w: SimWorld) -> void:
+	var reuse: bool = CFWorldSight._spot_reuse_on(w)
+	if reuse:
+		CFWorldSight._spot_target_inputs(w)
 	if w.battle_size >= CF.SIZE_GRAND:
 		w._refresh_spotting_grand()
 		return
@@ -288,7 +328,8 @@ static func _refresh_spotting(w: SimWorld) -> void:
 				continue
 			if not t.is_effective():
 				continue
-			if w._can_soldier_spot_target(o, t, base, fwd):
+			var hit: bool = CFWorldSight._can_soldier_spot_target_reuse(w, o, t, base, fwd) if reuse else w._can_soldier_spot_target(o, t, base, fwd)
+			if hit:
 				t.set_spot_timer(o.team, 0.42)
 				if o.team == CF.Team.US:
 					t.last_seen_us = t.pos
@@ -326,7 +367,8 @@ static func _refresh_spotting(w: SimWorld) -> void:
 				continue
 			if not t.is_effective():
 				continue
-			if w._tank_can_spot_soldier(v, t):
+			var hit: bool = CFWorldSight._tank_can_spot_soldier_reuse(w, v, t) if reuse else w._tank_can_spot_soldier(v, t)
+			if hit:
 				t.set_spot_timer(v.team, 0.42)
 				t.last_seen_us = t.pos
 				w._note_contact(v.team, t.unit_id)
@@ -392,6 +434,7 @@ static func _refresh_spotting(w: SimWorld) -> void:
 ## squads whose centre is out of the observer's reach. Flat arrays keep the
 ## per-observer loop off Dictionary lookups, which cost most of the pass.
 static func _refresh_spotting_grand(w: SimWorld) -> void:
+	var reuse: bool = w.can_spot_reuse
 	var cen_v: PackedVector2Array = PackedVector2Array()
 	var rad_v: PackedFloat32Array = PackedFloat32Array()
 	var team_v: PackedInt32Array = PackedInt32Array()
@@ -454,7 +497,8 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 				var ddy: float = t.pos.y - op.y
 				if ddx * ddx + ddy * ddy > max_r2:
 					continue
-				if w._can_soldier_spot_target(o, t, base, fwd):
+				var hit: bool = CFWorldSight._can_soldier_spot_target_reuse(w, o, t, base, fwd) if reuse else w._can_soldier_spot_target(o, t, base, fwd)
+				if hit:
 					t.set_spot_timer(o.team, 0.42)
 					if o.team == CF.Team.US:
 						t.last_seen_us = t.pos
@@ -498,7 +542,8 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 				var tdy: float = t.pos.y - vp.y
 				if tdx * tdx + tdy * tdy > tmax2:
 					continue
-				if w._tank_can_spot_soldier(v, t):
+				var hit: bool = CFWorldSight._tank_can_spot_soldier_reuse(w, v, t) if reuse else w._tank_can_spot_soldier(v, t)
+				if hit:
 					t.set_spot_timer(v.team, 0.42)
 					t.last_seen_us = t.pos
 					w._note_contact(v.team, t.unit_id)
@@ -609,6 +654,27 @@ static func _can_soldier_spot_tank(w: SimWorld, o: CFSoldier, v: CFVehicle, base
 			return false
 	return CFWorldSight.has_los(w, o.pos, v.pos, o.floor_level, 0)
 
+## The same test as _can_soldier_spot_target, with the target numbers read from
+## the tick's copy. The arithmetic and its order are the same, so it answers
+## what the plain call answers.
+static func _can_soldier_spot_target_reuse(w: SimWorld, o: CFSoldier, t: CFSoldier, base: float, fwd: Vector2) -> bool:
+	var to: Vector2 = t.pos - o.pos
+	var dist: float = to.length()
+	if dist > base * 1.55:
+		return false
+	if w._spot_sf_hidden[t.id] == 1 and dist > CFSpecialSquads.SPECIAL_HIDE_RANGE_M:
+		return false
+	var eff: float = base * w._spot_conceal[t.id]
+	if dist > 115.0:
+		# Observers notice movement behind them less easily.
+		if to.normalized().dot(fwd) < -0.25:
+			eff *= 0.74
+		if dist > eff:
+			return false
+	if o.blind_timer > 0.0 and dist > 150.0:
+		return false
+	return CFWorldSight.has_los(w, o.pos, t.pos, o.floor_level, t.floor_level)
+
 static func _tank_can_spot_soldier(w: SimWorld, v: CFVehicle, t: CFSoldier) -> bool:
 	var dist: float = v.pos.distance_to(t.pos)
 	if t.is_special_forces and dist > CFSpecialSquads.SPECIAL_HIDE_RANGE_M and w.time - t.last_shot_time > CFSpecialSquads.SPECIAL_REVEAL_S:
@@ -627,6 +693,16 @@ static func _tank_can_spot_soldier(w: SimWorld, v: CFVehicle, t: CFSoldier) -> b
 	if v.optics_lost() and dist > 110.0:
 		return false
 	if dist > 135.0 and dist > w.TANK_SPOT_RANGE * conceal * v.optics_spot_factor():
+		return false
+	return CFWorldSight.has_los(w, v.pos, t.pos, 0, t.floor_level)
+
+static func _tank_can_spot_soldier_reuse(w: SimWorld, v: CFVehicle, t: CFSoldier) -> bool:
+	var dist: float = v.pos.distance_to(t.pos)
+	if w._spot_sf_hidden[t.id] == 1 and dist > CFSpecialSquads.SPECIAL_HIDE_RANGE_M:
+		return false
+	if v.optics_lost() and dist > 110.0:
+		return false
+	if dist > 135.0 and dist > w.TANK_SPOT_RANGE * w._spot_conceal[t.id] * v.optics_spot_factor():
 		return false
 	return CFWorldSight.has_los(w, v.pos, t.pos, 0, t.floor_level)
 

@@ -56,15 +56,24 @@ func _end_state(w: SimWorld) -> String:
 	return "us down %d, ins down %d, fingerprint %d, contact %.2f s" % [us_down, ins_down, h, w.first_contact_time]
 
 
-func _run_once(map_id: String, seed_value: int, ticks: int) -> Dictionary:
+func _run_once(map_id: String, seed_value: int, ticks: int, reuse: bool) -> Dictionary:
 	var w: SimWorld = SimWorld.new(seed_value, true, "us_army", "insurgents", false, false, 1, map_id, "firefight", CF.Team.US, "", CF.SIZE_ARMY, _loadout())
-	# Room for a switch here: this is the run the change is turned on in.
+	# This is the run the change is turned on in.
+	w.can_spot_reuse_checked = true
+	w.can_spot_reuse = reuse
 	var snaps: Array = []
 	snaps.resize(ticks)
+	var post_ticks: int = 0
+	var post_us: int = 0
 	for i in range(ticks):
+		var t0: int = Time.get_ticks_usec()
 		w.step()
+		if w.first_contact_time >= 0.0:
+			post_ticks += 1
+			post_us += Time.get_ticks_usec() - t0
 		snaps[i] = _snap(w)
-	return {"snaps": snaps, "end": _end_state(w), "w": w}
+	var mean: float = float(post_us) / 1000.0 / float(maxi(1, post_ticks))
+	return {"snaps": snaps, "end": _end_state(w), "w": w, "mean": mean, "post_ticks": post_ticks}
 
 
 func _diff(a: PackedInt64Array, b: PackedInt64Array) -> int:
@@ -77,8 +86,8 @@ func _diff(a: PackedInt64Array, b: PackedInt64Array) -> int:
 
 func _run(map_id: String, seed_value: int) -> void:
 	var ticks: int = int(OS.get_environment("CF_TICKS")) if OS.get_environment("CF_TICKS") != "" else TICKS_DEFAULT
-	var a_run: Dictionary = _run_once(map_id, seed_value, ticks)
-	var b_run: Dictionary = _run_once(map_id, seed_value, ticks)
+	var a_run: Dictionary = _run_once(map_id, seed_value, ticks, false)
+	var b_run: Dictionary = _run_once(map_id, seed_value, ticks, true)
 	var w: SimWorld = b_run["w"]
 	var snaps_a: Array = a_run["snaps"]
 	var snaps_b: Array = b_run["snaps"]
@@ -95,6 +104,8 @@ func _run(map_id: String, seed_value: int) -> void:
 	print("%s seed %d, %d ticks" % [map_id, seed_value, ticks])
 	print("    end A: %s" % String(a_run["end"]))
 	print("    end B: %s" % String(b_run["end"]))
+	print("    time A off: %.2f ms a tick over %d ticks after contact" % [float(a_run["mean"]), int(a_run["post_ticks"])])
+	print("    time B on:  %.2f ms a tick over %d ticks after contact" % [float(b_run["mean"]), int(b_run["post_ticks"])])
 	if bad_ticks == 0:
 		print("    RESULT: no differing tick, spotting state identical on every tick")
 		return
