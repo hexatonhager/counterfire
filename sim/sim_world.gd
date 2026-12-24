@@ -2263,6 +2263,22 @@ func _ai_update_unit(uid: int) -> void:
 		var on_line: bool = (team == CF.Team.US and centroid.x >= staging.x - 10.0) or (team == CF.Team.INS and centroid.x <= staging.x + 5.0)
 		if on_line:
 			return
+		# A skirmish walks straight at its line. Two cover spots near the line can
+		# take turns being best, and a squad that swaps between them never closes,
+		# which is the slow opening the room flagged. The grand battle and the
+		# field army keep the cover bounds.
+		if battle_size < CF.SIZE_GRAND and skirmish_mid() != Vector2.INF:
+			# A skirmish on a big map walks straight at its line. Two cover spots
+			# near the line can take turns being best, and a squad that swaps
+			# between them never closes, which was the slow opening. The grand
+			# battle, the field army and the Test map keep the cover bounds.
+			if centroid.distance_to(staging) > 45.0:
+				var sk_dir: Vector2 = (staging - centroid).normalized()
+				var sk_step: Vector2 = clamp_world(centroid + sk_dir * minf(140.0, centroid.distance_to(staging)), 40.0)
+				if nav_inf.is_blocked_point(sk_step):
+					sk_step = clamp_world(nav_inf.nearest_free_world(sk_step), 32.0)
+				_ai_move(uid, sk_step, (staging - sk_step).angle(), 1.0)
+			return
 		var goal: Vector2 = _ai_stage_target(uid, staging, centroid)
 		if goal == Vector2.INF:
 			return
@@ -2513,7 +2529,46 @@ func _ai_stage_target(unit_id: int, staging: Vector2, centroid: Vector2) -> Vect
 			best = p
 	return best
 
+## A skirmish on a big map is fought around the middle of the map: one squad a
+## side, 550 px from the middle going in. That is the opening rule the room
+## asked for, so a 6 vs 6 fight reaches first contact inside 45 s, the way a
+## grand battle already does. The field army and grand sizes keep the map's own
+## spawn points and staging lines, so their counts and opening do not move.
+const SKIRMISH_SPAN: float = 1100.0
+
+## The middle of the map for a small battle on a big map, else Vector2.INF.
+func skirmish_mid() -> Vector2:
+	if battle_size >= CF.SIZE_GRAND or map_id == CFMaps.TEST_ID:
+		return Vector2.INF
+	var md: Dictionary = CFMaps.get_map(map_id)
+	if not bool(md.get("big", false)):
+		return Vector2.INF
+	return ((md["us_spawn"] as Vector2) + (md["ins_spawn"] as Vector2)) * 0.5
+
+## Where a side's skirmish squad starts: 550 px from the middle, on its own
+## side. Vector2.INF when this is not a small battle on a big map.
+func skirmish_home(team: int) -> Vector2:
+	if skirmish_mid() == Vector2.INF:
+		return Vector2.INF
+	return skirmish_lane_point(0.0 if team == CF.Team.US else 1.0)
+
+## A point on the skirmish lane: 0.0 is the US squad's start, 1.0 the enemy's,
+## 0.5 is the middle. Pushed to open ground when the middle is built on.
+func skirmish_lane_point(t: float) -> Vector2:
+	var mid: Vector2 = skirmish_mid()
+	if mid == Vector2.INF:
+		return Vector2.INF
+	var md: Dictionary = CFMaps.get_map(map_id)
+	var dir: Vector2 = ((md["ins_spawn"] as Vector2) - (md["us_spawn"] as Vector2)).normalized()
+	var p: Vector2 = clamp_world(mid + dir * ((clampf(t, 0.0, 1.0) - 0.5) * SKIRMISH_SPAN), 56.0)
+	if nav_inf.is_blocked_point(p):
+		p = clamp_world(nav_inf.nearest_free_world(p), 48.0)
+	return p
+
 func map_us_stage() -> Vector2:
+	var sk: Vector2 = skirmish_lane_point(0.44)
+	if sk != Vector2.INF:
+		return sk
 	match map_id:
 		CFMaps.DISTRICT_ID:
 			return Vector2(620.0, 540.0)
@@ -2526,6 +2581,9 @@ func map_us_stage() -> Vector2:
 	return Vector2(430.0, 520.0)
 
 func map_ins_stage() -> Vector2:
+	var sk: Vector2 = skirmish_lane_point(0.56)
+	if sk != Vector2.INF:
+		return sk
 	match map_id:
 		CFMaps.DISTRICT_ID:
 			return Vector2(1300.0, 540.0)
@@ -2538,6 +2596,9 @@ func map_ins_stage() -> Vector2:
 	return Vector2(760.0, 410.0)
 
 func map_ins_probe() -> Vector2:
+	var sk: Vector2 = skirmish_lane_point(0.30)
+	if sk != Vector2.INF:
+		return sk
 	match map_id:
 		CFMaps.DISTRICT_ID:
 			return Vector2(960.0, 540.0)
@@ -2550,6 +2611,9 @@ func map_ins_probe() -> Vector2:
 	return Vector2(640.0, 466.0)
 
 func map_ins_fallback() -> Vector2:
+	var sk: Vector2 = skirmish_lane_point(0.92)
+	if sk != Vector2.INF:
+		return sk
 	match map_id:
 		CFMaps.DISTRICT_ID:
 			return Vector2(1500.0, 540.0)
@@ -2562,6 +2626,9 @@ func map_ins_fallback() -> Vector2:
 	return Vector2(884.0, 384.0)
 
 func map_us_hold() -> Vector2:
+	var sk: Vector2 = skirmish_home(CF.Team.US)
+	if sk != Vector2.INF:
+		return sk
 	match map_id:
 		CFMaps.DISTRICT_ID:
 			return Vector2(180.0, 540.0)
@@ -2574,6 +2641,9 @@ func map_us_hold() -> Vector2:
 	return Vector2(206.0, 592.0)
 
 func map_ins_hold() -> Vector2:
+	var sk: Vector2 = skirmish_home(CF.Team.INS)
+	if sk != Vector2.INF:
+		return sk
 	match map_id:
 		CFMaps.DISTRICT_ID:
 			return Vector2(1740.0, 540.0)

@@ -95,6 +95,8 @@ static func _setup_test_map(w: SimWorld) -> void:
 			w.units[CF.UNIT_WARHORSE]["vehicle_id"] = v.id
 			w.units[CF.UNIT_WARHORSE]["order_pos"] = v.pos
 			w.units[CF.UNIT_WARHORSE]["order_facing"] = 0.0
+			# The enemy side gets a technical with it, so the test map is not one-sided in armour.
+			CFWorldScenario.spawn_vehicle(w, "technical_mg", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(962.0, 300.0), PI, "")
 
 		# Team ammo supply points.
 		w.supply_points = [
@@ -153,8 +155,16 @@ static func _setup_large_map(w: SimWorld) -> void:
 	elif w.battle_size == CF.SIZE_DUEL:
 		w._setup_duel_forces(md)
 	else:
-		var us_pts: Array = md.get("us_spawn_points", [])
-		var ins_pts: Array = md.get("ins_spawn_points", [])
+		# A skirmish on a big map starts near the middle of the map, one squad a
+		# side, so the first contact comes inside 45 s. The map's own spawn
+		# points stay for the grand battle and up, where four columns of squads
+		# need the room.
+		var us_home: Vector2 = w.skirmish_home(CF.Team.US)
+		var ins_home: Vector2 = w.skirmish_home(CF.Team.INS)
+		if us_home == Vector2.INF:
+			us_home = md["us_spawn"]
+		if ins_home == Vector2.INF:
+			ins_home = md["ins_spawn"]
 		var us_roster: Array = CFFirstContact.US_ROSTER if w.us_faction == CFFirstContact.US_FACTION else CFFactions.roster(w.us_faction, 6)
 		us_roster = us_roster.duplicate(true)
 		if w.player_side == CF.Team.US and w.player_loadout.size() > 0:
@@ -162,7 +172,7 @@ static func _setup_large_map(w: SimWorld) -> void:
 		if CFWorldScenario.ai_side(w) == CF.Team.US and w.ai_loadout.size() > 0:
 			CFLoadouts.apply_squad_option(us_roster, w.ai_loadout[0], CF.Team.US, 0)
 		for i in range(us_roster.size()):
-			var up: Vector2 = us_pts[i % us_pts.size()] if us_pts.size() > 0 else md["us_spawn"]
+			var up: Vector2 = CFWorldScenario._spawn_block_point(w, us_home, i)
 			var s: CFSoldier = w._spawn_soldier(CF.Team.US, CF.UNIT_ALPHA, us_roster[i], up, 0.0)
 			w.units[CF.UNIT_ALPHA]["member_ids"].append(s.id)
 		var ins_roster: Array = CFFirstContact.INS_ROSTER if w.ins_faction == CFFirstContact.INS_FACTION else CFFactions.roster(w.ins_faction, 6)
@@ -172,11 +182,13 @@ static func _setup_large_map(w: SimWorld) -> void:
 		if CFWorldScenario.ai_side(w) == CF.Team.INS and w.ai_loadout.size() > 0:
 			CFLoadouts.apply_squad_option(ins_roster, w.ai_loadout[0], CF.Team.INS, 0)
 		for i in range(ins_roster.size()):
-			var rp: Vector2 = ins_pts[i % ins_pts.size()] if ins_pts.size() > 0 else md["ins_spawn"]
+			var rp: Vector2 = CFWorldScenario._spawn_block_point(w, ins_home, i)
 			var s2: CFSoldier = w._spawn_soldier(CF.Team.INS, CF.UNIT_RED_CELL, ins_roster[i], rp, PI)
 			w.units[CF.UNIT_RED_CELL]["member_ids"].append(s2.id)
 		if w.with_tank:
-			var v: CFVehicle = w.spawn_vehicle("mbt", CF.Team.US, CF.UNIT_WARHORSE, md["us_spawn"], 0.0, "Warhorse")
+			# The main tank starts with the squad it supports, not back at the map edge.
+			var tank_home: Vector2 = w.clamp_world(us_home + Vector2(-70.0, 90.0), 40.0)
+			var v: CFVehicle = w.spawn_vehicle("mbt", CF.Team.US, CF.UNIT_WARHORSE, tank_home, 0.0, "Warhorse")
 			w.units[CF.UNIT_WARHORSE]["vehicle_id"] = v.id
 			w.units[CF.UNIT_WARHORSE]["order_pos"] = v.pos
 			w.units[CF.UNIT_WARHORSE]["order_facing"] = 0.0
@@ -184,9 +196,9 @@ static func _setup_large_map(w: SimWorld) -> void:
 			{"team": CF.Team.US, "pos": md["us_supply"], "pool": int(md["us_supply_pool"]), "max_pool": int(md["us_supply_pool"])},
 			{"team": CF.Team.INS, "pos": md["ins_supply"], "pool": int(md["ins_supply_pool"]), "max_pool": int(md["ins_supply_pool"])}
 		]
-		w.issue_move_order(CF.UNIT_ALPHA, md["us_spawn"], 0.0, 0.92)
+		w.issue_move_order(CF.UNIT_ALPHA, us_home, 0.0, 0.92)
 		w._snap_unit_to_order(CF.UNIT_ALPHA)
-		w.issue_move_order(CF.UNIT_RED_CELL, md["ins_spawn"], PI, 1.25)
+		w.issue_move_order(CF.UNIT_RED_CELL, ins_home, PI, 1.25)
 		w._snap_unit_to_order(CF.UNIT_RED_CELL)
 		w.units[CF.UNIT_ALPHA]["holding"] = true
 		w.units[CF.UNIT_RED_CELL]["holding"] = true

@@ -599,7 +599,8 @@ func test_mission_settings_and_ai_spread() -> void:
 	# Default 6v6 battle has no tank; mission tank adds it.
 	var w_plain: SimWorld = SimWorld.new(20261216, false)
 	var w_tank: SimWorld = SimWorld.new(20261216, true)
-	check(w_plain.vehicles.is_empty() and w_tank.vehicles.size() == 1, "mission tank toggle adds the MBT beside the 6v6 squads")
+	# Combined arms on the Test map is the US tank plus the enemy technical.
+	check(w_plain.vehicles.is_empty() and w_tank.vehicles.size() == 2, "mission tank toggle adds the MBT beside the 6v6 squads", str(w_tank.vehicles.size()))
 	check(not w_plain.us_ai_enabled, "US AI is off by default in a new world")
 
 # ---------------------------------------------------------------------------
@@ -627,7 +628,7 @@ func test_initial_setup_6v6() -> void:
 			us_cover += 1
 	check(us_cover >= 4, "US squad takes cover at deployment", str(us_cover))
 	var w3: SimWorld = SimWorld.new(77, true)
-	check(w3.vehicles.size() == 1 and w3.soldiers.size() == 12, "combined-arms variant adds the tank beside the 6v6 squads")
+	check(w3.vehicles.size() == 2 and w3.soldiers.size() == 12, "combined-arms variant adds the tank and the enemy technical beside the 6v6 squads", str(w3.vehicles.size()))
 	check(w3.with_tank == true, "with_tank flag set for combined-arms variant")
 	var wm: SimWorld = SimWorld.new(5, false, "us_army", "militia")
 	check(wm.soldiers[6].faction == "militia" and wm.soldiers[6].weapon_id in ["g3", "sks", "ak", "rpk"], "militia faction can be fielded in the scenario")
@@ -1275,7 +1276,11 @@ func test_tank_regressions() -> void:
 	var w: SimWorld = SimWorld.new(11, true)
 	w.ai_enabled = false
 	_hold_all(w)
-	check(w.vehicles.size() == 1 and w.vehicles[0].hp == 120.0, "combined-arms world has Warhorse at 120 hull")
+	var warhorse: CFVehicle = null
+	for v in w.vehicles:
+		if v.team == CF.Team.US and v.kind == "mbt":
+			warhorse = v
+	check(warhorse != null and warhorse.hp == 120.0, "combined-arms world has Warhorse at 120 hull")
 	check(w.issue_fire_order(CF.UNIT_WARHORSE, Vector2(590.0, 272.0)), "tank accepts manual fire order")
 	var steps: int = 0
 	while w.building.state == CF.BuildingState.INTACT and steps < 360:
@@ -2915,7 +2920,7 @@ func test_phase3_budget_with_vehicles() -> void:
 	var line: Array = _find_open_line(w, 300.0, 30.0)
 	w.spawn_vehicle("mrap", CF.Team.US, CF.UNIT_WARHORSE, Vector2(270.0, 392.0), 0.0)
 	w.spawn_vehicle("apc", CF.Team.US, CF.UNIT_WARHORSE, Vector2(300.0, 446.0), 0.0)
-	w.spawn_vehicle("technical_mg", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(620.0, 392.0), PI)
+	# The combined-arms Test map already fields the enemy technical, so the run is 6 vehicles.
 	w.spawn_vehicle("technical_rocket", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(650.0, 446.0), PI)
 	w.spawn_vehicle("armored_car", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(690.0, 360.0), PI)
 	_spawn_soldier_at(w, CF.Team.US, CF.UNIT_ALPHA, {"name": "ATGM", "role": "atgm", "weapon": "atgm", "faction": "us_army", "actor": "psf_at_gunner"}, Vector2(360.0, 560.0), 0.0)
@@ -3887,7 +3892,7 @@ func test_phase3b_budget_with_support() -> void:
 	_spawn_soldier_at(w, CF.Team.INS, CF.UNIT_RED_CELL, {"name": "Bashir Qasim", "rank": "", "role": "Recoilless Gunner", "weapon": "recoilless", "faction": "insurgents", "actor": "ins_rpg_leader"}, Vector2(896.0, 370.0), PI)
 	w.spawn_vehicle("mrap", CF.Team.US, CF.UNIT_WARHORSE, Vector2(240.0, 398.0), -0.08, "Cougar")
 	w.spawn_vehicle("apc", CF.Team.US, CF.UNIT_WARHORSE, Vector2(212.0, 474.0), -0.15, "Mule")
-	w.spawn_vehicle("technical_mg", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(1092.0, 392.0), PI)
+	# The combined-arms Test map already fields the enemy technical, so the run is 6 vehicles.
 	w.spawn_vehicle("technical_rocket", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(1148.0, 470.0), PI)
 	w.spawn_vehicle("armored_car", CF.Team.INS, CF.UNIT_RED_CELL, Vector2(1070.0, 646.0), -2.95)
 	check(w.vehicles.size() == 6, "support budget battle has 6 vehicles", str(w.vehicles.size()))
