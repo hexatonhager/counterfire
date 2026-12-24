@@ -49,6 +49,9 @@ var initial_integrity: float = 100.0
 var serial: int = 0
 var state_serial: int = 0
 var wall_serial: int = 0
+# One movement_blockers list per key: wall_serial * 8 + state.
+var _blockers_key: int = -1
+var _blockers_cache: Array = []
 var last_hit_pos: Vector2 = Vector2.ZERO
 var heavy_hits: int = 0
 var part_hits: int = 0
@@ -551,8 +554,18 @@ func _rebuild_blockers() -> void:
 
 ## Rects that block movement (intact walls, core, windows whether intact or broken, furniture).
 func movement_blockers(floor: int = 0) -> Array:
+	# The list reads only the state and which walls, core and windows are intact,
+	# so one build serves every call until one of those changes. wall_serial moves
+	# on every wall, core, ruin and ground-cleared change and state moves on every
+	# stage change, so the pair is the whole key. floor is not read: every wall,
+	# core and window blocks on both floors. Callers only read the list.
+	var key: int = wall_serial * 8 + state
+	if key == _blockers_key:
+		return _blockers_cache
 	var out: Array = []
 	if state >= CF.BuildingState.RUINED:
+		_blockers_key = key
+		_blockers_cache = out
 		return out
 	for p in parts:
 		var k: String = String(p["kind"])
@@ -563,6 +576,8 @@ func movement_blockers(floor: int = 0) -> Array:
 			out.append(p["rect"])
 	# Large furniture objects are cover and destructible parts, but men can step around/over
 	# them, so they do not block movement or seal narrow doorways.
+	_blockers_key = key
+	_blockers_cache = out
 	return out
 
 func tank_wall_blockers() -> Array:
@@ -741,6 +756,7 @@ func apply_small_arms_hit(hit_pos: Vector2, weapon_class: String, opts: Dictiona
 		if k == "core":
 			# Sustained fire destroys the core: collapse.
 			part["breached"] = true
+			wall_serial += 1
 			integrity = minf(integrity, 18.0)
 			core_hit_count += 1
 			var old_s: int = state
@@ -879,6 +895,7 @@ func take_heavy_hit(hit_pos: Vector2, opts: Dictionary = {}) -> Dictionary:
 		core["hp"] = maxf(0.0, float(core["hp"]) - sdamage * 2.2)
 		if float(core["hp"]) <= 0.0:
 			core["breached"] = true
+			wall_serial += 1
 
 	# 3. Structural integrity + state progression.
 	integrity = maxf(6.0, integrity - sdamage)

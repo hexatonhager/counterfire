@@ -793,6 +793,8 @@ func step() -> void:
 			if battle_size >= CF.SIZE_GRAND and ((s.id + tick) & 1) != 0:
 				continue
 			_update_soldier_movement(s, _mov_dt)
+	if step_prof_on:
+		sp_mark("move_men")
 	for v in vehicles:
 		_update_vehicle_movement(v, dt)
 	_update_civilians(dt)
@@ -856,12 +858,20 @@ func step() -> void:
 	_update_objectives(dt)
 	if mode == "attack" and result == "":
 		defend_remaining = maxf(0.0, defend_remaining - dt)
+	if step_prof_on:
+		sp_mark("objectives")
 	_update_effects(dt)
+	if step_prof_on:
+		sp_mark("effects")
 	if map_id != CFMaps.GRAND_ID or tick % 6 == 0 or tick <= 2:
 		if not army or tick % 2 == 0:
 			_refresh_building_occupancy()
+	if step_prof_on:
+		sp_mark("occupancy")
 	# 9. Victory check.
 	_check_end()
+	if step_prof_on:
+		sp_mark("check_end")
 	if step_prof_on:
 		sp_mark("objectives_end")
 
