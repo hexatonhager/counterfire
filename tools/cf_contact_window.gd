@@ -2,7 +2,7 @@ extends SceneTree
 ## Tick cost at 384 a side, measured two ways in one run: the clock window
 ## (240 ticks after 6 warmup, the number used so far) and the contact window
 ## (240 ticks after first contact, opposite pair within 400 px).
-## Run: godot --headless --path . -s res://tools/cf_contact_window.gd -- [size] [ticks]
+## Run: godot --headless --path . -s res://tools/cf_contact_window.gd -- [size] [ticks] [map] [seed]
 
 const RANGE_SQ: float = 400.0 * 400.0
 const FRAME_30: float = 1000.0 / 30.0
@@ -41,19 +41,28 @@ func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var size: int = int(args[0]) if args.size() > 0 else CF.SIZE_ARMY
 	var ticks: int = int(args[1]) if args.size() > 1 else 240
+	var map_id: String = String(args[2]) if args.size() > 2 else CFMaps.DISTRICT_ID
+	var seed_v: int = int(args[3]) if args.size() > 3 else 7711
 	var loadout: Array = CFLoadouts.default_choices(CF.Team.US, "firefight", size)
-	var w: SimWorld = SimWorld.new(7711, true, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "", size, loadout)
+	var w: SimWorld = SimWorld.new(seed_v, true, "us_army", "insurgents", false, false, 1, map_id, "firefight", CF.Team.US, "", size, loadout)
+	w.us_ai_enabled = true
 	for i in range(6):
 		w.step()
 	var clock: Array = []
 	var contact: Array = []
+	var phases: Array = []   # one Dictionary a tick, all measured ticks
 	var first_contact_tick: int = -1
 	SimWorld.step_prof_on = true
 	var max_ticks: int = ticks + int(60.0 / w.step_dt)
 	for i in range(max_ticks):
+		SimWorld.step_prof = {}
 		var t0: int = Time.get_ticks_usec()
 		w.step()
 		var ms: float = float(Time.get_ticks_usec() - t0) / 1000.0
+		var ph: Dictionary = {}
+		for k in SimWorld.step_prof.keys():
+			ph[String(k)] = float(int(SimWorld.step_prof[k][0])) / 1000.0
+		phases.append({"ms": ms, "ph": ph, "tick": SimWorld.step_prof_tick})
 		if i < ticks:
 			clock.append(ms)
 		if first_contact_tick < 0 and _contact(w):
@@ -63,8 +72,27 @@ func _initialize() -> void:
 		if contact.size() >= ticks:
 			break
 	SimWorld.step_prof_on = false
-	print("=== contact window, size %d, %d men, seed 7711, district, both AI ===" % [size, w.soldiers.size()])
+	print("=== contact window, size %d, %d men, seed %d, %s, both AI ===" % [size, w.soldiers.size(), seed_v, map_id])
 	print("--- first contact at %.2f s (tick %d)" % [w.time, first_contact_tick])
 	_line("contact window", contact)
 	_line("clock window", clock)
+	# Where the time goes on the first contact tick and on the worst tick.
+	var worst_i: int = -1
+	var worst_ms: float = 0.0
+	for i in range(phases.size()):
+		if float(phases[i]["ms"]) > worst_ms:
+			worst_ms = float(phases[i]["ms"])
+			worst_i = i
+	for pair in [["first contact tick", first_contact_tick], ["worst tick", worst_i]]:
+		var i: int = int(pair[1])
+		print("--- %s (tick %d): %.2f ms, by function" % [String(pair[0]), int(phases[i]["tick"]) if i >= 0 else -1, float(phases[i]["ms"]) if i >= 0 else 0.0])
+		if i < 0:
+			continue
+		var rows: Array = []
+		for k in (phases[i]["ph"] as Dictionary).keys():
+			rows.append([float(phases[i]["ph"][k]), String(k)])
+		rows.sort_custom(func(a, b): return float(a[0]) > float(b[0]))
+		for r in rows:
+			if float(r[0]) >= 0.05:
+				print("    %-28s %8.2f ms" % [String(r[1]), float(r[0])])
 	quit()
