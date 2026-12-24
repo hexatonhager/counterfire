@@ -144,6 +144,12 @@ var _move_cover_grid: Dictionary = {}
 var _cover_near_grid: Dictionary = {}
 var _rubble_rects: Array[Rect2] = []
 var _fire_epoch: int = 1
+## Positions of the burning fires, rebuilt once a tick and whenever a fire is lit.
+## The sight pass used to walk every building and every fire list for every line
+## of sight in the tick; most buildings hold no fire at all.
+var _fire_pts: Array[Vector2] = []
+var _fire_pts_tick: int = -1
+var _fire_pts_epoch: int = -1
 var _ins_probe_started: bool = false
 var _ins_push_timer: float = 0.0
 var _ins_fallback: bool = false
@@ -915,6 +921,9 @@ var _block_cells: Dictionary = {}
 var _block_rects: Array[Rect2] = []
 var _block_blds: Array = []
 var _block_parts: Array = []
+## The same rects, already grown by the 0.3 the sight test adds to a wall, so a
+## line of sight does not allocate a new Rect2 for every candidate it tests.
+var _block_grown: Array[Rect2] = []
 var _block_sig: int = -1
 ## Counts block index rebuilds. A rebuild can change a sight answer on its own,
 ## so a cached answer is only reused for the rebuild it was computed under.
