@@ -323,3 +323,25 @@ The perf branch worst tick, both sides on AI, shows the same split: spot_soldier
 So the fight is expensive in one place, the per-man test against every enemy
 tank, and in the combat work that follows the first sight. Nothing here is AI,
 pathing or movement.
+
+## 384 side, 900 tick window, corrected counts
+
+This note uses a 900 tick contact window, not the 240 tick window of the table
+above. Run of tools/cf_contact_window.gd on district, seed 7711, both sides on
+AI, contact window, 384 squads a side. The table above is unchanged.
+
+| Head | Mean | Median | Worst | Over 16.7 ms | Over 33.3 ms |
+| --- | --- | --- | --- | --- | --- |
+| Before 18761c7 | 56.29 ms | 26.17 ms | 644.81 ms | 657 of 900 | 362 of 900 |
+| After 0125415 | 62.41 ms | 30.80 ms | 806.48 ms | 678 of 900 | 423 of 900 |
+
+Base pin worst tick: 643.06 ms.
+
+The old room figures of 359 and 403 were counted at 33.3 ms, not at 16.7 ms,
+and are replaced by the counts in this table.
+
+384 squads a side is a stress ceiling only. The ship size numbers are the 32 a
+side line already in this doc.
+
+Tool fix: tools/cf_contact_window.gd now counts and prints both thresholds, over
+16.7 ms and over 33.3 ms. It merged at 4aa3955.
