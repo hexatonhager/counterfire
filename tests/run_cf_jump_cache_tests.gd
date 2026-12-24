@@ -32,7 +32,7 @@ func _grand_battle() -> void:
 	main.world.ai_enabled = false
 
 func _ids() -> String:
-	return str(main.player_jump_squads_cached())
+	return str(CFMarkerOrders.player_jump_squads_cached(main))
 
 # --- the cache itself -------------------------------------------------------
 
@@ -40,35 +40,35 @@ func test_one_build_per_tick() -> void:
 	await _grand_battle()
 	check(main.screen == "battle", "the grand battle starts", String(main.screen))
 	check(int(main.world.battle_size) >= CF.SIZE_GRAND, "the battle is at grand size", str(main.world.battle_size))
-	var first: Array[int] = main.player_jump_squads_cached()
+	var first: Array[int] = CFMarkerOrders.player_jump_squads_cached(main)
 	check(first.size() > 1, "a grand battle has more than one squad to jump to", str(first.size()))
 	main.jump_cache_builds = 0
 	main._jump_cache_tick = -1
-	var a: Array[int] = main.player_jump_squads_cached()
-	var b: Array[int] = main.player_jump_squads_cached()
-	var c: Array[int] = main.player_jump_squads_cached()
+	var a: Array[int] = CFMarkerOrders.player_jump_squads_cached(main)
+	var b: Array[int] = CFMarkerOrders.player_jump_squads_cached(main)
+	var c: Array[int] = CFMarkerOrders.player_jump_squads_cached(main)
 	check(main.jump_cache_builds == 1, "three reads in one tick build the list once", str(main.jump_cache_builds))
 	check(a == b and b == c, "every read in the tick gives the same list")
 	check(is_same(a, c), "the reads hand out the same array, not a copy a frame", "different arrays")
 	var tick: int = main.world.tick
 	main.world.tick = tick + 1
-	main.player_jump_squads_cached()
+	CFMarkerOrders.player_jump_squads_cached(main)
 	check(main.jump_cache_builds == 2, "a new tick builds the list again", str(main.jump_cache_builds))
 	main.world.tick = tick
 	main._jump_cache = a
-	check(main.player_jump_squads_cached().size() == first.size(), "going back to the old tick still gives a full list")
+	check(CFMarkerOrders.player_jump_squads_cached(main).size() == first.size(), "going back to the old tick still gives a full list")
 
 func test_new_world_is_not_the_old_list() -> void:
 	# A second battle in the same main node has its own world and its own list,
 	# even when the tick number happens to match.
-	var before: Array[int] = main.player_jump_squads_cached()
+	var before: Array[int] = CFMarkerOrders.player_jump_squads_cached(main)
 	var old_id: int = int(main.world.get_instance_id())
 	main.jump_cache_builds = 0
 	var w: SimWorld = SimWorld.new(9901, true, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "", CF.SIZE_GRAND, [])
 	w.ai_enabled = false
 	main.world = w
 	main.screen = "battle"
-	var after: Array[int] = main.player_jump_squads_cached()
+	var after: Array[int] = CFMarkerOrders.player_jump_squads_cached(main)
 	check(main.jump_cache_builds == 1, "a new world builds its own list", str(main.jump_cache_builds))
 	check(int(main.world.get_instance_id()) != old_id, "the world really changed")
 	check(after.size() > 0, "the new battle has squads to jump to", str(after.size()))
@@ -79,10 +79,10 @@ func test_no_world() -> void:
 	var held: SimWorld = main.world
 	main.world = null
 	var n: int = main.jump_cache_builds
-	check(main.player_jump_squads_cached().is_empty(), "no world gives an empty list")
+	check(CFMarkerOrders.player_jump_squads_cached(main).is_empty(), "no world gives an empty list")
 	check(main.jump_cache_builds == n, "no world builds nothing", str(main.jump_cache_builds))
 	main.world = held
-	check(main.player_jump_squads_cached().size() > 0, "a world put back builds its list again")
+	check(CFMarkerOrders.player_jump_squads_cached(main).size() > 0, "a world put back builds its list again")
 
 # --- what the bar draws -----------------------------------------------------
 
@@ -111,23 +111,23 @@ func test_bar_reads_the_cache() -> void:
 
 func test_dead_squad_leaves_the_bar() -> void:
 	await _grand_battle()
-	var squads: Array[int] = main.player_jump_squads_cached()
+	var squads: Array[int] = CFMarkerOrders.player_jump_squads_cached(main)
 	check(squads.size() > 2, "there are squads to drop", str(squads.size()))
 	var uid: int = int(squads[squads.size() - 1])
 	for mid in main.world.units[uid]["member_ids"]:
 		(main.world.soldiers[int(mid)] as CFSoldier).alive = false
 	main.world.tick += 1
-	var after: Array[int] = main.player_jump_squads_cached()
+	var after: Array[int] = CFMarkerOrders.player_jump_squads_cached(main)
 	check(not after.has(uid), "a squad with no men left leaves the jump bar", str(after))
 	check(after.size() == squads.size() - 1 or after.size() == 1, "the bar loses exactly that squad", "%d then %d" % [squads.size(), after.size()])
 
 func test_group_toggle_still_works() -> void:
 	await _grand_battle()
-	var squads: Array[int] = main.player_jump_squads_cached()
+	var squads: Array[int] = CFMarkerOrders.player_jump_squads_cached(main)
 	main.group_units.clear()
-	main._toggle_group_all()
+	CFMarkerOrders._toggle_group_all(main)
 	check(main.group_units.size() == squads.size(), "the group takes every squad on the bar", "%d vs %d" % [main.group_units.size(), squads.size()])
-	main._toggle_group_all()
+	CFMarkerOrders._toggle_group_all(main)
 	check(main.group_units.is_empty(), "a second press clears the group")
 
 func _initialize() -> void:

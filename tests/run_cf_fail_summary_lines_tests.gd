@@ -119,6 +119,9 @@ func test_no_reward() -> void:
 	var src: String = CFUiSource.text()
 	var i: int = src.find("func _draw_civ_fail(")
 	var j: int = src.find("\nfunc ", i + 5)
+	var js: int = src.find("\nstatic func ", i + 5)
+	if js > i and (j < 0 or js < j):
+		j = js
 	var body: String = src.substr(i, j - i) if j > i else src.substr(i)
 	check(not body.contains("draw_star"), "the fail panel draws no stars")
 	check(not body.contains("_draw_report"), "the fail panel never calls the report")
@@ -135,5 +138,5 @@ func test_keys_and_taps() -> void:
 	main._finish_battle()
 	check(main.civ_fail_end_count == 1, "the tap path ends the fail once", str(main.civ_fail_end_count))
 	check(main.screen == "civ_fail", "the plate holds before the tap", String(main.screen))
-	main._pointer_down(1, Vector2(640.0, 360.0))
+	CFPointerOrders._pointer_down(main, 1, Vector2(640.0, 360.0))
 	check(main.screen == "menu", "a tap leaves the plate for the menu", String(main.screen))

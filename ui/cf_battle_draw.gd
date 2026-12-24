@@ -49,10 +49,10 @@ static func _draw_building_chip(v, world: RefCounted, r: Rect2, interactive: boo
 
 static func _draw_unit_card(v, world: RefCounted, uid: int, r: Rect2, interactive: bool) -> void:
 	if r.size.y >= 80.0:
-		v._draw_unit_card_phone(world, uid, r, interactive)
+		CFBattleDraw._draw_unit_card_phone(v, world, uid, r, interactive)
 		return
 	if r.size.y < 60.0:
-		v._draw_unit_card_compact(world, uid, r, interactive)
+		CFBattleDraw._draw_unit_card_compact(v, world, uid, r, interactive)
 		return
 	var unit: Dictionary = world.units[uid]
 	var selected: bool = int(v.game.selected_unit) == uid and not bool(v.game.selected_building)
@@ -162,7 +162,7 @@ static func _draw_unit_card_phone(v, world: RefCounted, uid: int, r: Rect2, inte
 	CFTheme.text(v, CFTheme.F_COND_SEMI, r.position + Vector2(75, 58), status, 17, st_col)
 	if unit["kind"] == "tank":
 		var veh: CFVehicle = world.vehicles[int(unit["vehicle_id"])]
-		v._draw_bar(Rect2(r.position.x + 12.0, r.end.y - 12.0, r.size.x - 24.0, 6.0), veh.hp / maxf(1.0, veh.max_hp))
+		CFRosterDraw._draw_bar(v, Rect2(r.position.x + 12.0, r.end.y - 12.0, r.size.x - 24.0, 6.0), veh.hp / maxf(1.0, veh.max_hp))
 	elif alive:
 		var n: int = world.unit_total_count(uid)
 		var pip_w: float = 9.0
@@ -220,11 +220,11 @@ static func _draw_unit_card_compact(v, world: RefCounted, uid: int, r: Rect2, in
 	if alive:
 		if String(unit["kind"]) == "tank" and world.vehicles.size() > 0:
 			var veh: CFVehicle = world.vehicles[clampi(int(unit["vehicle_id"]), 0, world.vehicles.size() - 1)]
-			v._draw_bar(Rect2(r.position.x + 4.0, r.end.y - 3.2, r.size.x - 8.0, 2.4), veh.hp / maxf(1.0, veh.max_hp))
+			CFRosterDraw._draw_bar(v, Rect2(r.position.x + 4.0, r.end.y - 3.2, r.size.x - 8.0, 2.4), veh.hp / maxf(1.0, veh.max_hp))
 		elif h < 42.0:
 			var eff: int = world.unit_effective_count(uid)
 			var tot: int = maxi(1, world.unit_total_count(uid))
-			v._draw_bar(Rect2(r.position.x + 4.0, r.end.y - 3.2, r.size.x - 8.0, 2.4), float(eff) / float(tot), accent)
+			CFRosterDraw._draw_bar(v, Rect2(r.position.x + 4.0, r.end.y - 3.2, r.size.x - 8.0, 2.4), float(eff) / float(tot), accent)
 	v._hit(r, "select_unit", uid, interactive)
 
 static func _draw_minimap(v, world: RefCounted, r: Rect2, interactive: bool) -> void:
@@ -437,7 +437,7 @@ static func _order_buttons(v, world: RefCounted) -> Array:
 ## still lands in the same frame the caller reads it.
 
 static func _draw_order_bar_legacy(v, world: RefCounted, w: float, h: float, interactive: bool) -> void:
-	var btns: Array = v._order_buttons(world)
+	var btns: Array = CFBattleDraw._order_buttons(v, world)
 	if btns.is_empty():
 		var rr: Rect2 = Rect2(w * 0.5 - 210.0, h - 68.0, 420, 54)
 		CFTheme.panel(v, rr, Color(0.04, 0.055, 0.05, 0.88), CFTheme.COL_BORDER)
@@ -482,23 +482,23 @@ static func _draw_order_bar_legacy(v, world: RefCounted, w: float, h: float, int
 
 static func _draw_right_column(v, world: RefCounted, x: float, h: float, interactive: bool) -> void:
 	if bool(v.game.support_panel_open) and world.player_side == CF.Team.US:
-		v._draw_support_panel(world, Rect2(x, 52, 270, minf(520.0, h - 148.0)), interactive)
+		CFBattleDraw._draw_support_panel(v, world, Rect2(x, 52, 270, minf(520.0, h - 148.0)), interactive)
 	elif bool(v.game.selected_building):
-		v._draw_building_card(world, Rect2(x, 52, 270, 286))
-	elif v._is_roster_unit(world, int(v.game.selected_unit)):
+		CFRosterDraw._draw_building_card(v, world, Rect2(x, 52, 270, 286))
+	elif CFBattleDraw._is_roster_unit(v, world, int(v.game.selected_unit)):
 		var n_men: int = int(world.units[int(v.game.selected_unit)]["member_ids"].size())
 		var roster_h: float = clampf(54.0 + float(n_men) * 46.5 + 96.0, 438.0, maxf(438.0, h - 148.0))
 		if int(world.battle_size) >= CF.SIZE_GRAND:
 			roster_h = v.roster_panel_height(h, n_men)
-		v._draw_roster(world, Rect2(x, 52, 270, roster_h), interactive)
+		CFRosterDraw._draw_roster(v, world, Rect2(x, 52, 270, roster_h), interactive)
 	elif int(v.game.selected_unit) == CF.UNIT_WARHORSE:
-		v._draw_tank_card(world, Rect2(x, 52, 270, 318), interactive)
+		CFRosterDraw._draw_tank_card(v, world, Rect2(x, 52, 270, 318), interactive)
 	# Hint panel, bottom right.
 	var hr: Rect2 = Rect2(x, h - 76.0, 270, 66.0)
 	CFTheme.panel(v, hr, Color(0.04, 0.06, 0.08, 0.93), CFTheme.COL_BORDER)
 	v.draw_rect(Rect2(hr.position.x, hr.position.y, 3, hr.size.y), CFTheme.COL_AMBER)
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(hr.position.x + 12, hr.position.y + 5), "ORDERS HINT", 11, CFTheme.COL_AMBER)
-	CFTheme.draw_wrapped(v, CFTheme.F_COND, v._hint_text(), Vector2(hr.position.x + 12, hr.position.y + 20), 14, Color(0.86, 0.85, 0.8), 248.0, 15.5)
+	CFTheme.draw_wrapped(v, CFTheme.F_COND, CFBattleDraw._hint_text(v), Vector2(hr.position.x + 12, hr.position.y + 20), 14, Color(0.86, 0.85, 0.8), 248.0, 15.5)
 
 static func _is_roster_unit(v, world: RefCounted, uid: int) -> bool:
 	if uid < 0 or uid >= world.units.size():
@@ -513,7 +513,7 @@ static func _hint_text(v) -> String:
 	if typeof(v.game.support_pending) == TYPE_DICTIONARY and not (v.game.support_pending as Dictionary).is_empty():
 		return "FRIENDLY UNITS IN TARGET AREA. Tap the map again to confirm, or right click to cancel."
 	if String(v.game.support_mode) != "":
-		return "TARGETING %s. Tap the map to send the mission. Red circle means own units are inside. Right click or ESC cancels." % v._support_label(String(v.game.support_mode))
+		return "TARGETING %s. Tap the map to send the mission. Red circle means own units are inside. Right click or ESC cancels." % CFBattleDraw._support_label(v, String(v.game.support_mode))
 	var emode: String = String(v.game.engineer_mode)
 	if emode == "av_mine":
 		return "PLACE AV MINE: tap the map near the engineer. It hurts enemy vehicles. Right click or ESC cancels."
@@ -565,7 +565,7 @@ static func _draw_support_panel(v, world: RefCounted, r: Rect2, interactive: boo
 	CFTheme.panel(v, r, Color(0.04, 0.06, 0.08, 0.95), CFTheme.COL_BORDER, CFTheme.COL_AMBER)
 	CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(r.position.x + 14, r.position.y + 8), "FIRE SUPPORT", 23, Color(0.95, 0.92, 0.84))
 	var xr: Rect2 = Rect2(r.end.x - 54, r.position.y + 8, 44, 40)
-	v._draw_text_button(xr, "X", 18, false, interactive, "support_close")
+	CFBattleDraw._draw_text_button(v, xr, "X", 18, false, interactive, "support_close")
 	v.draw_line(Vector2(r.position.x + 12, r.position.y + 38), Vector2(r.end.x - 12, r.position.y + 38), CFTheme.COL_BORDER, 1.0)
 	var x0: float = r.position.x + 14.0
 	var bw: float = r.size.x - 28.0
@@ -600,10 +600,10 @@ static func _draw_support_panel(v, world: RefCounted, r: Rect2, interactive: boo
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(x0, y), astat, 13, CFTheme.COL_TEXT)
 	y += 17.0
 	var half: float = (bw - 8.0) * 0.5
-	v._draw_text_button(Rect2(x0, y, half, 34), "HE MISSION", 14, v._support_mode_on("arty_he"), interactive, "support_action", "arty_he")
+	CFBattleDraw._draw_text_button(v, Rect2(x0, y, half, 34), "HE MISSION", 14, CFBattleDraw._support_mode_on(v, "arty_he"), interactive, "support_action", "arty_he")
 	if v._icon("support_icons", "artillery", Vector2(x0 + 14, y + 17), 18.0):
 		pass
-	v._draw_text_button(Rect2(x0 + half + 8.0, y, half, 34), "SMOKE", 14, v._support_mode_on("arty_smoke"), interactive, "support_action", "arty_smoke")
+	CFBattleDraw._draw_text_button(v, Rect2(x0 + half + 8.0, y, half, 34), "SMOKE", 14, CFBattleDraw._support_mode_on(v, "arty_smoke"), interactive, "support_action", "arty_smoke")
 	y += 38.0
 	var sp_txt: String = "%d shells walk in from off target. Spotter with line of sight tightens the ladder." % CFSupport.ARTY_HE_SHOTS
 	CFTheme.draw_wrapped(v, CFTheme.F_COND, sp_txt, Vector2(x0, y), 11, CFTheme.COL_MUTED, bw, 13.5)
@@ -622,7 +622,7 @@ static func _draw_support_panel(v, world: RefCounted, r: Rect2, interactive: boo
 		d_txt = "SHOT DOWN - NO DRONE LEFT"
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(x0, y), d_txt, 13, CFTheme.COL_TEXT)
 	y += 17.0
-	v._draw_text_button(Rect2(x0, y, bw, 30), "SET DRONE PATROL", 14, v._support_mode_on("drone"), interactive, "support_action", "drone")
+	CFBattleDraw._draw_text_button(v, Rect2(x0, y, bw, 30), "SET DRONE PATROL", 14, CFBattleDraw._support_mode_on(v, "drone"), interactive, "support_action", "drone")
 	y += 35.0
 	# Air strike.
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(x0, y), "AIR STRIKE  ·  FAST JET", 12, CFTheme.COL_AMBER)
@@ -640,7 +640,7 @@ static func _draw_support_panel(v, world: RefCounted, r: Rect2, interactive: boo
 			air_txt = "SPENT - ONE PASS ONLY"
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(x0, y), air_txt, 13, air_col)
 	y += 17.0
-	v._draw_text_button(Rect2(x0, y, bw, 30), "AIR STRIKE", 14, v._support_mode_on("air"), interactive, "support_action", "air")
+	CFBattleDraw._draw_text_button(v, Rect2(x0, y, bw, 30), "AIR STRIKE", 14, CFBattleDraw._support_mode_on(v, "air"), interactive, "support_action", "air")
 	# Bottom notice / incoming warning.
 	var nrect: Rect2 = Rect2(r.position.x + 10, r.end.y - 62, r.size.x - 20, 52)
 	var pend: bool = typeof(v.game.support_pending) == TYPE_DICTIONARY and not (v.game.support_pending as Dictionary).is_empty()
@@ -652,7 +652,7 @@ static func _draw_support_panel(v, world: RefCounted, r: Rect2, interactive: boo
 	elif mode_s != "":
 		v.draw_rect(nrect, Color(0.18, 0.15, 0.07, 0.96))
 		v.draw_rect(nrect, CFTheme.COL_AMBER, false, 1.2)
-		CFTheme.draw_wrapped(v, CFTheme.F_COND_SEMI, "TAP MAP: %s. Red circle = own units inside." % v._support_label(mode_s), Vector2(nrect.position.x + 8, nrect.position.y + 6), 13, CFTheme.COL_TEXT, nrect.size.x - 16, 16.0)
+		CFTheme.draw_wrapped(v, CFTheme.F_COND_SEMI, "TAP MAP: %s. Red circle = own units inside." % CFBattleDraw._support_label(v, mode_s), Vector2(nrect.position.x + 8, nrect.position.y + 6), 13, CFTheme.COL_TEXT, nrect.size.x - 16, 16.0)
 	else:
 		v.draw_rect(nrect, Color(0.07, 0.09, 0.10, 0.96))
 		v.draw_rect(nrect, CFTheme.COL_BORDER, false, 1.0)

@@ -289,10 +289,10 @@ func _to_menu() -> void:
 	selected_man = -1
 	selected_building = false
 	selected_building_index = -1
-	_cancel_drag()
+	CFPointerOrders._cancel_drag(self)
 	fire_mode = false
 	_cancel_support_mode()
-	_cancel_engineer_mode()
+	CFSupportOrders._cancel_engineer_mode(self)
 	support_panel_open = false
 	group_units.clear()
 	speed = 1
@@ -524,10 +524,10 @@ func _start_battle() -> void:
 		selected_man = int(world.units[selected_unit]["member_ids"][0])
 	selected_building = false
 	selected_building_index = -1
-	_cancel_drag()
+	CFPointerOrders._cancel_drag(self)
 	fire_mode = false
 	_cancel_support_mode()
-	_cancel_engineer_mode()
+	CFSupportOrders._cancel_engineer_mode(self)
 	support_panel_open = false
 	civ_fail_banner_shown = false
 	civ_fail_banner_count = 0
@@ -624,10 +624,10 @@ func _finish_battle() -> void:
 		return
 	screen = "report"
 	settings_open = false
-	_cancel_drag()
+	CFPointerOrders._cancel_drag(self)
 	fire_mode = false
 	_cancel_support_mode()
-	_cancel_engineer_mode()
+	CFSupportOrders._cancel_engineer_mode(self)
 	support_panel_open = false
 	tactical_map_open = false
 	command_menu_open = false
@@ -664,10 +664,10 @@ func _finish_civ_fail() -> void:
 	civ_fail_end_count += 1
 	screen = "civ_fail"
 	settings_open = false
-	_cancel_drag()
+	CFPointerOrders._cancel_drag(self)
 	fire_mode = false
 	_cancel_support_mode()
-	_cancel_engineer_mode()
+	CFSupportOrders._cancel_engineer_mode(self)
 	support_panel_open = false
 	tactical_map_open = false
 	command_menu_open = false
@@ -786,7 +786,7 @@ func _toggle_pause() -> void:
 		command_menu_open = false
 		orders_more_open = false
 		field_guide_open = false
-		_cancel_drag()
+		CFPointerOrders._cancel_drag(self)
 		pointers.clear()
 		play_ui_sound()
 	elif screen == "paused":
@@ -940,7 +940,7 @@ func _process(delta: float) -> void:
 	if OS.has_feature("web"):
 		_live_counter += 1
 		if shot_mode or _live_counter % 2 == 0:
-			var p_uids: Array = _player_card_units() if screen == "battle" and world != null else []
+			var p_uids: Array = CFMarkerOrders._player_card_units(self) if screen == "battle" and world != null else []
 			var p_rects: Array = []
 			var p_arr: Array = []
 			var roster_arr: Array = []
@@ -1365,7 +1365,7 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			if screen == "battle":
 				fire_mode = false
 				_cancel_support_mode()
-				_cancel_engineer_mode()
+				CFSupportOrders._cancel_engineer_mode(self)
 				_cancel_bomber_pick()
 				play_ui_sound()
 		"pause":
@@ -1524,28 +1524,28 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			play_ui_sound()
 		"support_action":
 			if screen == "battle":
-				_toggle_support_mode(String(data))
+				CFSupportOrders._toggle_support_mode(self, String(data))
 		"order_mortar_he":
 			if screen == "battle":
-				_toggle_support_mode("mortar_he")
+				CFSupportOrders._toggle_support_mode(self, "mortar_he")
 		"order_mortar_smoke":
 			if screen == "battle":
-				_toggle_support_mode("mortar_smoke")
+				CFSupportOrders._toggle_support_mode(self, "mortar_smoke")
 		"order_smoke":
 			if screen == "battle":
-				_toggle_support_mode("squad_smoke")
+				CFSupportOrders._toggle_support_mode(self, "squad_smoke")
 		"order_place_av":
 			if screen == "battle":
-				_toggle_engineer_mode("av_mine")
+				CFSupportOrders._toggle_engineer_mode(self, "av_mine")
 		"order_place_ied":
 			if screen == "battle":
-				_toggle_engineer_mode("ap_ied")
+				CFSupportOrders._toggle_engineer_mode(self, "ap_ied")
 		"order_mark_mine":
 			if screen == "battle":
-				_engineer_mark_nearest()
+				CFSupportOrders._engineer_mark_nearest(self)
 		"order_clear_mine":
 			if screen == "battle":
-				_toggle_engineer_mode("clear")
+				CFSupportOrders._toggle_engineer_mode(self, "clear")
 		"toggle_destruction_test":
 			settings.destruction_test = not settings.destruction_test
 			combined_arms = settings.tank_enabled()
@@ -1573,18 +1573,18 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 				play_ui_sound()
 		"select_unit":
 			_cancel_support_mode()
-			_cancel_engineer_mode()
+			CFSupportOrders._cancel_engineer_mode(self)
 			command_menu_open = false
 			orders_more_open = false
 			_select_unit(int(data))
 			if int(data) != world.player_unit_id() and int(data) != CF.UNIT_MORTAR:
 				support_panel_open = false
 		"jump_squad":
-			_jump_squad(int(data))
+			CFMarkerOrders._jump_squad(self, int(data))
 		"jump_sector":
-			_jump_sector(int(data))
+			CFMarkerOrders._jump_sector(self, int(data))
 		"group_all":
-			_toggle_group_all()
+			CFMarkerOrders._toggle_group_all(self)
 		"tank_prev":
 			_cycle_active_vehicle(-1)
 		"tank_next":
@@ -1609,7 +1609,7 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 					group_units.clear()
 				selected_man = -1
 				fire_mode = false
-				_cancel_engineer_mode()
+				CFSupportOrders._cancel_engineer_mode(self)
 				play_ui_sound()
 		"minimap":
 			if screen == "battle":
@@ -1685,7 +1685,7 @@ func _select_unit(uid: int) -> void:
 	selected_building_index = -1
 	fire_mode = false
 	if uid != world.player_unit_id():
-		_cancel_engineer_mode()
+		CFSupportOrders._cancel_engineer_mode(self)
 	if ukind == "mortar":
 		support_panel_open = true
 		tactical_map_open = false
@@ -1735,7 +1735,7 @@ func _toggle_hold_fire() -> void:
 	play_ui_sound()
 
 func _toggle_fire_mode() -> void:
-	_cancel_engineer_mode()
+	CFSupportOrders._cancel_engineer_mode(self)
 	if selected_building or world.player_side != CF.Team.US or selected_unit != CF.UNIT_WARHORSE or world.vehicles.is_empty():
 		return
 	if not world.unit_is_alive(CF.UNIT_WARHORSE):
@@ -1943,17 +1943,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			_pointer_down(event.index, event.position)
+			CFPointerOrders._pointer_down(self, event.index, event.position)
 		else:
-			_pointer_up(event.index, event.position)
+			CFPointerOrders._pointer_up(self, event.index, event.position)
 	elif event is InputEventScreenDrag:
-		_pointer_move(event.index, event.position)
+		CFPointerOrders._pointer_move(self, event.index, event.position)
 	elif event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
-				_pointer_down(1000, event.position)
+				CFPointerOrders._pointer_down(self, 1000, event.position)
 			else:
-				_pointer_up(1000, event.position)
+				CFPointerOrders._pointer_up(self, 1000, event.position)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed and screen == "battle":
 			_zoom_at(event.position, 1.10)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed and screen == "battle":
@@ -1962,7 +1962,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_right_click(event.position)
 	elif event is InputEventMouseMotion:
 		if pointers.has(1000):
-			_pointer_move(1000, event.position)
+			CFPointerOrders._pointer_move(self, 1000, event.position)
 	elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
 		# The pre-match force picker works with no mouse.
 		if _picker_input(event):
@@ -1977,50 +1977,6 @@ func picker_action(action: String) -> bool:
 
 ## Thin wrappers: the gesture state machine is in data/cf_pointer_orders.gd
 ## since audit item C3. The pointers, drag fields and camera stay here.
-func _pointer_down(id: int, pos: Vector2) -> void:
-	CFPointerOrders._pointer_down(self, id, pos)
-func _begin_drag(uid: int, id: int, pos: Vector2) -> void:
-	CFPointerOrders._begin_drag(self, uid, id, pos)
-func _cancel_drag() -> void:
-	CFPointerOrders._cancel_drag(self)
-func _player_marker_units() -> Array:
-	return CFMarkerOrders._player_marker_units(self)
-
-func _player_card_units() -> Array:
-	return CFMarkerOrders._player_card_units(self)
-
-func _player_jump_squads() -> Array[int]:
-	return CFMarkerOrders._player_jump_squads(self)
-
-func player_jump_squads_cached() -> Array[int]:
-	return CFMarkerOrders.player_jump_squads_cached(self)
-
-func _jump_squad(uid: int) -> void:
-	CFMarkerOrders._jump_squad(self, uid)
-
-func _jump_sector(index: int) -> void:
-	CFMarkerOrders._jump_sector(self, index)
-
-func _toggle_group_all() -> void:
-	CFMarkerOrders._toggle_group_all(self)
-
-func _issue_group_move_order(target_pos: Vector2, facing: float, frontage: float, anchor_uid: int) -> void:
-	CFMarkerOrders._issue_group_move_order(self, target_pos, facing, frontage, anchor_uid)
-
-func _pick_candidate(wp: Vector2, spos: Vector2) -> Dictionary:
-	return CFMarkerOrders._pick_candidate(self, wp, spos)
-
-func _point_hits_marker_screen(spos: Vector2) -> bool:
-	return CFMarkerOrders._point_hits_marker_screen(self, spos)
-
-func _pointer_move(id: int, pos: Vector2) -> void:
-	CFPointerOrders._pointer_move(self, id, pos)
-func _other_pan_pointer(id: int) -> int:
-	return CFPointerOrders._other_pan_pointer(self, id)
-func _pointer_up(id: int, pos: Vector2) -> void:
-	CFPointerOrders._pointer_up(self, id, pos)
-func _empty_tap(pos: Vector2) -> void:
-	CFPointerOrders._empty_tap(self, pos)
 func _issue_tank_fire(wp: Vector2) -> void:
 	if not world.unit_is_alive(CF.UNIT_WARHORSE):
 		return
@@ -2051,8 +2007,8 @@ func _open_bomber_pick() -> void:
 		return
 	fire_mode = false
 	_cancel_support_mode()
-	_cancel_engineer_mode()
-	_cancel_drag()
+	CFSupportOrders._cancel_engineer_mode(self)
+	CFPointerOrders._cancel_drag(self)
 	support_panel_open = false
 	bomber_pick_open = true
 	bomber_pick_unit = selected_unit
@@ -2105,48 +2061,12 @@ func _confirm_bomber_pick(wp: Vector2) -> void:
 # Phase 3C engineer targeting (place AV mine, place IED, mark, clear)
 # ---------------------------------------------------------------------------
 
-func _cancel_engineer_mode() -> void:
-	CFSupportOrders._cancel_engineer_mode(self)
-
-func _selected_infantry_uid() -> int:
-	return CFSupportOrders._selected_infantry_uid(self)
-
-func _engineer_squad_unit() -> int:
-	return CFSupportOrders._engineer_squad_unit(self)
-
-func _toggle_engineer_mode(mode: String) -> void:
-	CFSupportOrders._toggle_engineer_mode(self, mode)
-
-func _engineer_mark_nearest() -> void:
-	CFSupportOrders._engineer_mark_nearest(self)
-
-func _issue_engineer_target(wp: Vector2) -> void:
-	CFSupportOrders._issue_engineer_target(self, wp)
-
-func _support_mode_radius(mode: String) -> float:
-	return CFSupportOrders._support_mode_radius(self, mode)
-
-func _support_mode_hurts(mode: String) -> bool:
-	return CFSupportOrders._support_mode_hurts(self, mode)
-
-func _support_mode_label(mode: String) -> String:
-	return CFSupportOrders._support_mode_label(self, mode)
-
-func _toggle_support_mode(mode: String) -> void:
-	CFSupportOrders._toggle_support_mode(self, mode)
-
-func _refresh_support_hover(pos: Vector2 = Vector2.INF) -> void:
-	CFSupportOrders._refresh_support_hover(self, pos)
-
-func _issue_support_target(wp: Vector2) -> void:
-	CFSupportOrders._issue_support_target(self, wp)
-
 func _right_click(pos: Vector2) -> void:
 	if bomber_pick_open:
 		_cancel_bomber_pick()
 		return
 	if engineer_mode != "":
-		_cancel_engineer_mode()
+		CFSupportOrders._cancel_engineer_mode(self)
 		return
 	if support_mode != "" or not support_pending.is_empty():
 		_cancel_support_mode()
@@ -2185,14 +2105,14 @@ func _run_key_action(action: String) -> bool:
 			if world.player_side == CF.Team.US:
 				support_panel_open = not support_panel_open
 			_cancel_support_mode()
-			_cancel_engineer_mode()
+			CFSupportOrders._cancel_engineer_mode(self)
 			play_ui_sound()
 		"mine":
-			_toggle_engineer_mode("av_mine")
+			CFSupportOrders._toggle_engineer_mode(self, "av_mine")
 		"ied":
-			_toggle_engineer_mode("ap_ied")
+			CFSupportOrders._toggle_engineer_mode(self, "ap_ied")
 		"clear":
-			_toggle_engineer_mode("clear")
+			CFSupportOrders._toggle_engineer_mode(self, "clear")
 		_:
 			return false
 	return true
@@ -2284,10 +2204,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 					elif field_guide_open:
 						field_guide_open = false
 					elif drag_active:
-						_cancel_drag()
+						CFPointerOrders._cancel_drag(self)
 						pointers.clear()
 					elif engineer_mode != "":
-						_cancel_engineer_mode()
+						CFSupportOrders._cancel_engineer_mode(self)
 					elif support_mode != "" or not support_pending.is_empty():
 						_cancel_support_mode()
 					elif support_panel_open:
@@ -2310,9 +2230,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 						_select_unit(CF.UNIT_MORTAR)
 				KEY_G:
 					if selected_unit == world.player_unit_id() and world.player_side == CF.Team.US:
-						_toggle_support_mode("squad_smoke")
+						CFSupportOrders._toggle_support_mode(self, "squad_smoke")
 				KEY_K:
-					_engineer_mark_nearest()
+					CFSupportOrders._engineer_mark_nearest(self)
 				KEY_B:
 					selected_building = not selected_building
 					selected_building_index = 0 if selected_building else -1
@@ -2500,7 +2420,7 @@ func _handle_events(events: Array) -> void:
 					_show_banner("%s FIRE MISSION - %.1fs - %s" % ["HE" if skind == "he" else "SMOKE", sdelay, tag], CFTheme.COL_AMBER, 2.6)
 				else:
 					_show_banner("ENEMY %s FIRE MISSION - INBOUND %.1fs" % ["HE" if skind == "he" else "SMOKE", sdelay], CFTheme.COL_WARN, 2.8)
-				if int(e.get("own_in_area", 0)) > 0 and _support_mode_hurts(("arty_" + skind) if stype == "artillery" else "air"):
+				if int(e.get("own_in_area", 0)) > 0 and CFSupportOrders._support_mode_hurts(self, ("arty_" + skind) if stype == "artillery" else "air"):
 					_show_banner("WARNING - OWN UNITS IN TARGET AREA", CFTheme.COL_BAD, 3.0)
 				play_radio_sound("radio", -4.0)
 				play_radio_sound("radio_ack", -6.0)

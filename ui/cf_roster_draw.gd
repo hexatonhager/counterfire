@@ -44,7 +44,7 @@ static func _draw_roster(v, world: RefCounted, r: Rect2, interactive: bool) -> v
 		var rr: Rect2 = Rect2(r.position.x + 6 + float(idx % cols) * (col_w + col_gap), row_y + float(int(idx / cols)) * row_h, col_w, row_h - (1.5 if compact_rows else 0.0))
 		var sel: bool = int(v.game.selected_man) == s.id and s.alive
 		if compact_rows:
-			v._draw_roster_row_compact(world, s, rr, sel, idx, interactive)
+			CFRosterDraw._draw_roster_row_compact(v, world, s, rr, sel, idx, interactive)
 			v._hit(rr, "select_man", s.id, interactive)
 			idx += 1
 			continue
@@ -72,7 +72,7 @@ static func _draw_roster(v, world: RefCounted, r: Rect2, interactive: bool) -> v
 		v.draw_rect(badge, Color(stance_col.r, stance_col.g, stance_col.b, 0.14 if s.alive else 0.05))
 		v.draw_rect(badge, Color(stance_col.r, stance_col.g, stance_col.b, 0.65 if s.alive else 0.22), false, 1.0)
 		if not v._icon("stance_icons", stance_key, badge.get_center(), 22.0, Color(1, 1, 1, 0.95 if s.alive else 0.3)):
-			v._icon_stance(badge.get_center(), s.stance if s.alive else -1, stance_col)
+			CFRosterDraw._icon_stance(v, badge.get_center(), s.stance if s.alive else -1, stance_col)
 		if not s.alive:
 			v.draw_line(badge.position + Vector2(4, 4), badge.end - Vector2(4, 4), Color(0.7, 0.3, 0.26, 0.85), 2.0)
 			v.draw_line(Vector2(badge.end.x - 4, badge.position.y + 4), Vector2(badge.position.x + 4, badge.end.y - 4), Color(0.7, 0.3, 0.26, 0.85), 2.0)
@@ -97,7 +97,7 @@ static func _draw_roster(v, world: RefCounted, r: Rect2, interactive: bool) -> v
 			CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(rr.end.x - 84, rr.position.y + 3), "DOWN", 17, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_RIGHT, 76)
 			var aid_txt: String = "MEDIC EN ROUTE" if s.being_aided_by != -1 else "BLEED %.0fs" % s.bleed_timer
 			CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(rr.end.x - 128, rr.position.y + 20), aid_txt, 11, CFTheme.COL_WARN, HORIZONTAL_ALIGNMENT_RIGHT, 120)
-			v._draw_bar(Rect2(rr.position.x + 4, rr.end.y - 4.5, rr.size.x - 8, 3.2), s.bleed_timer / maxf(1.0, s.bleed_total), CFTheme.COL_WARN)
+			CFRosterDraw._draw_bar(v, Rect2(rr.position.x + 4, rr.end.y - 4.5, rr.size.x - 8, 3.2), s.bleed_timer / maxf(1.0, s.bleed_total), CFTheme.COL_WARN)
 		elif s.surrendered:
 			CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(rr.end.x - 84, rr.position.y + 3), "POW", 17, CFTheme.COL_WARN, HORIZONTAL_ALIGNMENT_RIGHT, 76)
 			CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(rr.end.x - 128, rr.position.y + 20), "SURRENDERED", 11, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_RIGHT, 120)
@@ -136,9 +136,9 @@ static func _draw_roster(v, world: RefCounted, r: Rect2, interactive: bool) -> v
 			var pcol: Color = CFTheme.COL_AMBER if s.stance == CF.Stance.PRONE else (CFTheme.COL_US if s.in_cover else CFTheme.COL_MUTED)
 			CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(rr.end.x - 128, rr.position.y + 20), posture, 11, pcol, HORIZONTAL_ALIGNMENT_RIGHT, 120)
 			# Health, suppression and morale bars along the bottom.
-			v._draw_bar(Rect2(rr.position.x + 4, rr.end.y - 5.8, rr.size.x - 8, 2.8), s.health / s.max_health, CFTheme.COL_GOOD if s.health > s.max_health * 0.55 else (CFTheme.COL_WARN if s.health > s.max_health * 0.28 else CFTheme.COL_BAD))
-			v._draw_bar(Rect2(rr.position.x + 4, rr.end.y - 2.6, (rr.size.x - 8) * 0.5, 1.8), s.morale / 100.0, CFTheme.COL_AMBER)
-			v._draw_bar(Rect2(rr.position.x + 4 + (rr.size.x - 8) * 0.58, rr.end.y - 2.6, (rr.size.x - 8) * 0.42, 1.8), s.suppress / 100.0, Color(0.66, 0.62, 0.52))
+			CFRosterDraw._draw_bar(v, Rect2(rr.position.x + 4, rr.end.y - 5.8, rr.size.x - 8, 2.8), s.health / s.max_health, CFTheme.COL_GOOD if s.health > s.max_health * 0.55 else (CFTheme.COL_WARN if s.health > s.max_health * 0.28 else CFTheme.COL_BAD))
+			CFRosterDraw._draw_bar(v, Rect2(rr.position.x + 4, rr.end.y - 2.6, (rr.size.x - 8) * 0.5, 1.8), s.morale / 100.0, CFTheme.COL_AMBER)
+			CFRosterDraw._draw_bar(v, Rect2(rr.position.x + 4 + (rr.size.x - 8) * 0.58, rr.end.y - 2.6, (rr.size.x - 8) * 0.42, 1.8), s.suppress / 100.0, Color(0.66, 0.62, 0.52))
 		else:
 			CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(rr.end.x - 70, rr.position.y + 7), "KIA", 17, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_RIGHT, 62)
 			CFTheme.text(v, CFTheme.F_COND, Vector2(rr.end.x - 88, rr.position.y + 25), "KILLED IN ACTION", 11, CFTheme.COL_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 80)
@@ -151,7 +151,7 @@ static func _draw_roster_row_compact(v, world: RefCounted, s: CFSoldier, rr: Rec
 	# A 12 man squad on a phone goes two columns, and a narrow column carries only
 	# the name and the one state that matters, so no text runs into its neighbour.
 	if rr.size.x < 170.0:
-		v._draw_roster_row_narrow(world, s, rr, sel, idx, interactive)
+		CFRosterDraw._draw_roster_row_narrow(v, world, s, rr, sel, idx, interactive)
 		return
 	var big: bool = rr.size.x >= 280.0
 	if not s.alive:
@@ -173,7 +173,7 @@ static func _draw_roster_row_compact(v, world: RefCounted, s: CFSoldier, rr: Rec
 	v.draw_rect(badge, Color(stance_col.r, stance_col.g, stance_col.b, 0.14 if s.alive else 0.05))
 	v.draw_rect(badge, Color(stance_col.r, stance_col.g, stance_col.b, 0.65 if s.alive else 0.22), false, 1.0)
 	if not v._icon("stance_icons", stance_key, badge.get_center(), badge_s - 2.0, Color(1, 1, 1, 0.95 if s.alive else 0.3)):
-		v._icon_stance(badge.get_center(), s.stance if s.alive else -1, stance_col)
+		CFRosterDraw._icon_stance(v, badge.get_center(), s.stance if s.alive else -1, stance_col)
 	var active_man: bool = s.alive and not s.downed and not s.surrendered
 	var name_col: Color = Color(0.93, 0.89, 0.80) if active_man else (CFTheme.COL_WARN if s.downed else CFTheme.COL_DIM)
 	var tx: float = rr.position.x + (46.0 if big else 28.0)
@@ -212,7 +212,7 @@ static func _draw_roster_row_compact(v, world: RefCounted, s: CFSoldier, rr: Rec
 			posture = "UPPER"
 		var pcol: Color = CFTheme.COL_AMBER if s.stance == CF.Stance.PRONE else (CFTheme.COL_US if s.in_cover else CFTheme.COL_MUTED)
 		CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(rx - (96 if big else 66), rr.position.y + rr.size.y * 0.5 + (2.0 if big else 1.0)), posture, 14 if big else 10, pcol, HORIZONTAL_ALIGNMENT_RIGHT, 96 if big else 66)
-		v._draw_bar(Rect2(rr.position.x + 4, rr.end.y - (4.5 if big else 2.8), rr.size.x - 8, 3.2 if big else 2.2), s.health / s.max_health, CFTheme.COL_GOOD if s.health > s.max_health * 0.55 else (CFTheme.COL_WARN if s.health > s.max_health * 0.28 else CFTheme.COL_BAD))
+		CFRosterDraw._draw_bar(v, Rect2(rr.position.x + 4, rr.end.y - (4.5 if big else 2.8), rr.size.x - 8, 3.2 if big else 2.2), s.health / s.max_health, CFTheme.COL_GOOD if s.health > s.max_health * 0.55 else (CFTheme.COL_WARN if s.health > s.max_health * 0.28 else CFTheme.COL_BAD))
 	else:
 		CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(rx - (56 if big else 44), rr.position.y + (1.0 if big else 0.0)), "KIA", 17 if big else 12, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_RIGHT, 56 if big else 44)
 
@@ -236,7 +236,7 @@ static func _draw_roster_row_narrow(v, world: RefCounted, s: CFSoldier, rr: Rect
 	var badge_s: float = minf(16.0, rr.size.y - 4.0)
 	var badge: Rect2 = Rect2(rr.position.x + 3, rr.position.y + (rr.size.y - badge_s) * 0.5, badge_s, badge_s)
 	if not v._icon("stance_icons", stance_key, badge.get_center(), badge_s - 2.0, Color(1, 1, 1, 0.95 if s.alive else 0.3)):
-		v._icon_stance(badge.get_center(), s.stance if s.alive else -1, stance_col)
+		CFRosterDraw._icon_stance(v, badge.get_center(), s.stance if s.alive else -1, stance_col)
 	var active_man: bool = s.alive and not s.downed and not s.surrendered
 	var name_col: Color = Color(0.93, 0.89, 0.80) if active_man else (CFTheme.COL_WARN if s.downed else CFTheme.COL_DIM)
 	var state_txt: String = ""
@@ -260,7 +260,7 @@ static func _draw_roster_row_narrow(v, world: RefCounted, s: CFSoldier, rr: Rect
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(rr.position.x + 23, rr.position.y + 1), s.short_name().to_upper(), 11, name_col, HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 23 - state_w - 4)
 	CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(rr.end.x - state_w - 3, rr.position.y + 1), state_txt, 11, state_col, HORIZONTAL_ALIGNMENT_RIGHT, state_w)
 	if s.alive:
-		v._draw_bar(Rect2(rr.position.x + 3, rr.end.y - 3.0, rr.size.x - 6, 2.2), s.health / s.max_health, CFTheme.COL_GOOD if s.health > s.max_health * 0.55 else (CFTheme.COL_WARN if s.health > s.max_health * 0.28 else CFTheme.COL_BAD))
+		CFRosterDraw._draw_bar(v, Rect2(rr.position.x + 3, rr.end.y - 3.0, rr.size.x - 6, 2.2), s.health / s.max_health, CFTheme.COL_GOOD if s.health > s.max_health * 0.55 else (CFTheme.COL_WARN if s.health > s.max_health * 0.28 else CFTheme.COL_BAD))
 	v._hit(rr, "select_man", s.id, interactive)
 
 static func _icon_stance(v, c: Vector2, stance: int, col: Color) -> void:
@@ -331,7 +331,7 @@ static func _draw_building_card(v, world: RefCounted, r: Rect2) -> void:
 		CFTheme.draw_diamond(v, Vector2(r.position.x + 27, r.position.y + 73), 6.0, col, Color(0.04, 0.06, 0.07), 1.0)
 	var st_size: int = 22 if CF.building_state_name(b.state).length() <= 14 else 18
 	CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(r.position.x + 46, r.position.y + 60), CF.building_state_name(b.state), st_size, col)
-	v._draw_bar(Rect2(r.position.x + 14, r.position.y + 94, r.size.x - 28, 7), b.integrity / maxf(1.0, b.max_integrity), col)
+	CFRosterDraw._draw_bar(v, Rect2(r.position.x + 14, r.position.y + 94, r.size.x - 28, 7), b.integrity / maxf(1.0, b.max_integrity), col)
 	var fl_txt: String = "GROUND FLOOR" if b.occupants_floor[0] > 0 and b.occupants_floor[1] == 0 else ("UPPER FLOOR" if b.occupants_floor[1] > 0 and b.occupants_floor[0] == 0 else "ROOF CLOSED")
 	if int(b.occupants_floor[0]) + int(b.occupants_floor[1]) == 0:
 		fl_txt = "UNOCCUPIED"
@@ -356,8 +356,8 @@ static func _draw_tank_card(ui, world: RefCounted, r: Rect2, interactive: bool =
 	CFTheme.text(ui, CFTheme.F_COND_BOLD, Vector2(r.position.x + 14, r.position.y + 10), String(spec["short"]), 25, Color(0.95, 0.92, 0.84))
 	var fleet_txt: String = ""
 	if vids.size() > 1:
-		ui._draw_text_button(Rect2(r.position.x + 142, r.position.y + 8, 24, 26), "<", 19, false, interactive, "tank_prev")
-		ui._draw_text_button(Rect2(r.position.x + 168, r.position.y + 8, 24, 26), ">", 19, false, interactive, "tank_next")
+		CFBattleDraw._draw_text_button(ui, Rect2(r.position.x + 142, r.position.y + 8, 24, 26), "<", 19, false, interactive, "tank_prev")
+		CFBattleDraw._draw_text_button(ui, Rect2(r.position.x + 168, r.position.y + 8, 24, 26), ">", 19, false, interactive, "tank_next")
 		fleet_txt = "  ·  VEH %d/%d" % [vids.find(vi) + 1 if vids.has(vi) else 1, vids.size()]
 	CFTheme.text(ui, CFTheme.F_COND_SEMI, Vector2(r.position.x + 14, r.position.y + 35), "%s  ·  CREW %d  ·  %d PTS%s" % [String(spec["class"]).to_upper(), v.crew_max, v.cost, fleet_txt], 12, CFTheme.COL_MUTED)
 	ui._icon("unit_icons", "mbt", Vector2(r.end.x - 36.0, r.position.y + 30.0), 44.0)
@@ -365,7 +365,7 @@ static func _draw_tank_card(ui, world: RefCounted, r: Rect2, interactive: bool =
 	CFTheme.text(ui, CFTheme.F_COND_SEMI, Vector2(r.position.x + 14, r.position.y + 63), "HULL INTEGRITY", 11, CFTheme.COL_MUTED)
 	var col: Color = CFTheme.COL_GOOD if v.hp > v.max_hp * 0.5 else (CFTheme.COL_WARN if v.hp > 0.0 else CFTheme.COL_BAD)
 	CFTheme.text(ui, CFTheme.F_COND_BOLD, Vector2(r.position.x + 14, r.position.y + 74), "%d / %d" % [int(round(v.hp)), int(round(v.max_hp))], 24, col)
-	ui._draw_bar(Rect2(r.position.x + 14, r.position.y + 101, r.size.x - 28, 6), v.hp / maxf(1.0, v.max_hp))
+	CFRosterDraw._draw_bar(ui, Rect2(r.position.x + 14, r.position.y + 101, r.size.x - 28, 6), v.hp / maxf(1.0, v.max_hp))
 	CFTheme.text(ui, CFTheme.F_COND_SEMI, Vector2(r.position.x + 14, r.position.y + 110), "MODULES", 10, CFTheme.COL_MUTED)
 	var mods: Array = [["TRK", "tracks"], ["ENG", "engine"], ["GUN", "gun"], ["OPT", "optics"], ["AMMO", "ammo_rack"]]
 	var mw: float = (r.size.x - 28.0 - 16.0) / 5.0

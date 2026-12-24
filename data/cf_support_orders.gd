@@ -38,24 +38,24 @@ static func _toggle_engineer_mode(main, mode: String) -> void:
 		return
 	main.orders_more_open = false
 	main.command_menu_open = false
-	var puid: int = main._engineer_squad_unit()
+	var puid: int = CFSupportOrders._engineer_squad_unit(main)
 	if puid < 0 or main.world.unit_engineer_count(puid) <= 0:
 		main._show_banner("NO ENGINEER IN YOUR SQUAD", CFTheme.COL_WARN, 2.0)
 		main.play_ui_sound("ui")
 		return
 	if main.engineer_mode == mode:
-		main._cancel_engineer_mode()
+		CFSupportOrders._cancel_engineer_mode(main)
 		main.play_ui_sound()
 		return
 	main.fire_mode = false
 	main._cancel_support_mode()
-	main._cancel_drag()
+	CFPointerOrders._cancel_drag(main)
 	main.support_panel_open = false
 	main.engineer_mode = mode
 	main.play_ui_sound("ui_confirm")
 
 static func _engineer_mark_nearest(main) -> void:
-	var puid: int = main._engineer_squad_unit()
+	var puid: int = CFSupportOrders._engineer_squad_unit(main)
 	if puid < 0 or main.world.unit_engineer_count(puid) <= 0:
 		main._show_banner("NO ENGINEER IN YOUR SQUAD", CFTheme.COL_WARN, 2.0)
 		main.play_ui_sound("ui")
@@ -73,9 +73,9 @@ static func _engineer_mark_nearest(main) -> void:
 static func _issue_engineer_target(main, wp: Vector2) -> void:
 	if main.engineer_mode == "":
 		return
-	var puid: int = main._engineer_squad_unit()
+	var puid: int = CFSupportOrders._engineer_squad_unit(main)
 	if puid < 0 or main.world.unit_engineer_count(puid) <= 0:
-		main._cancel_engineer_mode()
+		CFSupportOrders._cancel_engineer_mode(main)
 		main._show_banner("NO ENGINEER IN YOUR SQUAD", CFTheme.COL_WARN, 2.0)
 		return
 	if main.engineer_mode == "av_mine" or main.engineer_mode == "ap_ied":
@@ -93,7 +93,7 @@ static func _issue_engineer_target(main, wp: Vector2) -> void:
 	if main.engineer_mode == "clear":
 		var eng: CFSoldier = main.world._nearest_engineer(main.world.player_side, puid, wp)
 		if eng == null:
-			main._cancel_engineer_mode()
+			CFSupportOrders._cancel_engineer_mode(main)
 			main._show_banner("NO ENGINEER IN YOUR SQUAD", CFTheme.COL_WARN, 2.0)
 			return
 		var m: Dictionary = main.world.mine_near(main.world.player_side, wp, 48.0)
@@ -149,8 +149,8 @@ static func _toggle_support_mode(main, mode: String) -> void:
 		main.play_ui_sound()
 		return
 	main.fire_mode = false
-	main._cancel_engineer_mode()
-	main._cancel_drag()
+	CFSupportOrders._cancel_engineer_mode(main)
+	CFPointerOrders._cancel_drag(main)
 	main.support_pending = {}
 	main.support_mode = mode
 	main.support_hover = main.world.clamp_world(main.cam_center, 20.0)
@@ -159,7 +159,7 @@ static func _toggle_support_mode(main, mode: String) -> void:
 		main.selected_building_index = -1
 	if mode.begins_with("mortar"):
 		main.support_panel_open = true
-	main._refresh_support_hover()
+	CFSupportOrders._refresh_support_hover(main, )
 	main.play_ui_sound("ui_confirm")
 
 static func _refresh_support_hover(main, pos: Vector2 = Vector2.INF) -> void:
@@ -167,8 +167,8 @@ static func _refresh_support_hover(main, pos: Vector2 = Vector2.INF) -> void:
 		return
 	if pos != Vector2.INF:
 		main.support_hover = main.world.clamp_world(main._screen_to_world(pos), 18.0)
-	var rad: float = main._support_mode_radius(main.support_mode)
-	if main._support_mode_hurts(main.support_mode):
+	var rad: float = CFSupportOrders._support_mode_radius(main, main.support_mode)
+	if CFSupportOrders._support_mode_hurts(main, main.support_mode):
 		main.support_hover_own = main.world.friendly_in_area(CF.Team.US, main.support_hover, rad + 10.0)
 	else:
 		main.support_hover_own = main.world.friendly_in_area(CF.Team.US, main.support_hover, rad)
@@ -179,10 +179,10 @@ static func _issue_support_target(main, wp: Vector2) -> void:
 		return
 	wp = main.world.clamp_world(wp, 18.0)
 	main.support_hover = wp
-	main._refresh_support_hover()
+	CFSupportOrders._refresh_support_hover(main, )
 	# Friendly-fire warning: if own units are in a lethal target area, first tap only warns.
-	if main._support_mode_hurts(mode):
-		var rad: float = main._support_mode_radius(mode)
+	if CFSupportOrders._support_mode_hurts(main, mode):
+		var rad: float = CFSupportOrders._support_mode_radius(main, mode)
 		var own: int = main.world.friendly_in_area(CF.Team.US, wp, rad + 10.0)
 		if own > 0 and (main.support_pending.is_empty() or float(Time.get_ticks_msec()) / 1000.0 - float(main.support_pending.get("time", 0.0)) > 6.0):
 			main.support_pending = {"mode": mode, "target": wp, "time": Time.get_ticks_msec() / 1000.0}
@@ -192,7 +192,7 @@ static func _issue_support_target(main, wp: Vector2) -> void:
 		main.support_pending = {}
 	match mode:
 		"squad_smoke":
-			var sm_uid: int = main._selected_infantry_uid()
+			var sm_uid: int = CFSupportOrders._selected_infantry_uid(main)
 			var rs: Dictionary = main.world.throw_smoke_grenade(sm_uid, wp)
 			if bool(rs.get("ok", false)):
 				main.support_mode = ""

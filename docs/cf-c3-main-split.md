@@ -330,9 +330,52 @@ Gate on freebuff/cf-c3-main8:
 - run_cf_c3_scenario_guard 116/0, run_cf_army_scale 27/0, run_cf_battle_pin 12/0
   with the fingerprint 1438840883 unchanged, run_cf_armour_limits 47/0
 
-## Next
 
-ui/game_ui.gd holds the node itself, the hit list, the small draw helpers
-(_icon, _ring, _emblem, _rank_key, _bcol), the draw dispatcher, and the static
-layout helpers with their constants. The wrapper step is named before it starts,
-and it gets its own gate.
+## The wrapper step: no wrappers left
+
+Branch freebuff/cf-c3-nowrap, head follows freebuff/cf-c3-main8 e68ca72.
+
+All 107 wrappers are out in this one step: 78 in ui/game_ui.gd that called the
+five draw classes, and 29 in main.gd that called the three order classes. Every
+caller calls the class itself and passes the node as the first argument, so it
+is the same function with the same arguments and one hop less. No function name
+changed, no static layout helper moved, and nothing in the draw order or in a
+hit box changed.
+
+- ui/game_ui.gd 1,083 -> 927 lines, main.gd 3,280 -> 3,245 lines.
+- Call sites that read a removed wrapper on the node now read the class: 78 in
+  main.gd, 5 in data/cf_marker_orders.gd, 3 in data/cf_pointer_orders.gd, 4 in
+  data/cf_support_orders.gd, 43 in the five ui draw files.
+- 15 test call sites read the class directly now, in run_cf_jump_cache (16
+  reads), run_cf_civ_detail_keys, run_cf_civ_fail, run_cf_screen_fit,
+  run_cf_bomber_target and run_tests.
+
+Tests that read the source for a wrapper by name now read the class:
+the two has_method checks in run_cf_civ_hud and run_cf_art_hooks ask the class,
+the source text checks accept the node as self, v or ui, one check in run_tests
+reads main.gd plus the three order files, and one body read in
+run_cf_fail_summary_lines stops at the next static func too.
+
+Gate on freebuff/cf-c3-nowrap:
+
+- tests/run_tests.gd: 1,501 checks, 0 failures, 0 script errors
+- run_cf_civ_hud 92/0, run_cf_civ_detail 83/0, run_cf_civ_fail 32/0
+- run_cf_screen_fit 93/0, run_cf_jump_cache 23/0, run_cf_roster_text 291/0
+- run_cf_art_hooks 936/0, run_cf_picker_row 97/0, run_cf_picker_input 111/0
+- run_cf_civwarn_wire 68/0, run_cf_civwarn 133/0, run_cf_civ_detail_keys 28/0
+- run_cf_jump_layout_cache 19/0, run_cf_briefing_screen 191/0
+- run_cf_debrief_screen 117/0, run_cf_endcard_wire 35/0, run_cf_army_roster 24/0
+- run_cf_settings_tabs 61/0, run_cf_settings_pad 20/0, run_cf_controls_remap 79/0,
+  run_cf_key_remap 55/0, run_cf_scale 60/0, run_cf_scale_picker 76/0
+- run_cf_mission_smoke 73/0, run_cf_save_continue 56/0, run_cf_frame_budget 11/0
+- run_cf_c3_scenario_guard 116/0, run_cf_army_scale 27/0, run_cf_battle_pin 12/0
+  with the fingerprint 1438840883 unchanged, run_cf_armour_limits 47/0
+- run_cf_civilians 28/0, run_cf_debrief_cause 10/0, run_cf_c3_picker 12/0
+- run_cf_fail_summary_lines 37/0, run_cf_bomber_target 44/0,
+  run_cf_loadout_attachments 560/0
+
+## Done
+
+C3 is finished. ui/game_ui.gd is 927 lines: the node, the hit list, the small
+draw helpers, the draw dispatcher, and the static layout helpers with their
+constants. main.gd is 3,245 lines.

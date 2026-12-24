@@ -202,7 +202,7 @@ func test_pick_tap_sends_order() -> void:
 	check(main.bomber_pick_open, "the pick is open before the tap")
 	# Tap a point 140 px to the right of the bomber through the real pointer path.
 	var aim: Vector2 = b.pos + Vector2(140.0, 0.0)
-	main._pointer_down(1, main._world_to_screen(aim))
+	CFPointerOrders._pointer_down(main, 1, main._world_to_screen(aim))
 	check(not main.bomber_pick_open, "a map tap closes the pick")
 	check(b.bomber_has_order, "the tap sends the target")
 	check(b.bomber_order.distance_to(CFBomberTarget.cell_center(aim, Vector2(main.world.world_w, main.world.world_h))) < 0.01, "the target is the centre of the tapped cell", str(b.bomber_order))

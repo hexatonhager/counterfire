@@ -16,14 +16,14 @@ static func _menu_compact(v, h: float) -> bool:
 	return h < 640.0
 
 static func _menu_content_top(v, h: float) -> float:
-	return 146.0 if v._menu_compact(h) else 180.0
+	return 146.0 if CFMenuDraw._menu_compact(v, h) else 180.0
 
 static func _draw_menu_backdrop(v, w: float, h: float) -> void:
 	for i in range(14):
 		var t: float = float(i) / 14.0
 		v.draw_rect(Rect2(t * w * 0.62, 0, w * 0.62 / 14.0 + 1.0, h), Color(0.035, 0.05, 0.065, 0.95 * (1.0 - t * 0.74)))
 	v.draw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.04, 0.16))
-	var compact: bool = v._menu_compact(h)
+	var compact: bool = CFMenuDraw._menu_compact(v, h)
 	if compact:
 		if not v._emblem("counterfire", Rect2(50, 12, 28, 28)):
 			v.draw_rect(Rect2(50, 16, 8, 8), CFTheme.COL_AMBER)
@@ -102,30 +102,30 @@ static func _draw_menu_side_card(v, w: float, h: float, title: String, lines: Ar
 			break
 
 static func _draw_menu(v, w: float, h: float) -> void:
-	v._draw_menu_backdrop(w, h)
+	CFMenuDraw._draw_menu_backdrop(v, w, h)
 	var page: String = String(v.game.menu_page)
-	var top: float = v._menu_content_top(h)
+	var top: float = CFMenuDraw._menu_content_top(v, h)
 	match page:
 		"missions":
-			v._draw_menu_missions(w, h, top)
+			CFMenuDraw._draw_menu_missions(v, w, h, top)
 		"mission_detail":
-			v._draw_menu_mission_detail(w, h, top)
+			CFMenuDraw._draw_menu_mission_detail(v, w, h, top)
 		"custom_map":
-			v._draw_menu_custom_map(w, h, top)
+			CFMenuDraw._draw_menu_custom_map(v, w, h, top)
 		"custom_mode":
-			v._draw_menu_custom_mode(w, h, top)
+			CFMenuDraw._draw_menu_custom_mode(v, w, h, top)
 		"custom_side":
-			v._draw_menu_custom_side(w, h, top)
+			CFMenuDraw._draw_menu_custom_side(v, w, h, top)
 		"custom_difficulty":
-			v._draw_menu_custom_difficulty(w, h, top)
+			CFMenuDraw._draw_menu_custom_difficulty(v, w, h, top)
 		"custom_briefing":
-			v._draw_menu_custom_briefing(w, h, top)
+			CFMenuDraw._draw_menu_custom_briefing(v, w, h, top)
 		"custom_loadout":
-			v._draw_menu_custom_loadout(w, h, top)
+			CFMenuDraw._draw_menu_custom_loadout(v, w, h, top)
 		"existing":
-			v._draw_menu_existing(w, h, top)
+			CFMenuDraw._draw_menu_existing(v, w, h, top)
 		_:
-			v._draw_menu_main(w, h, top)
+			CFMenuDraw._draw_menu_main(v, w, h, top)
 
 static func _draw_menu_main(v, w: float, h: float, top: float) -> void:
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "MAIN MENU  /  CHOOSE ONE", 18, CFTheme.COL_AMBER)
@@ -145,8 +145,8 @@ static func _draw_menu_main(v, w: float, h: float, top: float) -> void:
 	entries.append(["SETTINGS", "Sound, radio, volume and help options.", "settings_open", null, false])
 	for k in range(entries.size()):
 		var e: Array = entries[k]
-		v._draw_big_menu_button(rs[k], String(e[0]), String(e[1]), String(e[2]), e[3], bool(e[4]))
-	v._draw_menu_side_card(w, h, "WHAT IS NEW  /  PHASE 8  ·  v0.11.0", [
+		CFMenuDraw._draw_big_menu_button(v, rs[k], String(e[0]), String(e[1]), String(e[2]), e[3], bool(e[4]))
+	CFMenuDraw._draw_menu_side_card(v, w, h, "WHAT IS NEW  /  PHASE 8  ·  v0.11.0", [
 		["PICK YOUR FORCE", "Before a custom or skirmish match, choose fixed squad slots, read what each unit does, and save your loadout."],
 		["ATTACK + DEFENSE", "Loadouts are saved by side and mode. Attack defenders and Defense attackers can keep different forces. AI uses its normal setup."],
 		["PICKER OVER MAP", "The squad picker stays on the left in every mode. Tap a squad to pick it; tap the map to give orders. The tactical map is a toggle overlay and never covers the picker."],
@@ -156,7 +156,7 @@ static func _draw_menu_main(v, w: float, h: float, top: float) -> void:
 
 static func _draw_menu_missions(v, w: float, h: float, top: float) -> void:
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "MISSIONS  /  CHOOSE ONE", 18, CFTheme.COL_AMBER)
-	v._draw_menu_back(w, h)
+	CFMenuDraw._draw_menu_back(v, w, h)
 	var missions: Array = CFMissions.all()
 	var n: int = missions.size()
 	var avail: float = h - top - 68.0
@@ -187,7 +187,7 @@ static func _draw_menu_missions(v, w: float, h: float, top: float) -> void:
 		var tri: float = 6.0 if slim else 9.0
 		v.draw_colored_polygon(PackedVector2Array([Vector2(r.end.x - 30, r.position.y + bh * 0.5 - tri), Vector2(r.end.x - 30 + tri, r.position.y + bh * 0.5), Vector2(r.end.x - 30, r.position.y + bh * 0.5 + tri)]), Color(0.95, 0.92, 0.84))
 		v._hit(r, "mission_select", String(m["id"]))
-	v._draw_menu_side_card(w, h, "MISSIONS", ["Each mission is short and uses the current factions, units and maps.", "DONE marks a mission you have won. Old saves start with no missions done.", "Tap a mission to see its goal, map and mode."])
+	CFMenuDraw._draw_menu_side_card(v, w, h, "MISSIONS", ["Each mission is short and uses the current factions, units and maps.", "DONE marks a mission you have won. Old saves start with no missions done.", "Tap a mission to see its goal, map and mode."])
 
 static func _draw_menu_mission_detail(v, w: float, h: float, top: float) -> void:
 	var m: Dictionary = CFMissions.get_mission(String(v.game.selected_mission_id))
@@ -196,10 +196,10 @@ static func _draw_menu_mission_detail(v, w: float, h: float, top: float) -> void
 		if not allm.is_empty():
 			m = allm[0]
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "MISSION BRIEF", 18, CFTheme.COL_AMBER)
-	v._draw_menu_back(w, h)
+	CFMenuDraw._draw_menu_back(v, w, h)
 	var bw: float = minf(600.0, w - 76.0)
 	var done: bool = bool(v.game.settings.is_mission_done(String(m.get("id", ""))))
-	var panel_h: float = 250.0 if not v._menu_compact(h) else 210.0
+	var panel_h: float = 250.0 if not CFMenuDraw._menu_compact(v, h) else 210.0
 	var pr: Rect2 = Rect2(46, top, bw, panel_h)
 	CFTheme.panel(v, pr, Color(0.05, 0.068, 0.088, 0.96), CFTheme.COL_BORDER_BRIGHT, CFTheme.COL_AMBER)
 	CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(pr.position.x + 20, pr.position.y + 12), String(m["name"]), 30, Color(0.96, 0.93, 0.85))
@@ -224,8 +224,8 @@ static func _draw_menu_mission_detail(v, w: float, h: float, top: float) -> void
 		ty += 18.0
 	var sy: float = pr.end.y + 12.0
 	if sy + 64.0 <= h - 64.0:
-		v._draw_big_menu_button(Rect2(46, sy, bw, 62.0), "START MISSION", "Deploy now with this mission setup.", "start_mission", String(m.get("id", "")), true)
-	v._draw_menu_side_card(w, h, "MISSION TIPS", [
+		CFMenuDraw._draw_big_menu_button(v, Rect2(46, sy, bw, 62.0), "START MISSION", "Deploy now with this mission setup.", "start_mission", String(m.get("id", "")), true)
+	CFMenuDraw._draw_menu_side_card(v, w, h, "MISSION TIPS", [
 		CFMaps.mode_desc(String(m.get("mode", "firefight"))),
 		"You control the side shown above. Use cover, suppression and smoke.",
 		"Win the mission to mark it DONE."
@@ -236,21 +236,21 @@ static func _draw_menu_mission_detail(v, w: float, h: float, top: float) -> void
 
 static func _draw_menu_custom_map(v, w: float, h: float, top: float) -> void:
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "CUSTOM GAME  /  STEP 1 OF 5: MAP", 18, CFTheme.COL_AMBER)
-	v._draw_menu_back(w, h)
+	CFMenuDraw._draw_menu_back(v, w, h)
 	var ids: Array = CFMaps.all_ids()
 	var rs: Array = v.map_picker_layout(Vector2(w, h), ids.size())
 	for i in range(ids.size()):
 		var id: String = String(ids[i])
 		var r: Rect2 = rs[i]
 		var selected: bool = String(v.game.custom_map_id) == id
-		v._draw_big_menu_button(r, CFMaps.map_name(id), CFMaps.map_size_text(id), "custom_pick_map", id, selected, "TEST" if id == CFMaps.TEST_ID else ("BIG" if CFMaps.get_map(id).get("big", false) else ""))
+		CFMenuDraw._draw_big_menu_button(v, r, CFMaps.map_name(id), CFMaps.map_size_text(id), "custom_pick_map", id, selected, "TEST" if id == CFMaps.TEST_ID else ("BIG" if CFMaps.get_map(id).get("big", false) else ""))
 	var last_r: Rect2 = rs[rs.size() - 1]
 	var compact_grid: bool = ids.size() > 4 and h < 640.0
 	if not compact_grid:
 		var desc_y: float = minf(last_r.end.y + 8.0, h - 92.0)
 		var sel_md: Dictionary = CFMaps.get_map(String(v.game.custom_map_id))
 		CFTheme.draw_wrapped(v, CFTheme.F_REG, String(sel_md.get("desc", "")), Vector2(50, desc_y), 13, Color(0.86, 0.84, 0.78), minf(600.0, w - 100.0), 16.0)
-	v._draw_menu_side_card(w, h, "MAPS", [
+	CFMenuDraw._draw_menu_side_card(v, w, h, "MAPS", [
 		["TEST MAP", "The original Mansour Street map at 1280 x 720. Unchanged."],
 		["OLD DISTRICT", "A town district at 1920 x 1080 with 8 buildings, 3 objectives and 32 unit spots."],
 		["TWIN VALLEY", "A wide valley at 2560 x 1440 with 10 buildings, 4 objectives and 32 unit spots."],
@@ -260,13 +260,13 @@ static func _draw_menu_custom_map(v, w: float, h: float, top: float) -> void:
 
 static func _draw_menu_custom_mode(v, w: float, h: float, top: float) -> void:
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "CUSTOM GAME  /  STEP 2 OF 5: MODE", 18, CFTheme.COL_AMBER)
-	v._draw_menu_back(w, h)
+	CFMenuDraw._draw_menu_back(v, w, h)
 	var modes: Array = ["firefight", "attack", "defense"]
 	var rs: Array = v.menu_button_layout(Vector2(w, h), 3, top + 4.0, 70.0, 600.0)
 	for i in range(3):
 		var md: String = String(modes[i])
-		v._draw_big_menu_button(rs[i], CFMaps.mode_name(md), CFMaps.mode_desc(md), "custom_pick_mode", md, String(v.game.custom_mode) == md)
-	v._draw_menu_side_card(w, h, "MODES", [
+		CFMenuDraw._draw_big_menu_button(v, rs[i], CFMaps.mode_name(md), CFMaps.mode_desc(md), "custom_pick_mode", md, String(v.game.custom_mode) == md)
+	CFMenuDraw._draw_menu_side_card(v, w, h, "MODES", [
 		["FIREFIGHT", "Both sides fight. The AI uses its current Firefight behaviour."],
 		["ATTACK", "You defend. The AI attacks using its Firefight assault behaviour. Hold until the timer ends."],
 		["DEFENSE", "You attack. The AI defends from cover around objectives and sends reinforcements to sectors under heavy fire."]
@@ -274,11 +274,11 @@ static func _draw_menu_custom_mode(v, w: float, h: float, top: float) -> void:
 
 static func _draw_menu_custom_side(v, w: float, h: float, top: float) -> void:
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "CUSTOM GAME  /  STEP 3 OF 5: SIDE", 18, CFTheme.COL_AMBER)
-	v._draw_menu_back(w, h)
+	CFMenuDraw._draw_menu_back(v, w, h)
 	var rs: Array = v.menu_button_layout(Vector2(w, h), 2, top + 10.0, 80.0, 600.0)
-	v._draw_big_menu_button(rs[0], "US ARMY", "Alpha Squad, mortars and vehicles on combined-arms maps.", "custom_pick_side", CF.Team.US, int(v.game.custom_side) == CF.Team.US)
-	v._draw_big_menu_button(rs[1], "INSURGENT CELL", "Red Cell, Hornet assault squad and irregular fighters.", "custom_pick_side", CF.Team.INS, int(v.game.custom_side) == CF.Team.INS)
-	v._draw_menu_side_card(w, h, "SIDE", [
+	CFMenuDraw._draw_big_menu_button(v, rs[0], "US ARMY", "Alpha Squad, mortars and vehicles on combined-arms maps.", "custom_pick_side", CF.Team.US, int(v.game.custom_side) == CF.Team.US)
+	CFMenuDraw._draw_big_menu_button(v, rs[1], "INSURGENT CELL", "Red Cell, Hornet assault squad and irregular fighters.", "custom_pick_side", CF.Team.INS, int(v.game.custom_side) == CF.Team.INS)
+	CFMenuDraw._draw_menu_side_card(v, w, h, "SIDE", [
 		"You command the side you pick. The other side is controlled by the AI.",
 		"US Army uses Alpha Squad. On combined-arms maps it also has Warhorse, MRAP, APC and support weapons.",
 		"Insurgent Cell uses Red Cell and Hornet."
@@ -297,7 +297,7 @@ static func _draw_menu_custom_difficulty(v, w: float, h: float, top: float) -> v
 	# Legacy label kept for the Phase 5/7 source checks.
 	var _legacy_step4_label: String = "CUSTOM GAME  /  STEP 4 OF 4: DIFFICULTY & BATTLE SIZE"
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "CUSTOM GAME  /  STEP 4 OF 5: DIFFICULTY & BATTLE SIZE", 18, CFTheme.COL_AMBER)
-	v._draw_menu_back(w, h)
+	CFMenuDraw._draw_menu_back(v, w, h)
 	var names: Array = ["EASY", "NORMAL", "HARD"]
 	var bw: float = minf(600.0, w - 76.0)
 	var cur_size: int = CF.normalize_battle_size(int(v.game.custom_battle_size))
@@ -307,7 +307,7 @@ static func _draw_menu_custom_difficulty(v, w: float, h: float, top: float) -> v
 	for i in range(3):
 		var r: Rect2 = rs[i]
 		var selected: bool = int(v.game.custom_difficulty) == i
-		v._draw_big_menu_button(r, "%s" % names[i], ["Slow and forgiving AI.", "Standard AI speed and accuracy.", "Sharp and aggressive AI."][i], "custom_pick_difficulty", i, selected)
+		CFMenuDraw._draw_big_menu_button(v, r, "%s" % names[i], ["Slow and forgiving AI.", "Standard AI speed and accuracy.", "Sharp and aggressive AI."][i], "custom_pick_difficulty", i, selected)
 	var size_y: float = (rs[2] as Rect2).end.y + 8.0
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(46, size_y), "BATTLE SIZE", 12, CFTheme.COL_AMBER)
 	var sizes: Array[int] = [CF.SIZE_DUEL, CF.SIZE_SKIRMISH, CF.SIZE_GRAND]
@@ -316,10 +316,10 @@ static func _draw_menu_custom_difficulty(v, w: float, h: float, top: float) -> v
 	for si in range(3):
 		var sv: int = sizes[si]
 		var sr: Rect2 = Rect2(46.0 + float(si) * (sw + sgap), size_y + 16.0, sw, 44.0)
-		v._draw_size_pick_button(sr, CF.battle_size_name(sv), CF.battle_size_desc(sv), cur_size == sv, sv)
+		CFMenuDraw._draw_size_pick_button(v, sr, CF.battle_size_name(sv), CF.battle_size_desc(sv), cur_size == sv, sv)
 	var start_y: float = size_y + 68.0
-	v._draw_big_menu_button(Rect2(46, start_y, bw, 56.0), "NEXT: PICK YOUR FORCE", summary + "  ·  then choose your loadout", "custom_pick_force", null, true)
-	v._draw_menu_side_card(w, h, "CUSTOM GAME", [
+	CFMenuDraw._draw_big_menu_button(v, Rect2(46, start_y, bw, 56.0), "NEXT: PICK YOUR FORCE", summary + "  ·  then choose your loadout", "custom_pick_force", null, true)
+	CFMenuDraw._draw_menu_side_card(v, w, h, "CUSTOM GAME", [
 		"Map: " + CFMaps.map_name(String(v.game.custom_map_id)),
 		"Mode: " + CFMaps.mode_desc(String(v.game.custom_mode)),
 		"Side: " + CFMaps.side_name(int(v.game.custom_side)) + ". Difficulty: " + String(names[clampi(int(v.game.custom_difficulty), 0, 2)]) + ".",
@@ -337,7 +337,7 @@ static func _draw_menu_custom_briefing(v, w: float, h: float, top: float) -> voi
 	var map_id: String = String(v.game.custom_map_id)
 	var b: Dictionary = CFBriefing.brief(map_id, String(v.game.custom_mode), int(v.game.custom_side))
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "MISSION BRIEF", 18, CFTheme.COL_AMBER)
-	v._draw_menu_back(w, h)
+	CFMenuDraw._draw_menu_back(v, w, h)
 	var lay: Dictionary = v.briefing_layout(Vector2(w, h))
 	var compact: bool = bool(lay["compact"])
 	var card: Rect2 = lay["card"]
@@ -377,7 +377,7 @@ static func _draw_menu_custom_briefing(v, w: float, h: float, top: float) -> voi
 		bx += 30.0
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(bx, brow.position.y + 2.0), String(b["budget_line"]), 15, CFTheme.COL_AMBER)
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(bx + 116.0, brow.position.y + 2.0), String(b["spend_line"]), 14, Color(0.88, 0.86, 0.8))
-	v._draw_big_menu_button(lay["start"], "START", "Open the squad picker for this map.", "briefing_start", null, true)
+	CFMenuDraw._draw_big_menu_button(v, lay["start"], "START", "Open the squad picker for this map.", "briefing_start", null, true)
 
 ## The smallest row the desktop picker list gives. A narrow canvas (1080x608)
 ## only has room for about seven short rows, and the three lines at font 1.3
@@ -442,7 +442,7 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 	var spend_now: int = CFSquadBudget.spend(slots, choices)
 	var budget_col: Color = CFTheme.COL_BAD if spend_now > budget else CFTheme.COL_GOOD
 	CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(w - 260.0, top - (26.0 if phone else 24.0)), CFSquadBudget.points_text(spend_now, budget), 19 if phone else 15, budget_col, HORIZONTAL_ALIGNMENT_RIGHT, 210.0)
-	v._draw_menu_back(w, h)
+	CFMenuDraw._draw_menu_back(v, w, h)
 	var lay: Dictionary = v.loadout_layout(Vector2(w, h), slots.size())
 	var font_scale: float = CFCivHud.font_scale(Vector2(w, h))
 	var phone_lay: bool = bool(lay.get("phone", false))
@@ -456,7 +456,7 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 		var sd: Dictionary = slots[i]
 		var card: Rect2 = cards[vi]
 		var chosen: String = String(choices[i]) if i < choices.size() else ""
-		var op: Dictionary = v._loadout_option(sd, chosen)
+		var op: Dictionary = CFMenuDraw._loadout_option(v, sd, chosen)
 		var selected: bool = i == sel_i
 		# A squad the budget cannot pay for is greyed out and cannot be picked.
 		var unpaid: bool = CFSquadBudget.slot_unpaid(budget, slots, choices, i)
@@ -515,7 +515,7 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 	var sel_slot: Dictionary = slots[sel_i]
 	var sel_opts: Array = sel_slot["options"]
 	var sel_id: String = String(choices[sel_i]) if sel_i < choices.size() else ""
-	var sel_op: Dictionary = v._loadout_option(sel_slot, sel_id)
+	var sel_op: Dictionary = CFMenuDraw._loadout_option(v, sel_slot, sel_id)
 	var opt_i: int = 0
 	for oi in range(sel_opts.size()):
 		if String((sel_opts[oi] as Dictionary).get("id", "")) == sel_id:
@@ -534,8 +534,8 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 		CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(dx, status_y), "LOADOUT SAVED", 18 if phone_lay else 11, CFTheme.COL_GOOD)
 	else:
 		CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(dx, status_y), "OPTION %d / %d  ·  NOT SAVED YET" % [opt_i + 1, sel_opts.size()], 18 if phone_lay else 11, CFTheme.COL_MUTED)
-	v._draw_text_button(prev, "‹", 36 if phone_lay else 24, false, true, "loadout_step", [sel_i, -1])
-	v._draw_text_button(next, "›", 36 if phone_lay else 24, false, true, "loadout_step", [sel_i, 1])
+	CFBattleDraw._draw_text_button(v, prev, "‹", 36 if phone_lay else 24, false, true, "loadout_step", [sel_i, -1])
+	CFBattleDraw._draw_text_button(v, next, "›", 36 if phone_lay else 24, false, true, "loadout_step", [sel_i, 1])
 	var ty: float = detail.position.y + (108.0 if phone_lay else (60.0 if compact else 72.0))
 	var body_w: float = detail.size.x - (40.0 if phone_lay else 28.0)
 	ty = CFTheme.draw_wrapped(v, CFTheme.F_REG, String(sel_op.get("desc", "")), Vector2(dx, ty), 22 if phone_lay else (11 if compact else 14), Color(0.88, 0.86, 0.8), body_w, 27.0 if phone_lay else (14.0 if compact else 18.0)) + (10.0 if phone_lay else (2.0 if compact else 8.0))
@@ -576,15 +576,15 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 			CFTheme.text(v, CFTheme.F_COND, Vector2(dx, detail.end.y - 19.0), "Tap a slot to select it. Use the arrows to change the option. Save keeps it for this side, mode and battle size.", 10, CFTheme.COL_DIM, HORIZONTAL_ALIGNMENT_LEFT, body_w)
 	# The attachment panel for one squad, over the picker, when it is open.
 	if attach_open and attach_row < slots.size():
-		v._draw_loadout_attach_panel(Vector2(w, h), slots, choices, attaches, attach_row, true)
+		CFMenuDraw._draw_loadout_attach_panel(v, Vector2(w, h), slots, choices, attaches, attach_row, true)
 	# Bottom action row.
 	var start_r: Rect2 = lay["start"]
-	v._draw_menu_action_button(lay["reset"], "DEFAULTS", "loadout_reset")
-	v._draw_menu_action_button(lay["save"], "SAVE LOADOUT", "loadout_save")
+	CFMenuDraw._draw_menu_action_button(v, lay["reset"], "DEFAULTS", "loadout_reset")
+	CFMenuDraw._draw_menu_action_button(v, lay["save"], "SAVE LOADOUT", "loadout_save")
 	# The start button is lit only when a squad is picked and the spend fits the
 	# map's budget. While it is off the reason stands beside it.
 	var can_start: bool = CFSquadBudget.start_ready(budget, slots, choices)
-	v._draw_menu_action_button(start_r, "DEPLOY  ·  START BATTLE" if ctx == "existing" else "START CUSTOM GAME", "custom_start", can_start)
+	CFMenuDraw._draw_menu_action_button(v, start_r, "DEPLOY  ·  START BATTLE" if ctx == "existing" else "START CUSTOM GAME", "custom_start", can_start)
 	if not can_start:
 		CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(start_r.position.x, start_r.end.y + 2.0), CFSquadBudget.start_block_text(budget, slots, choices), 12 if not phone_lay else 15, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_CENTER, start_r.size.x)
 
@@ -629,14 +629,14 @@ static func _draw_loadout_attach_panel(v, viewport: Vector2, slots: Array, choic
 			if interactive:
 				v._hit(cr, "loadout_attach_set", [slot_name, cid])
 	var back: Rect2 = lay["back"]
-	v._draw_text_button(back, "BACK", 15 if phone_p else 12, false, interactive, "loadout_attach_close")
+	CFBattleDraw._draw_text_button(v, back, "BACK", 15 if phone_p else 12, false, interactive, "loadout_attach_close")
 	if not bool(lay["fits"]):
 		CFTheme.text(v, CFTheme.F_COND, Vector2(inner_x, panel.end.y - v.ATTACH_PAD - 12.0), "More choices than this screen holds.", 10, CFTheme.COL_BAD)
 
 static func _draw_menu_existing(v, w: float, h: float, top: float) -> void:
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "EXISTING MODES  /  TEST MAP", 18, CFTheme.COL_AMBER)
-	v._draw_menu_back(w, h)
-	var compact: bool = v._menu_compact(h)
+	CFMenuDraw._draw_menu_back(v, w, h)
+	var compact: bool = CFMenuDraw._menu_compact(v, h)
 	var x0: float = 46.0
 	var total_w: float = minf(620.0, w - 76.0)
 	var bw2: float = (total_w - 10.0) * 0.5
@@ -649,17 +649,17 @@ static func _draw_menu_existing(v, w: float, h: float, top: float) -> void:
 	]
 	for i in range(4):
 		var r: Rect2 = Rect2(x0 + float(i % 2) * (bw2 + 10.0), top + float(i / 2) * (bh + 8.0), bw2, bh)
-		v._draw_big_menu_button(r, String(modes[i][0]), String(modes[i][2]), "start_existing_mode", String(modes[i][1]), false)
+		CFMenuDraw._draw_big_menu_button(v, r, String(modes[i][0]), String(modes[i][2]), "start_existing_mode", String(modes[i][1]), false)
 	var oy: float = top + 2.0 * (bh + 8.0) + 8.0
 	var opt_w: float = (total_w - 10.0) * 0.5
 	var th: float = 34.0 if compact else 38.0
-	v._draw_mission_toggle(Rect2(x0, oy, opt_w, th), "LET AI COMMAND ALPHA", bool(v.game.settings.us_ai_command), "toggle_ai_command")
-	v._draw_mission_toggle(Rect2(x0 + opt_w + 10.0, oy, opt_w, th), "MISSION TANK · COMBINED ARMS", bool(v.game.settings.mission_tank), "toggle_mission_tank")
+	CFScreenDraw._draw_mission_toggle(v, Rect2(x0, oy, opt_w, th), "LET AI COMMAND ALPHA", bool(v.game.settings.us_ai_command), "toggle_ai_command")
+	CFScreenDraw._draw_mission_toggle(v, Rect2(x0 + opt_w + 10.0, oy, opt_w, th), "MISSION TANK · COMBINED ARMS", bool(v.game.settings.mission_tank), "toggle_mission_tank")
 	oy += th + 6.0
-	v._draw_mission_toggle(Rect2(x0, oy, opt_w, th), "FIRE SUPPORT BATTLE  ·  V0.7", bool(v.game.settings.support_battle), "toggle_support_battle")
-	v._draw_mission_toggle(Rect2(x0 + opt_w + 10.0, oy, opt_w, th), "DESTRUCTION TEST · TANK ON", bool(v.game.settings.destruction_test), "toggle_destruction_test")
+	CFScreenDraw._draw_mission_toggle(v, Rect2(x0, oy, opt_w, th), "FIRE SUPPORT BATTLE  ·  V0.7", bool(v.game.settings.support_battle), "toggle_support_battle")
+	CFScreenDraw._draw_mission_toggle(v, Rect2(x0 + opt_w + 10.0, oy, opt_w, th), "DESTRUCTION TEST · TANK ON", bool(v.game.settings.destruction_test), "toggle_destruction_test")
 	oy += th + 8.0
-	v._draw_difficulty_toggle(Rect2(x0, oy, total_w, 30.0), "AI DIFFICULTY", CFSupport.diff_name(int(v.game.settings.ai_difficulty)), "cycle_difficulty")
+	CFScreenDraw._draw_difficulty_toggle(v, Rect2(x0, oy, total_w, 30.0), "AI DIFFICULTY", CFSupport.diff_name(int(v.game.settings.ai_difficulty)), "cycle_difficulty")
 	oy += 38.0
 	var max_sy: float = h - 116.0
 	if oy + 52.0 <= max_sy:
@@ -671,7 +671,7 @@ static func _draw_menu_existing(v, w: float, h: float, top: float) -> void:
 		CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(dr.position.x + 170, dr.position.y + 14), "Start the Test map with the current options.", 13, Color(0.20, 0.16, 0.10, 0.86))
 		v.draw_colored_polygon(PackedVector2Array([Vector2(dr.end.x - 42, dr.position.y + 15), Vector2(dr.end.x - 22, dr.position.y + 25), Vector2(dr.end.x - 42, dr.position.y + 35)]), Color("#1b1410"))
 		v._hit(dr, "deploy")
-	v._draw_menu_side_card(w, h, "EXISTING MODES", [
+	CFMenuDraw._draw_menu_side_card(v, w, h, "EXISTING MODES", [
 		"All existing modes run on the Test map, exactly as before.",
 		"Tap a mode or DEPLOY, then pick your force before the match loads.",
 		"Use the toggles to mix options, then tap DEPLOY. AI speed is unchanged."

@@ -122,25 +122,25 @@ func _draw() -> void:
 		return
 	var screen: String = String(game.screen)
 	if screen == "menu":
-		_draw_menu(w, h)
+		CFMenuDraw._draw_menu(self, w, h)
 	elif screen == "battle":
-		_draw_hud(w, h, true)
-		_draw_civ_warn(Vector2(w, h))
-		_draw_banner(w, h)
-		_draw_civ_fail_plate(w, h)
-		_draw_civ_safe_plate(w, h)
+		CFHudDraw._draw_hud(self, w, h, true)
+		CFBattleDraw._draw_civ_warn(self, Vector2(w, h))
+		CFRosterDraw._draw_banner(self, w, h)
+		CFBattleDraw._draw_civ_fail_plate(self, w, h)
+		CFBattleDraw._draw_civ_safe_plate(self, w, h)
 	elif screen == "paused":
-		_draw_hud(w, h, false)
-		_draw_pause(w, h)
+		CFHudDraw._draw_hud(self, w, h, false)
+		CFScreenDraw._draw_pause(self, w, h)
 	elif screen == "report":
-		_draw_report(w, h)
+		CFScreenDraw._draw_report(self, w, h)
 	elif screen == "civ_fail":
-		_draw_civ_fail(w, h)
+		CFBattleDraw._draw_civ_fail(self, w, h)
 	elif screen == "debrief":
-		_draw_debrief(w, h)
+		CFScreenDraw._draw_debrief(self, w, h)
 	_hits_start = _hits.size()
 	if bool(game.settings_open):
-		_draw_settings(w, h)
+		CFScreenDraw._draw_settings(self, w, h)
 
 # ---------------------------------------------------------------------------
 # Title / briefing
@@ -175,26 +175,6 @@ static func main_menu_layout(viewport: Vector2, top: float, has_continue: bool) 
 		return rs
 	return menu_button_layout(viewport, 5, top + 6.0, 62.0, 470.0)
 
-func _menu_compact(h: float) -> bool:
-	return CFMenuDraw._menu_compact(self, h)
-func _menu_content_top(h: float) -> float:
-	return CFMenuDraw._menu_content_top(self, h)
-func _draw_menu_backdrop(w: float, h: float) -> void:
-	CFMenuDraw._draw_menu_backdrop(self, w, h)
-func _draw_menu_back(w: float, h: float) -> void:
-	CFMenuDraw._draw_menu_back(self, w, h)
-func _draw_big_menu_button(r: Rect2, label: String, sub: String, id: String, data: Variant = null, primary: bool = false, tag: String = "") -> void:
-	CFMenuDraw._draw_big_menu_button(self, r, label, sub, id, data, primary, tag)
-func _draw_menu_side_card(w: float, h: float, title: String, lines: Array) -> void:
-	CFMenuDraw._draw_menu_side_card(self, w, h, title, lines)
-func _draw_menu(w: float, h: float) -> void:
-	CFMenuDraw._draw_menu(self, w, h)
-func _draw_menu_main(w: float, h: float, top: float) -> void:
-	CFMenuDraw._draw_menu_main(self, w, h, top)
-func _draw_menu_missions(w: float, h: float, top: float) -> void:
-	CFMenuDraw._draw_menu_missions(self, w, h, top)
-func _draw_menu_mission_detail(w: float, h: float, top: float) -> void:
-	CFMenuDraw._draw_menu_mission_detail(self, w, h, top)
 static func map_picker_layout(viewport: Vector2, count: int) -> Array:
 	var top: float = 146.0 if viewport.y < 640.0 else 180.0
 	if count > 4 and viewport.y < 640.0:
@@ -215,16 +195,6 @@ static func map_picker_layout(viewport: Vector2, count: int) -> Array:
 		return out
 	return menu_button_layout(Vector2(viewport.x, viewport.y - 46.0), count, top + 4.0, 70.0, 600.0)
 
-func _draw_menu_custom_map(w: float, h: float, top: float) -> void:
-	CFMenuDraw._draw_menu_custom_map(self, w, h, top)
-func _draw_menu_custom_mode(w: float, h: float, top: float) -> void:
-	CFMenuDraw._draw_menu_custom_mode(self, w, h, top)
-func _draw_menu_custom_side(w: float, h: float, top: float) -> void:
-	CFMenuDraw._draw_menu_custom_side(self, w, h, top)
-func _draw_size_pick_button(r: Rect2, label: String, sub: String, active: bool, size_value: int) -> void:
-	CFMenuDraw._draw_size_pick_button(self, r, label, sub, active, size_value)
-func _draw_menu_custom_difficulty(w: float, h: float, top: float) -> void:
-	CFMenuDraw._draw_menu_custom_difficulty(self, w, h, top)
 static func briefing_layout(viewport: Vector2) -> Dictionary:
 	var compact: bool = viewport.y < 640.0
 	var top: float = 146.0 if compact else 180.0
@@ -247,8 +217,6 @@ static func briefing_layout(viewport: Vector2) -> Dictionary:
 		"icon": icon, "obj_top": obj_top, "budget": budget, "start": start,
 	}
 
-func _draw_menu_custom_briefing(w: float, h: float, top: float) -> void:
-	CFMenuDraw._draw_menu_custom_briefing(self, w, h, top)
 static func loadout_slot_men(slot: Dictionary) -> int:
 	var s: String = String(slot.get("subtitle", "")).strip_edges()
 	var digits: String = ""
@@ -516,16 +484,6 @@ static func loadout_row_measure(card: Rect2, font_scale: float, mark_inset: floa
 		"cut": title_cut or effect_cut or name_w > text_w + 0.5, "tightest": tightest,
 	}
 
-func _loadout_option(slot: Dictionary, option_id: String) -> Dictionary:
-	return CFMenuDraw._loadout_option(self, slot, option_id)
-func _draw_menu_action_button(r: Rect2, label: String, id: String, primary: bool = false, tag: String = "") -> void:
-	CFMenuDraw._draw_menu_action_button(self, r, label, id, primary, tag)
-func _draw_menu_custom_loadout(w: float, h: float, top: float) -> void:
-	CFMenuDraw._draw_menu_custom_loadout(self, w, h, top)
-func _draw_loadout_attach_panel(viewport: Vector2, slots: Array, choices: Array, attaches: Array, row_i: int, interactive: bool) -> void:
-	CFMenuDraw._draw_loadout_attach_panel(self, viewport, slots, choices, attaches, row_i, interactive)
-func _draw_menu_existing(w: float, h: float, top: float) -> void:
-	CFMenuDraw._draw_menu_existing(self, w, h, top)
 static func is_phone_wide(viewport: Vector2) -> bool:
 	return viewport.x >= 1400.0 and viewport.y <= 760.0 and viewport.x / maxf(viewport.y, 1.0) >= 1.95
 
@@ -732,50 +690,6 @@ static func command_menu_layout(viewport: Vector2, count: int) -> Dictionary:
 		rects.append(Rect2(panel.position.x + bp, panel.position.y + bp + header + float(i) * (bh + gap), pw - bp * 2.0, bh))
 	return {"panel": panel, "buttons": rects, "header": header, "phone": phone}
 
-func _draw_hud_button(r: Rect2, label: String, active: bool, interactive: bool, id: String) -> void:
-	CFBattleDraw._draw_hud_button(self, r, label, active, interactive, id)
-func _draw_civ_chip(vp: Vector2, interactive: bool = true) -> void:
-	CFHudDraw._draw_civ_chip(self, vp, interactive)
-func _draw_civ_detail(vp: Vector2, interactive: bool = true) -> void:
-	CFHudDraw._draw_civ_detail(self, vp, interactive)
-func _draw_hud(w: float, h: float, interactive: bool) -> void:
-	CFHudDraw._draw_hud(self, w, h, interactive)
-func _primary_order_ids(world: RefCounted) -> Array[String]:
-	return CFHudDraw._primary_order_ids(self, world)
-func _slim_primary_orders(world: RefCounted) -> Array:
-	return CFHudDraw._slim_primary_orders(self, world)
-func _slim_secondary_orders(world: RefCounted) -> Array:
-	return CFHudDraw._slim_secondary_orders(self, world)
-func _draw_order_button(br: Rect2, b: Dictionary, bw: float, bh: float, interactive: bool) -> void:
-	CFHudDraw._draw_order_button(self, br, b, bw, bh, interactive)
-func _draw_order_bar(world: RefCounted, w: float, h: float, interactive: bool) -> void:
-	CFHudDraw._draw_order_bar(self, world, w, h, interactive)
-func _draw_tactical_overlay(world: RefCounted, w: float, h: float, interactive: bool) -> void:
-	CFHudDraw._draw_tactical_overlay(self, world, w, h, interactive)
-func _draw_command_menu(world: RefCounted, w: float, h: float, interactive: bool) -> void:
-	CFHudDraw._draw_command_menu(self, world, w, h, interactive)
-func _draw_support_overlay(world: RefCounted, w: float, h: float, interactive: bool) -> void:
-	CFHudDraw._draw_support_overlay(self, world, w, h, interactive)
-func _draw_field_guide(world: RefCounted, w: float, h: float, interactive: bool) -> void:
-	CFHudDraw._draw_field_guide(self, world, w, h, interactive)
-func _draw_hud_legacy(w: float, h: float, interactive: bool) -> void:
-	CFHudDraw._draw_hud_legacy(self, w, h, interactive)
-func _draw_jump_bar(world: RefCounted, w: float, h: float, interactive: bool) -> void:
-	CFHudDraw._draw_jump_bar(self, world, w, h, interactive)
-func _draw_text_button(rect: Rect2, label: String, size: int, active: bool, interactive: bool, id: String, data: Variant = null) -> void:
-	CFBattleDraw._draw_text_button(self, rect, label, size, active, interactive, id, data)
-func _draw_building_chip(world: RefCounted, r: Rect2, interactive: bool) -> void:
-	CFBattleDraw._draw_building_chip(self, world, r, interactive)
-func _draw_unit_card(world: RefCounted, uid: int, r: Rect2, interactive: bool) -> void:
-	CFBattleDraw._draw_unit_card(self, world, uid, r, interactive)
-func _draw_unit_card_phone(world: RefCounted, uid: int, r: Rect2, interactive: bool) -> void:
-	CFBattleDraw._draw_unit_card_phone(self, world, uid, r, interactive)
-func _draw_unit_card_compact(world: RefCounted, uid: int, r: Rect2, interactive: bool) -> void:
-	CFBattleDraw._draw_unit_card_compact(self, world, uid, r, interactive)
-func _draw_minimap(world: RefCounted, r: Rect2, interactive: bool) -> void:
-	CFBattleDraw._draw_minimap(self, world, r, interactive)
-func _order_buttons(world: RefCounted) -> Array:
-	return CFBattleDraw._order_buttons(self, world)
 func jump_layout(viewport: Vector2, squad_count: int, sector_count: int = 0) -> Dictionary:
 	if _jump_squads == squad_count and _jump_sectors == sector_count and _jump_vp == viewport:
 		return _jump_cache
@@ -905,50 +819,6 @@ static func order_bar_layout(viewport: Vector2, rows: int, count: int, per_row: 
 		rects.append(Rect2(panel.position.x + 8.0 + float(col) * (bw + gap), panel.position.y + 8.0 + float(row) * (bh + row_gap), bw, bh))
 	return {"panel": panel, "buttons": rects, "button_size": Vector2(bw, bh), "rows": used_rows, "per_row": per_row}
 
-func _draw_order_bar_legacy(world: RefCounted, w: float, h: float, interactive: bool) -> void:
-	CFBattleDraw._draw_order_bar_legacy(self, world, w, h, interactive)
-func _draw_right_column(world: RefCounted, x: float, h: float, interactive: bool) -> void:
-	CFBattleDraw._draw_right_column(self, world, x, h, interactive)
-func _is_roster_unit(world: RefCounted, uid: int) -> bool:
-	return CFBattleDraw._is_roster_unit(self, world, uid)
-func _hint_text() -> String:
-	return CFBattleDraw._hint_text(self)
-func _support_label(mode: String) -> String:
-	return CFBattleDraw._support_label(self, mode)
-func _support_mode_on(mode: String) -> bool:
-	return CFBattleDraw._support_mode_on(self, mode)
-func _draw_support_panel(world: RefCounted, r: Rect2, interactive: bool) -> void:
-	CFBattleDraw._draw_support_panel(self, world, r, interactive)
-func _draw_roster(world: RefCounted, r: Rect2, interactive: bool) -> void:
-	CFRosterDraw._draw_roster(self, world, r, interactive)
-func _draw_roster_row_compact(world: RefCounted, s: CFSoldier, rr: Rect2, sel: bool, idx: int, interactive: bool = true) -> void:
-	CFRosterDraw._draw_roster_row_compact(self, world, s, rr, sel, idx, interactive)
-func _draw_roster_row_narrow(world: RefCounted, s: CFSoldier, rr: Rect2, sel: bool, idx: int, interactive: bool = true) -> void:
-	CFRosterDraw._draw_roster_row_narrow(self, world, s, rr, sel, idx, interactive)
-func _icon_stance(c: Vector2, stance: int, col: Color) -> void:
-	CFRosterDraw._icon_stance(self, c, stance, col)
-func _draw_bar(r: Rect2, frac: float, override_col: Color = Color(0, 0, 0, 0)) -> void:
-	CFRosterDraw._draw_bar(self, r, frac, override_col)
-func _draw_building_card(world: RefCounted, r: Rect2) -> void:
-	CFRosterDraw._draw_building_card(self, world, r)
-func _draw_tank_card(world: RefCounted, r: Rect2, interactive: bool = true) -> void:
-	CFRosterDraw._draw_tank_card(self, world, r, interactive)
-func _draw_banner(w: float, h: float) -> void:
-	CFRosterDraw._draw_banner(self, w, h)
-func _draw_civ_warn(vp: Vector2) -> void:
-	CFBattleDraw._draw_civ_warn(self, vp)
-func _draw_civ_fail_plate(w: float, h: float) -> void:
-	CFBattleDraw._draw_civ_fail_plate(self, w, h)
-func _draw_civ_safe_plate(w: float, h: float) -> void:
-	CFBattleDraw._draw_civ_safe_plate(self, w, h)
-func _draw_civ_fail(w: float, h: float) -> void:
-	CFBattleDraw._draw_civ_fail(self, w, h)
-func _draw_pause(w: float, h: float) -> void:
-	CFScreenDraw._draw_pause(self, w, h)
-func _desktop_hint() -> String:
-	return CFScreenDraw._desktop_hint(self)
-func _draw_menu_button(rect: Rect2, label: String, primary: bool, id: String) -> void:
-	CFScreenDraw._draw_menu_button(self, rect, label, primary, id)
 const SETTINGS_TABS: Array = [
 	{"id": "audio", "label": "AUDIO"},
 	{"id": "mission", "label": "MISSION"},
@@ -1024,30 +894,6 @@ static func settings_grid(count: int, area: Rect2, ideal_h: float, min_h: float,
 	return {"cols": cols, "per_col": per_col, "row_h": row_h, "col_w": col_w}
 
 ## One tab of the sheet. The open tab reads amber.
-func _draw_tab(rect: Rect2, label: String, on: bool, id: String) -> void:
-	CFScreenDraw._draw_tab(self, rect, label, on, id)
-func _draw_settings(w: float, h: float) -> void:
-	CFScreenDraw._draw_settings(self, w, h)
-func _draw_settings_audio(f: Dictionary) -> void:
-	CFScreenDraw._draw_settings_audio(self, f)
-func _draw_settings_mission(f: Dictionary) -> void:
-	CFScreenDraw._draw_settings_mission(self, f)
-func _draw_settings_pad(f: Dictionary) -> void:
-	CFScreenDraw._draw_settings_pad(self, f)
-func _draw_settings_keys(f: Dictionary) -> void:
-	CFScreenDraw._draw_settings_keys(self, f)
-func _key_short(id: String, full: String) -> String:
-	return CFScreenDraw._key_short(self, id, full)
-func _draw_toggle(rect: Rect2, label: String, on: bool, id: String) -> void:
-	CFScreenDraw._draw_toggle(self, rect, label, on, id)
-func _draw_mission_toggle(rect: Rect2, title: String, on: bool, id: String, interactive: bool = true) -> void:
-	CFScreenDraw._draw_mission_toggle(self, rect, title, on, id, interactive)
-func _draw_difficulty_toggle(rect: Rect2, title: String, value: String, id: String, interactive: bool = true) -> void:
-	CFScreenDraw._draw_difficulty_toggle(self, rect, title, value, id, interactive)
-func _draw_report(w: float, h: float) -> void:
-	CFScreenDraw._draw_report(self, w, h)
-func _draw_stat_column(world: RefCounted, team: int, title: String, pos: Vector2, width: float) -> void:
-	CFScreenDraw._draw_stat_column(self, world, team, title, pos, width)
 static func debrief_layout(viewport: Vector2) -> Dictionary:
 	var compact: bool = viewport.y < 640.0
 	var pw: float = 480.0 if compact else 640.0
@@ -1079,6 +925,3 @@ static func debrief_layout(viewport: Vector2) -> Dictionary:
 		"obj_x": obj_x, "stat_x": stat_x, "obj_row_h": obj_row_h,
 		"stat_row_h": stat_row_h, "continue": cont, "back": back,
 	}
-
-func _draw_debrief(w: float, h: float) -> void:
-	CFScreenDraw._draw_debrief(self, w, h)

@@ -42,12 +42,12 @@ static func _pointer_down(m, id: int, pos: Vector2) -> void:
 		m.pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
 		return
 	if m.support_mode != "":
-		m._refresh_support_hover(pos)
-		m._issue_support_target(wp)
+		CFSupportOrders._refresh_support_hover(m, pos)
+		CFSupportOrders._issue_support_target(m, wp)
 		m.pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
 		return
 	if m.engineer_mode != "":
-		m._issue_engineer_target(wp)
+		CFSupportOrders._issue_engineer_target(m, wp)
 		m.pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
 		return
 	if m.fire_mode:
@@ -64,7 +64,7 @@ static func _pointer_down(m, id: int, pos: Vector2) -> void:
 		return
 	# Marker drag takes priority over tapping the men under it.
 	var marker_uid: int = -1
-	for uid in m._player_marker_units():
+	for uid in CFMarkerOrders._player_marker_units(m):
 		if uid >= m.world.units.size() or not m.world.unit_is_alive(uid):
 			continue
 		if uid == CF.UNIT_WARHORSE and m.world.vehicles.is_empty():
@@ -76,9 +76,9 @@ static func _pointer_down(m, id: int, pos: Vector2) -> void:
 			break
 	if marker_uid != -1:
 		m._select_unit(marker_uid)
-		m._begin_drag(marker_uid, id, pos)
+		CFPointerOrders._begin_drag(m, marker_uid, id, pos)
 		return
-	var candidate: Dictionary = m._pick_candidate(wp, pos)
+	var candidate: Dictionary = CFMarkerOrders._pick_candidate(m, wp, pos)
 	if candidate.is_empty():
 		m.pointers[id] = {"kind": "pan_pending", "start": pos, "last": pos, "moved": false, "candidate": {}}
 	else:
@@ -107,7 +107,7 @@ static func _cancel_drag(m) -> void:
 
 static func _pointer_move(m, id: int, pos: Vector2) -> void:
 	if m.support_mode != "" and m.screen == "battle":
-		m._refresh_support_hover(pos)
+		CFSupportOrders._refresh_support_hover(m, pos)
 	if m.bomber_pick_open and m.screen == "battle":
 		m._refresh_bomber_pick(pos)
 	if not m.pointers.has(id):
@@ -138,7 +138,7 @@ static func _pointer_move(m, id: int, pos: Vector2) -> void:
 				p["moved"] = true
 				p["last"] = pos
 		"pan":
-			var other_id: int = m._other_pan_pointer(id)
+			var other_id: int = CFPointerOrders._other_pan_pointer(m, id)
 			if other_id != -1:
 				var other: Dictionary = m.pointers[other_id]
 				var old_a: Vector2 = p["last"]
@@ -179,9 +179,9 @@ static func _pointer_up(m, id: int, pos: Vector2) -> void:
 		"drag":
 			if id == m.drag_pointer_id:
 				if m.drag_moved:
-					m._issue_group_move_order(m.drag_target, m.drag_facing, m.drag_frontage, m.drag_unit_id)
+					CFMarkerOrders._issue_group_move_order(m, m.drag_target, m.drag_facing, m.drag_frontage, m.drag_unit_id)
 					m.play_ui_sound("ui_confirm")
-				m._cancel_drag()
+				CFPointerOrders._cancel_drag(m)
 				# Release any second-thumb pointers that belonged to the drag gesture.
 				for k in m.pointers.keys():
 					var kk: String = String(m.pointers[k]["kind"])
@@ -208,7 +208,7 @@ static func _pointer_up(m, id: int, pos: Vector2) -> void:
 						m.play_ui_sound()
 		"pan_pending":
 			if not bool(p["moved"]) and pos.distance_to(p["start"]) < 9.0:
-				m._empty_tap(pos)
+				CFPointerOrders._empty_tap(m, pos)
 		_:
 			pass
 

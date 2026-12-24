@@ -99,7 +99,7 @@ func test_no_report_screen() -> void:
 	check(main.screen == "civ_fail", "the fail ends on the fail panel, not the report", String(main.screen))
 	check(main.screen != "report", "there is no after-action report for this fail")
 	var src: String = CFUiSource.text()
-	check(src.contains("_draw_civ_fail(w, h)"), "the fail panel has its own draw path")
+	check(src.contains("_draw_civ_fail(v, w, h)") or src.contains("_draw_civ_fail(self, w, h)") or src.contains("_draw_civ_fail(w, h)"), "the fail panel has its own draw path")
 	check(not src.contains("func _draw_civ_fail(w: float, h: float) -> void:\n\tdraw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.045, 0.62))\n\tCFTheme.draw_star"), "the fail panel draws no stars")
 	# The report source still exists for wins; the fail path simply never uses it.
 	check(src.contains("func _draw_report"), "the report stays for missions the player wins")
@@ -128,5 +128,5 @@ func test_leave_to_menu() -> void:
 	check(main.screen == "menu", "Enter leaves the fail panel for the menu", String(main.screen))
 	_battle_failed()
 	main._finish_battle()
-	main._pointer_down(1, Vector2(640.0, 360.0))
+	CFPointerOrders._pointer_down(main, 1, Vector2(640.0, 360.0))
 	check(main.screen == "menu", "a tap leaves the fail panel for the menu", String(main.screen))
