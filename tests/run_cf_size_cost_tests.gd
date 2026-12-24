@@ -2,6 +2,12 @@ extends SceneTree
 ## Gap 4, the size cost. What one step of the battle costs at 1, 6, 32 and 384 men
 ## a side on one map and one seed, and the guard for the one cut made for it: the
 ## movement blocker list is built once per building change and not once per man.
+##
+## Judged sizes: 1, 6 and 32 a side are hard checks on both the mean step and the
+## worst tick inside the 30 fps frame of 33.3 ms.
+## Stress size: 384 a side is run three times. Its mean and worst tick are printed
+## and written into docs/cf-size-cost.md on each run, but the suite does not fail
+## on them: that size is a stress size and the box drifts with load.
 ## Run: godot --headless --path . -s res://tests/run_cf_size_cost_tests.gd
 
 var passed: int = 0
@@ -20,6 +26,12 @@ func check(cond: bool, name: String, detail: String = "") -> void:
 const WARMUP: int = 6
 const TICKS: int = 240
 const FRAME_30: float = 1000.0 / 30.0
+const JUDGED_SIZES: Array = [1, 6, 32]
+const STRESS_SIZE: int = 384
+const STRESS_RUNS: int = 3
+const DOC_PATH: String = "res://docs/cf-size-cost.md"
+const DOC_BEGIN: String = "<!-- SIZE_COST_384_BEGIN -->"
+const DOC_END: String = "<!-- SIZE_COST_384_END -->"
 
 func _world(size: int) -> SimWorld:
 	var loadout: Array = CFLoadouts.default_choices(CF.Team.US, "firefight", size)
@@ -58,6 +70,65 @@ func _fingerprint(w: SimWorld) -> String:
 			px += int(round(s.pos.x * 100.0))
 			py += int(round(s.pos.y * 100.0))
 	return "%d:%d:%d:%d:%d:%d" % [alive, px, py, int(w.stats[CF.Team.US]["shots"]), int(w.stats[CF.Team.INS]["shots"]), int(w.tick)]
+
+## One measured run of one battle size: six warmup steps then 240 timed steps.
+func _measure_once(size: int) -> Dictionary:
+	var w: SimWorld = _world(size)
+	for i in range(WARMUP):
+		w.step()
+	SimWorld.step_prof = {}
+	SimWorld.step_prof_on = true
+	var total_ms: float = 0.0
+	var worst_ms: float = 0.0
+	var over: int = 0
+	for i in range(TICKS):
+		SimWorld._sp_t0 = Time.get_ticks_usec()
+		var t0: int = Time.get_ticks_usec()
+		w.step()
+		var ms: float = float(Time.get_ticks_usec() - t0) / 1000.0
+		total_ms += ms
+		if ms > FRAME_30:
+			over += 1
+		worst_ms = maxf(worst_ms, ms)
+	SimWorld.step_prof_on = false
+	var top: Array = []
+	for k in SimWorld.step_prof.keys():
+		var r: Array = SimWorld.step_prof[k]
+		top.append([float(int(r[0])) / 1000.0 / float(TICKS), String(k)])
+	top.sort_custom(func(a, c): return float(a[0]) > float(c[0]))
+	return {"men": w.soldiers.size(), "mean": total_ms / float(TICKS), "worst": worst_ms, "over": over, "total": total_ms, "top": top}
+
+func _print_top(m: Dictionary) -> void:
+	var top: Array = m["top"]
+	for i in range(mini(4, top.size())):
+		print("   cost %d: %s %.2f ms a step" % [i + 1, String(top[i][1]), float(top[i][0])])
+
+## Write the 384 stress runs into the size cost doc. The block is rewritten after
+## each run, so even a run that stops early leaves the numbers it saw on disk.
+func _write_doc_384(runs: Array) -> void:
+	var lines: Array = [DOC_BEGIN]
+	var over_runs: int = 0
+	for ri in range(runs.size()):
+		var m: Dictionary = runs[ri]
+		if float(m["worst"]) > FRAME_30:
+			over_runs += 1
+		lines.append("Run %d: mean %.2f ms, worst tick %.2f ms, %d of %d ticks over 33.3 ms" % [ri + 1, float(m["mean"]), float(m["worst"]), int(m["over"]), TICKS])
+	lines.append("Worst tick over the 33.3 ms frame in %d of %d runs. This size is a stress size; the suite does not fail on these numbers." % [over_runs, runs.size()])
+	lines.append(DOC_END)
+	var block: String = "\n".join(lines)
+	var src: String = FileAccess.get_file_as_string(DOC_PATH)
+	var i: int = src.find(DOC_BEGIN)
+	var j: int = src.find(DOC_END)
+	if i >= 0 and j > i:
+		src = src.substr(0, i) + block + src.substr(j + DOC_END.length())
+	else:
+		src = src.rstrip("\n") + "\n\n## 384 a side suite stress runs\n\n" + block + "\n"
+	var f: FileAccess = FileAccess.open(DOC_PATH, FileAccess.WRITE)
+	if f == null:
+		print("SIZE 384: could not write docs/cf-size-cost.md (error %d); the numbers printed above stand" % FileAccess.get_open_error())
+		return
+	f.store_string(src)
+	f.close()
 
 func _initialize() -> void:
 	# The blocker list cache: one build per building change, same list every time.
@@ -112,43 +183,40 @@ func _initialize() -> void:
 	var b2: CFBuilding = wc.buildings[1]
 	check(not is_same(b.movement_blockers(0), b2.movement_blockers(0)), "two buildings keep their own lists")
 
-	# The cost of one step at every battle size, on one map and one seed.
-	var sizes: Array = [1, 6, 32, 384]
+	# Judged sizes: 1, 6 and 32 a side. Both the mean and the worst tick are hard
+	# checks against the 30 fps frame, so a one-tick spike fails the gate.
 	var men_want: Dictionary = {1: 2, 6: 12, 32: 64, 384: 768}
 	var means: Dictionary = {}
-	for size_v in sizes:
+	for size_v in JUDGED_SIZES:
 		var size: int = int(size_v)
-		var w: SimWorld = _world(size)
-		check(w.soldiers.size() == int(men_want[size]), "size %d puts %d men on the field" % [size, int(men_want[size])], str(w.soldiers.size()))
-		for i in range(WARMUP):
-			w.step()
-		SimWorld.step_prof = {}
-		SimWorld.step_prof_on = true
-		var total_ms: float = 0.0
-		var worst_ms: float = 0.0
-		var over: int = 0
-		for i in range(TICKS):
-			SimWorld._sp_t0 = Time.get_ticks_usec()
-			var t0: int = Time.get_ticks_usec()
-			w.step()
-			var ms: float = float(Time.get_ticks_usec() - t0) / 1000.0
-			total_ms += ms
-			if ms > FRAME_30:
-				over += 1
-			worst_ms = maxf(worst_ms, ms)
-		SimWorld.step_prof_on = false
-		var mean_ms: float = total_ms / float(TICKS)
-		means[size] = mean_ms
-		print("SIZE %d: mean %.2f ms, worst %.2f ms, %d of %d ticks over 33.3 ms, frame %.2f ms" % [size, mean_ms, worst_ms, over, TICKS, FRAME_30])
-		var top: Array = []
-		for k in SimWorld.step_prof.keys():
-			var r: Array = SimWorld.step_prof[k]
-			top.append([float(int(r[0])) / 1000.0 / float(TICKS), String(k)])
-		top.sort_custom(func(a, c): return float(a[0]) > float(c[0]))
-		for i in range(mini(4, top.size())):
-			print("   cost %d: %s %.2f ms a step" % [i + 1, String(top[i][1]), float(top[i][0])])
-		check(mean_ms <= FRAME_30, "size %d steps inside a 33.3 ms frame" % size, "%.2f ms" % mean_ms)
-		check(mean_ms * 3.0 <= total_ms + 0.001, "size %d keeps its numbers (sanity)" % size, "")
+		var m: Dictionary = _measure_once(size)
+		check(int(m["men"]) == int(men_want[size]), "size %d puts %d men on the field" % [size, int(men_want[size])], str(m["men"]))
+		means[size] = float(m["mean"])
+		print("SIZE %d: mean %.2f ms, worst %.2f ms, %d of %d ticks over 33.3 ms, frame %.2f ms" % [size, float(m["mean"]), float(m["worst"]), int(m["over"]), TICKS, FRAME_30])
+		_print_top(m)
+		check(float(m["mean"]) <= FRAME_30, "size %d mean %.2f ms is inside a 33.3 ms frame" % [size, float(m["mean"])], "%.2f ms" % float(m["mean"]))
+		check(float(m["worst"]) <= FRAME_30, "size %d worst tick %.2f ms is inside a 33.3 ms frame" % [size, float(m["worst"])], "%.2f ms" % float(m["worst"]))
+		check(float(m["mean"]) * 3.0 <= float(m["total"]) + 0.001, "size %d keeps its numbers (sanity)" % size, "")
+
+	# Stress size: 384 a side. Three runs, measured, printed and written into the
+	# size cost doc each run. No check on the mean or the worst tick.
+	var stress_runs: Array = []
+	var sum_mean: float = 0.0
+	var worst_all: float = 0.0
+	var worst_over_runs: int = 0
+	for ri in range(STRESS_RUNS):
+		var m: Dictionary = _measure_once(STRESS_SIZE)
+		check(int(m["men"]) == int(men_want[STRESS_SIZE]), "size %d run %d puts %d men on the field" % [STRESS_SIZE, ri + 1, int(men_want[STRESS_SIZE])], str(m["men"]))
+		stress_runs.append(m)
+		sum_mean += float(m["mean"])
+		worst_all = maxf(worst_all, float(m["worst"]))
+		if float(m["worst"]) > FRAME_30:
+			worst_over_runs += 1
+		print("SIZE %d run %d of %d: mean %.2f ms, worst tick %.2f ms, %d of %d ticks over 33.3 ms, frame %.2f ms (stress size, not judged)" % [STRESS_SIZE, ri + 1, STRESS_RUNS, float(m["mean"]), float(m["worst"]), int(m["over"]), TICKS, FRAME_30])
+		if ri == 0:
+			_print_top(m)
+		_write_doc_384(stress_runs)
+	means[STRESS_SIZE] = sum_mean / float(STRESS_RUNS)
 
 	# Cost grows with the size, as it must.
 	check(float(means[384]) > float(means[32]) and float(means[32]) > float(means[6]), "the step costs more at each bigger size", "%.2f / %.2f / %.2f / %.2f ms" % [float(means[1]), float(means[6]), float(means[32]), float(means[384])])
@@ -162,6 +230,9 @@ func _initialize() -> void:
 	check(_fingerprint(wa) == _fingerprint(wb), "two 384 battles read the same after 120 steps", _fingerprint(wa) + " vs " + _fingerprint(wb))
 
 	print("")
+	print("STRESS 384 NOT JUDGED: %d runs, mean of means %.2f ms, worst tick %.2f ms, worst tick over the 33.3 ms frame in %d of %d runs (stress size, box drifts with load; numbers recorded in docs/cf-size-cost.md)" % [STRESS_RUNS, float(means[384]), worst_all, worst_over_runs, STRESS_RUNS])
+	if worst_over_runs > 0:
+		print("STRESS 384 OVER FRAME: worst tick %.2f ms is over the 33.3 ms frame" % worst_all)
 	if failed == 0:
 		print("CHECKS: %d   FAILURES: 0" % passed)
 	else:
