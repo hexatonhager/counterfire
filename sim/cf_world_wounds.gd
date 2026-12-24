@@ -620,6 +620,20 @@ static func _spot_usable(w: SimWorld, sp: Dictionary) -> bool:
 	return cid < 0 or not bool(w.covers[cid]["crushed"])
 
 static func _refresh_soldier_cover(w: SimWorld, s: CFSoldier) -> void:
+	# The result depends only on the man's spot, his position, his floor, the
+	# occupant of his spot and the spot layout. When none of those moved since
+	# the last pass the answer is the same, so skip the scan and keep it.
+	var own: int = s.assigned_spot
+	var own_occ: int = -2
+	if own >= 0 and own < w.cover_spots.size():
+		own_occ = int(w.cover_spots[own]["occupant"])
+	if s.cover_cache_ok and s.cover_cache_spot == own and s.cover_cache_occ == own_occ \
+			and s.cover_cache_floor == s.floor_level and s.cover_cache_rev == w._cover_rev \
+			and s.cover_cache_pos == s.pos:
+		# Write the cached answer rather than leave what is there: other code
+		# sets in_cover directly, and the pass always overwrites it.
+		s.in_cover = s.cover_cache_found
+		return
 	var found: bool = false
 	if s.assigned_spot >= 0 and s.assigned_spot < w.cover_spots.size():
 		var sp: Dictionary = w.cover_spots[s.assigned_spot]
@@ -647,6 +661,13 @@ static func _refresh_soldier_cover(w: SimWorld, s: CFSoldier) -> void:
 						found = true
 						break
 	s.in_cover = found
+	s.cover_cache_ok = true
+	s.cover_cache_found = found
+	s.cover_cache_pos = s.pos
+	s.cover_cache_spot = own
+	s.cover_cache_occ = own_occ
+	s.cover_cache_floor = s.floor_level
+	s.cover_cache_rev = w._cover_rev
 
 static func _nearest_spot_for_soldier(w: SimWorld, s: CFSoldier) -> Dictionary:
 	var best: Dictionary = {}
@@ -1108,6 +1129,7 @@ static func _try_crush_cover(w: SimWorld, v: CFVehicle, probe: Vector2, c: Dicti
 	if not CFGeo.rect_circle_overlap((c["rect"] as Rect2).grow(4.0), probe, 20.0):
 		return false
 	c["crushed"] = true
+	w._cover_rev += 1
 	var cid: int = int(c["id"])
 	for sp in w.cover_spots:
 		if bool(sp.get("interior", false)):

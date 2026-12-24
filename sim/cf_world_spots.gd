@@ -11,6 +11,7 @@ class_name CFWorldSpots
 
 static func generate(w: SimWorld) -> void:
 	w.cover_spots.clear()
+	w._cover_rev += 1
 	w._next_spot_id = 0
 	if w.map_id == CFMaps.GRAND_ID:
 		w._build_occ_grid()

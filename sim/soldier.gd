@@ -124,6 +124,16 @@ var path: PackedVector2Array = PackedVector2Array()
 var path_index: int = 0
 var in_cover: bool = false
 var cover_protected: bool = false
+# Cover result cache. A man who has not moved and whose own spot and the spot
+# layout have not changed gets the same in_cover as last time, so the cover
+# pass skips him. See CFWorldWounds._refresh_soldier_cover.
+var cover_cache_ok: bool = false
+var cover_cache_found: bool = false
+var cover_cache_pos: Vector2 = Vector2.ZERO
+var cover_cache_spot: int = -1
+var cover_cache_occ: int = -2
+var cover_cache_floor: int = -1
+var cover_cache_rev: int = -1
 var stuck_time: float = 0.0
 var death_facing: float = 0.0
 var death_pos: Vector2 = Vector2.ZERO

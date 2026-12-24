@@ -8,6 +8,14 @@ static var step_prof_on: bool = false
 static var step_prof: Dictionary = {}
 static var step_prof_tick: int = -1
 static var _sp_t0: int = 0
+## Temporary sub-profile of the AI job: name -> [total usec, worst usec].
+static var ai_sub: Dictionary = {}
+static func ai_sub_add(name: String, usec: int) -> void:
+	var r: Array = ai_sub.get(name, [0, 0])
+	r[0] = int(r[0]) + usec
+	if usec > int(r[1]):
+		r[1] = usec
+	ai_sub[name] = r
 
 static func sp_mark(name: String) -> void:
 	var now: int = Time.get_ticks_usec()
@@ -365,6 +373,9 @@ func _snap_unit_to_order(unit_id: int) -> void:
 # ---------------------------------------------------------------------------
 
 var _spot_grid: Dictionary = {}
+## Bumped whenever the cover spot layout or a cover's state changes, so a
+## cached per-man cover result can tell that its answer is still good.
+var _cover_rev: int = 0
 var _sv_covers: Dictionary = {}
 var _sv_blds: Dictionary = {}
 
@@ -2109,10 +2120,19 @@ func _actor_for_entry(s: CFSoldier) -> String:
 	return actor_id
 
 func _ai_move(unit_id: int, pos: Vector2, facing: float, frontage: float) -> void:
+	var _t: int = Time.get_ticks_usec()
 	issue_move_order(unit_id, pos, facing, frontage)
+	if step_prof_on:
+		ai_sub_add("_ai_move/issue_move_order", Time.get_ticks_usec() - _t)
 	units[unit_id]["ai_order_time"] = time
 
 func _ai_update_unit(uid: int) -> void:
+	var _t_all: int = Time.get_ticks_usec()
+	_ai_update_unit_body(uid)
+	if step_prof_on:
+		ai_sub_add("_ai_update_unit total", Time.get_ticks_usec() - _t_all)
+
+func _ai_update_unit_body(uid: int) -> void:
 	var unit: Dictionary = units[uid]
 	if String(unit["kind"]) == "mortar":
 		return
@@ -2141,6 +2161,8 @@ func _ai_update_unit(uid: int) -> void:
 		if e.is_effective() and e.team != team and e.spot_timer(team) > 0.001:
 			targets.append(e)
 			enemy_sum += e.pos
+	if step_prof_on:
+		sp_mark("ai_scan")
 	# Low ammo: go to the team supply point when the enemy is not on top of us.
 	if ammo_frac < 0.22 and not bool(unit["resupplying"]) and float(unit["suppress_timer"]) <= 0.0:
 		var sp: Dictionary = supply_point_for_team(team)
@@ -2401,9 +2423,11 @@ func _ai_grand_firefight(uid: int, team: int, centroid: Vector2) -> void:
 
 ## Pick a cover spot near the enemy that is good for the squad's next bound.
 func _ai_choose_advance_target(unit_id: int, enemy_pos: Vector2, centroid: Vector2) -> Vector2:
-	if battle_size >= CF.SIZE_GRAND:
-		return _ai_choose_advance_target_grand(unit_id, enemy_pos, centroid)
-	return _ai_choose_advance_target_small(unit_id, enemy_pos, centroid)
+	var _t: int = Time.get_ticks_usec()
+	var _r: Vector2 = _ai_choose_advance_target_grand(unit_id, enemy_pos, centroid) if battle_size >= CF.SIZE_GRAND else _ai_choose_advance_target_small(unit_id, enemy_pos, centroid)
+	if step_prof_on:
+		ai_sub_add("_ai_choose_advance_target", Time.get_ticks_usec() - _t)
+	return _r
 
 ## Grand-battle cover pick: only inspect spots in the 430 px grid box around
 ## the squad, then apply the same score and cover rules.
