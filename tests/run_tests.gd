@@ -4917,7 +4917,9 @@ func test_phase4_missions_and_completion() -> void:
 	m.shot_mode = false
 	m._start_mission("hold_the_line")
 	check(m.screen == "battle" and m.world.map_id == CFMaps.DISTRICT_ID and m.world.mode == "attack" and m.world.defend_time == 75.0, "Hold the Line mission loads Old District Attack")
-	check(m.world.vehicles.size() >= 4 and m.world.warhorse_vehicle_ids().size() == 3, "combined-arms mission adds vehicles on the big map", str(m.world.vehicles.size()))
+	# The map fleet is 2 MRAP and 1 light armour a side, so the US side carries
+	# its tank plus three. See docs/cf-vehicle-parity.md.
+	check(m.world.vehicles.size() >= 4 and m.world.warhorse_vehicle_ids().size() == 4, "combined-arms mission adds vehicles on the big map", str(m.world.vehicles.size()))
 	# Custom game flow: pick map, mode, side, difficulty, start.
 	m._to_menu()
 	_main_ui(m, "menu_page", "custom_map")

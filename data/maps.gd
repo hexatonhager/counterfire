@@ -260,14 +260,14 @@ static func _district() -> Dictionary:
 		"us_vehicle_spawns": [
 			{"kind": "mbt", "pos": Vector2(160.0, 540.0), "facing": 0.0, "name": "Warhorse"},
 			{"kind": "mrap", "pos": Vector2(140.0, 620.0), "facing": -0.05, "name": "Cougar"},
-			{"kind": "apc", "pos": Vector2(120.0, 700.0), "facing": -0.1, "name": "Mule"}
+			{"kind": "armored_car", "pos": Vector2(120.0, 700.0), "facing": -0.1, "name": "Puma"},
+			{"kind": "mrap", "pos": Vector2(350.0, 1030.0), "facing": -0.2, "name": "Nomad"}
 		],
 		"ins_vehicle_spawns": [
-			{"kind": "technical_mg", "pos": Vector2(1760.0, 540.0), "facing": PI, "name": ""},
-			{"kind": "technical_rocket", "pos": Vector2(1800.0, 620.0), "facing": PI, "name": ""},
+			{"kind": "mrap", "pos": Vector2(1760.0, 540.0), "facing": PI, "name": ""},
+			{"kind": "mrap", "pos": Vector2(1800.0, 620.0), "facing": PI, "name": ""},
 			{"kind": "armored_car", "pos": Vector2(1820.0, 700.0), "facing": -2.95, "name": ""}
 		],
-		"us_extra_vehicle": {"kind": "mrap", "pos": Vector2(350.0, 1030.0), "facing": -0.2, "name": "Nomad"},
 		"ins_extra_vehicle": {"kind": "technical_rocket", "pos": Vector2(1600.0, 650.0), "facing": PI, "name": ""},
 		"us_mortar_pos": [Vector2(70.0, 920.0), Vector2(92.0, 932.0), Vector2(70.0, 944.0)],
 		"ins_mortar_pos": [Vector2(1850.0, 920.0), Vector2(1828.0, 932.0), Vector2(1850.0, 944.0)],
@@ -504,14 +504,14 @@ static func _citadel() -> Dictionary:
 		"us_vehicle_spawns": [
 			{"kind": "mbt", "pos": Vector2(200.0, 1500.0), "facing": 0.0, "name": "Warhorse"},
 			{"kind": "mrap", "pos": Vector2(320.0, 1320.0), "facing": -0.05, "name": "Cougar"},
-			{"kind": "apc", "pos": Vector2(340.0, 1700.0), "facing": -0.08, "name": "Mule"}
+			{"kind": "armored_car", "pos": Vector2(340.0, 1700.0), "facing": -0.08, "name": "Puma"},
+			{"kind": "mrap", "pos": Vector2(890.0, 1650.0), "facing": -0.05, "name": "Nomad"}
 		],
 		"ins_vehicle_spawns": [
-			{"kind": "technical_mg", "pos": Vector2(3900.0, 1500.0), "facing": PI, "name": ""},
-			{"kind": "technical_rocket", "pos": Vector2(3840.0, 1320.0), "facing": PI, "name": ""},
+			{"kind": "mrap", "pos": Vector2(3900.0, 1500.0), "facing": PI, "name": ""},
+			{"kind": "mrap", "pos": Vector2(3840.0, 1320.0), "facing": PI, "name": ""},
 			{"kind": "armored_car", "pos": Vector2(3840.0, 1700.0), "facing": -PI * 0.5, "name": ""}
 		],
-		"us_extra_vehicle": {"kind": "mrap", "pos": Vector2(890.0, 1650.0), "facing": -0.05, "name": "Nomad"},
 		"ins_extra_vehicle": {"kind": "technical_mg", "pos": Vector2(3300.0, 1660.0), "facing": PI, "name": ""},
 		"us_mortar_pos": [Vector2(90.0, 2960.0), Vector2(112.0, 2972.0), Vector2(90.0, 2984.0)],
 		"ins_mortar_pos": [Vector2(3980.0, 2960.0), Vector2(3958.0, 2972.0), Vector2(3980.0, 2984.0)],
@@ -665,14 +665,14 @@ static func _valley() -> Dictionary:
 		"us_vehicle_spawns": [
 			{"kind": "mbt", "pos": Vector2(160.0, 720.0), "facing": 0.0, "name": "Warhorse"},
 			{"kind": "mrap", "pos": Vector2(140.0, 820.0), "facing": -0.05, "name": "Cougar"},
-			{"kind": "apc", "pos": Vector2(120.0, 920.0), "facing": -0.1, "name": "Mule"}
+			{"kind": "armored_car", "pos": Vector2(120.0, 920.0), "facing": -0.1, "name": "Puma"},
+			{"kind": "mrap", "pos": Vector2(60.0, 1040.0), "facing": -0.15, "name": "Nomad"}
 		],
 		"ins_vehicle_spawns": [
-			{"kind": "technical_mg", "pos": Vector2(2400.0, 720.0), "facing": PI, "name": ""},
-			{"kind": "technical_rocket", "pos": Vector2(2420.0, 820.0), "facing": PI, "name": ""},
+			{"kind": "mrap", "pos": Vector2(2400.0, 720.0), "facing": PI, "name": ""},
+			{"kind": "mrap", "pos": Vector2(2420.0, 820.0), "facing": PI, "name": ""},
 			{"kind": "armored_car", "pos": Vector2(2440.0, 920.0), "facing": -2.95, "name": ""}
 		],
-		"us_extra_vehicle": {"kind": "mrap", "pos": Vector2(60.0, 1040.0), "facing": -0.15, "name": "Nomad"},
 		"ins_extra_vehicle": {"kind": "technical_mg", "pos": Vector2(2460.0, 1040.0), "facing": PI, "name": ""},
 		"us_mortar_pos": [Vector2(80.0, 1200.0), Vector2(102.0, 1212.0), Vector2(80.0, 1224.0)],
 		"ins_mortar_pos": [Vector2(2480.0, 1200.0), Vector2(2458.0, 1212.0), Vector2(2480.0, 1224.0)],
@@ -1222,14 +1222,14 @@ static func _grand() -> Dictionary:
 		"us_vehicle_spawns": [
 			{"kind": "mbt", "pos": Vector2(200.0, 4080.0), "facing": 0.0, "name": "Warhorse"},
 			{"kind": "mrap", "pos": Vector2(340.0, 4035.0), "facing": 0.0, "name": "Cougar"},
-			{"kind": "apc", "pos": Vector2(340.0, 4125.0), "facing": 0.0, "name": "Mule"}
+			{"kind": "armored_car", "pos": Vector2(340.0, 4125.0), "facing": 0.0, "name": "Puma"},
+			{"kind": "mrap", "pos": Vector2(1000.0, 4060.0), "facing": 0.0, "name": "Nomad"}
 		],
 		"ins_vehicle_spawns": [
-			{"kind": "technical_mg", "pos": Vector2(7992.0, 4080.0), "facing": PI, "name": ""},
-			{"kind": "technical_rocket", "pos": Vector2(7848.0, 4035.0), "facing": PI, "name": ""},
+			{"kind": "mrap", "pos": Vector2(7992.0, 4080.0), "facing": PI, "name": ""},
+			{"kind": "mrap", "pos": Vector2(7848.0, 4035.0), "facing": PI, "name": ""},
 			{"kind": "armored_car", "pos": Vector2(7848.0, 4125.0), "facing": PI, "name": ""}
 		],
-		"us_extra_vehicle": {"kind": "mrap", "pos": Vector2(1000.0, 4060.0), "facing": 0.0, "name": "Nomad"},
 		"ins_extra_vehicle": {"kind": "technical_mg", "pos": Vector2(7192.0, 4060.0), "facing": PI, "name": ""},
 		"us_mortar_pos": [Vector2(90.0, 7990.0), Vector2(112.0, 8002.0), Vector2(90.0, 8014.0)],
 		"ins_mortar_pos": [Vector2(8102.0, 7990.0), Vector2(8080.0, 8002.0), Vector2(8102.0, 8014.0)],

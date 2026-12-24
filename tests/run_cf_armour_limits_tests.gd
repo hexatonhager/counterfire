@@ -101,10 +101,10 @@ func _initialize() -> void:
 	var ins_light: int = _count_kind(w4, CF.Team.INS, "armored_car")
 	check(us_mrap == CFLoadouts.ARMOUR_LIMIT_MRAP and ins_light == CFLoadouts.ARMOUR_LIMIT_LIGHT, "both sides hold their own limit at once", "%d and %d" % [us_mrap, ins_light])
 
-	# Old skirmish cap of 3 per side is unchanged.
+	# A skirmish carries the same armour as a grand battle (buffy, m2329).
 	var w5: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_SKIRMISH)
-	check(_count_team(w5, CF.Team.US) == 3, "skirmish: US still fields 3 vehicles", str(_count_team(w5, CF.Team.US)))
-	check(_count_team(w5, CF.Team.INS) == 3, "skirmish: INS still fields 3 vehicles", str(_count_team(w5, CF.Team.INS)))
+	check(_count_team(w5, CF.Team.US) == 4, "skirmish: US fields 4 vehicles", str(_count_team(w5, CF.Team.US)))
+	check(_count_team(w5, CF.Team.INS) == 4, "skirmish: INS fields 4 vehicles", str(_count_team(w5, CF.Team.INS)))
 	check(_over_limit(w5) == "", "skirmish: no side is over a limit", _over_limit(w5))
 
 	# A map asking for more than the limit is clamped.
