@@ -29,6 +29,32 @@ that could deploy before reads a different number. Without this, the 33 slot
 field army picker could never pass the start guard (its default force costs 142
 points against Old District's 30) and the tier would still be unreachable.
 
+### One budget, and why it cannot be lower
+
+`CFSquadBudget.battle_budget(map_id, size, mode)` is the only budget any caller
+reads now: the picker, the briefing and the simulation. It is the map budget for
+the size, but never less than the fixed slots of that size cost with the force
+they start with, so a player who never opens a row can always deploy.
+
+Grand Citadel at a field army is 48 x 8 = 384 points. The numbers behind it: one
+12 man rifle slot costs 4 points, a US field army has 33 slots: 32 squads plus
+the armour slot, and 33 slots of rifle men is 132. The default force is 32
+rifle squads plus the armoured column at 14, which is 142. The cheapest force
+that fills all 33 slots is 103. So 142 is the lowest budget that keeps the fixed
+slots legal, and 384 pays it with room for a heavier force.
+
+Before this, `ui/cf_menu_draw.gd` and `sim/sim_world.gd` read the map budget with
+no size, so the screen showed `POINTS 142 OF 48` on a field army and every row
+read OVER BUDGET, and the AI side of a field army battle was built against 48
+points: twelve squads instead of the whole force.
+
+### The row list on a phone
+
+A field army force is 33 rows and the narrowest phone the game supports shows 5
+of them. A finger drag, the mouse wheel and the pad all move the window, and the
+focused row comes along when a drag would leave it outside. The detail panel and
+the bottom buttons never move.
+
 ## Test
 
 `tests/run_cf_army_tier_tests.gd`, 69 checks: the four sizes are offered and

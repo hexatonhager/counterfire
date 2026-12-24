@@ -26,6 +26,72 @@ static func input(main: Node, event: InputEvent) -> bool:
 	return action(main, action)
 
 
+## A finger drag, a wheel turn or a mouse drag over the row list scrolls it, so
+## a phone can reach a row the list does not fit. Returns true when the event
+## moved the list and must not reach the battle.
+static func drag(main: Node, event: InputEvent) -> bool:
+	if main.screen != "menu" or main.menu_page != "custom_loadout" or main.loadout_attach_open:
+		return false
+	var count: int = main.loadout_slots.size()
+	if count <= 0:
+		return false
+	var vp: Vector2 = Vector2(main.screen_size)
+	var band: Rect2 = CFGameUI.loadout_list_band(vp, count)
+	if event is InputEventScreenTouch:
+		var t: InputEventScreenTouch = event
+		if t.pressed:
+			# A press on the rows starts a drag. A tap still selects its row.
+			if band.has_point(t.position):
+				main.loadout_drag_pointer = t.index
+				main.loadout_drag_px = 0.0
+		elif t.index == main.loadout_drag_pointer:
+			main.loadout_drag_pointer = -1
+			main.loadout_drag_px = 0.0
+		return false
+	if event is InputEventScreenDrag:
+		var d: InputEventScreenDrag = event
+		if d.index != main.loadout_drag_pointer:
+			return false
+		# A finger moving up the glass moves the list to later rows.
+		return drag_by(main, -d.relative.y)
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event
+		if not mb.pressed or not band.has_point(mb.position):
+			return false
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+			return rows(main, -1)
+		if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			return rows(main, 1)
+		return false
+	return false
+
+## Moves the list by a drag of this many pixels. Positive moves to later rows.
+## The pixels that do not fill a whole row ride on to the next drag event.
+static func drag_by(main: Node, moved_px: float) -> bool:
+	var count: int = main.loadout_slots.size()
+	var step: float = CFGameUI.loadout_row_step(Vector2(main.screen_size), count)
+	main.loadout_drag_px += moved_px
+	var whole: int = CFLoadoutNav.drag_rows(main.loadout_drag_px, step)
+	if whole == 0:
+		return false
+	main.loadout_drag_px -= float(whole) * step
+	return rows(main, whole)
+
+## Moves the first visible row by a whole number of rows, and brings the focus
+## along when the drag would leave it outside the window.
+static func rows(main: Node, delta: int) -> bool:
+	var count: int = main.loadout_slots.size()
+	var vp: Vector2 = Vector2(main.screen_size)
+	var vis: int = CFGameUI.loadout_visible_rows(vp)
+	var moved: Dictionary = CFLoadoutNav.drag_window(main.loadout_scroll_first, delta, main.loadout_slot_index, vis, count)
+	if int(moved["first"]) == main.loadout_scroll_first and int(moved["focus"]) == main.loadout_slot_index:
+		return false
+	main.loadout_scroll_first = int(moved["first"])
+	main.loadout_slot_index = int(moved["focus"])
+	main.loadout_last_index = main.loadout_slot_index
+	main.play_ui_sound()
+	return true
+
 ## One picker action: up and down move the row focus and wrap, left and right
 ## change the focused squad and wrap, confirm takes the squad and starts the
 ## battle from the last row, back leaves the picker and keeps the old choice.

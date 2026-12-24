@@ -304,7 +304,7 @@ static func loadout_visible_rows(viewport: Vector2) -> int:
 ## The scroll track and thumb for the row list, drawn in the gap between the rows
 ## and the detail panel so nothing to the right moves. Only shown when the
 ## battle holds more rows than the list can show.
-static func loadout_scroll_track(viewport: Vector2, slot_count: int, focus: int) -> Dictionary:
+static func loadout_scroll_track(viewport: Vector2, slot_count: int, focus: int, first_row: int = -1) -> Dictionary:
 	var vis: int = mini(maxi(1, slot_count), loadout_visible_rows(viewport))
 	if slot_count <= vis or slot_count <= 0:
 		return {"show": false, "track": Rect2(), "thumb": Rect2(), "first": 0, "visible": vis}
@@ -314,7 +314,7 @@ static func loadout_scroll_track(viewport: Vector2, slot_count: int, focus: int)
 		return {"show": false, "track": Rect2(), "thumb": Rect2(), "first": 0, "visible": vis}
 	var first_card: Rect2 = cards[0]
 	var last_card: Rect2 = cards[cards.size() - 1]
-	var first: int = CFLoadoutNav.window_first(focus, vis, slot_count)
+	var first: int = CFLoadoutNav.window_first(focus, vis, slot_count) if first_row < 0 else CFLoadoutNav.scroll_first(first_row, vis, slot_count)
 	var span: float = maxf(1.0, float(slot_count - vis))
 	if bool(lay.get("compact", false)):
 		# The chips sit in one row, so its rail runs under them, left to right.
@@ -390,6 +390,32 @@ static func loadout_layout(viewport: Vector2, slot_count: int) -> Dictionary:
 	var prev: Rect2 = Rect2(detail.end.x - 208.0, detail.position.y + 10.0, 44.0, 44.0)
 	var next: Rect2 = Rect2(detail.end.x - 56.0, detail.position.y + 10.0, 44.0, 44.0)
 	return {"compact": compact, "phone": false, "count": count, "visible": n, "cards": cards, "detail": detail, "prev": prev, "next": next, "back": back, "reset": reset, "save": save, "start": start}
+
+## The band of the screen the row list sits in, for a finger drag: the rows,
+## their gaps and nothing of the detail panel or the bottom buttons.
+static func loadout_list_band(viewport: Vector2, slot_count: int) -> Rect2:
+	var lay: Dictionary = loadout_layout(viewport, slot_count)
+	var cards: Array = lay["cards"]
+	if cards.is_empty():
+		return Rect2()
+	var first_card: Rect2 = cards[0]
+	var last_card: Rect2 = cards[cards.size() - 1]
+	if bool(lay.get("compact", false)):
+		# The chips sit in one row, so the band is that row and a little slack.
+		return Rect2(first_card.position.x, first_card.position.y - 4.0, last_card.end.x - first_card.position.x, first_card.size.y + 8.0)
+	return Rect2(first_card.position.x, first_card.position.y, first_card.size.x, last_card.end.y - first_card.position.y)
+
+## One row of the list, in pixels: the height of a row plus its gap. A finger
+## drag of this much moves the list one row.
+static func loadout_row_step(viewport: Vector2, slot_count: int) -> float:
+	var lay: Dictionary = loadout_layout(viewport, slot_count)
+	var cards: Array = lay["cards"]
+	if cards.is_empty():
+		return 0.0
+	var row_h: float = (cards[0] as Rect2).size.y
+	if bool(lay.get("compact", false)):
+		return maxf(1.0, row_h)
+	return maxf(1.0, row_h + 6.0)
 
 ## The attachment panel: the slots of one squad kind, every choice and its plain
 ## effect line, and the back word to the picker. The panel is small and centred,

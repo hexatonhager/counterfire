@@ -38,10 +38,20 @@ extends SceneTree
 ## 32 squads a side, 1800 ticks. Contact 15.60 s on all three seeds, unchanged.
 ## The wall-breach fix moved no result here: the fingerprints below equal the
 ## ones before it, so the exactness cost on this fight is zero.
+## Re-pinned on b5f2d0b for freebuff/cf-force-screen 10f407c. The pin moved on a
+## reviewed fix: the field army battle read the map budget with no size, so the
+## INS AI force was built against 30 points instead of 240 and fielded about ten
+## squads instead of its whole 32. With one budget per map and size the AI keeps
+## the whole default force, which is the battle the player was always meant to
+## get. Player force, map, seed and tick count are unchanged, and contact stays
+## 15.60 s on all three seeds. Down counts:
+##   7711: us down 106, ins down 258, fingerprint 1935442715
+##    992: us down 129, ins down 257, fingerprint 50680261
+##   4242: us down 118, ins down 260, fingerprint 176653846
 const PINNED: Dictionary = {
-	7711: {"us": 134, "ins": 253, "fp": 419285260},
-	992: {"us": 147, "ins": 257, "fp": 1440522658},
-	4242: {"us": 185, "ins": 258, "fp": 1480045084},
+	7711: {"us": 106, "ins": 258, "fp": 1935442715},
+	992: {"us": 129, "ins": 257, "fp": 50680261},
+	4242: {"us": 118, "ins": 260, "fp": 176653846},
 }
 
 var checks: int = 0

@@ -28,6 +28,8 @@ func _initialize() -> void:
 	test_pad_path()
 	test_stick_path()
 	test_mouse_path()
+	test_touch_drag_path()
+	test_wheel_path()
 	test_remembered_choice()
 	test_back_out()
 	test_fit()
@@ -215,6 +217,91 @@ func test_back_out() -> void:
 	check(m.menu_page != "custom_loadout", "pad B closes the picker", String(m.menu_page))
 	check(m.loadout_choices.size() == saved.size(), "leaving the picker keeps the old choice list")
 	check(m.settings != null and not CFLoadouts.is_saved(m.settings, m.loadout_side, m.loadout_mode, m.loadout_size, m.loadout_choices), "leaving the picker does not save the picks")
+	m.free()
+
+# --- a finger drag and the wheel scroll the row list -------------------------
+
+## A field army force on a phone: 33 rows, 5 of them on screen. A finger drag
+## must reach the rows a tap cannot, and the last row must still be pickable.
+func _army_phone_main() -> Node:
+	var m: Node = load("res://main.gd").new()
+	m.shot_mode = true
+	m.screen_size = Vector2(1404.0, 720.0)
+	m._to_menu()
+	m.custom_map_id = CFMaps.GRAND_ID
+	m.custom_mode = "attack"
+	m.custom_side = CF.Team.US
+	m.custom_battle_size = CF.SIZE_ARMY
+	m.menu_page = "custom_briefing"
+	m._open_loadout("custom")
+	return m
+
+func _touch(index: int, pos: Vector2, pressed: bool) -> InputEventScreenTouch:
+	var e: InputEventScreenTouch = InputEventScreenTouch.new()
+	e.index = index
+	e.position = pos
+	e.pressed = pressed
+	return e
+
+func _drag_event(index: int, rel: Vector2) -> InputEventScreenDrag:
+	var e: InputEventScreenDrag = InputEventScreenDrag.new()
+	e.index = index
+	e.relative = rel
+	return e
+
+func test_touch_drag_path() -> void:
+	var m: Node = _army_phone_main()
+	check(m.loadout_slots.size() == 33, "the field army picker has 33 rows", str(m.loadout_slots.size()))
+	check(m.loadout_scroll_first == 0, "the picker opens on the top of the list")
+	check(m._loadout_budget() == 384, "the field army picker pays 384 on Grand Citadel", str(m._loadout_budget()))
+	var band: Rect2 = CFGameUI.loadout_list_band(m.screen_size, m.loadout_slots.size())
+	var step: float = CFGameUI.loadout_row_step(m.screen_size, m.loadout_slots.size())
+	var press_at: Vector2 = Vector2(band.position.x + 30.0, band.position.y + 30.0)
+	check(CFPickerInput.drag(m, _touch(0, press_at, true)) == false, "the press that starts a drag is not swallowed")
+	var took: bool = CFPickerInput.drag(m, _drag_event(0, Vector2(0.0, -step * 2.0)))
+	check(took, "a drag up the glass is taken by the picker")
+	check(m.loadout_scroll_first == 2, "two rows of drag move the window down two rows", str(m.loadout_scroll_first))
+	check(m.loadout_slot_index == 2, "the focus comes along with the window", str(m.loadout_slot_index))
+	# A small drag below a whole row is kept and does not move the list yet.
+	CFPickerInput.drag(m, _touch(0, press_at, true))
+	var small: bool = CFPickerInput.drag(m, _drag_event(0, Vector2(0.0, -step * 0.4)))
+	check(not small and m.loadout_scroll_first == 2, "a drag under a whole row waits", str(m.loadout_scroll_first))
+	var small2: bool = CFPickerInput.drag(m, _drag_event(0, Vector2(0.0, -step * 0.7)))
+	check(small2 and m.loadout_scroll_first == 3, "the pixels add up to the next row", str(m.loadout_scroll_first))
+	# Drag to the end of the force without lifting the finger.
+	var guard: int = 0
+	while m.loadout_scroll_first < 28 and guard < 60:
+		CFPickerInput.drag(m, _drag_event(0, Vector2(0.0, -step)))
+		guard += 1
+	check(m.loadout_scroll_first == 28, "the drag reaches the last window of 33 rows", str(m.loadout_scroll_first))
+	check(m.loadout_slot_index == 28, "the focus ends on the top row of the last window", str(m.loadout_slot_index))
+	CFPickerInput.drag(m, _touch(0, press_at, false))
+	check(m.loadout_drag_pointer == -1, "lifting the finger ends the drag")
+	check(not CFPickerInput.drag(m, _drag_event(0, Vector2(0.0, -step))), "a drag with no finger down is ignored")
+	# The start button is lit for the default force at this size, so a player who
+	# drags to the end can still deploy.
+	check(CFSquadBudget.start_ready(m._loadout_budget(), m.loadout_slots, m.loadout_choices), "the field army default force may deploy")
+	m.free()
+
+func test_wheel_path() -> void:
+	var m: Node = _army_phone_main()
+	var band: Rect2 = CFGameUI.loadout_list_band(m.screen_size, m.loadout_slots.size())
+	var over: Vector2 = Vector2(band.position.x + 30.0, band.position.y + 30.0)
+	var down: InputEventMouseButton = InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	down.pressed = true
+	down.position = over
+	check(CFPickerInput.drag(m, down) and m.loadout_scroll_first == 1, "the wheel scrolls the list one row", str(m.loadout_scroll_first))
+	var up: InputEventMouseButton = InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_WHEEL_UP
+	up.pressed = true
+	up.position = over
+	check(CFPickerInput.drag(m, up) and m.loadout_scroll_first == 0, "the wheel scrolls the list back", str(m.loadout_scroll_first))
+	var away: InputEventMouseButton = InputEventMouseButton.new()
+	away.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	away.pressed = true
+	away.position = Vector2(4.0, 4.0)
+	check(not CFPickerInput.drag(m, away), "a wheel turn off the rows leaves the list alone")
 	m.free()
 
 # --- fit at three screens ---------------------------------------------------

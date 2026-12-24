@@ -103,6 +103,7 @@ func _initialize() -> void:
 	test_phase7_grand_citadel()
 	print("=== Counterfire Phase 8 tests (Force Selection + Slim HUD, v0.11.0) ===")
 	test_phase8_force_selection()
+	test_force_screen_budget()
 	test_phase8_flow_all_modes()
 	test_phase8_slim_hud_and_tactical_map()
 	print("=== Counterfire sight cache tests ===")
@@ -5899,6 +5900,23 @@ func test_phase7_grand_citadel() -> void:
 	check(preset_src.contains("build/Counterfire-v0.23.0.apk") and preset_src.contains("version/code=24") and preset_src.contains("version/name=\"0.23.0\""), "export presets target the v0.23.0 APK with versionCode 24")
 
 ## Phase 8: fixed-slot pre-match force selection, saved loadouts, unchanged AI setup.
+## The picker screen Jameson had in his hand: a field army on Grand Citadel.
+## The budget is the map budget for the size, a default force of the fixed slots
+## is always legal, and the row window reaches all 33 rows.
+func test_force_screen_budget() -> void:
+	var us_army: Array = CFLoadouts.slots(CF.Team.US, "attack", CF.SIZE_ARMY)
+	var us_def: Array = CFLoadouts.default_choices(CF.Team.US, "attack", CF.SIZE_ARMY)
+	check(us_army.size() == 33, "a US field army force has 33 fixed slots", str(us_army.size()))
+	check(CFSquadBudget.cost_for("rifle") * us_army.size() == 132, "33 slots of 12 rifle men cost 132 points")
+	check(CFSquadBudget.battle_budget(CFMaps.GRAND_ID, CF.SIZE_ARMY) == 384, "Grand Citadel at a field army pays 48 times 8, which is 384", str(CFSquadBudget.battle_budget(CFMaps.GRAND_ID, CF.SIZE_ARMY)))
+	check(CFSquadBudget.spend(us_army, us_def) == 142, "the default field army force costs 142", str(CFSquadBudget.spend(us_army, us_def)))
+	check(CFSquadBudget.start_ready(384, us_army, us_def), "the default field army force may deploy on 384 points")
+	var w: SimWorld = SimWorld.new(20261224, false, "us_army", "insurgents", false, false, 1, CFMaps.GRAND_ID, "attack", CF.Team.US, "", CF.SIZE_ARMY, us_def)
+	check(w.squad_budget == 384, "the field army battle reads the same 384 as the screen", str(w.squad_budget))
+	check(w.ai_loadout == CFLoadouts.default_choices(CF.Team.INS, "attack", CF.SIZE_ARMY), "the INS field army keeps its whole default force")
+	check(CFLoadoutNav.drag_window(0, 99, 0, 5, 33)["first"] == 28, "a drag down a phone column reaches the last window of 33 rows")
+	check(CFLoadoutNav.view_first(28, 28, 5, 33) == 28, "the drawn window is the dragged row")
+
 func test_phase8_force_selection() -> void:
 	var catalog_ok: bool = true
 	for side in [CF.Team.US, CF.Team.INS]:

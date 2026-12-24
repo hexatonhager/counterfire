@@ -27,6 +27,8 @@ func _initialize() -> void:
 	test_layout_rows()
 	test_panel_and_buttons_fixed()
 	test_scroll_track()
+	test_drag_window()
+	test_phone_reaches_every_row()
 	test_ui_wiring()
 	print("CHECKS: %d   FAILURES: %d" % [passed, failed])
 	if failed > 0:
@@ -149,10 +151,81 @@ func test_scroll_track() -> void:
 		check(last_thumb.position.y > top_thumb.position.y, "the thumb moves down as the focus moves down at %s" % str(v))
 		check(is_equal_approx(last_thumb.end.y, track.end.y), "the thumb reaches the bottom at the last row at %s" % str(v))
 
+# --- a finger drag moves the window on its own -------------------------------
+
+func test_drag_window() -> void:
+	var count: int = 33
+	var vis: int = CFGameUI.loadout_visible_rows(Vector2(1404.0, 720.0))
+	check(vis == 5, "the narrowest phone width shows 5 rows", str(vis))
+	var moved: Dictionary = CFLoadoutNav.drag_window(0, 3, 0, vis, count)
+	check(int(moved["first"]) == 3, "a 3 row drag moves the window to row 4", str(moved["first"]))
+	check(int(moved["focus"]) == 3, "the focus comes along when the drag would leave it out", str(moved["focus"]))
+	check(CFLoadoutNav.view_first(3, 3, vis, count) == 3, "the drawn window is the dragged row", str(CFLoadoutNav.view_first(3, 3, vis, count)))
+	var end: Dictionary = CFLoadoutNav.drag_window(0, 99, 0, vis, count)
+	check(int(end["first"]) == 28, "a long drag stops at the last window", str(end["first"]))
+	check(int(end["focus"]) == 28, "the focus ends inside the last window", str(end["focus"]))
+	check(int(CFLoadoutNav.drag_window(28, 5, 32, vis, count)["first"]) == 28, "the window does not drag past the end")
+	check(int(CFLoadoutNav.drag_window(0, -5, 3, vis, count)["first"]) == 0, "the window does not drag above the top")
+	check(CFLoadoutNav.view_first(0, 12, vis, count) == 8, "a focus below the window pulls the window down", str(CFLoadoutNav.view_first(0, 12, vis, count)))
+	check(CFLoadoutNav.drag_rows(149.0, 80.0) == 1, "149 px of drag is one row at an 80 px step", str(CFLoadoutNav.drag_rows(149.0, 80.0)))
+	check(CFLoadoutNav.drag_rows(160.0, 80.0) == 2, "160 px of drag is two rows")
+	check(CFLoadoutNav.drag_rows(-80.0, 80.0) == -1, "a drag back up is a row the other way")
+	check(CFLoadoutNav.drag_rows(10.0, 0.0) == 0, "no row step moves no row")
+
+## The whole field army force, on the narrowest phone the game supports: a drag
+## reaches every one of the 33 rows, the focused row is always one of the drawn
+## rows, and the detail panel and the bottom buttons never move.
+func test_phone_reaches_every_row() -> void:
+	var vp: Vector2 = Vector2(1404.0, 720.0)
+	var count: int = 33
+	var vis: int = CFGameUI.loadout_visible_rows(vp)
+	var lay: Dictionary = CFGameUI.loadout_layout(vp, count)
+	var detail: Rect2 = lay["detail"]
+	var start: Rect2 = lay["start"]
+	var shown: int = mini(count, vis)
+	var seen: Dictionary = {}
+	var first: int = 0
+	var focus: int = 0
+	var rows_ok: bool = true
+	var fixed_ok: bool = true
+	var reach: int = 0
+	for step in range(count * 2):
+		var top: int = CFLoadoutNav.view_first(first, focus, vis, count)
+		for vi in range((lay["cards"] as Array).size()):
+			var i: int = top + vi
+			if i >= count:
+				break
+			seen[i] = true
+			var card: Rect2 = (lay["cards"] as Array)[vi]
+			if card.position.y < 0.0 or card.end.y > vp.y or card.end.x > vp.x:
+				rows_ok = false
+		if focus < top or focus >= top + shown:
+			rows_ok = false
+		if CFGameUI.loadout_layout(vp, count)["detail"] != detail or CFGameUI.loadout_layout(vp, count)["start"] != start:
+			fixed_ok = false
+		var moved: Dictionary = CFLoadoutNav.drag_window(first, 1, focus, vis, count)
+		var was_first: int = first
+		var was_focus: int = focus
+		first = int(moved["first"])
+		focus = int(moved["focus"])
+		# The window stops at the end: one drag that moves nothing ends the run.
+		if first == was_first and focus == was_focus:
+			break
+	reach = seen.size()
+	check(rows_ok, "every drawn row of a 33 row force stays on a 1404 px phone")
+	check(fixed_ok, "the detail panel and the bottom buttons never move while the list scrolls")
+	check(reach == count, "a drag reaches all 33 rows on a 1404 px phone", "%d of %d seen" % [reach, count])
+	check(first == count - vis and focus == count - vis, "the drag ends on the last window of the force")
+	var band: Rect2 = CFGameUI.loadout_list_band(vp, count)
+	check(band.size.x > 100.0 and band.size.y > 100.0, "the drag band covers the row list", str(band))
+	check(band.has_point(Vector2(band.position.x + 20.0, band.position.y + 20.0)), "a press on the first row is inside the drag band")
+	check(not band.intersects(detail), "the drag band never covers the detail panel")
+	check(CFGameUI.loadout_row_step(vp, count) > 60.0, "a row step is a whole row and its gap", str(CFGameUI.loadout_row_step(vp, count)))
+
 func test_ui_wiring() -> void:
 	var src: String = CFUiSource.text()
-	check(src.contains("CFLoadoutNav.window_first(sel_i"), "the picker draws the rows of the focus window")
-	check(src.contains("loadout_scroll_track(Vector2(w, h), slots.size(), sel_i)"), "the picker draws its own scroll track")
+	check(src.contains("CFLoadoutNav.view_first("), "the picker draws the rows of the scrolled window")
+	check(src.contains("loadout_scroll_track(Vector2(w, h), slots.size(), sel_i, first_row)"), "the picker draws its own scroll track at the dragged window")
 	check(src.contains("first_row + vi"), "the picker maps the visible row to its real slot")
 	check(src.contains("\"loadout_slot\", i"), "a tap on a scrolled row picks that real slot")
 	check(src.contains("loadout_visible_rows(viewport)"), "the layout asks for the visible row count")

@@ -244,8 +244,9 @@ func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: Strin
 	for lv in p_loadout:
 		player_loadout.append(String(lv))
 	mission_id = p_mission_id if CFMissions.has_mission(p_mission_id) else ""
-	# Both sides work from the same point budget, worked out from the map.
-	squad_budget = CFSquadBudget.budget_for_map(map_id)
+	# Both sides work from the same point budget, worked out from the map and the
+	# battle size, the same number the picker shows.
+	squad_budget = CFSquadBudget.battle_budget(map_id, battle_size, mode)
 	ai_loadout = _ai_budget_choices()
 	# The picks ride along with the force. A slot with no attachments reads off.
 	player_attachments = CFSquadAttachments.validate_all(CFLoadouts.slots(player_side, mode, battle_size), player_loadout, p_attachments)
