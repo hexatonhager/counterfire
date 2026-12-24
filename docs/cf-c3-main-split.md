@@ -194,8 +194,43 @@ Gate on freebuff/cf-c3-main5:
 - tests/run_cf_debrief_screen_tests.gd: 117 checks, 0 failures
 - tests/run_cf_endcard_wire_tests.gd: 35 checks, 0 failures
 
+## Step 6: the roster and the cards beside it (branch freebuff/cf-c3-main6)
+
+Eight draw functions, 397 lines, went to the new file ui/cf_roster_draw.gd as
+class CFRosterDraw, off ui/game_ui.gd:
+
+- _draw_roster, _draw_roster_row_compact, _draw_roster_row_narrow
+- _icon_stance, _draw_bar
+- _draw_building_card, _draw_tank_card, _draw_banner
+
+ui/game_ui.gd keeps a wrapper with the old name and signature for each of the 8.
+The static roster layout helpers (roster_row_height, roster_panel_height,
+roster_grid) stay in ui/game_ui.gd and are called through the same node. Row
+order, hit boxes and the selection ring are the same.
+
+One rename inside _draw_tank_card: the function already had a local variable v
+for the vehicle, so the node argument there is called ui. No behaviour change.
+
+Line counts after step 6:
+
+- ui/game_ui.gd: 2,579 -> 2,182 lines (-397, plus 8 wrapper lines)
+- main.gd 3,325 lines, unchanged by this step
+- ui/cf_menu_draw.gd 689, ui/cf_screen_draw.gd 540, ui/cf_roster_draw.gd 427,
+  data/cf_pointer_orders.gd 230, data/cf_support_orders.gd 241,
+  data/cf_marker_orders.gd 204
+
+Gate on freebuff/cf-c3-main6:
+
+- tests/run_tests.gd: 1,501 checks, 0 failures, 0 script errors
+- tests/run_cf_army_roster_tests.gd: 24 checks, 0 failures
+- tests/run_cf_roster_text_tests.gd: 291 checks, 0 failures
+- tests/run_cf_vehicle_fleet_tests.gd: 8 checks, 0 failures
+- tests/run_cf_picker_input_tests.gd: 111 checks, 0 failures
+- tests/run_cf_screen_fit_tests.gd: 93 checks, 0 failures
+
 ## Next
 
-ui/game_ui.gd now holds the battle HUD, the order drawer and bar, the roster, the
-unit and building cards, the minimap, the picker and the layout helpers. The
-wrappers stay until the last step, then come out in one step with its own gate.
+ui/game_ui.gd now holds the battle HUD, the civ chips and detail pages, the order
+bar and drawer, the jump bar and jump layout, the unit cards, the minimap, the
+support panel, the picker and the layout helpers. The wrappers stay until the last
+step, then come out in one step with its own gate.
