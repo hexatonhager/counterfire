@@ -100,7 +100,11 @@ static func has_los(w: SimWorld, a: Vector2, b: Vector2, floor_a: int = 0, floor
 	var ka: int = ax | (ay << 12)
 	var kb: int = bx | (by << 12)
 	var key: Vector4i = Vector4i(ka, kb, (floor_a & 3) | ((floor_b & 3) << 2), 0)
-	var state: Vector4i = Vector4i(w.cover_serial, w._fire_epoch, w._los_epoch, w._block_epoch)
+	# CFBuilding.sight_rev moves the moment any wall is breached, any core collapses
+	# or any building changes state, and grand keeps one static block index that
+	# cannot notice a breach by itself. Both counters only ever go up, so their sum
+	# only ever goes up too, and an entry from before a wall came down never matches.
+	var state: Vector4i = Vector4i(w.cover_serial, w._fire_epoch, w._los_epoch, w._block_epoch + CFBuilding.sight_rev)
 	var pts: Vector4 = Vector4(a.x, a.y, b.x, b.y)
 	var have: Variant = w._los_cache.get(key)
 	if have != null:

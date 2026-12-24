@@ -5,6 +5,13 @@ extends RefCounted
 ## Heavy hits lower structural integrity, breach the wall at the impact point and add
 ## local holes, broken glass and collapse traps. Fires and occupancy live here too.
 
+## Bumped the moment any part's breached flag flips or a building changes state.
+## A wall that comes down changes what can be seen through it, and grand keeps one
+## static block index that filters breaches per query, so a sight answer cached
+## before the wall fell would otherwise outlive the wall. The sight cache key
+## carries this counter, so that stale answer can never be served.
+static var sight_rev: int = 0
+
 const WALL_N: int = 0
 const WALL_E: int = 1
 const WALL_S: int = 2
@@ -409,6 +416,7 @@ func _recompute_state() -> int:
 		state_serial += 1
 		serial += 1
 		_dirty = true
+		CFBuilding.sight_rev += 1
 	return old
 
 func _apply_ruin() -> void:
@@ -418,6 +426,7 @@ func _apply_ruin() -> void:
 			if not bool(p["breached"]):
 				p["breached"] = true
 				p["hp"] = 0.0
+				CFBuilding.sight_rev += 1
 		elif String(p["kind"]) == "window":
 			if not bool(p["broken"]):
 				p["broken"] = true
@@ -680,6 +689,7 @@ func _breach_wall_part(part: Dictionary, hit_pos: Vector2) -> Dictionary:
 		return {}
 	part["breached"] = true
 	part["hp"] = 0.0
+	CFBuilding.sight_rev += 1
 	var r: Rect2 = part["rect"]
 	var outer: bool = bool(part["outer"])
 	var wall_side: int = int(part["wall_side"])
@@ -756,6 +766,7 @@ func apply_small_arms_hit(hit_pos: Vector2, weapon_class: String, opts: Dictiona
 		if k == "core":
 			# Sustained fire destroys the core: collapse.
 			part["breached"] = true
+			CFBuilding.sight_rev += 1
 			wall_serial += 1
 			integrity = minf(integrity, 18.0)
 			core_hit_count += 1
