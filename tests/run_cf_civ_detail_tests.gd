@@ -114,7 +114,7 @@ func test_ui_wiring() -> void:
 	check(main_src.contains("\"civ_detail_toggle\""), "a tap on the chip toggles the panel")
 	check(ui_src.contains("_hit(r, \"civ_detail_toggle\", null, interactive)"), "the chip carries the toggle hit")
 	check(ui_src.contains("func _draw_civ_detail"), "the battle screen has the panel draw")
-	check(ui_src.contains("_draw_civ_detail(vp, interactive)"), "the battle screen calls the panel draw")
+	check(ui_src.contains("_draw_civ_detail(v, vp, interactive)") or ui_src.contains("_draw_civ_detail(vp, interactive)"), "the battle screen calls the panel draw")
 	check(ui_src.contains("\"civ_detail_body\""), "the panel takes its own taps")
 	check(main_src.contains("\"civ_detail_body\":"), "the panel taps do nothing in the battle")
 	check(tap_src.contains("# A tap on the civilian panel is kept by the panel, and a tap outside it"), "a tap outside closes the panel and issues no order")

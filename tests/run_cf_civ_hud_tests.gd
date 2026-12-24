@@ -223,11 +223,11 @@ func test_art_by_name() -> void:
 func test_hud_wiring() -> void:
 	var ui: CFGameUI = CFGameUI.new()
 	check(ui.civ_hud != null and ui.civ_hud.state == "off", "the HUD holds a civilian chip tracker that starts off")
-	check(ui.has_method("_draw_civ_chip"), "the HUD draws the civilian chip in the top bar")
+	check(CFHudDraw.new().has_method("_draw_civ_chip"), "the HUD draws the civilian chip in the top bar")
 	ui.free()
 	var src: String = CFUiSource.text()
 	check(src.contains("civ_hud.update(int(w.civilian_total), int(w.civilian_dead), delta, int(w.get(\"civilian_limit\")))"), "the HUD reads the count and the limit from the sim every frame")
-	check(src.contains("_draw_civ_chip(vp, interactive)"), "the top bar calls the civilian chip draw")
+	check(src.contains("_draw_civ_chip(v, vp, interactive)") or src.contains("_draw_civ_chip(vp, interactive)"), "the top bar calls the civilian chip draw")
 	check(src.count("CIVILIANS %d/%d") == 0, "the slim top bar reads the lost line from the rule, not the old text")
 	var main_src: String = FileAccess.get_file_as_string("res://main.gd")
 	check(main_src.contains("\"civilian_killed\":"), "main handles the civilian_killed event with a plain words banner")

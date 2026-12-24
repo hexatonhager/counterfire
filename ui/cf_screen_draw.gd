@@ -23,12 +23,12 @@ static func _draw_pause(v, w: float, h: float) -> void:
 	var bx: float = r.position.x + 48.0
 	var bw: float = pw - 96.0
 	var by: float = r.position.y + 124.0
-	v._draw_menu_button(Rect2(bx, by, bw, 56), "RESUME", true, "pause_resume")
-	v._draw_menu_button(Rect2(bx, by + 70, bw, 52), "RESTART BATTLE", false, "pause_restart")
-	v._draw_menu_button(Rect2(bx, by + 134, bw, 52), "SETTINGS", false, "settings_open")
-	v._draw_menu_button(Rect2(bx, by + 198, bw, 52), "MAIN MENU", false, "pause_menu")
+	CFScreenDraw._draw_menu_button(v, Rect2(bx, by, bw, 56), "RESUME", true, "pause_resume")
+	CFScreenDraw._draw_menu_button(v, Rect2(bx, by + 70, bw, 52), "RESTART BATTLE", false, "pause_restart")
+	CFScreenDraw._draw_menu_button(v, Rect2(bx, by + 134, bw, 52), "SETTINGS", false, "settings_open")
+	CFScreenDraw._draw_menu_button(v, Rect2(bx, by + 198, bw, 52), "MAIN MENU", false, "pause_menu")
 	CFTheme.text(v, CFTheme.F_COND, Vector2(r.position.x, r.position.y + ph - 46), "The battle is frozen. Resume when both thumbs are ready.", 15, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, pw)
-	CFTheme.text(v, CFTheme.F_COND, Vector2(r.position.x, r.position.y + ph - 26), v._desktop_hint(), 12, CFTheme.COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, pw)
+	CFTheme.text(v, CFTheme.F_COND, Vector2(r.position.x, r.position.y + ph - 26), CFScreenDraw._desktop_hint(v), 12, CFTheme.COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, pw)
 
 ## One line of the desktop keys in play, read from the keyboard layout, so a
 ## player who rebinds a key reads the key they bound it to.
@@ -79,17 +79,17 @@ static func _draw_settings(v, w: float, h: float) -> void:
 		var td: Dictionary = t
 		var id: String = String(td["id"])
 		var on: bool = id == page
-		v._draw_tab(td["rect"], String(td["label"]), on, "settings_tab")
+		CFScreenDraw._draw_tab(v, td["rect"], String(td["label"]), on, "settings_tab")
 		v._hits[v._hits.size() - 1]["data"] = id
 	match page:
 		"mission":
-			v._draw_settings_mission(f)
+			CFScreenDraw._draw_settings_mission(v, f)
 		"controls":
-			v._draw_settings_pad(f)
+			CFScreenDraw._draw_settings_pad(v, f)
 		"keys":
-			v._draw_settings_keys(f)
+			CFScreenDraw._draw_settings_keys(v, f)
 		_:
-			v._draw_settings_audio(f)
+			CFScreenDraw._draw_settings_audio(v, f)
 	var fy: float = float(f["foot_y"])
 	var x0: float = float(f["x0"])
 	var reset_id: String = "settings_reset"
@@ -100,8 +100,8 @@ static func _draw_settings(v, w: float, h: float) -> void:
 	elif page == "keys":
 		reset_id = "key_reset"
 		reset_label = "RESET KEYS"
-	v._draw_menu_button(Rect2(x0, fy, 205.0, v.SETTINGS_FOOT_H), reset_label, false, reset_id)
-	v._draw_menu_button(Rect2(r.end.x - v.SETTINGS_EDGE - 176.0, fy, 176.0, v.SETTINGS_FOOT_H), "CLOSE", true, "settings_close")
+	CFScreenDraw._draw_menu_button(v, Rect2(x0, fy, 205.0, v.SETTINGS_FOOT_H), reset_label, false, reset_id)
+	CFScreenDraw._draw_menu_button(v, Rect2(r.end.x - v.SETTINGS_EDGE - 176.0, fy, 176.0, v.SETTINGS_FOOT_H), "CLOSE", true, "settings_close")
 
 ## The AUDIO tab: sound, radio and volume. The one line under each row is dropped
 ## when the panel is short, so the three controls stay on screen on a phone.
@@ -119,22 +119,22 @@ static func _draw_settings_audio(v, f: Dictionary) -> void:
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "SOUND EFFECTS", label_size, CFTheme.COL_TEXT)
 	if wide:
 		CFTheme.text(v, CFTheme.F_COND, Vector2(x0, y + 29), "Gunshots, ricochets, reloads, explosions, wounded cries, aid and ammo", 12, CFTheme.COL_MUTED)
-	v._draw_toggle(Rect2(r.end.x - v.SETTINGS_EDGE - 112.0, y + 2.0, 112.0, 36.0), "ON" if st.sound_enabled else "OFF", st.sound_enabled, "toggle_sound")
+	CFScreenDraw._draw_toggle(v, Rect2(r.end.x - v.SETTINGS_EDGE - 112.0, y + 2.0, 112.0, 36.0), "ON" if st.sound_enabled else "OFF", st.sound_enabled, "toggle_sound")
 	y += step
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "RADIO & ALERTS", label_size, CFTheme.COL_TEXT)
 	if wide:
 		CFTheme.text(v, CFTheme.F_COND, Vector2(x0, y + 29), "Radio squelch, acknowledgements and contact alert tones", 12, CFTheme.COL_MUTED)
-	v._draw_toggle(Rect2(r.end.x - v.SETTINGS_EDGE - 112.0, y + 2.0, 112.0, 36.0), "ON" if st.radio_enabled else "OFF", st.radio_enabled, "toggle_radio")
+	CFScreenDraw._draw_toggle(v, Rect2(r.end.x - v.SETTINGS_EDGE - 112.0, y + 2.0, 112.0, 36.0), "ON" if st.radio_enabled else "OFF", st.radio_enabled, "toggle_radio")
 	y += step
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(x0, y + 8), "MASTER VOLUME", label_size, CFTheme.COL_TEXT)
 	var vol_pct: int = int(round(st.volume * 100.0))
 	if wide:
 		CFTheme.text(v, CFTheme.F_COND, Vector2(x0, y + 29), "Current level  ·  %d%%" % vol_pct, 12, CFTheme.COL_MUTED)
-	v._draw_toggle(Rect2(r.end.x - v.SETTINGS_EDGE - 168.0, y + 2.0, 46.0, 36.0), "-", false, "vol_down")
+	CFScreenDraw._draw_toggle(v, Rect2(r.end.x - v.SETTINGS_EDGE - 168.0, y + 2.0, 46.0, 36.0), "-", false, "vol_down")
 	CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(r.end.x - v.SETTINGS_EDGE - 118.0, y + 8), "%d%%" % vol_pct, 21, CFTheme.COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER, 68.0)
-	v._draw_toggle(Rect2(r.end.x - v.SETTINGS_EDGE - 46.0, y + 2.0, 46.0, 36.0), "+", false, "vol_up")
+	CFScreenDraw._draw_toggle(v, Rect2(r.end.x - v.SETTINGS_EDGE - 46.0, y + 2.0, 46.0, 36.0), "+", false, "vol_up")
 	y += step
-	v._draw_bar(Rect2(x0, minf(y, area.end.y - 10.0), bw, 8.0), st.volume, CFTheme.COL_AMBER)
+	CFRosterDraw._draw_bar(v, Rect2(x0, minf(y, area.end.y - 10.0), bw, 8.0), st.volume, CFTheme.COL_AMBER)
 
 ## The MISSION tab: the five mission options, one row each, with the save note
 ## under them when there is room.
@@ -165,7 +165,7 @@ static func _draw_settings_mission(v, f: Dictionary) -> void:
 		var text: String = ""
 		if String(rd["kind"]) == "cycle":
 			text = CFSupport.diff_name(st.ai_difficulty)
-			v._draw_toggle(Rect2(rx + col_w - tw, ry + (row_h - 34.0) * 0.5, tw, 34.0), text, false, "cycle_difficulty")
+			CFScreenDraw._draw_toggle(v, Rect2(rx + col_w - tw, ry + (row_h - 34.0) * 0.5, tw, 34.0), text, false, "cycle_difficulty")
 		else:
 			match String(rd["flag"]):
 				"us_ai_command":
@@ -177,7 +177,7 @@ static func _draw_settings_mission(v, f: Dictionary) -> void:
 				"support_battle":
 					on = st.support_battle
 			text = "ON" if on else "OFF"
-			v._draw_toggle(Rect2(rx + col_w - tw, ry + (row_h - 34.0) * 0.5, tw, 34.0), text, on, String(rd["id"]))
+			CFScreenDraw._draw_toggle(v, Rect2(rx + col_w - tw, ry + (row_h - 34.0) * 0.5, tw, 34.0), text, on, String(rd["id"]))
 	if hint_h > 0.0:
 		CFTheme.text(v, CFTheme.F_COND, Vector2(area.position.x, area.end.y - 14.0), "Mission options are saved and apply to the next battle.", 12, CFTheme.COL_DIM)
 
@@ -208,7 +208,7 @@ static func _draw_settings_pad(v, f: Dictionary) -> void:
 		v.draw_rect(Rect2(rx, ry, col_w, row_h), Color(0.08, 0.09, 0.08, 0.75) if awaiting != "" and not waiting else Color(0.06, 0.07, 0.06, 0.55))
 		CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(rx + 10.0, ry + maxf(4.0, (row_h - 18.0) * 0.5)), String(rd["label"]), 15 if small else 20, CFTheme.COL_AMBER if waiting else CFTheme.COL_TEXT)
 		var label: String = "PRESS A BUTTON" if waiting else String(rd["button_name"])
-		v._draw_toggle(Rect2(rx + col_w - 6.0 - tw, ry + (row_h - 32.0) * 0.5, tw, 32.0), label, waiting, "pad_rebind")
+		CFScreenDraw._draw_toggle(v, Rect2(rx + col_w - 6.0 - tw, ry + (row_h - 32.0) * 0.5, tw, 32.0), label, waiting, "pad_rebind")
 		v._hits[v._hits.size() - 1]["data"] = id
 
 ## The KEYBOARD tab: one row per desktop action with the key it holds now. A row
@@ -235,9 +235,9 @@ static func _draw_settings_keys(v, f: Dictionary) -> void:
 		var rx: float = area.position.x + float(col) * (col_w + 6.0)
 		var ry: float = area.position.y + float(line) * (row_h + 6.0)
 		v.draw_rect(Rect2(rx, ry, col_w, row_h), Color(0.09, 0.10, 0.09, 0.8) if waiting else Color(0.06, 0.07, 0.06, 0.55))
-		CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(rx + 8.0, ry + maxf(4.0, (row_h - 16.0) * 0.5)), v._key_short(id, String(rd["label"])), 14 if small else 17, CFTheme.COL_AMBER if waiting else CFTheme.COL_TEXT)
+		CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(rx + 8.0, ry + maxf(4.0, (row_h - 16.0) * 0.5)), CFScreenDraw._key_short(v, id, String(rd["label"])), 14 if small else 17, CFTheme.COL_AMBER if waiting else CFTheme.COL_TEXT)
 		var label: String = "PRESS A KEY" if waiting else String(rd["key_name"])
-		v._draw_toggle(Rect2(rx + col_w - 6.0 - tw, ry + (row_h - 30.0) * 0.5, tw, 30.0), label, waiting, "key_rebind")
+		CFScreenDraw._draw_toggle(v, Rect2(rx + col_w - 6.0 - tw, ry + (row_h - 30.0) * 0.5, tw, 30.0), label, waiting, "key_rebind")
 		v._hits[v._hits.size() - 1]["data"] = id
 
 ## A short label for a key row in a narrow column, so no word is cut in half.
@@ -347,8 +347,8 @@ static func _draw_report(v, w: float, h: float) -> void:
 	if grand_report:
 		title_l = "US ARMY  /  32-UNIT FORCE" if t_left == CF.Team.US else "INSURGENT FORCE  /  32 UNITS"
 		title_r = "US ARMY  /  32-UNIT FORCE" if t_right == CF.Team.US else "INSURGENT FORCE  /  32 UNITS"
-	v._draw_stat_column(world, t_left, title_l, Vector2(x0, sy), col_w - 16.0)
-	v._draw_stat_column(world, t_right, title_r, Vector2(x0 + col_w, sy), col_w - 16.0)
+	CFScreenDraw._draw_stat_column(v, world, t_left, title_l, Vector2(x0, sy), col_w - 16.0)
+	CFScreenDraw._draw_stat_column(v, world, t_right, title_r, Vector2(x0 + col_w, sy), col_w - 16.0)
 	var sep_x: float = x0 + col_w - 8.0
 	v.draw_line(Vector2(sep_x, sy), Vector2(sep_x, sy + 158), CFTheme.COL_BORDER, 1.0)
 	# Building line (below the longest stat column, including the tank row).
@@ -405,8 +405,8 @@ static func _draw_report(v, w: float, h: float) -> void:
 	# Buttons.
 	var btn_y: float = r.end.y - 62.0
 	var bw2: float = 190.0
-	v._draw_menu_button(Rect2(r.end.x - 28 - bw2, btn_y, bw2, 44), "PLAY AGAIN", true, "report_again")
-	v._draw_menu_button(Rect2(r.end.x - 28 - bw2 * 2.0 - 12, btn_y, bw2, 44), "MAIN MENU", false, "report_menu")
+	CFScreenDraw._draw_menu_button(v, Rect2(r.end.x - 28 - bw2, btn_y, bw2, 44), "PLAY AGAIN", true, "report_again")
+	CFScreenDraw._draw_menu_button(v, Rect2(r.end.x - 28 - bw2 * 2.0 - 12, btn_y, bw2, 44), "MAIN MENU", false, "report_menu")
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(x0, btn_y + 12), "PHASE 8  ·  FORCE SELECTION + SLIM HUD  ·  v0.11.0  ·  ART LIBRARY v0.3", 13, CFTheme.COL_DIM)
 
 static func _draw_stat_column(v, world: RefCounted, team: int, title: String, pos: Vector2, width: float) -> void:
@@ -533,8 +533,8 @@ static func _draw_debrief(v, w: float, h: float) -> void:
 	# sheets draw first when the card set is on; the old vector buttons stay as
 	# the flag CFEndcard.art_buttons off path.
 	if not CFEndcard.draw_buttons(v, lay, v.get_local_mouse_position()):
-		v._draw_menu_button(lay["back"], "BACK", false, "debrief_back")
-		v._draw_menu_button(lay["continue"], "CONTINUE", true, "debrief_continue")
+		CFScreenDraw._draw_menu_button(v, lay["back"], "BACK", false, "debrief_back")
+		CFScreenDraw._draw_menu_button(v, lay["continue"], "CONTINUE", true, "debrief_continue")
 	else:
 		v._hit(lay["back"], "debrief_back")
 		v._hit(lay["continue"], "debrief_continue")

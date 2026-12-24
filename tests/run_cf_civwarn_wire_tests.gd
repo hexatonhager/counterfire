@@ -88,7 +88,7 @@ func _init() -> void:
 	var stamp_box: StyleBoxTexture = CFCivWarn.nine(CFCivWarn.STAMP, CFCivWarn.M_STAMP)
 	check(stamp_box != null and stamp_box.texture_margin_left == 32.0, "the stamp cuts at its 32 px border")
 	var ui_src: String = CFUiSource.text()
-	check(ui_src.contains("_draw_civ_warn(Vector2(w, h))\n") or ui_src.contains("_draw_civ_warn(Vector2(w, h))"), "the battle screen draws the band")
+	check(ui_src.contains("_draw_civ_warn(self, Vector2(w, h))") or ui_src.contains("_draw_civ_warn(v, Vector2(w, h))") or ui_src.contains("_draw_civ_warn(Vector2(w, h))"), "the battle screen draws the band")
 	check(_warn_call(ui_src, "draw_band", "vp, state, bar_h"), "the band comes from the set")
 	check(_warn_call(ui_src, "draw_hatch", "Rect2(0, bar_h, vp.x, vp.y - bar_h)"), "the hatch covers the play area while the limit holds")
 	check(_warn_call(ui_src, "draw_stamp", "Vector2(w, h), CFCivWarn.stamp_word()"), "the stamp presses over the map")

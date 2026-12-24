@@ -101,7 +101,7 @@ func test_extra_sheets() -> void:
 		main._handle_ui({"action": "civ_detail_toggle", "data": null, "rect": Rect2()}, Vector2.ZERO)
 		check(main.civ_detail_open, "the civilian detail panel opens from the chip at %dx%d" % [int(vp.x), int(vp.y)])
 		await _measure("civilian detail panel", vp)
-		main._pointer_down(0, vp * 0.5)
+		CFPointerOrders._pointer_down(main, 0, vp * 0.5)
 		check(not main.civ_detail_open, "a tap outside the civilian panel closes it at %dx%d" % [int(vp.x), int(vp.y)])
 		# The fail end sheet: no tap box by design, any tap leaves for the menu.
 		main._finish_civ_fail()
@@ -113,7 +113,7 @@ func test_extra_sheets() -> void:
 		await process_frame
 		await process_frame
 		check(main.ui._hits.is_empty(), "the civilian fail sheet draws no tap box, the whole sheet is the way out", "%d boxes at %dx%d" % [main.ui._hits.size(), int(vp.x), int(vp.y)])
-		main._pointer_down(0, vp * 0.5)
+		CFPointerOrders._pointer_down(main, 0, vp * 0.5)
 		await process_frame
 		check(main.screen == "menu", "a tap on the civilian fail sheet goes back to the menu", main.screen)
 		main._to_menu()

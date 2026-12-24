@@ -5302,7 +5302,7 @@ func test_phase5_phone_ui_and_orders() -> void:
 	var w: SimWorld = m.world
 	check(m.screen == "battle" and w.battle_size == 32 and w.map_id == CFMaps.DISTRICT_ID and w.mode == "firefight" and w.player_side == CF.Team.US and w.mission_id == "", "32 vs 32 on the Test map starts on Old District")
 	check(m.combined_arms and w.vehicles.size() == 8 and w.units[8]["name"] != "", "32 vs 32 custom battle includes combined arms and vehicles")
-	check(m._player_card_units().size() == 5 and int(m._player_card_units()[4]) == CF.UNIT_WARHORSE and m._player_jump_squads().size() == 4, "32 vs 32 HUD shows 4 squad cards, the tank card and 4 jump squads")
+	check(CFMarkerOrders._player_card_units(m).size() == 5 and int(CFMarkerOrders._player_card_units(m)[4]) == CF.UNIT_WARHORSE and CFMarkerOrders._player_jump_squads(m).size() == 4, "32 vs 32 HUD shows 4 squad cards, the tank card and 4 jump squads")
 	# Jump to squad and sector.
 	_main_ui(m, "jump_squad", 7)
 	var exp7: Vector2 = Vector2(clampf(w.unit_center_pos(7).x, 230.0, w.world_w - 230.0), clampf(w.unit_center_pos(7).y, 170.0, w.world_h - 170.0))
@@ -5329,7 +5329,7 @@ func test_phase5_phone_ui_and_orders() -> void:
 	for uid in m.group_units:
 		before[int(uid)] = w.unit_marker_pos(int(uid))
 	var delta_g: Vector2 = Vector2(40.0, 0.0)
-	m._issue_group_move_order((before[anchor] as Vector2) + delta_g, 0.0, 1.0, anchor)
+	CFMarkerOrders._issue_group_move_order(m, (before[anchor] as Vector2) + delta_g, 0.0, 1.0, anchor)
 	var offsets_ok: bool = true
 	for uid in m.group_units:
 		var exp: Vector2 = w.clamp_world((before[int(uid)] as Vector2) + delta_g, 26.0)
@@ -5340,23 +5340,23 @@ func test_phase5_phone_ui_and_orders() -> void:
 	check(m.group_units.is_empty(), "GROUP again clears the group")
 	# Engineer and smoke buttons work for a non-Alpha grand squad.
 	m._select_unit(6)
-	check(m._engineer_squad_unit() == 6 and m._selected_infantry_uid() == 6, "engineer and smoke helpers use the selected grand squad")
+	check(CFSupportOrders._engineer_squad_unit(m) == 6 and CFSupportOrders._selected_infantry_uid(m) == 6, "engineer and smoke helpers use the selected grand squad")
 	var ui_probe: CFGameUI = CFGameUI.new()
 	ui_probe.game = m
-	var btns: Array = ui_probe._order_buttons(w)
+	var btns: Array = CFBattleDraw._order_buttons(ui_probe, w)
 	var ids: Array = []
 	for b in btns:
 		ids.append(String(b["id"]))
 	check(ids.has("order_smoke") and ids.has("order_place_av") and ids.has("order_place_ied") and ids.has("order_mark_mine") and ids.has("order_clear_mine"), "non-Alpha squad shows smoke and engineer orders")
 	_main_ui(m, "order_place_av")
 	check(m.engineer_mode == "av_mine", "engineer mine button works for a non-Alpha squad")
-	m._cancel_engineer_mode()
+	CFSupportOrders._cancel_engineer_mode(m)
 	var smokes_before: int = 0
 	for mid in w.units[6]["member_ids"]:
 		smokes_before += w.soldiers[int(mid)].smokes_left
-	m._toggle_support_mode("squad_smoke")
+	CFSupportOrders._toggle_support_mode(m, "squad_smoke")
 	var cen6: Vector2 = w.unit_effective_centroid(6)
-	m._issue_support_target(cen6 + Vector2(30.0, 0.0))
+	CFSupportOrders._issue_support_target(m, cen6 + Vector2(30.0, 0.0))
 	var smokes_after: int = 0
 	for mid in w.units[6]["member_ids"]:
 		smokes_after += w.soldiers[int(mid)].smokes_left
@@ -5550,7 +5550,7 @@ func test_phase6_new_map() -> void:
 	_main_ui(m, "custom_pick_size", CF.SIZE_GRAND)
 	_main_ui(m, "custom_start")
 	check(m.screen == "battle" and m.world.map_id == CFMaps.CITADEL_ID and m.world.battle_size == 32 and m.world.mode == "firefight" and m.world.vehicles.size() == 8, "custom game starts 32 vs 32 on Citadel Quarter")
-	check(m._player_card_units().size() == 5 and m._player_jump_squads().size() == 4, "Citadel Quarter 32 vs 32 HUD has 4 squad cards, tank card and 4 jump squads")
+	check(CFMarkerOrders._player_card_units(m).size() == 5 and CFMarkerOrders._player_jump_squads(m).size() == 4, "Citadel Quarter 32 vs 32 HUD has 4 squad cards, tank card and 4 jump squads")
 	m.free()
 
 func test_phase5_performance_budgets() -> void:
@@ -5589,6 +5589,8 @@ func test_phase5_performance_budgets() -> void:
 func test_phase5_source_checks() -> void:
 	var ui_src: String = CFUiSource.text()
 	var main_src: String = FileAccess.open("res://main.gd", FileAccess.READ).get_as_text()
+	for order_file in ["res://data/cf_marker_orders.gd", "res://data/cf_pointer_orders.gd", "res://data/cf_support_orders.gd"]:
+		main_src += FileAccess.open(order_file, FileAccess.READ).get_as_text()
 	var view_src: String = FileAccess.open("res://view/dynamic_layer.gd", FileAccess.READ).get_as_text()
 	var sim_src: String = FileAccess.open("res://sim/sim_world.gd", FileAccess.READ).get_as_text()
 	check(ui_src.contains("v0.9.0") and ui_src.contains("PHASE 6") and ui_src.contains("CITADEL QUARTER") and ui_src.contains("32 VS 32"), "UI shows v0.9.0 Phase 6 and Citadel Quarter")
@@ -5799,7 +5801,7 @@ func test_phase7_grand_citadel() -> void:
 	_main_ui(m, "custom_pick_size", CF.SIZE_GRAND)
 	_main_ui(m, "custom_start")
 	check(m.screen == "battle" and m.world.map_id == CFMaps.GRAND_ID and m.world.battle_size == 32 and m.world.mode == "firefight" and m.world.vehicles.size() == 8, "custom game starts 32 vs 32 on Grand Citadel")
-	check(m._player_card_units().size() == 5 and m._player_jump_squads().size() == 4, "Grand Citadel 32 vs 32 HUD has 4 squad cards, tank card and 4 jump squads")
+	check(CFMarkerOrders._player_card_units(m).size() == 5 and CFMarkerOrders._player_jump_squads(m).size() == 4, "Grand Citadel 32 vs 32 HUD has 4 squad cards, tank card and 4 jump squads")
 	var cam_ok: bool = true
 	var cam_detail: String = ""
 	for res in [Vector2(1280.0, 720.0), Vector2(844.0, 390.0)]:
@@ -5840,11 +5842,11 @@ func test_phase7_grand_citadel() -> void:
 		m.pointers[1] = {"kind": "pan", "start": Vector2(300, 195), "last": Vector2(300, 195), "moved": true}
 		m.pointers[2] = {"kind": "pan", "start": Vector2(340, 195), "last": Vector2(340, 195), "moved": true}
 		var z_before: float = m.zoom
-		m._pointer_move(2, Vector2(380, 195))
+		CFPointerOrders._pointer_move(m, 2, Vector2(380, 195))
 		var z_pinched: float = m.zoom
 		if z_pinched <= z_before or m.zoom > 2.25:
 			cam_ok = false
-		m._pointer_move(2, Vector2(312, 195))
+		CFPointerOrders._pointer_move(m, 2, Vector2(312, 195))
 		if m.zoom < mz - 0.001:
 			cam_ok = false
 		m.pointers.clear()
@@ -6276,8 +6278,8 @@ func test_phase8_slim_hud_and_tactical_map() -> void:
 	var ui_probe: CFGameUI = CFGameUI.new()
 	ui_probe.game = m
 	m._select_unit(CF.UNIT_ALPHA)
-	var prim: Array = ui_probe._slim_primary_orders(m.world)
-	var sec: Array = ui_probe._slim_secondary_orders(m.world)
+	var prim: Array = CFHudDraw._slim_primary_orders(ui_probe, m.world)
+	var sec: Array = CFHudDraw._slim_secondary_orders(ui_probe, m.world)
 	var pids: Array = []
 	var sids: Array = []
 	for b in prim:
@@ -6286,7 +6288,7 @@ func test_phase8_slim_hud_and_tactical_map() -> void:
 		sids.append(String((b as Dictionary)["id"]))
 	check(prim.size() <= 6 and pids.has("order_hold") and pids.has("order_suppress") and pids.has("order_rally") and pids.has("order_stance") and pids.has("order_smoke") and pids.has("orders_more"), "slim order bar keeps core squad orders and one MORE button", str(pids))
 	check(sids.has("order_hold_fire") and sids.has("order_resupply") and sids.has("order_stairs") and sids.has("order_rot_l") and sids.has("order_rot_r") and sids.has("order_narrow") and sids.has("order_wide") and sids.has("order_place_av") and sids.has("order_place_ied") and sids.has("order_mark_mine") and sids.has("order_clear_mine"), "MORE drawer holds rare formation, resupply, stairs and engineer orders", str(sids))
-	check(ui_probe._order_buttons(m.world).size() == prim.size() - 1 + sec.size(), "legacy full order list still contains every core and rare order")
+	check(CFBattleDraw._order_buttons(ui_probe, m.world).size() == prim.size() - 1 + sec.size(), "legacy full order list still contains every core and rare order")
 	_main_ui(m, "orders_more")
 	check(bool(m.orders_more_open) and bool(m.tactical_map_open) == false, "MORE opens the rare orders drawer")
 	_main_ui(m, "select_unit", 6)
@@ -6324,7 +6326,7 @@ func test_phase8_slim_hud_and_tactical_map() -> void:
 	check(m.screen == "battle", "resume returns to the slim battle HUD")
 	# Tank keeps its own two core orders.
 	m._select_unit(CF.UNIT_WARHORSE)
-	var tprim: Array = ui_probe._slim_primary_orders(m.world)
+	var tprim: Array = CFHudDraw._slim_primary_orders(ui_probe, m.world)
 	var tids: Array = []
 	for b in tprim:
 		tids.append(String((b as Dictionary)["id"]))

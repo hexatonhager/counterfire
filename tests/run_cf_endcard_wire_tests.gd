@@ -44,7 +44,7 @@ func _init() -> void:
 	var ui_src: String = CFUiSource.text()
 	check(ui_src.contains("CFEndcard.draw_card(v, panel, lay, won, state)"), "the debrief screen draws the card")
 	check(ui_src.contains("CFArtHooks.load_debrief_art(frame_name)"), "the old frame stays as the fallback")
-	check(ui_src.contains("_draw_menu_button(lay[\"back\"]"), "the old vector buttons stay as the fallback")
+	check(ui_src.contains("_draw_menu_button(v, lay[\"back\"]") or ui_src.contains("_draw_menu_button(lay[\"back\"]"), "the old vector buttons stay as the fallback")
 	check(ui_src.contains("CFEndcard.draw_buttons(v, lay, v.get_local_mouse_position())"), "the sheet buttons take hover from the pointer")
 	check(ui_src.contains("_hit(lay[\"back\"], \"debrief_back\")"), "BACK keeps its hit box on the card path")
 	check(ui_src.contains("_hit(lay[\"continue\"], \"debrief_continue\")"), "CONTINUE keeps its hit box on the card path")

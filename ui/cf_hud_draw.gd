@@ -105,13 +105,13 @@ static func _draw_hud(v, w: float, h: float, interactive: bool) -> void:
 	if obj_w > 120.0:
 		CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(obj_x, 26.0 if phone else 14.0), obj_txt, 23 if phone else (16 if obj_w >= 430.0 else 13), Color(0.92, 0.89, 0.8))
 	var map_r: Rect2 = Rect2(w - 270.0, 6.0, 122.0, 74.0) if phone else Rect2(w - 196.0, 3.0, 90.0, 44.0)
-	v._draw_hud_button(map_r, "MAP", bool(v.game.get("tactical_map_open")), interactive, "tactical_map_toggle")
+	CFBattleDraw._draw_hud_button(v, map_r, "MAP", bool(v.game.get("tactical_map_open")), interactive, "tactical_map_toggle")
 	var menu_r: Rect2 = Rect2(w - 140.0, 6.0, 128.0, 74.0) if phone else Rect2(w - 100.0, 3.0, 92.0, 44.0)
-	v._draw_hud_button(menu_r, "MENU", bool(v.game.get("command_menu_open")), interactive, "command_menu")
+	CFBattleDraw._draw_hud_button(v, menu_r, "MENU", bool(v.game.get("command_menu_open")), interactive, "command_menu")
 	# Civilian chip: right of the objective line, 12 px left of MAP. Only shown
 	# in a battle that has civilians.
-	v._draw_civ_chip(vp, interactive)
-	v._draw_civ_detail(vp, interactive)
+	CFHudDraw._draw_civ_chip(v, vp, interactive)
+	CFHudDraw._draw_civ_detail(v, vp, interactive)
 	# Persistent squad picker on the left: always visible, never covered.
 	var card_uids: Array = []
 	if v.game.has_method("_player_card_units"):
@@ -121,30 +121,30 @@ static func _draw_hud(v, w: float, h: float, interactive: bool) -> void:
 	var pick_rects: Array = v.slim_picker_layout(vp, card_uids.size())
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(10.0, 88.0 if phone else 54.0), "YOUR FORCE  ·  TAP TO PICK", 17 if phone else 12, CFTheme.COL_AMBER)
 	for ci in range(mini(card_uids.size(), pick_rects.size())):
-		v._draw_unit_card(world, int(card_uids[ci]), pick_rects[ci], interactive)
+		CFBattleDraw._draw_unit_card(v, world, int(card_uids[ci]), pick_rects[ci], interactive)
 	# Selected unit panel on the right: roster with ammo/health, tank card or building card.
 	var rr: Rect2 = v.slim_roster_rect(vp)
 	if bool(v.game.selected_building):
-		v._draw_building_card(world, Rect2(rr.position, Vector2(rr.size.x, minf(rr.size.y, 238.0))))
-	elif v._is_roster_unit(world, int(v.game.selected_unit)):
+		CFRosterDraw._draw_building_card(v, world, Rect2(rr.position, Vector2(rr.size.x, minf(rr.size.y, 238.0))))
+	elif CFBattleDraw._is_roster_unit(v, world, int(v.game.selected_unit)):
 		var n_men: int = int(world.units[int(v.game.selected_unit)]["member_ids"].size())
 		var head_h: float = 72.0 if phone else 54.0
 		var row_h: float = clampf((rr.size.y - head_h - 10.0) / float(maxi(1, n_men)), 22.0, 52.5 if phone else 46.5)
 		var panel_h: float = minf(rr.size.y, head_h + row_h * float(maxi(1, n_men)) + 10.0)
-		v._draw_roster(world, Rect2(rr.position, Vector2(rr.size.x, panel_h)), interactive)
+		CFRosterDraw._draw_roster(v, world, Rect2(rr.position, Vector2(rr.size.x, panel_h)), interactive)
 	elif int(v.game.selected_unit) == CF.UNIT_WARHORSE:
-		v._draw_tank_card(world, Rect2(rr.position, Vector2(rr.size.x, minf(rr.size.y, 338.0))), interactive)
+		CFRosterDraw._draw_tank_card(v, world, Rect2(rr.position, Vector2(rr.size.x, minf(rr.size.y, 338.0))), interactive)
 	# Bottom core order bar + rare orders drawer.
-	v._draw_order_bar(world, w, h, interactive)
+	CFHudDraw._draw_order_bar(v, world, w, h, interactive)
 	# Centre overlays never cover the left picker or the right panel.
 	if bool(v.game.get("field_guide_open")):
-		v._draw_field_guide(world, w, h, interactive)
+		CFHudDraw._draw_field_guide(v, world, w, h, interactive)
 	if bool(v.game.support_panel_open) and world.player_side == CF.Team.US:
-		v._draw_support_overlay(world, w, h, interactive)
+		CFHudDraw._draw_support_overlay(v, world, w, h, interactive)
 	if bool(v.game.get("tactical_map_open")):
-		v._draw_tactical_overlay(world, w, h, interactive)
+		CFHudDraw._draw_tactical_overlay(v, world, w, h, interactive)
 	if bool(v.game.get("command_menu_open")):
-		v._draw_command_menu(world, w, h, interactive)
+		CFHudDraw._draw_command_menu(v, world, w, h, interactive)
 
 static func _primary_order_ids(v, world: RefCounted) -> Array[String]:
 	var uid: int = int(v.game.selected_unit)
@@ -158,10 +158,10 @@ static func _primary_order_ids(v, world: RefCounted) -> Array[String]:
 	return ["order_hold", "order_suppress", "order_rally", "order_stance", "order_smoke"]
 
 static func _slim_primary_orders(v, world: RefCounted) -> Array:
-	var full: Array = v._order_buttons(world)
+	var full: Array = CFBattleDraw._order_buttons(v, world)
 	if full.is_empty():
 		return []
-	var pids: Array[String] = v._primary_order_ids(world)
+	var pids: Array[String] = CFHudDraw._primary_order_ids(v, world)
 	var out: Array = []
 	if String(v.game.support_mode) != "" or String(v.game.engineer_mode) != "" or bool(v.game.bomber_pick_open):
 		out.append({"id": "cancel_order_mode", "label": "CANCEL", "sub": "TARGETING", "active": false, "emph": true, "icon_sheet": "", "icon_key": ""})
@@ -181,10 +181,10 @@ static func _slim_primary_orders(v, world: RefCounted) -> Array:
 	return out
 
 static func _slim_secondary_orders(v, world: RefCounted) -> Array:
-	var full: Array = v._order_buttons(world)
+	var full: Array = CFBattleDraw._order_buttons(v, world)
 	if full.is_empty():
 		return []
-	var pids: Array[String] = v._primary_order_ids(world)
+	var pids: Array[String] = CFHudDraw._primary_order_ids(v, world)
 	var out: Array = []
 	for b in full:
 		if not pids.has(String((b as Dictionary)["id"])):
@@ -224,7 +224,7 @@ static func _draw_order_button(v, br: Rect2, b: Dictionary, bw: float, bh: float
 static func _draw_order_bar(v, world: RefCounted, w: float, h: float, interactive: bool) -> void:
 	var vp: Vector2 = Vector2(w, h)
 	if bool(v.game.get("orders_more_open")):
-		var sec: Array = v._slim_secondary_orders(world)
+		var sec: Array = CFHudDraw._slim_secondary_orders(v, world)
 		if not sec.is_empty():
 			var ml: Dictionary = v.slim_more_layout(vp, sec.size())
 			var mp: Rect2 = ml["panel"]
@@ -232,13 +232,13 @@ static func _draw_order_bar(v, world: RefCounted, w: float, h: float, interactiv
 			var mb: Array = ml["buttons"]
 			var mbs: Vector2 = ml["button_size"]
 			for bi in range(sec.size()):
-				v._draw_order_button(mb[bi], sec[bi], mbs.x, mbs.y, interactive)
+				CFHudDraw._draw_order_button(v, mb[bi], sec[bi], mbs.x, mbs.y, interactive)
 				if bi == mini(5, sec.size() - 1):
 					pass
 			var big_more: bool = mbs.y >= 70.0
 			var sclose: Rect2 = Rect2(mp.end.x - (92.0 if big_more else 44.0), mp.position.y - (86.0 if big_more else 46.0), 88.0 if big_more else 44.0, 78.0 if big_more else 40.0)
-			v._draw_text_button(sclose, "CLOSE", 22 if big_more else 11, false, interactive, "orders_more")
-	var prim: Array = v._slim_primary_orders(world)
+			CFBattleDraw._draw_text_button(v, sclose, "CLOSE", 22 if big_more else 11, false, interactive, "orders_more")
+	var prim: Array = CFHudDraw._slim_primary_orders(v, world)
 	if prim.is_empty():
 		var area: Dictionary = v.slim_order_area(vp)
 		var ex: float = float(area["x"])
@@ -257,14 +257,14 @@ static func _draw_order_bar(v, world: RefCounted, w: float, h: float, interactiv
 	CFTheme.panel(v, panel, Color(0.03, 0.042, 0.038, 0.95), CFTheme.COL_BORDER, CFTheme.COL_AMBER_DARK)
 	var btns: Array = lay["buttons"]
 	for bi in range(prim.size()):
-		v._draw_order_button(btns[bi], prim[bi], bs.x, bs.y, interactive)
+		CFHudDraw._draw_order_button(v, btns[bi], prim[bi], bs.x, bs.y, interactive)
 
 static func _draw_tactical_overlay(v, world: RefCounted, w: float, h: float, interactive: bool) -> void:
 	var aspect: float = world.world_w / maxf(1.0, world.world_h)
 	var tl: Dictionary = v.tactical_map_layout(Vector2(w, h), aspect)
 	var panel: Rect2 = tl["panel"]
 	v.draw_rect(Rect2(panel.position + Vector2(5, 6), panel.size), Color(0, 0, 0, 0.38))
-	v._draw_minimap(world, panel, interactive)
+	CFBattleDraw._draw_minimap(v, world, panel, interactive)
 	var cr: Rect2 = tl["close"]
 	v.draw_rect(cr, Color(0.07, 0.095, 0.12, 0.98))
 	v.draw_rect(cr, CFTheme.COL_AMBER, false, 1.4)
@@ -301,7 +301,7 @@ static func _draw_command_menu(v, world: RefCounted, w: float, h: float, interac
 
 static func _draw_support_overlay(v, world: RefCounted, w: float, h: float, interactive: bool) -> void:
 	var panel: Rect2 = v.support_overlay_layout(Vector2(w, h))
-	v._draw_support_panel(world, panel, interactive)
+	CFBattleDraw._draw_support_panel(v, world, panel, interactive)
 
 static func _draw_field_guide(v, world: RefCounted, w: float, h: float, interactive: bool) -> void:
 	var panel: Rect2 = v.field_guide_layout(Vector2(w, h))
@@ -310,9 +310,9 @@ static func _draw_field_guide(v, world: RefCounted, w: float, h: float, interact
 	CFTheme.panel(v, panel, Color(0.04, 0.055, 0.07, 0.985), CFTheme.COL_BORDER_BRIGHT, CFTheme.COL_AMBER)
 	CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(panel.position.x + 16.0, panel.position.y + (14.0 if phone_g else 10.0)), "FIELD GUIDE", 34 if phone_g else 22, Color(0.95, 0.92, 0.84))
 	var cr: Rect2 = Rect2(panel.end.x - (96.0 if phone_g else 52.0), panel.position.y + (10.0 if phone_g else 8.0), 80.0 if phone_g else 44.0, 80.0 if phone_g else 44.0)
-	v._draw_text_button(cr, "X", 32 if phone_g else 18, false, interactive, "guide_close")
+	CFBattleDraw._draw_text_button(v, cr, "X", 32 if phone_g else 18, false, interactive, "guide_close")
 	v.draw_line(Vector2(panel.position.x + 12.0, panel.position.y + (100.0 if phone_g else 56.0)), Vector2(panel.end.x - 12.0, panel.position.y + (100.0 if phone_g else 56.0)), CFTheme.COL_BORDER, 1.0)
-	var guide: String = v._hint_text() + "\n\nPICKER: tap a squad card on the left to pick that unit. Tap the map to give a move order.\nTACTICAL MAP: tap MAP to open the overlay. It never covers the squad picker. Tap a spot on it to jump the camera; tap X to close.\nORDERS: the bottom bar shows core orders. Tap MORE for hold fire, formation, resupply, stairs and engineer actions.\nMENU: pause, speed, fire support, building info and this guide."
+	var guide: String = CFBattleDraw._hint_text(v) + "\n\nPICKER: tap a squad card on the left to pick that unit. Tap the map to give a move order.\nTACTICAL MAP: tap MAP to open the overlay. It never covers the squad picker. Tap a spot on it to jump the camera; tap X to close.\nORDERS: the bottom bar shows core orders. Tap MORE for hold fire, formation, resupply, stairs and engineer actions.\nMENU: pause, speed, fire support, building info and this guide."
 	CFTheme.draw_wrapped(v, CFTheme.F_REG, guide, Vector2(panel.position.x + 16.0, panel.position.y + (112.0 if phone_g else 66.0)), 19 if phone_g else 12, Color(0.88, 0.86, 0.8), panel.size.x - 32.0, 26.0 if phone_g else 16.0)
 
 static func _draw_hud_legacy(v, w: float, h: float, interactive: bool) -> void:
@@ -353,16 +353,16 @@ static func _draw_hud_legacy(v, w: float, h: float, interactive: bool) -> void:
 	if world.player_side == CF.Team.US:
 		var sup_r: Rect2 = Rect2(w - 372, 5, 80, 34)
 		var sup_active: bool = bool(v.game.support_panel_open) or String(v.game.support_mode) != ""
-		v._draw_text_button(sup_r, "SUPPORT", 15, sup_active, interactive, "support_panel")
+		CFBattleDraw._draw_text_button(v, sup_r, "SUPPORT", 15, sup_active, interactive, "support_panel")
 		if world.support_enabled and not world.incoming.is_empty():
 			v.draw_circle(Vector2(sup_r.position.x + 7, sup_r.position.y + 7), 4.0, CFTheme.COL_BAD)
 	# Building state chip.
 	var bldg_r: Rect2 = Rect2(w - 286, 5, 180, 34)
-	v._draw_building_chip(world, bldg_r, interactive)
+	CFBattleDraw._draw_building_chip(v, world, bldg_r, interactive)
 	# Speed and pause.
 	var speed_r: Rect2 = Rect2(w - 100, 5, 44, 34)
 	var speed_txt: String = "2x" if int(v.game.speed) == 2 else "1x"
-	v._draw_text_button(speed_r, speed_txt, 19, false, interactive, "speed")
+	CFBattleDraw._draw_text_button(v, speed_r, speed_txt, 19, false, interactive, "speed")
 	var pause_r: Rect2 = Rect2(w - 52, 5, 44, 34)
 	v.draw_rect(pause_r, Color(0.09, 0.12, 0.15, 0.96))
 	v.draw_rect(pause_r, CFTheme.COL_BORDER, false, 1.0)
@@ -386,7 +386,7 @@ static func _draw_hud_legacy(v, w: float, h: float, interactive: bool) -> void:
 			var uidx: int = first_i + ci
 			if uidx >= card_uids.size():
 				break
-			v._draw_unit_card(world, int(card_uids[uidx]), card_rects[ci], interactive)
+			CFBattleDraw._draw_unit_card(v, world, int(card_uids[uidx]), card_rects[ci], interactive)
 		var rail: Rect2 = lay["rail"]
 		if rail.size.y > 0.0:
 			v.draw_rect(rail, Color(0, 0, 0, 0.45))
@@ -394,21 +394,21 @@ static func _draw_hud_legacy(v, w: float, h: float, interactive: bool) -> void:
 		mm_r = lay["minimap"]
 	else:
 		for ci in range(card_uids.size()):
-			v._draw_unit_card(world, int(card_uids[ci]), Rect2(10, 52 + ci * 72, 190, 66), interactive)
+			CFBattleDraw._draw_unit_card(v, world, int(card_uids[ci]), Rect2(10, 52 + ci * 72, 190, 66), interactive)
 	# Minimap below the cards.
 	var mm_y: float = mm_r.position.y
-	v._draw_minimap(world, mm_r, interactive)
+	CFBattleDraw._draw_minimap(v, world, mm_r, interactive)
 	if is_grand:
-		v._draw_jump_bar(world, w, h, interactive)
+		CFHudDraw._draw_jump_bar(v, world, w, h, interactive)
 	if bool(v.game.show_perf):
 		CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(12, mm_y + 114.0), "FPS %d  ·  FRAME %.1f ms  ·  SIM %.2f ms" % [int(v.game.fps_display), v.game.frame_ms_display, v.game.sim_ms_display], 13, CFTheme.COL_GOOD, HORIZONTAL_ALIGNMENT_LEFT, -1.0, true, Color(0, 0, 0, 0.7), 3)
 
 	# Bottom order bar.
-	v._draw_order_bar(world, w, h, interactive)
+	CFHudDraw._draw_order_bar(v, world, w, h, interactive)
 
 	# Right column: roster / tank / building card and hint.
 	var card_x: float = w - 280.0
-	v._draw_right_column(world, card_x, h, interactive)
+	CFBattleDraw._draw_right_column(v, world, card_x, h, interactive)
 
 static func _draw_jump_bar(v, world: RefCounted, w: float, h: float, interactive: bool) -> void:
 	var squads: Array = []

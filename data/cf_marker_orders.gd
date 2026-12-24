@@ -76,7 +76,7 @@ static func player_jump_squads_cached(main) -> Array[int]:
 	var wid: int = int(main.world.get_instance_id())
 	if main._jump_cache_tick == main.world.tick and main._jump_cache_world == wid:
 		return main._jump_cache
-	main._jump_cache = main._player_jump_squads()
+	main._jump_cache = CFMarkerOrders._player_jump_squads(main)
 	main._jump_cache_tick = main.world.tick
 	main._jump_cache_world = wid
 	main.jump_cache_builds += 1
@@ -88,7 +88,7 @@ static func _jump_squad(main, uid: int) -> void:
 	if not main.world.unit_is_alive(uid):
 		return
 	main._cancel_support_mode()
-	main._cancel_engineer_mode()
+	CFSupportOrders._cancel_engineer_mode(main)
 	if main.world.battle_size < CF.SIZE_GRAND or not main.group_units.has(uid):
 		main._select_unit(uid)
 	else:
@@ -116,7 +116,7 @@ static func _toggle_group_all(main) -> void:
 		return
 	if main.world.battle_size < CF.SIZE_GRAND:
 		return
-	var squads: Array[int] = main._player_jump_squads()
+	var squads: Array[int] = CFMarkerOrders._player_jump_squads(main)
 	if squads.size() <= 1:
 		main.group_units.clear()
 		main.play_ui_sound()
@@ -183,7 +183,7 @@ static func _pick_candidate(main, wp: Vector2, spos: Vector2) -> Dictionary:
 		if best_v != null:
 			return {"type": "tank"}
 	# Buildings: pick the nearest one whose footprint contains the tap.
-	if not main._point_hits_marker_screen(spos):
+	if not CFMarkerOrders._point_hits_marker_screen(main, spos):
 		var best_bi: int = -1
 		var best_area: float = 1.0e20
 		for bi in range(main.world.buildings.size()):
@@ -198,7 +198,7 @@ static func _pick_candidate(main, wp: Vector2, spos: Vector2) -> Dictionary:
 	return {}
 
 static func _point_hits_marker_screen(main, spos: Vector2) -> bool:
-	for uid in main._player_marker_units():
+	for uid in CFMarkerOrders._player_marker_units(main):
 		if uid < main.world.units.size() and main.world.unit_is_alive(uid) and main._world_to_screen(main.world.unit_marker_pos(uid)).distance_to(spos) <= 36.0:
 			return true
 	return false
