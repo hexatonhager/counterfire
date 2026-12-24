@@ -2296,9 +2296,27 @@ static func roster_row_height(viewport_h: float, count: int) -> float:
 	var rows_room: float = maxf(26.0 * float(maxi(1, count)), panel_max - 54.0 - 70.0)
 	return clampf(rows_room / float(maxi(1, count)), 26.0, 46.5)
 
+## The roster panel ends above the hint panel: 76 px tall, 8 px of gap, and the
+## card starts at y 52. A 12 man squad therefore loses height on a phone, which
+## roster_grid makes up for with a second column.
 static func roster_panel_height(viewport_h: float, count: int) -> float:
 	var rh: float = roster_row_height(viewport_h, count)
-	return clampf(54.0 + rh * float(maxi(1, count)) + 70.0, 280.0, maxf(280.0, viewport_h - 148.0))
+	var limit: float = minf(viewport_h - 148.0, viewport_h - 136.0)
+	return clampf(54.0 + rh * float(maxi(1, count)) + 70.0, 220.0, maxf(220.0, limit))
+
+## How the men of one squad fill the roster panel. One column while the rows can
+## keep a 22 px touch height, else two columns, so a 12 man squad stays inside a
+## short panel instead of running under the hint.
+static func roster_grid(panel_h: float, head_h: float, count: int) -> Dictionary:
+	var n: int = maxi(1, count)
+	var cols: int = 1
+	var rows: int = n
+	var avail: float = maxf(44.0, panel_h - head_h - 10.0)
+	if count > 1 and avail / float(n) < 22.0:
+		cols = 2
+		rows = int(ceil(float(n) / 2.0))
+	var row_h: float = clampf(avail / float(maxi(1, rows)), 22.0, 46.5)
+	return {"cols": cols, "rows": rows, "row_h": row_h}
 
 ## Phone-friendly order bar layout. Every button is at least 44 px tall and stays on screen.
 static func order_bar_layout(viewport: Vector2, rows: int, count: int, per_row: int = 6) -> Dictionary:
@@ -2577,16 +2595,19 @@ func _draw_roster(world: RefCounted, r: Rect2, interactive: bool) -> void:
 	var row_y: float = r.position.y + head_h
 	var idx: int = 0
 	var n_men: int = int((unit["member_ids"] as Array).size())
-	var row_h: float = clampf((r.size.y - head_h - 10.0) / float(maxi(1, n_men)), 22.0, 52.5 if phone else 46.5)
+	var grid: Dictionary = roster_grid(r.size.y, head_h, n_men)
+	var cols: int = int(grid["cols"])
+	var row_h: float = float(grid["row_h"])
+	var col_gap: float = 4.0
+	var col_w: float = (r.size.x - 12.0 - col_gap * float(cols - 1)) / float(cols)
 	var compact_rows: bool = row_h < 38.0 or phone
 	for mid in unit["member_ids"]:
 		var s: CFSoldier = world.soldiers[mid]
-		var rr: Rect2 = Rect2(r.position.x + 6, row_y, r.size.x - 12, row_h - (1.5 if compact_rows else 0.0))
+		var rr: Rect2 = Rect2(r.position.x + 6 + float(idx % cols) * (col_w + col_gap), row_y + float(int(idx / cols)) * row_h, col_w, row_h - (1.5 if compact_rows else 0.0))
 		var sel: bool = int(game.selected_man) == s.id and s.alive
 		if compact_rows:
-			_draw_roster_row_compact(world, s, rr, sel, idx)
+			_draw_roster_row_compact(world, s, rr, sel, idx, interactive)
 			_hit(rr, "select_man", s.id, interactive)
-			row_y += row_h
 			idx += 1
 			continue
 		if not s.alive:
@@ -2684,11 +2705,15 @@ func _draw_roster(world: RefCounted, r: Rect2, interactive: bool) -> void:
 			CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(rr.end.x - 70, rr.position.y + 7), "KIA", 17, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_RIGHT, 62)
 			CFTheme.text(self, CFTheme.F_COND, Vector2(rr.end.x - 88, rr.position.y + 25), "KILLED IN ACTION", 11, CFTheme.COL_DIM, HORIZONTAL_ALIGNMENT_RIGHT, 80)
 		_hit(rr, "select_man", s.id, interactive)
-		row_y += row_h
 		idx += 1
 
 ## Scaled-down roster row for 32 vs 32 squads (8 men) on small phone screens.
-func _draw_roster_row_compact(world: RefCounted, s: CFSoldier, rr: Rect2, sel: bool, idx: int) -> void:
+func _draw_roster_row_compact(world: RefCounted, s: CFSoldier, rr: Rect2, sel: bool, idx: int, interactive: bool = true) -> void:
+	# A 12 man squad on a phone goes two columns, and a narrow column carries only
+	# the name and the one state that matters, so no text runs into its neighbour.
+	if rr.size.x < 170.0:
+		_draw_roster_row_narrow(world, s, rr, sel, idx, interactive)
+		return
 	var big: bool = rr.size.x >= 280.0
 	if not s.alive:
 		draw_rect(rr, Color(0.05, 0.06, 0.07, 0.62))
@@ -2751,6 +2776,52 @@ func _draw_roster_row_compact(world: RefCounted, s: CFSoldier, rr: Rect2, sel: b
 		_draw_bar(Rect2(rr.position.x + 4, rr.end.y - (4.5 if big else 2.8), rr.size.x - 8, 3.2 if big else 2.2), s.health / s.max_health, CFTheme.COL_GOOD if s.health > s.max_health * 0.55 else (CFTheme.COL_WARN if s.health > s.max_health * 0.28 else CFTheme.COL_BAD))
 	else:
 		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(rx - (56 if big else 44), rr.position.y + (1.0 if big else 0.0)), "KIA", 17 if big else 12, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_RIGHT, 56 if big else 44)
+
+## One man in a narrow roster column: stance badge, name, and his state.
+func _draw_roster_row_narrow(world: RefCounted, s: CFSoldier, rr: Rect2, sel: bool, idx: int, interactive: bool = true) -> void:
+	if not s.alive:
+		draw_rect(rr, Color(0.05, 0.06, 0.07, 0.62))
+	elif sel:
+		draw_rect(rr, Color(1.0, 0.7, 0.33, 0.17))
+		draw_rect(rr, Color(1.0, 0.72, 0.36, 0.85), false, 1.2)
+	else:
+		draw_rect(rr, Color(0.07, 0.095, 0.12, 0.8) if idx % 2 == 0 else Color(0.06, 0.08, 0.105, 0.72))
+	var stance_key: String = "stand"
+	if s.alive:
+		if s.stance == CF.Stance.CROUCH:
+			stance_key = "crouch"
+		elif s.stance == CF.Stance.PRONE:
+			stance_key = "prone"
+	var stance_col: Color = CFTheme.COL_US if s.stance == CF.Stance.CROUCH else (CFTheme.COL_AMBER if s.stance == CF.Stance.PRONE else CFTheme.COL_MUTED)
+	var badge_s: float = minf(16.0, rr.size.y - 4.0)
+	var badge: Rect2 = Rect2(rr.position.x + 3, rr.position.y + (rr.size.y - badge_s) * 0.5, badge_s, badge_s)
+	if not _icon("stance_icons", stance_key, badge.get_center(), badge_s - 2.0, Color(1, 1, 1, 0.95 if s.alive else 0.3)):
+		_icon_stance(badge.get_center(), s.stance if s.alive else -1, stance_col)
+	var active_man: bool = s.alive and not s.downed and not s.surrendered
+	var name_col: Color = Color(0.93, 0.89, 0.80) if active_man else (CFTheme.COL_WARN if s.downed else CFTheme.COL_DIM)
+	var state_txt: String = ""
+	var state_col: Color = CFTheme.COL_MUTED
+	if s.downed:
+		state_txt = "DOWN"
+		state_col = CFTheme.COL_BAD
+	elif s.surrendered:
+		state_txt = "POW"
+		state_col = CFTheme.COL_WARN
+	elif not s.alive:
+		state_txt = "KIA"
+		state_col = CFTheme.COL_BAD
+	elif s.reload_timer > 0.0:
+		state_txt = "RLD"
+		state_col = CFTheme.COL_WARN
+	else:
+		state_txt = "%d" % s.ammo_in_mag
+		state_col = CFTheme.COL_BAD if s.total_ammo() == 0 else Color(0.92, 0.88, 0.79)
+	var state_w: float = 26.0
+	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(rr.position.x + 23, rr.position.y + 1), s.short_name().to_upper(), 11, name_col, HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 23 - state_w - 4)
+	CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(rr.end.x - state_w - 3, rr.position.y + 1), state_txt, 11, state_col, HORIZONTAL_ALIGNMENT_RIGHT, state_w)
+	if s.alive:
+		_draw_bar(Rect2(rr.position.x + 3, rr.end.y - 3.0, rr.size.x - 6, 2.2), s.health / s.max_health, CFTheme.COL_GOOD if s.health > s.max_health * 0.55 else (CFTheme.COL_WARN if s.health > s.max_health * 0.28 else CFTheme.COL_BAD))
+	_hit(rr, "select_man", s.id, interactive)
 
 func _icon_stance(c: Vector2, stance: int, col: Color) -> void:
 	if stance == -1:
