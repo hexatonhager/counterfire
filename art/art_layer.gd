@@ -552,6 +552,20 @@ static func ui_icon(sheet_id: String, icon_key: String) -> Dictionary:
 		"cell": Vector2(cw, ch)
 	}
 
+## The point a piece is drawn around. A sprite sheet piece names its own anchor,
+## and a runtime ui piece has none, so its cell centre is the point. Reading the
+## key straight off a runtime piece threw an error on every frame that drew a
+## selected soldier, and the ring was lost.
+static func ui_anchor(piece: Dictionary) -> Vector2:
+	if piece.has("anchor"):
+		var a: Variant = piece["anchor"]
+		if a is Vector2:
+			return a
+	var cell: Variant = piece.get("cell", Vector2(64, 64))
+	if cell is Vector2:
+		return (cell as Vector2) * 0.5
+	return Vector2(32, 32)
+
 ## Runtime piece (cursors, selection_rings, ui_frames_9slice, status_bars).
 static func ui_runtime(piece_key: String, sheet_id: String = "") -> Dictionary:
 	var candidates: Array[String] = []

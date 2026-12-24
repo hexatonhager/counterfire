@@ -89,12 +89,12 @@ func _emblem(faction: String, rect: Rect2, tint: Color = Color.WHITE) -> bool:
 
 func _ring(piece_key: String, center: Vector2, size: float, tint: Color = Color.WHITE) -> bool:
 	var p: Dictionary = CFArt.ui_runtime(piece_key, "selection_rings")
-	if p.is_empty():
+	if p.is_empty() or not p.has("texture"):
 		return false
 	var cell: Vector2 = p["cell"]
 	var sc: float = size / maxf(cell.x, cell.y)
 	draw_set_transform(center, 0.0, Vector2(sc, sc))
-	draw_texture_rect_region(p["texture"], Rect2(-p["anchor"], cell), p["region"], tint)
+	draw_texture_rect_region(p["texture"], Rect2(-CFArt.ui_anchor(p), cell), p["region"], tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
 

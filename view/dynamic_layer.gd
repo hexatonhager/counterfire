@@ -248,10 +248,10 @@ func _draw_fx(fx_id: String, frame: int, pos: Vector2, rot: float, sc: float, ti
 
 func _draw_ring(piece_key: String, pos: Vector2, sc: float, rot: float = 0.0, tint: Color = Color.WHITE) -> bool:
 	var p: Dictionary = CFArt.ui_runtime(piece_key, "selection_rings")
-	if p.is_empty():
+	if p.is_empty() or not p.has("texture"):
 		return false
 	draw_set_transform(pos, rot, Vector2(sc, sc))
-	draw_texture_rect_region(p["texture"], Rect2(-p["anchor"], p["cell"]), p["region"], tint)
+	draw_texture_rect_region(p["texture"], Rect2(-CFArt.ui_anchor(p), p["cell"]), p["region"], tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
 
