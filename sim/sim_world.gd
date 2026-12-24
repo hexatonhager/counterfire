@@ -1977,11 +1977,11 @@ func _make_projectile(kind: String, team: int, pos: Vector2, angle: float, speed
 func _update_projectiles(dt: float) -> void:
 	CFWorldShots._update_projectiles(self, dt)
 
-func _update_bullet(p: CFProjectile, dt: float) -> void:
-	CFWorldShots._update_bullet(self, p, dt)
+func _update_bullet(p: CFProjectile, dt: float, grid: Variant = null) -> void:
+	CFWorldShots._update_bullet(self, p, dt, grid)
 
-func _update_explosive(p: CFProjectile, dt: float) -> void:
-	CFWorldShots._update_explosive(self, p, dt)
+func _update_explosive(p: CFProjectile, dt: float, grid: Variant = null) -> void:
+	CFWorldShots._update_explosive(self, p, dt, grid)
 
 func _on_local_damage(b: CFBuilding, res: Dictionary, pos: Vector2, team: int = -1) -> void:
 	CFWorldShots._on_local_damage(self, b, res, pos, team)
@@ -1989,8 +1989,8 @@ func _on_local_damage(b: CFBuilding, res: Dictionary, pos: Vector2, team: int = 
 func _dud(p: CFProjectile, pos: Vector2) -> void:
 	CFWorldShots._dud(self, p, pos)
 
-func _detonate(p: CFProjectile, pos: Vector2) -> void:
-	CFWorldShots._detonate(self, p, pos)
+func _detonate(p: CFProjectile, pos: Vector2, grid: Variant = null) -> void:
+	CFWorldShots._detonate(self, p, pos, grid)
 
 func _damage_building(hit_pos: Vector2, b: CFBuilding = null, proj: CFProjectile = null, opts: Dictionary = {}) -> Dictionary:
 	return CFWorldShots._damage_building(self, hit_pos, b, proj, opts)

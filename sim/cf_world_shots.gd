@@ -14,6 +14,48 @@ extends RefCounted
 # Projectiles
 # ---------------------------------------------------------------------------
 
+## A round only cares about the men near the line it flies on. The whole field
+## army is 768 men, and scanning all of them for every round was the biggest
+## cost in the step. One cell index of the living men is built per projectile
+## pass and each round asks only for the cells its path can reach.
+## The candidate list is sorted by soldier index, so a round considers the same
+## men in the same order it always did and the battle runs the same frames.
+const GRID_CELL: float = 96.0
+
+static func _cell_key(p: Vector2) -> int:
+	var cx: int = int(floorf(p.x / GRID_CELL))
+	var cy: int = int(floorf(p.y / GRID_CELL))
+	return cx * 1048576 + cy
+
+static func build_grid(w: SimWorld) -> Dictionary:
+	var g: Dictionary = {}
+	for i in range(w.soldiers.size()):
+		var s: CFSoldier = w.soldiers[i]
+		if not s.is_effective():
+			continue
+		var k: int = _cell_key(s.pos)
+		var arr: Array = g.get(k, [])
+		if arr.is_empty() and not g.has(k):
+			g[k] = arr
+		arr.append(i)
+	return g
+
+## Soldier indices in every cell that touches the box around the two points,
+## sorted, so a caller walks the same men in the same order as a full scan.
+static func grid_ids(g: Dictionary, a: Vector2, b: Vector2, r: float) -> PackedInt32Array:
+	var out: PackedInt32Array = PackedInt32Array()
+	var x0: int = int(floorf((minf(a.x, b.x) - r) / GRID_CELL))
+	var x1: int = int(floorf((maxf(a.x, b.x) + r) / GRID_CELL))
+	var y0: int = int(floorf((minf(a.y, b.y) - r) / GRID_CELL))
+	var y1: int = int(floorf((maxf(a.y, b.y) + r) / GRID_CELL))
+	for cx in range(x0, x1 + 1):
+		for cy in range(y0, y1 + 1):
+			var arr: Array = g.get(cx * 1048576 + cy, [])
+			for i in arr:
+				out.append(int(i))
+	out.sort()
+	return out
+
 static func _make_projectile(w: SimWorld, kind: String, team: int, pos: Vector2, angle: float, speed: float, max_range: float, dmin: float, dmax: float, weapon_id: String, owner_soldier_id: int, owner_unit_id: int, owner_vehicle_id: int, manual_fire: bool, suppress_power: float = 0.0) -> CFProjectile:
 	var p: CFProjectile = CFProjectile.new()
 	p.id = w._next_proj_id
@@ -39,6 +81,7 @@ static func _make_projectile(w: SimWorld, kind: String, team: int, pos: Vector2,
 	return p
 
 static func _update_projectiles(w: SimWorld, dt: float) -> void:
+	var grid: Dictionary = {} if w.projectiles.is_empty() else build_grid(w)
 	var i: int = 0
 	while i < w.projectiles.size():
 		var p: CFProjectile = w.projectiles[i]
@@ -46,15 +89,16 @@ static func _update_projectiles(w: SimWorld, dt: float) -> void:
 			w.projectiles.remove_at(i)
 			continue
 		if p.kind == "bullet" or p.kind == "coax":
-			w._update_bullet(p, dt)
+			w._update_bullet(p, dt, grid)
 		else:
-			w._update_explosive(p, dt)
+			w._update_explosive(p, dt, grid)
 		if p.alive:
 			i += 1
 		else:
 			w.projectiles.remove_at(i)
 
-static func _update_bullet(w: SimWorld, p: CFProjectile, dt: float) -> void:
+static func _update_bullet(w: SimWorld, p: CFProjectile, dt: float, grid: Variant = null) -> void:
+	var g: Dictionary = grid if grid != null else build_grid(w)
 	var step_len: float = minf(p.speed * dt, p.remaining)
 	if step_len <= 0.0:
 		p.alive = false
@@ -101,8 +145,10 @@ static func _update_bullet(w: SimWorld, p: CFProjectile, dt: float) -> void:
 			best_t = tv
 			hit_kind = "armor"
 			hit_vehicle = v
-	# Enemy bodies.
-	for e in w.soldiers:
+	# Enemy bodies near the path.
+	var near: PackedInt32Array = grid_ids(g, prev, np, step_len + 40.0)
+	for ni in near:
+		var e: CFSoldier = w.soldiers[ni]
 		if not e.is_effective() or e.team == p.team:
 			continue
 		if e.pos.distance_squared_to(prev) > (step_len + 40.0) * (step_len + 40.0):
@@ -122,14 +168,15 @@ static func _update_bullet(w: SimWorld, p: CFProjectile, dt: float) -> void:
 				hit_soldier = e
 	# Near misses suppress enemy soldiers. Heavier weapons suppress more.
 	var spow: float = p.supp_power if p.supp_power > 0.0 else 0.9
-	for e in w.soldiers:
-		if not e.is_effective() or e.team == p.team:
+	for ni in grid_ids(g, prev, np, 38.0):
+		var ns: CFSoldier = w.soldiers[ni]
+		if not ns.is_effective() or ns.team == p.team:
 			continue
-		if e == hit_soldier:
+		if ns == hit_soldier:
 			continue
-		var dn: float = CFGeo.seg_point_dist(prev, np, e.pos)
+		var dn: float = CFGeo.seg_point_dist(prev, np, ns.pos)
 		if dn <= 38.0:
-			w.apply_suppression(e, (2.4 if p.kind == "bullet" else 3.2) * spow)
+			w.apply_suppression(ns, (2.4 if p.kind == "bullet" else 3.2) * spow)
 	if hit_kind != "":
 		var hp: Vector2 = prev.lerp(np, clampf(best_t, 0.0, 1.0))
 		p.pos = hp
@@ -184,7 +231,8 @@ static func _update_bullet(w: SimWorld, p: CFProjectile, dt: float) -> void:
 	if p.remaining <= 0.0:
 		p.alive = false
 
-static func _update_explosive(w: SimWorld, p: CFProjectile, dt: float) -> void:
+static func _update_explosive(w: SimWorld, p: CFProjectile, dt: float, grid: Variant = null) -> void:
+	var g: Dictionary = grid if grid != null else build_grid(w)
 	# Smoke grenades lob to the target point and pop into a smoke cloud. They do no harm.
 	if p.kind == "smoke_grenade":
 		var sstep: float = minf(p.speed * dt, p.remaining)
@@ -192,7 +240,7 @@ static func _update_explosive(w: SimWorld, p: CFProjectile, dt: float) -> void:
 		p.pos += p.dir * sstep
 		p.remaining -= sstep
 		if p.remaining <= 0.0:
-			w._detonate(p, p.pos)
+			w._detonate(p, p.pos, g)
 		return
 	# ATGM is fire-and-forget: it steers toward the locked vehicle and attacks its top.
 	if p.kind == "atgm" and p.homing:
@@ -208,11 +256,11 @@ static func _update_explosive(w: SimWorld, p: CFProjectile, dt: float) -> void:
 		var turn_max: float = 2.6 * dt
 		p.dir = Vector2.from_angle(wrapf(cur_a + clampf(CF.angle_diff(want_a, cur_a), -turn_max, turn_max), -PI, PI))
 		if (tv_tgt == null or not tv_tgt.alive) and p.pos.distance_to(aim_pos) <= 18.0:
-			w._detonate(p, p.pos)
+			w._detonate(p, p.pos, g)
 			return
 	var step_len: float = minf(p.speed * dt, p.remaining)
 	if step_len <= 0.0:
-		w._detonate(p, p.pos)
+		w._detonate(p, p.pos, g)
 		return
 	var prev: Vector2 = p.pos
 	var np: Vector2 = prev + p.dir * step_len
@@ -239,8 +287,9 @@ static func _update_explosive(w: SimWorld, p: CFProjectile, dt: float) -> void:
 		var cv: Vector2 = prev + (np - prev) * tv
 		if cv.distance_to(v.pos) <= v.radius + 3.0 and tv < best_t:
 			best_t = tv
-	# Enemy bodies can take a direct hit.
-	for e in w.soldiers:
+	# Enemy bodies near the path can take a direct hit.
+	for ni in grid_ids(g, prev, np, step_len + 40.0):
+		var e: CFSoldier = w.soldiers[ni]
 		if not e.is_effective() or e.team == p.team:
 			continue
 		if e.pos.distance_squared_to(prev) > (step_len + 30.0) * (step_len + 30.0):
@@ -256,14 +305,14 @@ static func _update_explosive(w: SimWorld, p: CFProjectile, dt: float) -> void:
 		if p.arming_px > 0.0 and p.traveled + best_t * step_len < p.arming_px:
 			w._dud(p, hp)
 			return
-		w._detonate(p, hp)
+		w._detonate(p, hp, g)
 		return
 	p.prev_pos = prev
 	p.pos = np
 	p.remaining -= step_len
 	p.traveled += step_len
 	if p.remaining <= 0.0:
-		w._detonate(p, np)
+		w._detonate(p, np, g)
 
 static func _on_local_damage(w: SimWorld, b: CFBuilding, res: Dictionary, pos: Vector2, team: int = -1) -> void:
 	if not bool(res.get("hit_part", false)):
@@ -294,7 +343,7 @@ static func _dud(w: SimWorld, p: CFProjectile, pos: Vector2) -> void:
 	w._add_effect({"type": "dust", "pos": pos, "vel": Vector2(0.0, -6.0), "life": 0.5, "max_life": 0.5, "radius": 8.0, "seed": w._next_seed()})
 	w._emit_event({"type": "dud", "pos": pos, "team": p.team, "weapon": p.weapon_id})
 
-static func _detonate(w: SimWorld, p: CFProjectile, pos: Vector2) -> void:
+static func _detonate(w: SimWorld, p: CFProjectile, pos: Vector2, grid: Variant = null) -> void:
 	if not p.alive:
 		return
 	p.alive = false
@@ -340,25 +389,30 @@ static func _detonate(w: SimWorld, p: CFProjectile, pos: Vector2) -> void:
 		elif is_armor_hit:
 			w._hit_tank_with_rocket(v, p, pos, "top" if (p.kind == "atgm" or p.top_attack) else "")
 	# Cache each man's pre-blast wall protection so a fresh breach does not erase it.
-	var blast_factors: Dictionary = {}
-	for s0 in w.soldiers:
-		var bf0: float = 1.0
-		for bld0 in w.buildings:
-			if (bld0.rect as Rect2).grow(4.0).has_point(s0.pos):
-				bf0 = (bld0 as CFBuilding).blast_factor_at(pos, s0.pos, s0.floor_level)
-				break
-		blast_factors[s0.id] = bf0
-	# Building damage: any intact building near the impact takes a heavy hit.
+	# The building damage: any intact building near the impact takes a heavy hit.
 	var hit_b: CFBuilding = null
 	if is_armor_hit:
 		hit_b = w._building_at_point(pos, 16.0)
-		if hit_b != null and hit_b.state < CF.BuildingState.GROUND_CLEARED:
-			w._damage_building(pos, hit_b, p, {})
-		else:
+		if hit_b != null and hit_b.state >= CF.BuildingState.GROUND_CLEARED:
 			hit_b = null
+	# Only a hit building needs the per-man wall protection, so the 768 man scan
+	# is skipped for a blast in the open.
+	var blast_factors: Dictionary = {}
+	if hit_b != null:
+		for s0 in w.soldiers:
+			var bf0: float = 1.0
+			for bld0 in w.buildings:
+				if (bld0.rect as Rect2).grow(4.0).has_point(s0.pos):
+					bf0 = (bld0 as CFBuilding).blast_factor_at(pos, s0.pos, s0.floor_level)
+					break
+			blast_factors[s0.id] = bf0
+	if hit_b != null:
+		w._damage_building(pos, hit_b, p, {})
 	# Blast and fragments against exposed soldiers. Men on the far side of a wall in the
 	# hit building take much less harm; men in the hit room take full blast and fragments.
-	for s in w.soldiers:
+	var g: Dictionary = grid if grid != null else build_grid(w)
+	for si in grid_ids(g, pos, pos, radius + 70.0):
+		var s: CFSoldier = w.soldiers[si]
 		if not s.is_effective() or s.team == p.team:
 			continue
 		var d: float = s.pos.distance_to(pos)
