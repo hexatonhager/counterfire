@@ -79,8 +79,34 @@ Gate on freebuff/cf-c3-main2:
 - tests/run_cf_jump_cache_tests.gd: 23 checks, 0 failures, so the moved cache path
   still builds once a tick and still counts its builds
 
-## Step 3, not started
+## Step 3: the pointer and drag gesture machine (branch freebuff/cf-c3-main3, 968c713 -> step 3 head)
 
-The next block is the pointer and drag entry itself, _pointer_down, _pointer_move,
-_pointer_up, _begin_drag, _cancel_drag, _other_pan_pointer and _empty_tap. That one
-holds the gesture state machine, so it wants a read first and its own gate.
+Seven functions, 230 lines with header and comments, went to the new file
+data/cf_pointer_orders.gd as class CFPointerOrders:
+
+- _pointer_down, _pointer_move, _pointer_up
+- _begin_drag, _cancel_drag, _other_pan_pointer, _empty_tap
+
+main.gd keeps a wrapper with the old name and the old signature for all seven.
+The pointers table, the drag fields (drag_active, drag_unit_id, drag_pointer_id,
+drag_moved, drag_custom_facing, drag_target, drag_facing, drag_frontage,
+rotate_pointer_id), the selection fields, cam_center, zoom, screen_size and the
+_last_empty_tap fields stay on main. Every moved function takes main as its first
+argument and reads and writes those fields through it.
+
+Line counts after step 3:
+
+- main.gd: 3,529 -> 3,325 lines (-204, and 3,891 -> 3,325 across the three steps)
+- ui/game_ui.gd: 3,697 lines, still untouched
+- data/cf_support_orders.gd 241 lines, data/cf_marker_orders.gd 204 lines,
+  data/cf_pointer_orders.gd 230 lines
+
+Gate on freebuff/cf-c3-main3:
+
+- tests/run_tests.gd: 1,501 checks, 0 failures, 0 script errors
+- tests/run_cf_mission_smoke_tests.gd: 73 checks, 0 failures
+
+## Next
+
+ui/game_ui.gd (3,697 lines) is still untouched, and the wrappers stay until the
+last step, then come out in one step with its own gate.

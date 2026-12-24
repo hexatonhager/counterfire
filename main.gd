@@ -1975,102 +1975,14 @@ func _picker_input(event: InputEvent) -> bool:
 func picker_action(action: String) -> bool:
 	return CFPickerInput.action(self, action)
 
+## Thin wrappers: the gesture state machine is in data/cf_pointer_orders.gd
+## since audit item C3. The pointers, drag fields and camera stay here.
 func _pointer_down(id: int, pos: Vector2) -> void:
-	sound.unlocked = true
-	# A tap on the civilian fail panel goes back to the menu.
-	if screen == "civ_fail":
-		pointers.clear()
-		_to_menu()
-		return
-	if screen == "menu" or screen == "paused" or screen == "report":
-		var hit: Dictionary = ui.hit_test(pos)
-		if not hit.is_empty():
-			pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
-			_handle_ui(hit, pos)
-		return
-	if screen != "battle":
-		return
-	# A tap on the civilian panel is kept by the panel, and a tap outside it
-	# closes the panel. Neither one becomes a battle order.
-	if civ_detail_open:
-		if CFCivDetail.tap_result(pos, _civ_detail_panel_rect()) == CFCivDetail.RESULT_CLOSE:
-			_civ_detail_close()
-		pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
-		return
-	var hit2: Dictionary = ui.hit_test(pos)
-	if not hit2.is_empty():
-		pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
-		_handle_ui(hit2, pos)
-		return
-	var wp: Vector2 = _screen_to_world(pos)
-	if bomber_pick_open:
-		_confirm_bomber_pick(wp)
-		pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
-		return
-	if support_mode != "":
-		_refresh_support_hover(pos)
-		_issue_support_target(wp)
-		pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
-		return
-	if engineer_mode != "":
-		_issue_engineer_target(wp)
-		pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
-		return
-	if fire_mode:
-		_issue_tank_fire(wp)
-		pointers[id] = {"kind": "ui", "start": pos, "last": pos, "moved": false}
-		return
-	if drag_active:
-		var handle: Vector2 = drag_target + Vector2.from_angle(drag_facing) * 74.0
-		if pos.distance_to(_world_to_screen(handle)) <= 34.0:
-			rotate_pointer_id = id
-			pointers[id] = {"kind": "rotate", "start": pos, "last": pos, "moved": false}
-		else:
-			pointers[id] = {"kind": "ignore", "start": pos, "last": pos, "moved": false}
-		return
-	# Marker drag takes priority over tapping the men under it.
-	var marker_uid: int = -1
-	for uid in _player_marker_units():
-		if uid >= world.units.size() or not world.unit_is_alive(uid):
-			continue
-		if uid == CF.UNIT_WARHORSE and world.vehicles.is_empty():
-			continue
-		var ms: Vector2 = _world_to_screen(world.unit_marker_pos(uid))
-		var rad: float = 36.0 if uid == selected_unit else 29.0
-		if ms.distance_to(pos) <= rad:
-			marker_uid = uid
-			break
-	if marker_uid != -1:
-		_select_unit(marker_uid)
-		_begin_drag(marker_uid, id, pos)
-		return
-	var candidate: Dictionary = _pick_candidate(wp, pos)
-	if candidate.is_empty():
-		pointers[id] = {"kind": "pan_pending", "start": pos, "last": pos, "moved": false, "candidate": {}}
-	else:
-		pointers[id] = {"kind": "pending", "start": pos, "last": pos, "moved": false, "candidate": candidate}
-
+	CFPointerOrders._pointer_down(self, id, pos)
 func _begin_drag(uid: int, id: int, pos: Vector2) -> void:
-	var unit: Dictionary = world.units[uid]
-	drag_active = true
-	drag_unit_id = uid
-	drag_pointer_id = id
-	drag_moved = false
-	drag_custom_facing = false
-	drag_target = world.unit_marker_pos(uid)
-	drag_facing = float(unit["order_facing"])
-	drag_frontage = float(unit["order_frontage"])
-	rotate_pointer_id = -1
-	pointers[id] = {"kind": "drag", "start": pos, "last": pos, "moved": false}
-
+	CFPointerOrders._begin_drag(self, uid, id, pos)
 func _cancel_drag() -> void:
-	drag_active = false
-	drag_unit_id = -1
-	drag_pointer_id = -1
-	drag_moved = false
-	drag_custom_facing = false
-	rotate_pointer_id = -1
-
+	CFPointerOrders._cancel_drag(self)
 func _player_marker_units() -> Array:
 	return CFMarkerOrders._player_marker_units(self)
 
@@ -2102,129 +2014,13 @@ func _point_hits_marker_screen(spos: Vector2) -> bool:
 	return CFMarkerOrders._point_hits_marker_screen(self, spos)
 
 func _pointer_move(id: int, pos: Vector2) -> void:
-	if support_mode != "" and screen == "battle":
-		_refresh_support_hover(pos)
-	if bomber_pick_open and screen == "battle":
-		_refresh_bomber_pick(pos)
-	if not pointers.has(id):
-		return
-	var p: Dictionary = pointers[id]
-	var kind: String = String(p["kind"])
-	match kind:
-		"drag":
-			if pos.distance_to(p["start"]) > 3.0:
-				drag_moved = true
-				p["moved"] = true
-			if drag_moved:
-				var wp: Vector2 = world.clamp_world(_screen_to_world(pos), 26.0)
-				drag_target = wp
-				if not drag_custom_facing:
-					var c: Vector2 = world.unit_center_pos(drag_unit_id)
-					if c.distance_to(drag_target) > 28.0:
-						drag_facing = (drag_target - c).angle()
-			p["last"] = pos
-		"rotate":
-			var wp2: Vector2 = _screen_to_world(pos)
-			drag_facing = (wp2 - drag_target).angle()
-			drag_custom_facing = true
-			p["last"] = pos
-		"pending", "pan_pending":
-			if pos.distance_to(p["start"]) > 7.0:
-				p["kind"] = "pan"
-				p["moved"] = true
-				p["last"] = pos
-		"pan":
-			var other_id: int = _other_pan_pointer(id)
-			if other_id != -1:
-				var other: Dictionary = pointers[other_id]
-				var old_a: Vector2 = p["last"]
-				var old_b: Vector2 = other["last"]
-				var old_mid: Vector2 = (old_a + old_b) * 0.5
-				var new_mid: Vector2 = (pos + old_b) * 0.5
-				var old_dist: float = old_a.distance_to(old_b)
-				var new_dist: float = pos.distance_to(old_b)
-				if old_dist > 8.0 and new_dist > 8.0:
-					var world_mid: Vector2 = _screen_to_world(old_mid)
-					zoom = clampf(zoom * (new_dist / old_dist), _min_zoom(), 2.25)
-					cam_center = world_mid - (new_mid - screen_size * 0.5) / zoom
-					_clamp_camera()
-				p["last"] = pos
-			else:
-				var delta: Vector2 = pos - (p["last"] as Vector2)
-				cam_center -= delta / zoom
-				_clamp_camera()
-				p["last"] = pos
-		_:
-			p["last"] = pos
-
+	CFPointerOrders._pointer_move(self, id, pos)
 func _other_pan_pointer(id: int) -> int:
-	for k in pointers.keys():
-		if int(k) != id and String(pointers[k]["kind"]) == "pan":
-			return int(k)
-	return -1
-
+	return CFPointerOrders._other_pan_pointer(self, id)
 func _pointer_up(id: int, pos: Vector2) -> void:
-	if not pointers.has(id):
-		return
-	var p: Dictionary = pointers[id]
-	var kind: String = String(p["kind"])
-	pointers.erase(id)
-	if screen != "battle":
-		return
-	match kind:
-		"drag":
-			if id == drag_pointer_id:
-				if drag_moved:
-					_issue_group_move_order(drag_target, drag_facing, drag_frontage, drag_unit_id)
-					play_ui_sound("ui_confirm")
-				_cancel_drag()
-				# Release any second-thumb pointers that belonged to the drag gesture.
-				for k in pointers.keys():
-					var kk: String = String(pointers[k]["kind"])
-					if kk == "rotate" or kk == "ignore":
-						pointers.erase(k)
-		"rotate":
-			rotate_pointer_id = -1
-		"pending":
-			if not bool(p["moved"]) and pos.distance_to(p["start"]) < 9.0:
-				var cand: Dictionary = p["candidate"]
-				match String(cand.get("type", "")):
-					"soldier":
-						_select_unit(int(cand["unit"]))
-						selected_man = int(cand["man"])
-						play_ui_sound()
-					"tank":
-						_select_unit(CF.UNIT_WARHORSE)
-					"building":
-						selected_building = true
-						selected_building_index = int(cand.get("index", 0))
-						selected_unit = -1
-						selected_man = -1
-						fire_mode = false
-						play_ui_sound()
-		"pan_pending":
-			if not bool(p["moved"]) and pos.distance_to(p["start"]) < 9.0:
-				_empty_tap(pos)
-		_:
-			pass
-
+	CFPointerOrders._pointer_up(self, id, pos)
 func _empty_tap(pos: Vector2) -> void:
-	var now: float = Time.get_ticks_msec() / 1000.0
-	if selected_building:
-		selected_building = false
-		selected_building_index = -1
-		if selected_unit < 0:
-			_select_unit(world.player_unit_id())
-	# Keep the current unit selected. A double tap jumps the camera to the tapped ground.
-	if now - _last_empty_tap_time < 0.34 and pos.distance_to(_last_empty_tap_pos) < 44.0:
-		var wp: Vector2 = _screen_to_world(pos)
-		cam_center = wp
-		_clamp_camera()
-		_last_empty_tap_time = -10.0
-	else:
-		_last_empty_tap_time = now
-		_last_empty_tap_pos = pos
-
+	CFPointerOrders._empty_tap(self, pos)
 func _issue_tank_fire(wp: Vector2) -> void:
 	if not world.unit_is_alive(CF.UNIT_WARHORSE):
 		return
