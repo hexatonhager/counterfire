@@ -524,9 +524,11 @@ static func warhorse_vehicle_ids(w: SimWorld) -> Array:
 			out.append(v.id)
 	return out
 
-## Spawn the map's vehicle fleet after the main tank exists. Old battles use
-## 3 vehicles per side (6 total). Grand battles default to 4 per side (8 total);
-## pass per_side = 3 to measure the old 6-vehicle cap on a big battle.
+## Spawn the map's vehicle fleet after the main tank exists. The map data holds
+## the whole fleet for each side, so both battle sizes carry the same armour:
+## 2 MRAP and 1 light armour a side on the four big maps (buffy, m2329). A side
+## fields 4 vehicles, counting the US main tank. Pass per_side = 3 to measure the
+## old 6-vehicle cap on a big battle.
 ## The entries a side may keep after the hard per-side armour limits. The
 ## kinds the side already has on the map count against the limits first.
 static func _allowed_armour(entries: Array, already_kinds: Array) -> Array:
@@ -548,7 +550,7 @@ static func _allowed_armour(entries: Array, already_kinds: Array) -> Array:
 static func spawn_map_vehicles(w: SimWorld, per_side: int = 0) -> void:
 	if w.vehicles.is_empty() or w.map_id == CFMaps.TEST_ID:
 		return
-	var cap: int = per_side if per_side > 0 else (4 if w.battle_size >= CF.SIZE_GRAND else 3)
+	var cap: int = per_side if per_side > 0 else 4
 	var us_cap: int = cap
 	if per_side <= 0 and w.player_side == CF.Team.US and w.battle_size >= CF.SIZE_GRAND and w.player_loadout.size() > 4:
 		us_cap = CFLoadouts.vehicle_cap_for(w.player_loadout[4], cap)
