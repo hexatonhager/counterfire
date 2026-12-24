@@ -323,8 +323,12 @@ func _draw_menu_missions(w: float, h: float, top: float) -> void:
 	var missions: Array = CFMissions.all()
 	var n: int = missions.size()
 	var avail: float = h - top - 68.0
-	var gap: float = 6.0
-	var bh: float = clampf((avail - gap * float(maxi(0, n - 1))) / float(maxi(1, n)), 58.0, 86.0)
+	var gap: float = 6.0 if avail >= 200.0 else 4.0
+	# The rows fit the room under the title, so the last one never runs off a
+	# phone screen. A short row drops its description line and keeps the name
+	# and the map line, which is what a player needs to pick a mission.
+	var bh: float = clampf((avail - gap * float(maxi(0, n - 1))) / float(maxi(1, n)), 34.0, 86.0)
+	var slim: bool = bh < 58.0
 	var bw: float = minf(600.0, w - 76.0)
 	for i in range(n):
 		var m: Dictionary = missions[i]
@@ -334,13 +338,17 @@ func _draw_menu_missions(w: float, h: float, top: float) -> void:
 		draw_rect(r, Color(0.075, 0.095, 0.115, 0.96))
 		draw_rect(r, CFTheme.COL_GOOD if done else CFTheme.COL_BORDER_BRIGHT, false, 1.4)
 		draw_rect(Rect2(r.position.x, r.position.y, 6, r.size.y), CFTheme.COL_GOOD if done else CFTheme.COL_AMBER)
-		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x + 20, r.position.y + 6), String(m["name"]), 23, Color(0.95, 0.92, 0.84))
-		CFTheme.text(self, CFTheme.F_COND, Vector2(r.position.x + 20, r.position.y + 32), String(m["desc"]), 12, Color(0.84, 0.83, 0.78))
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.position.x + 20, r.position.y + (4.0 if slim else 6.0)), String(m["name"]), 18 if slim else 23, Color(0.95, 0.92, 0.84))
+		if not slim:
+			CFTheme.text(self, CFTheme.F_COND, Vector2(r.position.x + 20, r.position.y + 32), String(m["desc"]), 12, Color(0.84, 0.83, 0.78))
 		var meta: String = "%s  ·  %s  ·  %s  ·  %s" % [CFMaps.map_name(String(m["map"])), CFMaps.mode_name(String(m["mode"])), CFMaps.side_name(int(m["side"])), CFSupport.diff_name(int(m["difficulty"]))]
-		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(r.position.x + 20, r.position.y + bh - 22.0), meta, 12, CFTheme.COL_AMBER)
-		draw_rect(Rect2(r.end.x - 92, r.position.y + 9, 76, 22), Color(0.12, 0.22, 0.14, 0.92) if done else Color(0.16, 0.13, 0.08, 0.92))
-		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.end.x - 92, r.position.y + 11), "DONE" if done else "OPEN", 13, CFTheme.COL_GOOD if done else CFTheme.COL_AMBER, HORIZONTAL_ALIGNMENT_CENTER, 76)
-		draw_colored_polygon(PackedVector2Array([Vector2(r.end.x - 30, r.position.y + bh * 0.5 - 9), Vector2(r.end.x - 14, r.position.y + bh * 0.5), Vector2(r.end.x - 30, r.position.y + bh * 0.5 + 9)]), Color(0.95, 0.92, 0.84))
+		CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(r.position.x + 20, r.position.y + bh - (16.0 if slim else 22.0)), meta, 11 if slim else 12, CFTheme.COL_AMBER)
+		var chip_h: float = 18.0 if slim else 22.0
+		var chip_y: float = r.position.y + (bh - chip_h) * 0.5
+		draw_rect(Rect2(r.end.x - 92, chip_y, 76, chip_h), Color(0.12, 0.22, 0.14, 0.92) if done else Color(0.16, 0.13, 0.08, 0.92))
+		CFTheme.text(self, CFTheme.F_COND_BOLD, Vector2(r.end.x - 92, chip_y + 2), "DONE" if done else "OPEN", 11 if slim else 13, CFTheme.COL_GOOD if done else CFTheme.COL_AMBER, HORIZONTAL_ALIGNMENT_CENTER, 76)
+		var tri: float = 6.0 if slim else 9.0
+		draw_colored_polygon(PackedVector2Array([Vector2(r.end.x - 30, r.position.y + bh * 0.5 - tri), Vector2(r.end.x - 30 + tri, r.position.y + bh * 0.5), Vector2(r.end.x - 30, r.position.y + bh * 0.5 + tri)]), Color(0.95, 0.92, 0.84))
 		_hit(r, "mission_select", String(m["id"]))
 	_draw_menu_side_card(w, h, "MISSIONS", ["Each mission is short and uses the current factions, units and maps.", "DONE marks a mission you have won. Old saves start with no missions done.", "Tap a mission to see its goal, map and mode."])
 
@@ -3596,7 +3604,9 @@ static func debrief_layout(viewport: Vector2) -> Dictionary:
 	var stat_row_h: float = 18.0 if compact else 24.0
 	var btn_h: float = 48.0 if compact else 54.0
 	var btn_w: float = 168.0 if compact else 200.0
-	var btn_y: float = panel.end.y + 10.0
+	# The two buttons sit under the panel, and inside the screen when the panel
+	# reaches for the bottom edge on a phone.
+	var btn_y: float = minf(panel.end.y + 10.0, viewport.y - btn_h - 6.0)
 	var cont: Rect2 = Rect2(panel.end.x - btn_w, btn_y, btn_w, btn_h)
 	var back: Rect2 = Rect2(panel.position.x, btn_y, btn_w, btn_h)
 	return {
