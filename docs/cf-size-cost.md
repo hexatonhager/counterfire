@@ -261,6 +261,8 @@ Ticks over 16.7 ms in 240: base 10, 11, 9. Branch 5, 5, 3.
 
 This one moves the battle, by design. Battle pin at the three pinned seeds:
 contact 28.80 s on the base, 28.40 s here; down counts 51/165, 113/154, 92/160
-on the base against 55/160, 84/146, 79/146 here; the three fingerprints moved.
-Buffy took that trade at 2395: hold contact and bot times as the proof, not the
-pin.
+on the base against 135/150, 108/123, 79/146 here; the three fingerprints moved
+to 15077143, 1689615366, 863671873. Buffy took that trade at 2395: hold
+contact and bot times as the proof, not the pin. The pin moved on a reviewed
+route spread, re-pinned only on another reviewed trade; 55/160 and 84/146 were
+read from a truncated log and corrected at 2407.
