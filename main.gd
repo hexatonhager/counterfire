@@ -102,6 +102,12 @@ var field_guide_open: bool = false
 
 var screen: String = "menu"
 var selected_unit: int = 0
+## Cache behind player_jump_squads_cached(), and the count of times the list was
+## actually built, so a test can show one build per tick and not one per frame.
+var _jump_cache: Array[int] = []
+var _jump_cache_tick: int = -1
+var _jump_cache_world: int = 0
+var jump_cache_builds: int = 0
 var selected_man: int = -1
 var selected_building: bool = false
 var selected_building_index: int = -1
@@ -2119,6 +2125,25 @@ func _player_jump_squads() -> Array[int]:
 		if pu >= 0:
 			out.append(pu)
 	return out
+
+## The same list, built once per sim tick. The jump bar asks for it on every
+## frame it draws, and a frame can draw many times between two ticks. The list
+## only changes when the sim steps or the battle swaps in a new world, so the
+## cache is keyed on both. Treat what comes back as read only; the bar only
+## reads it.
+func player_jump_squads_cached() -> Array[int]:
+	if world == null:
+		_jump_cache_world = 0
+		_jump_cache_tick = -1
+		return []
+	var wid: int = int(world.get_instance_id())
+	if _jump_cache_tick == world.tick and _jump_cache_world == wid:
+		return _jump_cache
+	_jump_cache = _player_jump_squads()
+	_jump_cache_tick = world.tick
+	_jump_cache_world = wid
+	jump_cache_builds += 1
+	return _jump_cache
 
 func _jump_squad(uid: int) -> void:
 	if screen != "battle" or world == null or uid < 0 or uid >= world.units.size():

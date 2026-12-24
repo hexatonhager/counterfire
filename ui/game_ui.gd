@@ -1771,7 +1771,11 @@ func _draw_hud_legacy(w: float, h: float, interactive: bool) -> void:
 
 func _draw_jump_bar(world: RefCounted, w: float, h: float, interactive: bool) -> void:
 	var squads: Array = []
-	if game.has_method("_player_jump_squads"):
+	# The list is built once a sim tick by main, not once a frame. See
+	# player_jump_squads_cached() in main.gd.
+	if game.has_method("player_jump_squads_cached"):
+		squads = game.player_jump_squads_cached()
+	elif game.has_method("_player_jump_squads"):
 		squads = game._player_jump_squads()
 	var sector_n: int = world.objectives.size()
 	var lay: Dictionary = jump_layout(Vector2(w, h), squads.size(), sector_n)
