@@ -19,17 +19,25 @@ extends SceneTree
 ##    992: us down 108, ins down 123, fingerprint 1689615366
 ##   4242: us down 79, ins down 146, fingerprint 863671873
 ##
+## Re-pinned on cf-next 27ee2ee for freebuff/cf-grand-meet 95d668c (contact
+## 15.60 s). The pin moved because the meeting line changed on a reviewed design
+## change: both sides now walk to the same lane on the midpoint of the two
+## spawn lines. Down counts:
+##   7711: us down 174, ins down 254, fingerprint 1300339232
+##    992: us down 110, ins down 240, fingerprint 1704994849
+##   4242: us down 165, ins down 252, fingerprint 491925998
+##
 ## Run: godot --headless --path . -s res://tests/run_cf_battle_pin_tests.gd
 ## Env CF_PIN_SEED=<seed> runs one seed only, so the gate can be split across
 ## jobs; with no env it runs all three. CF_PIN_TICKS overrides 1800.
 
-## This pin moved on a reviewed route spread (freebuff/cf-perf-spikes 8db8b8d),
-## not on drift: it is a trade for smooth ticks, re-pinned only on another
-## reviewed trade.
+## This pin moved because the meeting line changed on a reviewed design change
+## (freebuff/cf-grand-meet 95d668c), not on drift: the pin is re-pinned only on
+## another reviewed change.
 const PINNED: Dictionary = {
-	7711: {"us": 135, "ins": 150, "fp": 15077143},
-	992: {"us": 108, "ins": 123, "fp": 1689615366},
-	4242: {"us": 79, "ins": 146, "fp": 863671873},
+	7711: {"us": 174, "ins": 254, "fp": 1300339232},
+	992: {"us": 110, "ins": 240, "fp": 1704994849},
+	4242: {"us": 165, "ins": 252, "fp": 491925998},
 }
 
 var checks: int = 0
