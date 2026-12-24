@@ -2291,6 +2291,14 @@ func _ai_update_unit(uid: int) -> void:
 			return
 		var goal: Vector2 = _ai_stage_target(uid, staging, centroid)
 		if goal == Vector2.INF:
+			# No cover spot on the way to the line. Walk a bounded step at the
+			# line instead of standing still, so the squad closes the dead run
+			# the stage filter cannot reach and re-picks from a closer centroid.
+			var fb_step: Vector2 = _ai_stage_fallback_target(staging, centroid)
+			if fb_step != Vector2.INF:
+				if nav_inf.is_blocked_point(fb_step):
+					fb_step = clamp_world(nav_inf.nearest_free_world(fb_step), 32.0)
+				_ai_move(uid, fb_step, (staging - fb_step).angle(), 1.0)
 			return
 		if centroid.distance_to(goal) > 35.0:
 			_ai_move(uid, goal, 0.0 if team == CF.Team.US else PI, 1.0)
@@ -2537,7 +2545,48 @@ func _ai_stage_target(unit_id: int, staging: Vector2, centroid: Vector2) -> Vect
 		if score < best_score:
 			best_score = score
 			best = p
+	if best != Vector2.INF:
+		return best
+	# Second pass: a squad already near its line can be ringed by spots that the
+	# 40 to 300 px band throws away, and on a thin map one occupant can take the
+	# best of them. Near the line, take the nearest good spot regardless of the band.
+	if centroid.distance_to(staging) > 300.0:
+		return best
+	for sp in cands:
+		if int(sp.get("floor", 0)) != 0:
+			continue
+		if not _spot_usable(sp):
+			continue
+		var cid2: int = int(sp["cover_id"]) if not bool(sp.get("interior", false)) else -1
+		var occ2: int = int(sp["occupant"])
+		if occ2 != -1:
+			var os2: CFSoldier = soldiers[occ2]
+			if os2.is_effective() and os2.unit_id != unit_id:
+				continue
+		var p2: Vector2 = sp["pos"]
+		var d_stage: float = p2.distance_to(staging)
+		if d_stage > 260.0 or centroid.distance_to(p2) < 8.0:
+			continue
+		var score2: float = d_stage
+		if cid2 == -1:
+			score2 += 8.0
+		if score2 < best_score:
+			best_score = score2
+			best = p2
 	return best
+
+## One bounded step at the staging line when the stage filter finds nothing.
+## 300 px is the filter's own outer band, so the squad lands inside the reach
+## the next pick assumes. The step is clamped at the line. Vector2.INF when the
+## squad is already there.
+const STAGE_FALLBACK_STEP: float = 300.0
+
+func _ai_stage_fallback_target(staging: Vector2, centroid: Vector2) -> Vector2:
+	var gap: float = centroid.distance_to(staging)
+	if gap <= 45.0:
+		return Vector2.INF
+	var dir: Vector2 = (staging - centroid).normalized()
+	return clamp_world(centroid + dir * minf(STAGE_FALLBACK_STEP, gap), 40.0)
 
 ## A skirmish on a big map is fought around the middle of the map: one squad a
 ## side, 550 px from the middle going in. That is the opening rule the room
