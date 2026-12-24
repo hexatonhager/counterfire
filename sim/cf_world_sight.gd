@@ -156,7 +156,10 @@ static func _block_candidates_into(w: SimWorld, a: Vector2, b: Vector2) -> void:
 			if cand.is_empty():
 				w._cand_n = 0
 			else:
-				out[0] = cand[0]
+				if out.is_empty():
+					out.append(cand[0])
+				else:
+					out[0] = cand[0]
 				w._cand_n = 1
 			return
 		cand.sort()
