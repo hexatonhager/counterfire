@@ -884,6 +884,17 @@ var _block_epoch: int = -1
 var _block_seen: PackedInt32Array = PackedInt32Array()
 var _block_stamp: int = 0
 
+# Can-spot reuse. The concealment multiplier and the special forces hide test
+# read only the man being looked at, so one copy a tick serves every observer.
+# Off by default. CF_CAN_SPOT_REUSE=1 turns it on for one run; a caller may also
+# set can_spot_reuse on the world after it is built, which is how the trace tool
+# compares off against on.
+var can_spot_reuse: bool = false
+var can_spot_reuse_checked: bool = false
+var _spot_conceal: PackedFloat32Array = PackedFloat32Array()
+var _spot_sf_hidden: PackedByteArray = PackedByteArray()
+var _spot_inputs_tick: int = -1
+
 func _invalidate_los() -> void:
 	return CFWorldSight._invalidate_los(self)
 
