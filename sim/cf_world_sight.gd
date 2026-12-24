@@ -28,6 +28,67 @@ static func _current_tank_code(w: SimWorld) -> int:
 	w._tank_code_val = tc
 	return tc
 
+## Candidate list cache for the block index, from docs/cf-los-cache.md.
+##
+## A sight query walks the block cells its segment covers and returns the
+## blockers to test. That cell walk, with its appends, sort and dedupe, was the
+## largest single cost of the tank optics pass. The list depends only on the
+## cell rectangle the segment covers, not on where inside its cells each end
+## sits, so the same list answers every query with the same rectangle until the
+## block index is rebuilt. Testing each blocker against the exact segment still
+## happens per query, so the answer is exact.
+static func _los_cand_key(w: SimWorld, a: Vector2, b: Vector2) -> Vector4i:
+	var x0: int = clampi(int(floor(minf(a.x, b.x) / w.BLOCK_CELL)), -512, 511) + 512
+	var y0: int = clampi(int(floor(minf(a.y, b.y) / w.BLOCK_CELL)), -512, 511) + 512
+	var x1: int = clampi(int(floor(maxf(a.x, b.x) / w.BLOCK_CELL)), -512, 511) + 512
+	var y1: int = clampi(int(floor(maxf(a.y, b.y) / w.BLOCK_CELL)), -512, 511) + 512
+	return Vector4i(x0 | (y0 << 10), x1 | (y1 << 10), w._block_epoch, 0)
+
+## Every blocker that can meet the segment sits in a cell the segment's cell
+## rectangle covers, so this list is a superset of what the segment can hit. A
+## blocker that is not met changes no answer, so the line of sight result is the
+## same as walking the crossed cells one by one. That is what lets the list be
+## cached against the rectangle: the rectangle does not care where inside its
+## cells each end sits.
+static func _block_candidates_bbox(w: SimWorld, a: Vector2, b: Vector2) -> Array[int]:
+	var out: Array[int] = []
+	var x0: int = int(floor(minf(a.x, b.x) / w.BLOCK_CELL))
+	var x1: int = int(floor(maxf(a.x, b.x) / w.BLOCK_CELL))
+	var y0: int = int(floor(minf(a.y, b.y) / w.BLOCK_CELL))
+	var y1: int = int(floor(maxf(a.y, b.y) / w.BLOCK_CELL))
+	var cand: Array[int] = []
+	for cy in range(y0, y1 + 1):
+		for cx in range(x0, x1 + 1):
+			var bucket: Variant = w._block_cells.get(Vector2i(cx, cy))
+			if bucket is Array:
+				for idx in (bucket as Array):
+					cand.append(int(idx))
+	if cand.size() <= 1:
+		return cand
+	cand.sort()
+	var prev: int = -1
+	for idx in cand:
+		if idx != prev:
+			out.append(idx)
+			prev = idx
+	return out
+
+static func _block_candidates_cached(w: SimWorld, a: Vector2, b: Vector2) -> Array[int]:
+	w.los_q += 1
+	var key: Vector4i = CFWorldSight._los_cand_key(w, a, b)
+	var got: Variant = w._los_cell_cache.get(key)
+	if got != null:
+		w.los_cell_hit += 1
+		var typed: Array[int] = got
+		return typed
+	w.los_cell_miss += 1
+	var out: Array[int] = CFWorldSight._block_candidates_bbox(w, a, b)
+	if w._los_cell_cache.size() > 6000:
+		w._los_cell_cache.clear()
+		w.los_cell_clears += 1
+	w._los_cell_cache[key] = out
+	return out
+
 static func has_los(w: SimWorld, a: Vector2, b: Vector2, floor_a: int = 0, floor_b: int = 0) -> bool:
 	if a.distance_squared_to(b) < 1.0:
 		return true
@@ -53,6 +114,7 @@ static func has_los(w: SimWorld, a: Vector2, b: Vector2, floor_a: int = 0, floor
 	var kd: int = w._los_epoch ^ (tank_code * 7919)
 	var key: Vector4i = Vector4i(ka, kb, kc, kd)
 	if w._los_cache.has(key):
+		w.los_memo_hit += 1
 		return bool(w._los_cache[key])
 	var res: bool = w._has_los_uncached(a, b, floor_a, floor_b)
 	if w._los_cache.size() > 4500:
@@ -80,6 +142,9 @@ static func _ensure_block_index(w: SimWorld) -> void:
 		if sig == w._block_sig and w.cover_serial == w._block_covers_serial:
 			return
 		w._block_sig = sig
+	# One rebuild counter, so the line of sight block cache drops its answers when
+	# a breach, a crush or a ruined building changes what blocks sight.
+	w._block_epoch += 1
 	w._block_covers_serial = w.cover_serial
 	w._block_cells.clear()
 	w._block_rects.clear()
@@ -235,7 +300,10 @@ static func _has_los_uncached(w: SimWorld, a: Vector2, b: Vector2, floor_a: int 
 			if float(f["life"]) > 0.0 and CFGeo.seg_point_dist(a, b, f["pos"]) <= 50.0:
 				return false
 	CFWorldSight._ensure_block_index(w)
-	for bi in CFWorldSight._block_candidates(w, a, b):
+	# The cached list holds every blocker in the segment's cell rectangle, so an
+	# answer from it is the same answer the cell walk gives.
+	var cands: Array[int] = CFWorldSight._block_candidates_cached(w, a, b) if w.los_cell_cache else CFWorldSight._block_candidates(w, a, b)
+	for bi in cands:
 		if w._block_blds[bi] != null:
 			if w.battle_size >= CF.SIZE_GRAND:
 				var gb_l: CFBuilding = w._block_blds[bi]

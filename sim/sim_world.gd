@@ -200,6 +200,7 @@ func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: Strin
 	rng.seed = p_seed
 	battle_size = CF.normalize_battle_size(p_battle_size)
 	step_dt = CF.DT * 2.0 if battle_size >= CF.SIZE_ARMY else CF.DT
+	los_cell_cache = OS.get_environment("CF_LOS_CACHE") == "1"
 	destruction_test = p_destruction_test
 	support_enabled = p_support
 	difficulty = clampi(p_difficulty, 0, 2)
@@ -883,6 +884,19 @@ var _block_covers_serial: int = -1
 var _block_epoch: int = -1
 var _block_seen: PackedInt32Array = PackedInt32Array()
 var _block_stamp: int = 0
+
+# Line of sight cell cache, designed in docs/cf-los-cache.md. Off by default.
+# CF_LOS_CACHE=1 turns it on for one run; a caller may also set the flag on the
+# world after it is built, which is how the trace tool compares off against on.
+var los_cell_cache: bool = false
+var _los_cell_cache: Dictionary = {}
+## Counters for the hit rate line: queries, memo hits, cell hits, cell misses
+## and how many times the cell cache was thrown away.
+var los_q: int = 0
+var los_memo_hit: int = 0
+var los_cell_hit: int = 0
+var los_cell_miss: int = 0
+var los_cell_clears: int = 0
 
 func _invalidate_los() -> void:
 	return CFWorldSight._invalidate_los(self)

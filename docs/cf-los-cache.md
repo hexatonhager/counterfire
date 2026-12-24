@@ -142,3 +142,68 @@ All of this on `cf-next` plus the cache branch, on district, firefight, size
 6. A short note on hit rate: queries, hits and clears per fight, printed once.
 
 Until 1 and 2 both hold, the cache does not ship, however fast it is.
+
+## 9. What was built and what it measured (branch `freebuff/cf-los-cache`)
+
+Built on `cf-next` 71fb79a plus `freebuff/cf-post-contact` a7e5986, in one
+branch, behind one switch: `w.los_cell_cache`, off by default, or `CF_LOS_CACHE=1`
+in the environment. No merge.
+
+Two keys were tried. The first, in section 4 of this doc, caches the **answer**
+keyed on the block cell each end sits in. It is wrong. Two segments can cross the
+same cells and meet different blockers, for example a segment that passes around
+a small wall part that a second segment hits, both inside one cell. The trace
+tool proved it on seed 7711: first contact moved from 28.80 s to 22.80 s, kills
+51/165 became 140/162, 1069 of 1800 ticks differed. **Do not build this key.**
+
+The second, shipped here, caches the **blocker list** for the cell rectangle a
+segment covers (`_block_candidates_bbox`). Every blocker the segment can meet
+sits inside that rectangle, and a blocker that is not met changes no answer, so
+the line of sight result is the same. Each blocker is still tested against the
+exact segment per query. The proof agrees: on 7711, 992 and 4242 the trace shows
+zero differing ticks in 1800 ticks, and the end state is identical on all three
+(51/165 fp 1438840883, 113/154 fp 51919902, 92/160 fp 287192861).
+
+Hit rate: 99.8 per cent, about 300,000 answers per fight with only about 550
+list builds, because most queries share a cell rectangle with the tank or man
+before them.
+
+Cost, same method as section 1, all on one machine in one sitting, 943 ticks
+after contact (off and on are the same build, only the switch differs):
+
+| seed | off mean / over 33.33 ms | on mean / over |
+|------|--------------------------|----------------|
+| 7711 | 32.88 ms / 224 | 33.21 ms / 223 |
+| 992  | 33.40 ms / 218 | 33.24 ms / 216 |
+| 4242 | 33.82 ms / 221 | 32.78 ms / 217 |
+
+That is inside the run to run noise of about 1 ms, and it is the whole result:
+**the cache is exact and it buys nothing.** The block test is not where the tank
+optics tick spends its time. The same huge hit rate with no change in cost says
+the remaining cost is the spotting pass around the sight test: the squad
+culling, the conceal checks, the per man loops and the cost of the call itself,
+not the walk over blocking cells.
+
+Note for the room: the off numbers here are 32.9 to 33.8 ms, against 30.5 to
+31.5 ms in section 1. Those came from a different run on a different machine, so
+do not compare across runs; a switch has to be judged off against on in the same
+sitting.
+
+## 10. The gate this branch leaves behind
+
+These stay, whether or not the cache ever ships, because they close a hole in
+how the last merges were proved:
+
+- `tests/run_cf_battle_pin_tests.gd`: the 1800 tick gate. Kills on both sides,
+  the position fingerprint and contact, three seeds, pinned to 71fb79a. 12
+  checks, 0 failures on this branch. `CF_PIN_SEED` runs one seed, so the gate
+  can be split across jobs. The 240 tick fingerprint stays as the spawn check,
+  as buffy asked; the suite header says why both exist.
+- `tools/cf_los_trace.gd`: runs one seed twice, cache off and cache on, and
+  compares every soldier's and every vehicle's spotting timers on every tick
+  (1800 ticks). Prints the first differing tick with the units that differ.
+- `tools/cf_los_bench.gd`: cost of one sight answer inside a real fight.
+- `tools/cf_contact_probe.gd` now prints the hit rate line.
+
+Suites on the branch: main 1501/0, C3 scenario guard 116/0, frame budget 11/0,
+army scale 27/0, battle pin 12/0.

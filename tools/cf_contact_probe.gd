@@ -82,6 +82,7 @@ func _run(map_id: String, seed_value: int) -> void:
 	if post_ticks == 0:
 		print("    no contact in %d ticks" % ticks)
 		return
+	print("    line of sight cache: %s, queries %d, hits %d (%.1f%%), misses %d, clears %d" % ["on" if w.los_cell_cache else "off", w.los_q, w.los_cell_hit, 100.0 * float(w.los_cell_hit) / float(maxi(1, w.los_q)), w.los_cell_miss, w.los_cell_clears])
 	print("    after contact: %d ticks, mean %.2f ms, worst %.2f ms, over %d of %d (%.0f%%)" % [post_ticks, post_ms / float(post_ticks), post_worst, post_over, post_ticks, 100.0 * float(post_over) / float(post_ticks)])
 	print("    first contact %.2f s at tick %d, us down %d, ins down %d" % [w.first_contact_time, contact_tick, us_down, ins_down])
 	print("    where the over-33.33 ms ticks go (mean ms per pass on over ticks, and on the rest):")
