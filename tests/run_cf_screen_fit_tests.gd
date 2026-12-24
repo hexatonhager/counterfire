@@ -80,6 +80,63 @@ func test_screens() -> void:
 		main._finish_battle()
 		await _measure("debrief", vp)
 
+## The three sheets a phone can open that the first pass never drew: the field
+## guide, the civilian detail panel and the civilian fail end sheet. The guide
+## and the panel draw tap boxes, so their boxes have to stay on the screen. The
+## fail sheet draws no box on purpose: the whole sheet is the way out, so the
+## suite holds that instead, a tap on it lands on the menu.
+func test_extra_sheets() -> void:
+	for vp in [Vector2(844, 390), Vector2(1280, 720)]:
+		main._to_menu()
+		main._start_mission("first_contact")
+		main.world.ai_enabled = false
+		main.screen = "battle"
+		await process_frame
+		main._handle_ui({"action": "field_guide", "data": null, "rect": Rect2()}, Vector2.ZERO)
+		check(main.field_guide_open, "the field guide opens at %dx%d" % [int(vp.x), int(vp.y)])
+		await _measure("field guide", vp)
+		main._handle_ui({"action": "guide_close", "data": null, "rect": Rect2()}, Vector2.ZERO)
+		check(not main.field_guide_open, "the field guide closes from its own button at %dx%d" % [int(vp.x), int(vp.y)])
+		main.ui.civ_hud.state = CFCivHud.STATE_LIVE
+		main._handle_ui({"action": "civ_detail_toggle", "data": null, "rect": Rect2()}, Vector2.ZERO)
+		check(main.civ_detail_open, "the civilian detail panel opens from the chip at %dx%d" % [int(vp.x), int(vp.y)])
+		await _measure("civilian detail panel", vp)
+		main._pointer_down(0, vp * 0.5)
+		check(not main.civ_detail_open, "a tap outside the civilian panel closes it at %dx%d" % [int(vp.x), int(vp.y)])
+		# The fail end sheet: no tap box by design, any tap leaves for the menu.
+		main._finish_civ_fail()
+		await process_frame
+		check(main.screen == "civ_fail", "the civilian fail end sheet shows at %dx%d" % [int(vp.x), int(vp.y)])
+		main.ui.size = vp
+		main.ui._hits.clear()
+		main.ui.queue_redraw()
+		await process_frame
+		await process_frame
+		check(main.ui._hits.is_empty(), "the civilian fail sheet draws no tap box, the whole sheet is the way out", "%d boxes at %dx%d" % [main.ui._hits.size(), int(vp.x), int(vp.y)])
+		main._pointer_down(0, vp * 0.5)
+		await process_frame
+		check(main.screen == "menu", "a tap on the civilian fail sheet goes back to the menu", main.screen)
+		main._to_menu()
+
+## The sheet rects as they stand now, pinned so a later style pass has to keep
+## them. A sheet that grows off the screen fails here first.
+func test_sheet_numbers() -> void:
+	for vp in [Vector2(844, 390), Vector2(1280, 720)]:
+		var guide: Rect2 = CFGameUI.field_guide_layout(vp)
+		check(guide.position.x >= 0.0 and guide.position.y >= 0.0 and guide.end.x <= vp.x and guide.end.y <= vp.y, "the field guide panel sits on a %dx%d screen" % [int(vp.x), int(vp.y)], str(guide))
+		var chip: Rect2 = CFCivHud.chip_rect_limited(vp, 6, 1, 3, CFCivHud.font_scale(vp))
+		var rows: int = CFCivDetail.rows(6, 1, 3).size()
+		var panel: Rect2 = CFCivDetail.panel_rect(vp, chip, rows, CFCivDetail.scale_for(vp))
+		check(panel.position.y >= chip.end.y - 0.5, "the civilian panel sits under the chip at %dx%d" % [int(vp.x), int(vp.y)], str(panel))
+		check(panel.position.x >= 0.0 and panel.end.x <= vp.x and panel.end.y <= vp.y, "the civilian panel sits on a %dx%d screen" % [int(vp.x), int(vp.y)], str(panel))
+		var scale: float = CFArtHooks.scale_for(vp)
+		var plate: Rect2 = CFArtHooks.plate_rect(vp, scale)
+		check(plate.position.x >= 0.0 and plate.end.x <= vp.x, "the civilian fail plate keeps a side margin at %dx%d" % [int(vp.x), int(vp.y)], str(plate))
+		check(plate.end.y <= vp.y, "the civilian fail plate keeps clear of the bottom edge at %dx%d" % [int(vp.x), int(vp.y)], str(plate))
+		var reason: Rect2 = CFArtHooks.reason_rect(vp, scale)
+		check(plate.encloses(reason), "the live fail line stays inside the plate at %dx%d" % [int(vp.x), int(vp.y)], str(reason))
+		check(CFCivFail.summary_lines(9, 8).size() > 0, "the fail sheet has a summary to draw")
+
 ## The two fits that were off before this branch, pinned as numbers.
 func test_numbers() -> void:
 	var lay: Dictionary = CFGameUI.debrief_layout(Vector2(844, 390))
@@ -100,7 +157,9 @@ func _initialize() -> void:
 	await process_frame
 	main.shot_mode = false
 	await test_screens()
+	await test_extra_sheets()
 	test_numbers()
+	test_sheet_numbers()
 	print("CHECKS: %d   FAILURES: %d" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
