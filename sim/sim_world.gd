@@ -117,6 +117,11 @@ var _ai_queue: Array = []
 var ai_jobs_total: int = 0
 var ai_jobs_max_per_tick: int = 0
 var _ai_jobs_this_tick: int = 0
+## At the field army size one squad order carries a route search over the whole
+## map, 7 ms at its worst. An AI order is queued here and run on the next tick,
+## one a tick, while the squad keeps walking the path it already has. The route
+## itself is the same route the order would have taken.
+var _pending_ai_orders: Array = []
 var _building_smoke_timer: float = 0.0
 var _fire_fx_timer: float = 0.0
 var _los_epoch: int = 1
@@ -772,6 +777,7 @@ func step() -> void:
 		if _ai_timer >= float(AI_EVERY) * dt:
 			_ai_timer = 0.0
 			_queue_ai()
+		_run_pending_ai_order()
 		_run_ai_job()
 	if step_prof_on:
 		sp_mark("ai")
@@ -990,6 +996,9 @@ func _clear_area_fire(unit_id: int) -> void:
 	return CFWorldOrders._clear_area_fire(self, unit_id)
 
 func issue_hold_order(unit_id: int) -> bool:
+	if battle_size >= CF.SIZE_ARMY and unit_id >= 0 and unit_id < units.size():
+		_pending_ai_order(unit_id, "hold", Vector2.ZERO, 0.0, float(units[unit_id]["order_frontage"]))
+		return true
 	return CFWorldOrders.issue_hold_order(self, unit_id)
 
 func order_suppress(unit_id: int, target_pos: Vector2) -> bool:
@@ -2119,7 +2128,33 @@ func _actor_for_entry(s: CFSoldier) -> String:
 		return ""
 	return actor_id
 
+## Queue one AI order for a later tick, replacing any order already waiting for
+## the same squad so only the newest one runs.
+func _pending_ai_order(unit_id: int, kind: String, pos: Vector2, facing: float, frontage: float) -> void:
+	for i in range(_pending_ai_orders.size()):
+		if int(_pending_ai_orders[i]["unit"]) == unit_id:
+			_pending_ai_orders[i] = {"unit": unit_id, "kind": kind, "pos": pos, "facing": facing, "frontage": frontage}
+			return
+	_pending_ai_orders.append({"unit": unit_id, "kind": kind, "pos": pos, "facing": facing, "frontage": frontage})
+
+## Run one waiting AI order, if there is one.
+func _run_pending_ai_order() -> void:
+	if _pending_ai_orders.is_empty():
+		return
+	var o: Dictionary = _pending_ai_orders.pop_front()
+	var uid: int = int(o["unit"])
+	if uid < 0 or uid >= units.size() or not unit_is_alive(uid):
+		return
+	if String(o["kind"]) == "hold":
+		CFWorldOrders.issue_hold_order(self, uid)
+		return
+	CFWorldOrders.issue_move_order(self, uid, o["pos"], float(o["facing"]), float(o["frontage"]))
+	units[uid]["ai_order_time"] = time
+
 func _ai_move(unit_id: int, pos: Vector2, facing: float, frontage: float) -> void:
+	if battle_size >= CF.SIZE_ARMY:
+		_pending_ai_order(unit_id, "move", pos, facing, frontage)
+		return
 	var _t: int = Time.get_ticks_usec()
 	issue_move_order(unit_id, pos, facing, frontage)
 	if step_prof_on:
