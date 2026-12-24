@@ -39,6 +39,11 @@ var battle_combined_arms: bool = false
 var battle_support: bool = false
 var battle_destruction: bool = false
 
+# Beta save: one record written when a mission ends, and the CONTINUE button on
+# the main menu that reads it back. No mid fight save.
+var continue_available: bool = false
+var continue_sub: String = ""
+
 # Phase 8: pre-match force selection, saved loadouts and slim HUD overlays.
 var loadout_context: String = "custom"
 var loadout_side: int = CF.Team.US
@@ -285,6 +290,7 @@ func _to_menu() -> void:
 	pointers.clear()
 	zoom = _fit_zoom()
 	cam_center = Vector2(world.world_w * 0.5, world.world_h * 0.5) if world != null else Vector2(640, 360)
+	_refresh_continue()
 	play_ui_sound()
 
 func _start_mission(mission_id: String) -> void:
@@ -611,6 +617,12 @@ func _finish_battle() -> void:
 			settings.mark_mission_done(world.mission_id)
 			if not shot_mode:
 				settings.save_to()
+	# Beta save: the mission record is written here, when the mission ends, so
+	# CONTINUE on the main menu opens this same end card. Nothing is saved mid
+	# fight, and the record holds the mission end state only.
+	if world != null and world.mission_id != "" and not shot_mode:
+		CFSave.save_continue(world)
+		_refresh_continue()
 	# A campaign mission and a custom game end on the short debrief. The other
 	# battles keep the after-action report.
 	if world != null and (world.mission_id != "" or battle_custom):
@@ -654,6 +666,76 @@ func _debrief_continue() -> void:
 		menu_page = "mission_detail"
 	else:
 		menu_page = "missions"
+	play_ui_sound("ui_confirm")
+
+## Read the beta save record once, and say on the main menu what CONTINUE will
+## do. Called when the menu opens and after a mission end writes a record.
+func _refresh_continue() -> void:
+	var rec: Dictionary = CFSave.read()
+	var status: String = String(rec.get("status", "missing"))
+	if status == "ok":
+		continue_available = true
+		continue_sub = CFSave.summary(rec["state"])
+		return
+	continue_available = false
+	# A refused record keeps its plain line on the menu, so the player learns why
+	# CONTINUE is not there. A missing record says nothing extra.
+	continue_sub = String(rec.get("message", "")) if status != "missing" else ""
+
+## CONTINUE on the main menu: read the record back and open the end card it was
+## written on. A record from another version or a damaged one is refused whole
+## and the reason is shown on the menu.
+func _continue_save() -> void:
+	var rec: Dictionary = CFSave.read()
+	if String(rec.get("status", "broken")) != "ok":
+		_refresh_continue()
+		play_ui_sound("alert")
+		return
+	var st: Dictionary = rec["state"]
+	var mid: String = String(st.get("mission_id", ""))
+	var m: Dictionary = CFMissions.get_mission(mid) if mid != "" else {}
+	if m.is_empty():
+		# The record names a mission this build does not have. Refuse it the way
+		# a version mismatch is refused, and say so.
+		continue_available = false
+		continue_sub = CFSave.MSG_VERSION
+		play_ui_sound("alert")
+		return
+	battle_mission_id = mid
+	battle_custom = false
+	battle_map_id = String(m["map"])
+	battle_mode = String(m["mode"])
+	battle_side = int(m["side"])
+	battle_difficulty = int(st.get("difficulty", m["difficulty"]))
+	battle_size = CF.normalize_battle_size(int(st.get("battle_size", CF.SIZE_SKIRMISH)))
+	battle_combined_arms = bool(m.get("combined_arms", false))
+	battle_support = bool(m.get("support", false))
+	battle_destruction = bool(m.get("destruction", false))
+	var raw_loadout: Variant = st.get("player_loadout", [])
+	battle_loadout = []
+	if raw_loadout is Array:
+		for lv in (raw_loadout as Array):
+			battle_loadout.append(String(lv))
+	var raw_attach: Variant = st.get("player_attachments", [])
+	battle_attachments = (raw_attach as Array).duplicate(true) if raw_attach is Array else []
+	# The world is built from the record's mission setup, then the record is
+	# applied on top of it, so the end card reads the same numbers it did before.
+	_start_battle()
+	if world == null:
+		_to_menu()
+		play_ui_sound("alert")
+		return
+	if not world.load_state(st):
+		_to_menu()
+		_refresh_continue()
+		play_ui_sound("alert")
+		return
+	speed = 1
+	tick_accum = 0.0
+	end_delay = -1.0
+	banner_text = ""
+	banner_time = 0.0
+	screen = "debrief" if mid != "" else "report"
 	play_ui_sound("ui_confirm")
 
 func _is_huge_map() -> bool:
@@ -1502,6 +1584,8 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			_start_battle()
 		"report_menu":
 			_to_menu()
+		"continue_save":
+			_continue_save()
 		"debrief_continue":
 			_debrief_continue()
 		"debrief_back":

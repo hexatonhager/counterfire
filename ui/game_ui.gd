@@ -160,6 +160,21 @@ static func menu_button_layout(viewport: Vector2, count: int, top: float = 190.0
 		rects.append(Rect2(x, y + float(i) * (bh + gap), bw, bh))
 	return rects
 
+## The main menu rows. With a save record, a phone gets five rows in two
+## columns, because five full width rows do not fit above the footer. A tall
+## screen keeps one column, and no record keeps the four rows as they were.
+static func main_menu_layout(viewport: Vector2, top: float, has_continue: bool) -> Array:
+	if not has_continue:
+		return menu_button_layout(viewport, 4, top + 6.0, 62.0, 470.0)
+	var rs: Array = []
+	if viewport.y < 640.0:
+		var gw: float = maxf(140.0, (viewport.x - 92.0 - 10.0) * 0.5)
+		var gh: float = 54.0
+		for j in range(5):
+			rs.append(Rect2(46.0 + float(j % 2) * (gw + 10.0), top + 6.0 + float(int(j / 2)) * (gh + 8.0), gw, gh))
+		return rs
+	return menu_button_layout(viewport, 5, top + 6.0, 62.0, 470.0)
+
 func _menu_compact(h: float) -> bool:
 	return h < 640.0
 
@@ -277,11 +292,23 @@ func _draw_menu(w: float, h: float) -> void:
 
 func _draw_menu_main(w: float, h: float, top: float) -> void:
 	CFTheme.text(self, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "MAIN MENU  /  CHOOSE ONE", 18, CFTheme.COL_AMBER)
-	var rs: Array = menu_button_layout(Vector2(w, h), 4, top + 6.0, 62.0, 470.0)
-	_draw_big_menu_button(rs[0], "MISSIONS", "Play a short battle across the modes and maps.", "menu_page", "missions", true)
-	_draw_big_menu_button(rs[1], "CUSTOM GAME", "Pick map, mode, side, battle size and your force loadout.", "menu_page", "custom_map")
-	_draw_big_menu_button(rs[2], "EXISTING MODES", "Classic, Combined Arms, Destruction and Fire Support. Pick force first.", "menu_page", "existing")
-	_draw_big_menu_button(rs[3], "SETTINGS", "Sound, radio, volume and help options.", "settings_open")
+	# CONTINUE sits on top only when a beta save record exists or one was refused,
+	# so the four menu entries stay as they are on a fresh install.
+	var cont: bool = bool(game.get("continue_available")) or String(game.get("continue_sub")) != ""
+	var rs: Array = main_menu_layout(Vector2(w, h), top, cont)
+	var entries: Array = []
+	if cont:
+		var csub: String = String(game.get("continue_sub"))
+		if csub == "":
+			csub = "Pick up where the last mission ended."
+		entries.append(["CONTINUE", csub, "continue_save", null, true])
+	entries.append(["MISSIONS", "Play a short battle across the modes and maps.", "menu_page", "missions", not cont])
+	entries.append(["CUSTOM GAME", "Pick map, mode, side, battle size and your force loadout.", "menu_page", "custom_map", false])
+	entries.append(["EXISTING MODES", "Classic, Combined Arms, Destruction and Fire Support. Pick force first.", "menu_page", "existing", false])
+	entries.append(["SETTINGS", "Sound, radio, volume and help options.", "settings_open", null, false])
+	for k in range(entries.size()):
+		var e: Array = entries[k]
+		_draw_big_menu_button(rs[k], String(e[0]), String(e[1]), String(e[2]), e[3], bool(e[4]))
 	_draw_menu_side_card(w, h, "WHAT IS NEW  /  PHASE 8  ·  v0.11.0", [
 		["PICK YOUR FORCE", "Before a custom or skirmish match, choose fixed squad slots, read what each unit does, and save your loadout."],
 		["ATTACK + DEFENSE", "Loadouts are saved by side and mode. Attack defenders and Defense attackers can keep different forces. AI uses its normal setup."],
