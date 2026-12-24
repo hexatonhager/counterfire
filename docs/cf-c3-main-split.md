@@ -1,0 +1,50 @@
+# The C3 file split, step 1: engineer and support orders leave main.gd
+
+Branch freebuff/cf-c3-main1, off cf-next e7a4a33. Item C3 from plans/cf-audit-report.txt.
+No bump. No behaviour change.
+
+## Rule set from buffy
+
+No behaviour change at any step. One gate per step with the counts posted. No
+public function renamed in the first step. A step that cannot keep the gate green
+is reverted and the reason is posted.
+
+## What moved
+
+Twelve functions, 233 lines of main.gd, went to the new file data/cf_support_orders.gd
+as class CFSupportOrders:
+
+- _cancel_engineer_mode, _selected_infantry_uid, _engineer_squad_unit
+- _toggle_engineer_mode, _engineer_mark_nearest, _issue_engineer_target
+- _support_mode_radius, _support_mode_hurts, _support_mode_label
+- _toggle_support_mode, _refresh_support_hover, _issue_support_target
+
+Each moved function takes the main node as its first argument and reads the same
+battle state, banner and sound calls through it. main.gd keeps a two line wrapper
+with the old name and the old signature for every one of them, so every caller,
+every test and the whole public surface is unchanged. Nothing was renamed.
+
+The bodies are the lines that were already in main.gd. The only edits are the
+`main.` prefix on member reads and writes, and the function keyword.
+
+## Line counts
+
+- main.gd: 3,891 -> 3,694 lines (-197)
+- ui/game_ui.gd: 3,697 lines, untouched in this step
+- data/cf_support_orders.gd: 241 lines, new
+
+## Gate on freebuff/cf-c3-main1
+
+- tests/run_tests.gd: 1,501 checks, 0 failures
+- 0 script errors in the run log
+- Support and engineer coverage inside that suite still passes, including the grand
+  squad helper check at tests/run_tests.gd:5346 and the smoke grenade order at 5360.
+
+Godot needs one project import before a headless suite on a fresh checkout, so the
+new class name is in .godot/global_script_class_cache.cfg. The gate runs on the
+imported project as usual.
+
+## Next steps
+
+Step 2 stays at gate speed. The next block to move is the pointer and drag entry
+in main.gd. The pair of pure camera helpers is the cheap follow up after that.
