@@ -56,8 +56,11 @@ contact. One side on AI is not this measurement: both sides were on AI.
 | Head | Mean | Worst | Over 16.7 ms | Over 33.3 ms |
 | --- | --- | --- | --- | --- |
 | v0.23.0, old key (18761c7) | 3.44 ms | 12.50 ms | 0 of 240 | 0 of 240 |
-| Exact key (0125415) | 4.06 ms | 20.21 ms | 6 of 240 | 0 of 240 |
-| Exact key plus wall scan cut (1879238) | 3.92 ms | 16.40 ms | 0 of 240 | 0 of 240 |
+| Exact key (0125415) | 4.06 to 4.14 ms | 17.86 to 22.39 ms | 6 to 8 of 240 | 0 of 240 |
+| Exact key plus wall scan cut (1879238) | 3.92 to 4.31 ms | 16.40 to 19.40 ms | 0 to 5 of 240 | 0 of 240 |
+
+Ranges are over three runs of the same tool, seed and map, and no run on
+either head went over 33.3 ms.
 
 The exact key costs 0.62 ms a tick at this size, and that cost is the price of a
 true answer: the old key answered 52 per cent of the 31,192 sight queries in the
