@@ -110,6 +110,31 @@ this branch.
 `ai` 8.15 ms and `spot_tanks` 6.71 ms, both landing on the same tick as the
 cover pass, which is why the worst step is 19.3 ms and not about 11.
 
+## Rebase onto d18e381 and a paired re-measure
+
+The branch was built off c575bd6 as asked. cf-next then moved to d18e381 (gap 3
+and the art cleanup), so the branch was rebased onto d18e381, head 420acbb, and
+the whole gate was run again there: all green, main 1503/0, pins unchanged at
+all three seeds, and the fingerprint tool prints the same four lines as d18e381
+itself.
+
+Measurements drift with the load on this machine, so the cut was measured again
+as a pair, base d18e381 and branch, three runs each, back to back, 384 men a
+side:
+
+| Run | Base d18e381 | Branch 420acbb |
+| --- | --- | --- |
+| 1 | 9.89 ms | 9.08 ms |
+| 2 | 9.90 ms | 9.21 ms |
+| 3 | 9.98 ms | 9.06 ms |
+| mean | 9.92 ms | 9.12 ms |
+
+That is 0.80 ms a step, 8.1 per cent. The base has one `movement` phase, which
+carries the men, the vehicles, the civilians, the bombers and the buildings;
+the branch splits the men out as `move_men`. `move_men` plus the rest reads 1.44
+ms a step on the branch against 2.24 ms for `movement` on the base, which is the
+same cut seen per phase.
+
 ## What is not proven
 
 No phone has run this. This machine is a cloud x86 core, and a 2022 mid-range
