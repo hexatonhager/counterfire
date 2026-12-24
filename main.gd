@@ -1905,7 +1905,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	# closes it, any other button does nothing, and none reaches the battle.
 	if civ_detail_open and event is InputEventJoypadButton:
 		var jb: InputEventJoypadButton = event
-		if jb.pressed and CFControls.action_for_button(settings.pad_bindings, jb.button_index) == "close":
+		# B sits on BACK in the default layout and on CLOSE PANEL beside it, and
+		# the table reads the first match, so the panel takes either id.
+		var pad_act: String = CFControls.action_for_button(settings.pad_bindings, jb.button_index)
+		if jb.pressed and (pad_act == "close" or pad_act == "back"):
 			_civ_detail_close()
 		get_viewport().set_input_as_handled()
 		return
