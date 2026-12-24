@@ -77,12 +77,32 @@ func _battle_map(id: String, size: int) -> String:
 func test_defaults_fit_every_map() -> void:
 	for id in CFMaps.all_ids():
 		for side in [CF.Team.US, CF.Team.INS]:
-			for size in [CF.SIZE_DUEL, CF.SIZE_SKIRMISH, CF.SIZE_GRAND]:
-				var budget: int = CFSquadBudget.budget_for_map(_battle_map(id, size))
+			for size in [CF.SIZE_DUEL, CF.SIZE_SKIRMISH, CF.SIZE_GRAND, CF.SIZE_ARMY]:
+				var budget: int = CFSquadBudget.battle_budget(_battle_map(id, size), size)
 				var slots: Array = _slots(side, size)
 				var picks: Array = _defaults(side, size)
 				var cost: int = CFSquadBudget.spend(slots, picks)
 				check(cost <= budget, "%s side %d size %d: the default force fits %d points" % [id, side, size, budget], "%d spent" % cost)
+				check(CFSquadBudget.start_ready(budget, slots, picks), "%s side %d size %d: the default force may deploy" % [id, side, size])
+
+## The budget of a battle is the map budget for its size, but never below what
+## the fixed slots of that size cost. A field army of 33 slots of 12 men must
+## always fit, or the player cannot start.
+func test_fixed_slot_floor() -> void:
+	var us_slots: Array = _slots(CF.Team.US, CF.SIZE_ARMY)
+	var ins_slots: Array = _slots(CF.Team.INS, CF.SIZE_ARMY)
+	check(us_slots.size() == 33, "a US field army is 33 slots", str(us_slots.size()))
+	check(ins_slots.size() == 32, "an INS field army is 32 slots", str(ins_slots.size()))
+	check(CFSquadBudget.cost_for("rifle") == 4, "one 12 man rifle slot costs 4 points", str(CFSquadBudget.cost_for("rifle")))
+	check(us_slots.size() * 4 == 132, "33 rifle slots cost 132 points")
+	check(CFSquadBudget.fixed_slot_floor(CF.SIZE_ARMY) == 142, "the field army default force costs 142", str(CFSquadBudget.fixed_slot_floor(CF.SIZE_ARMY)))
+	check(CFSquadBudget.battle_budget(CFMaps.GRAND_ID, CF.SIZE_ARMY) == 384, "Grand Citadel at a field army pays 384", str(CFSquadBudget.battle_budget(CFMaps.GRAND_ID, CF.SIZE_ARMY)))
+	# A map budget under the fixed slots is lifted to the fixed slots, so the
+	# default force never opens the picker already over budget.
+	check(CFSquadBudget.battle_budget(CFMaps.TEST_ID, CF.SIZE_GRAND) == 30, "the Test map at 32 a side pays the 30 its fixed slots cost", str(CFSquadBudget.battle_budget(CFMaps.TEST_ID, CF.SIZE_GRAND)))
+	check(CFSquadBudget.battle_budget(CFMaps.TEST_ID, CF.SIZE_SKIRMISH) == 24, "a skirmish on the Test map keeps its 24")
+	check(CFSquadBudget.battle_budget(CFMaps.DISTRICT_ID, CF.SIZE_GRAND) == 30, "Old District at 32 a side keeps its 30")
+	check(CFSquadBudget.battle_budget(CFMaps.GRAND_ID, CF.SIZE_GRAND) == 48, "Grand Citadel at 32 a side keeps its 48")
 
 ## A saved force over a smaller budget greys its own row out, and only that one.
 func test_grey_out() -> void:
@@ -131,8 +151,8 @@ func test_start_guard() -> void:
 func test_ai_never_over_budget() -> void:
 	for id in CFMaps.all_ids():
 		for side in [CF.Team.US, CF.Team.INS]:
-			for size in [CF.SIZE_DUEL, CF.SIZE_SKIRMISH, CF.SIZE_GRAND]:
-				var budget: int = CFSquadBudget.budget_for_map(_battle_map(id, size))
+			for size in [CF.SIZE_DUEL, CF.SIZE_SKIRMISH, CF.SIZE_GRAND, CF.SIZE_ARMY]:
+				var budget: int = CFSquadBudget.battle_budget(_battle_map(id, size), size)
 				var slots: Array = _slots(side, size)
 				var defs: Array = _defaults(side, size)
 				var ai: Array = CFSquadBudget.ai_choices(slots, budget, defs)
@@ -156,6 +176,22 @@ func test_world_budget() -> void:
 	check(w2.squad_budget == CFSquadBudget.budget_for_map(CFMaps.GRAND_ID), "a grand battle keeps its map budget")
 	check(w2.ai_side() == CF.Team.US, "the AI is US against an insurgent player")
 	check(CFSquadBudget.spend(_slots(CF.Team.US, CF.SIZE_GRAND), w2.ai_loadout) <= w2.squad_budget, "the AI grand force stays inside the budget")
+	# The field army battle reads the size scaled budget, and the AI keeps the
+	# whole default force instead of the twelve squads a map only budget bought.
+	var w3: SimWorld = SimWorld.new(20261216, false, "us_army", "insurgents", false, false, 1, CFMaps.GRAND_ID, "attack", CF.Team.INS, "", CF.SIZE_ARMY, [])
+	check(w3.squad_budget == 384, "a field army battle pays 384 on Grand Citadel", str(w3.squad_budget))
+	var us_army_slots: Array = _slots(CF.Team.US, CF.SIZE_ARMY)
+	check(w3.ai_loadout == _defaults(CF.Team.US, CF.SIZE_ARMY), "the AI field army keeps the whole default force")
+	check(CFSquadBudget.spend(us_army_slots, w3.ai_loadout) == 142, "the AI field army spends 142 of 384", str(CFSquadBudget.spend(us_army_slots, w3.ai_loadout)))
+	# The default field army force on Grand Citadel starts and runs, both sides
+	# whole, which is the screen Jameson had in his hand.
+	var w4: SimWorld = SimWorld.new(20261224, false, "us_army", "insurgents", false, false, 1, CFMaps.GRAND_ID, "attack", CF.Team.US, "", CF.SIZE_ARMY, _defaults(CF.Team.US, CF.SIZE_ARMY))
+	check(w4.squad_budget == 384, "the field army battle on Grand Citadel pays 384", str(w4.squad_budget))
+	check(CFSquadBudget.start_ready(w4.squad_budget, us_army_slots, w4.player_loadout), "the default field army force may deploy")
+	check(w4.ai_loadout == _defaults(CF.Team.INS, CF.SIZE_ARMY), "the INS field army keeps its whole default force")
+	for t in range(30):
+		w4.step()
+	check(w4.tick == 30, "the 384 vs 384 grand battle runs 30 ticks", str(w4.tick))
 
 func test_points_text() -> void:
 	check(CFSquadBudget.points_text(16, 24) == "POINTS 16 OF 24", "the picker line", CFSquadBudget.points_text(16, 24))
@@ -167,6 +203,7 @@ func _init() -> void:
 	test_budget_per_map()
 	test_spend_sums_the_picks()
 	test_defaults_fit_every_map()
+	test_fixed_slot_floor()
 	test_grey_out()
 	test_refuse_over_budget()
 	test_start_guard()

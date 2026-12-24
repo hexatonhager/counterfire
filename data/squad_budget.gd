@@ -65,6 +65,24 @@ static func budget_scale(size: int) -> int:
 static func budget_for_map_size(map_id: String, size: int) -> int:
 	return budget_for_map(map_id) * budget_scale(size)
 
+## What the fixed slots of a battle size cost when every one of them holds the
+## force it starts with. The bigger of the two sides is the floor: a budget below
+## it would flag every row of a default force as over budget and leave the player
+## no way to start.
+static func fixed_slot_floor(size: int, mode: String = "firefight") -> int:
+	var top: int = 0
+	for side in [CF.Team.US, CF.Team.INS]:
+		var slot_list: Array = CFLoadouts.slots(side, mode, size)
+		var cost: int = spend(slot_list, CFLoadouts.default_choices(side, mode, size))
+		top = maxi(top, cost)
+	return top
+
+## The point budget a battle really gets: the map budget for its size, but never
+## less than the fixed slots of that size cost. Every caller reads the budget
+## here, so the picker, the briefing and the simulation always agree.
+static func battle_budget(map_id: String, size: int, mode: String = "firefight") -> int:
+	return maxi(budget_for_map_size(map_id, size), fixed_slot_floor(size, mode))
+
 ## Points the picked force spends.
 static func spend(slot_list: Array, choices: Array) -> int:
 	var total: int = 0

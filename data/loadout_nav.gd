@@ -78,3 +78,42 @@ static func window_first(focus: int, visible: int, count: int) -> int:
 		return 0
 	var vis: int = clampi(visible, 1, count)
 	return clampi(focus - vis + 1, 0, count - vis)
+
+## A first visible row kept inside the list. A finger drag moves this row on its
+## own, without the focus.
+static func scroll_first(first: int, visible: int, count: int) -> int:
+	if count <= 0:
+		return 0
+	var vis: int = clampi(visible, 1, count)
+	return clampi(first, 0, maxi(0, count - vis))
+
+## The first visible row for a list that scrolls by hand and by focus: the saved
+## row, pulled back only when the focused row would sit outside the window.
+static func view_first(first: int, focus: int, visible: int, count: int) -> int:
+	if count <= 0:
+		return 0
+	var vis: int = clampi(visible, 1, count)
+	var top: int = scroll_first(first, vis, count)
+	if focus < top:
+		return clampi(focus, 0, maxi(0, count - vis))
+	if focus >= top + vis:
+		return clampi(focus - vis + 1, 0, maxi(0, count - vis))
+	return top
+
+## Rows a finger drag of this many pixels moves the list. One row per row step,
+## and the leftover pixels ride on to the next drag event.
+static func drag_rows(moved_px: float, row_step: float) -> int:
+	if row_step <= 0.0:
+		return 0
+	return int(moved_px / row_step)
+
+## The window and the focus after a drag, as `first` and `focus`. The window
+## moves by the dragged rows and the focus comes along only when it would be
+## left outside, so the focused row is always one of the drawn rows.
+static func drag_window(first: int, rows: int, focus: int, visible: int, count: int) -> Dictionary:
+	if count <= 0:
+		return {"first": 0, "focus": 0}
+	var vis: int = clampi(visible, 1, count)
+	var top: int = scroll_first(first + rows, vis, count)
+	var keep: int = clampi(focus, top, mini(count - 1, top + vis - 1))
+	return {"first": top, "focus": keep}

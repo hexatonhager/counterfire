@@ -473,7 +473,7 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - (1.0 if phone else 3.0)), summary, 15 if phone else (12 if not compact else 11), CFTheme.COL_MUTED)
 	# Force points: what the picks spend and the map's budget, right of the head.
 	var map_id: String = CFMaps.TEST_ID if ctx == "existing" else String(v.game.custom_map_id)
-	var budget: int = CFSquadBudget.budget_for_map(map_id)
+	var budget: int = CFSquadBudget.battle_budget(map_id, bsize, mode)
 	var spend_now: int = CFSquadBudget.spend(slots, choices)
 	var budget_col: Color = CFTheme.COL_BAD if spend_now > budget else CFTheme.COL_GOOD
 	CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(w - 260.0, top - (26.0 if phone else 24.0)), CFSquadBudget.points_text(spend_now, budget), 19 if phone else 15, budget_col, HORIZONTAL_ALIGNMENT_RIGHT, 210.0)
@@ -482,8 +482,9 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 	var font_scale: float = CFCivHud.font_scale(Vector2(w, h))
 	var phone_lay: bool = bool(lay.get("phone", false))
 	var cards: Array = lay["cards"]
-	# The list scrolls one row at a time so the focused row stays in view.
-	var first_row: int = CFLoadoutNav.window_first(sel_i, int(lay["visible"]), slots.size())
+	# The list scrolls one row at a time so the focused row stays in view. The
+	# saved first row carries a touch drag, so a phone can reach every row.
+	var first_row: int = CFLoadoutNav.view_first(int(v.game.get("loadout_scroll_first")) if v.game.get("loadout_scroll_first") != null else 0, sel_i, int(lay["visible"]), slots.size())
 	for vi in range(cards.size()):
 		var i: int = first_row + vi
 		if i >= slots.size():
@@ -541,7 +542,7 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 		v._hit(card, "loadout_slot", i)
 	# Scroll track, inside the row list only: a thin rail in the gap before the
 	# detail panel. The panel and the bottom buttons never move.
-	var st: Dictionary = v.loadout_scroll_track(Vector2(w, h), slots.size(), sel_i)
+	var st: Dictionary = v.loadout_scroll_track(Vector2(w, h), slots.size(), sel_i, first_row)
 	if bool(st["show"]):
 		v.draw_rect(st["track"], Color(0.10, 0.13, 0.16, 0.85))
 		v.draw_rect(st["thumb"], CFTheme.COL_AMBER)

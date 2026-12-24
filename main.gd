@@ -71,6 +71,13 @@ var loadout_slot_index: int = 0
 ## The picker remembers its row and its unsaved picks for this pre-match
 ## session, so opening it again returns to the same squad.
 var loadout_last_index: int = 0
+## The first row the list shows, moved by a finger drag or the wheel so a phone
+## can reach every row. The focus follows it when the drag would leave it out.
+var loadout_scroll_first: int = 0
+## The drag in flight: which pointer, and how far it has moved since the last
+## whole row, in pixels.
+var loadout_drag_pointer: int = -1
+var loadout_drag_px: float = 0.0
 var loadout_key_now: String = ""
 var loadout_dirty: bool = false
 ## Scopes and gear picked per squad, one entry per loadout slot. Each entry is a
@@ -385,6 +392,10 @@ func _open_loadout(context: String) -> void:
 			loadout_attachments = recall["attachments"]
 			loadout_recall_restored = true
 	loadout_slot_index = clampi(loadout_last_index, 0, maxi(0, loadout_slots.size() - 1))
+	# The window opens on the focused row, so the player sees where they left off.
+	loadout_scroll_first = CFLoadoutNav.window_first(loadout_slot_index, CFGameUI.loadout_visible_rows(screen_size), loadout_slots.size())
+	loadout_drag_pointer = -1
+	loadout_drag_px = 0.0
 	# A fresh picker open clears the start guard, so the next battle can start.
 	battle_start_guard.arm()
 	menu_page = "custom_loadout"
@@ -411,7 +422,7 @@ func _loadout_attachments_now() -> Array:
 	return CFSquadAttachments.validate_all(loadout_slots, loadout_choices, loadout_attachments)
 
 func _loadout_budget() -> int:
-	return CFSquadBudget.budget_for_map_size(_loadout_map(), loadout_size)
+	return CFSquadBudget.battle_budget(_loadout_map(), loadout_size, loadout_mode)
 
 func _start_custom_game() -> void:
 	battle_mission_id = ""
@@ -981,6 +992,7 @@ func _process(delta: float) -> void:
 				"loadout_context": loadout_context, "loadout_side": loadout_side, "loadout_mode": loadout_mode, "loadout_size": loadout_size,
 				"loadout_key": CFLoadouts.loadout_key(loadout_side, loadout_mode, loadout_size),
 				"loadout_choices": loadout_choices.duplicate(), "loadout_slot_index": loadout_slot_index,
+				"loadout_scroll_first": loadout_scroll_first,
 				"loadout_saved": CFLoadouts.is_saved(settings, loadout_side, loadout_mode, loadout_size, loadout_choices),
 				"loadout_budget": _loadout_budget(), "loadout_spend": CFSquadBudget.spend(loadout_slots, loadout_choices),
 				"loadout_attachments": _loadout_attachments_now(), "loadout_attach_open": loadout_attach_open, "loadout_attach_slot": loadout_attach_slot,
@@ -1939,6 +1951,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		var pad_act: String = CFControls.action_for_button(settings.pad_bindings, jb.button_index)
 		if jb.pressed and (pad_act == "close" or pad_act == "back"):
 			_civ_detail_close()
+		get_viewport().set_input_as_handled()
+		return
+	# A finger drag or a wheel turn over the picker rows scrolls the list, so a
+	# phone can reach every row of a field army force.
+	if (event is InputEventScreenDrag or event is InputEventScreenTouch or event is InputEventMouseButton) and CFPickerInput.drag(self, event):
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventScreenTouch:
