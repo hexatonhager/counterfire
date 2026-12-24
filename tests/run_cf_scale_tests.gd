@@ -158,3 +158,6 @@ func _initialize() -> void:
 	print("=== RESULT: ", passed, " passed, ", failed, " failed ===")
 	if failed > 0:
 		print("FAILED: ", failures)
+	# The suite quits on its own, so a batch run does not wait on it after the
+	# last check. It used to print its result and then keep running.
+	quit(0 if failed == 0 else 1)
