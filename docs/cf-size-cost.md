@@ -149,10 +149,10 @@ size is a stress size: the box drifts with load, so the suite does not fail on
 these numbers.
 
 <!-- SIZE_COST_384_BEGIN -->
-Run 1: mean 24.54 ms, worst tick 171.48 ms, 40 of 240 ticks over 33.3 ms
-Run 2: mean 27.32 ms, worst tick 114.46 ms, 57 of 240 ticks over 33.3 ms
-Run 3: mean 32.32 ms, worst tick 108.41 ms, 88 of 240 ticks over 33.3 ms
-Worst tick over the 33.3 ms frame in 3 of 3 runs. This size is a stress size; the suite does not fail on these numbers.
+Run 1: mean 10.28 ms, worst tick 24.42 ms, 0 of 240 ticks over 33.3 ms
+Run 2: mean 9.88 ms, worst tick 25.05 ms, 0 of 240 ticks over 33.3 ms
+Run 3: mean 9.68 ms, worst tick 24.78 ms, 0 of 240 ticks over 33.3 ms
+Worst tick over the 33.3 ms frame in 0 of 3 runs. This size is a stress size; the suite does not fail on these numbers.
 <!-- SIZE_COST_384_END -->
 
 ## What is not proven
@@ -267,27 +267,50 @@ contact and bot times as the proof, not the pin. The pin moved on a reviewed
 route spread, re-pinned only on another reviewed trade; 55/160 and 84/146 were
 read from a truncated log and corrected at 2407.
 
-## The contact window at the field army size (buffy's call at 2423)
+## The contact window (buffy's call at 2423, corrected at 2431)
 
 The clock window measures a walk on one branch and a fight on the other, so the
 number this doc records is 240 ticks after first contact (an opposite pair
 within 400 px). The clock window is printed beside it. Both lines come from one
-run of tools/cf_contact_window.gd: 384 a side, 768 men, seed 7711, district,
-both sides on AI.
+run of tools/cf_contact_window.gd with both sides on AI: seed 7711, district.
 
-| Branch | First contact | Contact window mean / worst / over 16.7 ms | Clock window mean / worst / over 16.7 ms |
-| --- | --- | --- | --- |
-| cf-perf-spikes d95942f | 37.10 s | 22.56 / 152.51 ms / 44 of 240 | 10.26 / 22.71 ms / 0 |
-| cf-grand-meet 6cb18a5 | 24.23 s | 40.73 / 291.56 ms / 70 of 240 | 10.67 / 25.75 ms / 0 |
+| Size a side | Branch | First contact | Contact window mean / worst / over 16.7 ms | Clock window mean / worst / over 16.7 ms |
+| --- | --- | --- | --- | --- |
+| 32 | cf-grand-meet 95d668c | 12.87 s | 3.45 / 12.77 ms / 0 of 240 | 1.25 / 3.11 ms / 0 |
+| 384 | cf-perf-spikes d95942f | 23.43 s | 45.47 / 368.66 ms / 89 of 240 | 10.83 / 22.98 ms / 0 |
+| 384 | cf-grand-meet 95d668c | 16.00 s | 79.10 / 673.99 ms / 131 of 240 | 13.03 / 73.98 ms / 3 |
 
-The clock windows agree inside measurement noise, so the meeting line costs
-nothing in the walk. The contact window is where it costs more: 40.73 against
-22.56 ms mean. That is the design doing its job, because both armies now meet on
-one band and all 768 men are in the same fight at once, where the two columns
-used to touch a squad at a time. The first contact tick carries the worst tick
-of each run (291.56 and 152.51 ms), which is the sight and cover work for both
-sides landing together.
+At 32 a side the fighting case is 3.45 ms a tick on district and 1.80 ms on
+grand (contact 55.78 s), so the number that has to hold on a phone holds by a
+wide margin at the size the game is played.
 
-If 384 a side has to hold 30 fps on a phone, the fighting case is the one to
-fix, and the place to start is the per-tick sight and cover passes over the men
-in contact.
+At 384 the clock windows agree inside measurement noise, so the meeting line
+costs nothing in the walk. The contact window is where it costs more: 79.10
+against 45.47 ms mean. Both armies now meet on one band and all 768 men are in
+the same fight at once, where two columns used to touch a squad at a time.
+
+The first version of this table was measured with the US side not driving
+itself, which understated the fight. The tool now sets us_ai_enabled, and these
+lines replace it.
+
+## Where the 384 fight tick goes, by function
+
+From the same tool, the phases of a step for the first contact tick and for the
+worst tick of the window. Times are the phase's own time in that tick.
+
+First contact tick on the meet branch (16.00 s), 73.98 ms: spot_soldier_vs_tank
+34.61, combat 21.11, cover_stance 8.00, move_men 3.55, soldier_status 1.89,
+occupancy 1.04, everything else under 1 ms.
+
+Worst tick of the meet branch window (tick 408), 673.99 ms:
+spot_soldier_vs_tank 370.34 (55 per cent), combat 275.31 (41 per cent),
+projectiles_support 10.62, cover_stance 5.68, then soldier_status, move_men,
+occupancy, movement and ai_scan all under 3 ms. AI does not appear at all: the
+whole cost is the sight test against tanks plus the shooting.
+
+The perf branch worst tick shows the same split: spot_soldier_vs_tank 202.79 of
+368.66 ms, combat 129.11.
+
+So the fight is expensive in one place, the per-man test against every enemy
+tank, and in the combat work that follows the first sight. Nothing here is AI,
+pathing or movement.
