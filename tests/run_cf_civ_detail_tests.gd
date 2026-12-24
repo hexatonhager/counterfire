@@ -106,6 +106,9 @@ func test_close_rules() -> void:
 
 func test_ui_wiring() -> void:
 	var main_src: String = FileAccess.get_file_as_string("res://main.gd")
+	# C3 step 3 moved the battle pointer handler into data/cf_pointer_orders.gd,
+	# so the tap checks read that file as well as main.gd.
+	var tap_src: String = FileAccess.get_file_as_string("res://data/cf_pointer_orders.gd")
 	var ui_src: String = CFUiSource.text()
 	check(main_src.contains("var civ_detail_open: bool = false"), "the battle keeps the panel state")
 	check(main_src.contains("\"civ_detail_toggle\""), "a tap on the chip toggles the panel")
@@ -114,7 +117,7 @@ func test_ui_wiring() -> void:
 	check(ui_src.contains("_draw_civ_detail(vp, interactive)"), "the battle screen calls the panel draw")
 	check(ui_src.contains("\"civ_detail_body\""), "the panel takes its own taps")
 	check(main_src.contains("\"civ_detail_body\":"), "the panel taps do nothing in the battle")
-	check(main_src.contains("# A tap on the civilian panel is kept by the panel, and a tap outside it"), "a tap outside closes the panel and issues no order")
+	check(tap_src.contains("# A tap on the civilian panel is kept by the panel, and a tap outside it"), "a tap outside closes the panel and issues no order")
 	check(main_src.contains("# While the civilian panel is open no key reaches the battle."), "keys are held while the panel is open")
 	check(main_src.contains("CFCivDetail.key_result(key) == CFCivDetail.RESULT_CLOSE"), "Escape closes through the rule")
 	check(main_src.contains("var pad_act: String = CFControls.action_for_button(settings.pad_bindings, jb.button_index)"), "the pad close reads the action through the remap")

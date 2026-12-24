@@ -228,9 +228,52 @@ Gate on freebuff/cf-c3-main6:
 - tests/run_cf_picker_input_tests.gd: 111 checks, 0 failures
 - tests/run_cf_screen_fit_tests.gd: 93 checks, 0 failures
 
+## Step 7: the battle HUD (branch freebuff/cf-c3-main7)
+
+Fourteen draw functions, 435 lines, went to the new file ui/cf_hud_draw.gd as
+class CFHudDraw, off ui/game_ui.gd:
+
+- _draw_civ_chip, _draw_civ_detail
+- _draw_hud, _draw_hud_legacy
+- _primary_order_ids, _slim_primary_orders, _slim_secondary_orders
+- _draw_order_button, _draw_order_bar
+- _draw_tactical_overlay, _draw_command_menu, _draw_support_overlay,
+  _draw_field_guide
+- _draw_jump_bar
+
+ui/game_ui.gd keeps a wrapper with the old name and signature for each of the 14.
+The static layout helpers (tactical_map_layout, support_overlay_layout,
+field_guide_layout, command_menu_layout, big_battle_jump_layout) and the jump
+layout stay in ui/game_ui.gd and are called through the same node. The HUD draws
+in the same order, so every hit box and every chip lands where it did.
+
+One red check found while gating this step, and it was already red before it:
+C3 step 3 moved the battle pointer handler into data/cf_pointer_orders.gd, and
+one civ detail check still read main.gd for a comment that moved with it. That
+check now reads data/cf_pointer_orders.gd as well. Same check, same words, same
+click path. run_cf_civ_detail_tests is 83 checks 0 failures, where it had been
+82 checks 1 failure since step 3.
+
+Line counts after step 7:
+
+- ui/game_ui.gd: 2,182 -> 1,764 lines (-418, plus 14 wrapper lines)
+- main.gd 3,325 lines, unchanged by this step
+- ui/cf_menu_draw.gd 689, ui/cf_screen_draw.gd 540, ui/cf_roster_draw.gd 427,
+  ui/cf_hud_draw.gd 461, data/cf_pointer_orders.gd 230,
+  data/cf_support_orders.gd 241, data/cf_marker_orders.gd 204
+
+Gate on freebuff/cf-c3-main7:
+
+- tests/run_tests.gd: 1,501 checks, 0 failures, 0 script errors
+- tests/run_cf_civ_hud_tests.gd: 92 checks, 0 failures
+- tests/run_cf_civ_detail_tests.gd: 83 checks, 0 failures
+- tests/run_cf_civ_fail_tests.gd: 32 checks, 0 failures
+- tests/run_cf_screen_fit_tests.gd: 93 checks, 0 failures
+- tests/run_cf_jump_cache_tests.gd: 23 checks, 0 failures
+
 ## Next
 
-ui/game_ui.gd now holds the battle HUD, the civ chips and detail pages, the order
-bar and drawer, the jump bar and jump layout, the unit cards, the minimap, the
-support panel, the picker and the layout helpers. The wrappers stay until the last
-step, then come out in one step with its own gate.
+ui/game_ui.gd holds the HUD button, the unit cards (full, phone, compact), the
+minimap, the order buttons list, the picker and roster rails, the right column,
+the support panel and the layout helpers. The wrapper step is named before it
+starts, and it gets its own gate.
