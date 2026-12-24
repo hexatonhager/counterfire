@@ -80,7 +80,7 @@ func _initialize() -> void:
 
 	# 6. The HUD draws through the cache.
 	var src: String = CFUiSource.text()
-	check(src.contains("var lay: Dictionary = jump_layout(Vector2(w, h), squads.size(), sector_n)"), "the jump bar draws the cached layout")
+	check(src.contains("var lay: Dictionary = jump_layout(Vector2(w, h), squads.size(), sector_n)") or src.contains("var lay: Dictionary = v.jump_layout(Vector2(w, h), squads.size(), sector_n)"), "the jump bar draws the cached layout")
 	check(not src.contains("var lay: Dictionary = big_battle_jump_layout("), "the jump bar no longer builds it every frame")
 
 	print("=== RESULT: ", passed, " passed, ", failed, " failed ===")

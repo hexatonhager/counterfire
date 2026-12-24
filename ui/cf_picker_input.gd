@@ -2,7 +2,7 @@ class_name CFPickerInput
 extends RefCounted
 ## Pre-match force picker input: keys, pad buttons and the left stick, so a
 ## player on a phone with a pad can pick a force and start with no mouse.
-## Audit item C3 moved this out of main.gd; the behaviour is the same and
+## Audit item C3 took this out of main.gd; the behaviour is the same and
 ## main.gd keeps thin wrappers with the old names.
 
 

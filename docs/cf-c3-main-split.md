@@ -271,9 +271,68 @@ Gate on freebuff/cf-c3-main7:
 - tests/run_cf_screen_fit_tests.gd: 93 checks, 0 failures
 - tests/run_cf_jump_cache_tests.gd: 23 checks, 0 failures
 
+
+## Step 8: the battle field draw
+
+Branch freebuff/cf-c3-main8, head follows freebuff/cf-c3-main7 25a5b67.
+
+19 functions, 726 lines, to new ui/cf_battle_draw.gd as class CFBattleDraw: the
+HUD button and the small text button, the building chip, the unit card in its
+three sizes, the minimap, the order buttons list, the legacy order bar, the
+right column, the roster unit test, the hint line, the support label and mode
+test, the support panel, and the civilian band and fail and safe plates.
+
+ui/game_ui.gd keeps a wrapper with the old name and signature for each of the
+19. The static layout helpers and their constants stay in ui/game_ui.gd and are
+read through the same node. Same draw order, same hit boxes.
+
+One local name had to change: three of the moved functions held the vehicle in a
+local named v, which is now the node parameter. It is named veh. Same lines,
+same reads, nothing else changed.
+
+Six red checks found while gating this step. All six are source text checks that
+read for the literal call with self, and four of them were red before this step:
+
+- the fail plate and the safe plate art hook checks: those calls are in
+  ui/cf_battle_draw.gd now. Red from this step.
+- the squad mark hook check in run_cf_art_hooks and run_cf_picker_row: that call
+  took the node as its first argument when it left game_ui.gd in step 4. Red
+  since step 4.
+- the civ band, hatch and stamp checks in run_cf_civwarn_wire: red from this
+  step, on the same first argument.
+- the civ chip pressed check and the jump bar cached layout check: red since
+  step 7, on the same first argument.
+- the briefing panel no stray word check: the comments in the new draw files
+  said "moved". They say "took" now. Red since step 4.
+
+Each check still reads the same call with the same arguments, and accepts the
+node as self, v or ui. No check was dropped and none was loosened past that.
+
+Line counts after step 8:
+
+- ui/game_ui.gd: 1,764 -> 1,083 lines (-681, plus 19 wrapper lines)
+- main.gd 3,325 lines, unchanged
+- ui/cf_menu_draw.gd 689, ui/cf_battle_draw.gd 737, ui/cf_screen_draw.gd 540,
+  ui/cf_hud_draw.gd 461, ui/cf_roster_draw.gd 427
+
+Gate on freebuff/cf-c3-main8:
+
+- tests/run_tests.gd: 1,501 checks, 0 failures, 0 script errors
+- run_cf_civ_hud 92/0, run_cf_civ_detail 83/0, run_cf_civ_fail 32/0
+- run_cf_screen_fit 93/0, run_cf_jump_cache 23/0, run_cf_roster_text 291/0
+- run_cf_art_hooks 936/0, run_cf_picker_row 97/0, run_cf_picker_input 111/0
+- run_cf_civwarn_wire 68/0, run_cf_civwarn 133/0, run_cf_civ_detail_keys 28/0
+- run_cf_jump_layout_cache 19/0, run_cf_briefing_screen 191/0
+- run_cf_debrief_screen 117/0, run_cf_endcard_wire 35/0, run_cf_army_roster 24/0
+- run_cf_settings_tabs 61/0, run_cf_settings_pad 20/0, run_cf_controls_remap 79/0,
+  run_cf_key_remap 55/0, run_cf_scale 60/0, run_cf_scale_picker 76/0
+- run_cf_mission_smoke 73/0, run_cf_save_continue 56/0, run_cf_frame_budget 11/0
+- run_cf_c3_scenario_guard 116/0, run_cf_army_scale 27/0, run_cf_battle_pin 12/0
+  with the fingerprint 1438840883 unchanged, run_cf_armour_limits 47/0
+
 ## Next
 
-ui/game_ui.gd holds the HUD button, the unit cards (full, phone, compact), the
-minimap, the order buttons list, the picker and roster rails, the right column,
-the support panel and the layout helpers. The wrapper step is named before it
-starts, and it gets its own gate.
+ui/game_ui.gd holds the node itself, the hit list, the small draw helpers
+(_icon, _ring, _emblem, _rank_key, _bcol), the draw dispatcher, and the static
+layout helpers with their constants. The wrapper step is named before it starts,
+and it gets its own gate.

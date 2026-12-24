@@ -3,7 +3,7 @@ extends RefCounted
 ## The pause page, the civilian plates, the settings pages (audio, mission, pad
 ## and keys, with their tabs and toggles) and the debrief and report screens.
 ##
-## Audit item C3 moved these 16 draw functions out of ui/game_ui.gd. The
+## Audit item C3 took these 16 draw functions out of ui/game_ui.gd. The
 ## behaviour is the same, the hit boxes and their order are the same, and
 ## ui/game_ui.gd keeps a wrapper with the old name and signature for each one.
 ## Every function takes the CFGameUI node as its first argument and draws
@@ -31,7 +31,7 @@ static func _draw_pause(v, w: float, h: float) -> void:
 	CFTheme.text(v, CFTheme.F_COND, Vector2(r.position.x, r.position.y + ph - 26), v._desktop_hint(), 12, CFTheme.COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, pw)
 
 ## One line of the desktop keys in play, read from the keyboard layout, so a
-## player who moves a key reads the key they moved it to.
+## player who rebinds a key reads the key they bound it to.
 
 static func _desktop_hint(v) -> String:
 	var kb: Dictionary = CFControls.clean_keys(v.game.settings.key_bindings)

@@ -8,6 +8,14 @@ var checks: int = 0
 var failures: int = 0
 
 
+# The split draw files pass the CFGameUI node as their first argument, so a
+# set call can read self, v or ui there. Same call, same node.
+func _warn_call(src: String, name: String, rest: String) -> bool:
+	for recv in ["self, ", "v, ", "ui, "]:
+		if src.contains("CFCivWarn." + name + "(" + recv + rest):
+			return true
+	return false
+
 func check(ok: bool, what: String) -> void:
 	checks += 1
 	if ok:
@@ -81,9 +89,9 @@ func _init() -> void:
 	check(stamp_box != null and stamp_box.texture_margin_left == 32.0, "the stamp cuts at its 32 px border")
 	var ui_src: String = CFUiSource.text()
 	check(ui_src.contains("_draw_civ_warn(Vector2(w, h))\n") or ui_src.contains("_draw_civ_warn(Vector2(w, h))"), "the battle screen draws the band")
-	check(ui_src.contains("CFCivWarn.draw_band(self, vp, state, bar_h)"), "the band comes from the set")
-	check(ui_src.contains("CFCivWarn.draw_hatch(self, Rect2(0, bar_h, vp.x, vp.y - bar_h))"), "the hatch covers the play area while the limit holds")
-	check(ui_src.contains("CFCivWarn.draw_stamp(self, Vector2(w, h), CFCivWarn.stamp_word())"), "the stamp presses over the map")
+	check(_warn_call(ui_src, "draw_band", "vp, state, bar_h"), "the band comes from the set")
+	check(_warn_call(ui_src, "draw_hatch", "Rect2(0, bar_h, vp.x, vp.y - bar_h)"), "the hatch covers the play area while the limit holds")
+	check(_warn_call(ui_src, "draw_stamp", "Vector2(w, h), CFCivWarn.stamp_word()"), "the stamp presses over the map")
 	check(ui_src.contains("CFArtHooks.draw_fail_plate"), "the old fail plate stays as the fallback")
 	check(ui_src.contains("civ_hud.lost_left"), "the band reads the chip's own lost hold, so the two alerts match")
 	# Previews on both layouts.

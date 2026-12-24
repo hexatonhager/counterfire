@@ -5,7 +5,7 @@ extends RefCounted
 ## match pages (map, mode, side, difficulty, briefing, loadout and the attach
 ## panel) and the existing settings page.
 ##
-## Audit item C3 moved these 21 draw functions out of ui/game_ui.gd. The
+## Audit item C3 took these 21 draw functions out of ui/game_ui.gd. The
 ## behaviour is the same, the hit boxes and their order are the same, and
 ## ui/game_ui.gd keeps a wrapper with the old name and signature for each one.
 ## Every function takes the CFGameUI node as its first argument and draws

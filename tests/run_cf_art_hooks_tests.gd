@@ -610,14 +610,22 @@ func test_all_art_removed() -> void:
 
 # --- the UI calls the hooks -------------------------------------------------
 
+# The moved draw files pass the CFGameUI node as their first argument, so a
+# hook call can read self, v or ui there. Same call, same node.
+func _hook_call(src: String, hook: String, rest: String = "") -> bool:
+	for recv in ["self, ", "v, ", "ui, "]:
+		if src.contains("CFArtHooks." + hook + "(" + recv + rest):
+			return true
+	return false
+
 func test_ui_wiring() -> void:
 	var ui: CFGameUI = CFGameUI.new()
 	check(ui.has_method("_draw_civ_fail_plate"), "the battle screen has the fail plate draw")
 	ui.free()
 	var src: String = CFUiSource.text()
 	check(src.contains("_draw_civ_fail_plate(w, h)"), "the battle screen calls the fail plate draw")
-	check(src.contains("CFArtHooks.draw_fail_plate(self"), "the fail plate goes through the art hook")
-	check(src.contains("CFArtHooks.draw_squad_mark(self, card, chosen)"), "the deploy picker rows go through the squad mark hook")
+	check(_hook_call(src, "draw_fail_plate"), "the fail plate goes through the art hook")
+	check(_hook_call(src, "draw_squad_mark", "card, chosen"), "the deploy picker rows go through the squad mark hook")
 	check(src.contains("mark_inset"), "the picker row text moves right by the mark inset")
 
 # --- hook 4: the win-side civilian plate ------------------------------------
@@ -706,7 +714,7 @@ func test_safe_plate_hidden() -> void:
 	check((out["plate"] as Rect2).size == Vector2.ZERO, "the hidden plate has no rect")
 	var src: String = CFUiSource.text()
 	check(src.contains("_draw_civ_safe_plate(w, h)"), "the battle screen calls the safe plate draw")
-	check(src.contains("CFArtHooks.draw_safe_plate(self"), "the safe plate goes through the art hook")
+	check(_hook_call(src, "draw_safe_plate"), "the safe plate goes through the art hook")
 	check(src.contains("CFArtHooks.safe_visible(total, dead)"), "the battle screen hides the safe plate with the hook rule")
 	check(src.contains("civilian_failed"), "the battle screen never draws the safe plate over a failed mission")
 	var ui: CFGameUI = CFGameUI.new()

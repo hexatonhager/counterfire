@@ -148,7 +148,7 @@ func test_chip_toggle() -> void:
 	var ui_src: String = CFUiSource.text()
 	var main_src: String = FileAccess.get_file_as_string("res://main.gd")
 	check(ui_src.contains("_hit(r, \"civ_detail_toggle\", null, interactive)"), "the chip carries the toggle hit")
-	check(ui_src.contains("var pressed: bool = bool(game.get(\"civ_detail_open\"))"), "the chip reads the open panel for its pressed state")
+	check(ui_src.contains("var pressed: bool = bool(game.get(\"civ_detail_open\"))") or ui_src.contains("var pressed: bool = bool(v.game.get(\"civ_detail_open\"))"), "the chip reads the open panel for its pressed state")
 	check(main_src.contains("if civ_detail_open:\n\t\t\t\t_civ_detail_close()") or main_src.contains("\t\t\t\tif civ_detail_open:\n\t\t\t\t\t_civ_detail_close()"), "the chip action closes an open panel")
 	check(main_src.contains("_civ_detail_open_panel()"), "the chip action opens the panel through one helper")
 	check(main_src.contains("_civ_detail_panel_rect()"), "the battle knows the panel rect for its taps")
