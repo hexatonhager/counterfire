@@ -12,6 +12,18 @@ extends RefCounted
 ##
 ## Save and load state are not here and stay in sim_world.gd, untouched.
 
+## Statement profile for the tank optics pass (spot_tanks). Off unless a tool
+## turns it on; when on it times the statements the pass spends its time in.
+static var sp_on: bool = false
+static var sp: Dictionary = {}
+static var sp_in_tank: bool = false
+
+static func sp_add(k: String, us: int) -> void:
+	sp[k] = int(sp.get(k, 0)) + us
+
+static func sp_count(k: String, n: int) -> void:
+	sp[k] = int(sp.get(k, 0)) + n
+
 static func _invalidate_los(w: SimWorld) -> void:
 	w._los_epoch += 1
 	if w._los_cache.size() > 3500:
@@ -216,6 +228,10 @@ static func _block_candidates(w: SimWorld, a: Vector2, b: Vector2) -> Array[int]
 	return out
 
 static func _has_los_uncached(w: SimWorld, a: Vector2, b: Vector2, floor_a: int = 0, floor_b: int = 0) -> bool:
+	var _lst: bool = CFWorldSight.sp_on and CFWorldSight.sp_in_tank
+	var _t0: int = Time.get_ticks_usec() if _lst else 0
+	if _lst:
+		CFWorldSight.sp_count("los_n", 1)
 	# Smoke clouds block sight both ways. They grow quickly and thin at the end.
 	for c in w.smoke_clouds:
 		if float(c["life"]) <= 0.15:
@@ -224,24 +240,43 @@ static func _has_los_uncached(w: SimWorld, a: Vector2, b: Vector2, floor_a: int 
 		var thin: float = clampf(float(c["life"]) / 2.5, 0.35, 1.0)
 		if CFGeo.seg_point_dist(a, b, c["pos"]) <= float(c["radius"]) * grow * (0.72 + 0.28 * thin):
 			return false
+	if _lst:
+		CFWorldSight.sp_add("los_smoke", Time.get_ticks_usec() - _t0)
+		_t0 = Time.get_ticks_usec()
 	if floor_a != floor_b:
 		for bld in w.buildings:
 			if bld.room_at(a, floor_a) >= 0 and bld.room_at(b, floor_b) >= 0:
 				return false
+	if _lst:
+		CFWorldSight.sp_add("los_floor", Time.get_ticks_usec() - _t0)
+		_t0 = Time.get_ticks_usec()
 	for bld in w.buildings:
 		var bb: CFBuilding = bld
 		# Active fire smoke blocks line of sight.
 		for f in bb.fires:
 			if float(f["life"]) > 0.0 and CFGeo.seg_point_dist(a, b, f["pos"]) <= 50.0:
 				return false
+	if _lst:
+		CFWorldSight.sp_add("los_fires", Time.get_ticks_usec() - _t0)
+		_t0 = Time.get_ticks_usec()
 	CFWorldSight._ensure_block_index(w)
-	for bi in CFWorldSight._block_candidates(w, a, b):
+	if _lst:
+		CFWorldSight.sp_add("los_idx", Time.get_ticks_usec() - _t0)
+		_t0 = Time.get_ticks_usec()
+	var _cands: Array[int] = CFWorldSight._block_candidates(w, a, b)
+	if _lst:
+		CFWorldSight.sp_add("los_cand", Time.get_ticks_usec() - _t0)
+		CFWorldSight.sp_count("los_ncand", _cands.size())
+		_t0 = Time.get_ticks_usec()
+	for bi in _cands:
 		if w._block_blds[bi] != null:
 			if w.battle_size >= CF.SIZE_GRAND:
 				var gb_l: CFBuilding = w._block_blds[bi]
 				if gb_l.state >= CF.BuildingState.RUINED or bool((w._block_parts[bi] as Dictionary).get("breached", false)):
 					continue
 			if CFGeo.seg_rect_intersects(a, b, w._block_rects[bi].grow(0.3)):
+				if _lst:
+					CFWorldSight.sp_add("los_rects", Time.get_ticks_usec() - _t0)
 				return false
 		else:
 			if w.battle_size >= CF.SIZE_GRAND:
@@ -249,12 +284,19 @@ static func _has_los_uncached(w: SimWorld, a: Vector2, b: Vector2, floor_a: int 
 				if bool(gc_l.get("crushed", false)) or not bool(gc_l.get("tall", false)):
 					continue
 			if CFGeo.seg_rect_intersects(a, b, w._block_rects[bi]):
+				if _lst:
+					CFWorldSight.sp_add("los_rects", Time.get_ticks_usec() - _t0)
 				return false
+	if _lst:
+		CFWorldSight.sp_add("los_rects", Time.get_ticks_usec() - _t0)
+		_t0 = Time.get_ticks_usec()
 	for v in w.vehicles:
 		if v.alive and a.distance_to(v.pos) > 34.0 and b.distance_to(v.pos) > 34.0:
 			var vr: float = maxf(16.0, v.radius - 2.0)
 			if CFGeo.seg_rect_intersects(a, b, Rect2(v.pos - Vector2(vr, vr), Vector2(vr * 2.0, vr * 2.0))):
 				return false
+	if _lst:
+		CFWorldSight.sp_add("los_veh", Time.get_ticks_usec() - _t0)
 	return true
 
 static func _refresh_spotting(w: SimWorld) -> void:
@@ -421,9 +463,11 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 	var n_ent: int = cen_v.size()
 	if SimWorld.step_prof_on:
 		SimWorld.sp_mark("spot_entries")
+	var _osp: bool = CFWorldSight.sp_on
 	for o in w.soldiers:
 		if not o.is_effective():
 			continue
+		var _o0: int = Time.get_ticks_usec() if _osp else 0
 		var base: float
 		match o.stance:
 			CF.Stance.CROUCH: base = w.BASE_SPOT_CROUCH
@@ -439,22 +483,48 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 		var tank_r: float = maxf(135.0, base * 0.95)
 		var tank_r2: float = tank_r * tank_r
 		var op: Vector2 = o.pos
+		if _osp:
+			CFWorldSight.sp_add("obs_setup", Time.get_ticks_usec() - _o0)
+			CFWorldSight.sp_count("n_obs", 1)
+			_o0 = Time.get_ticks_usec()
 		for ei in range(n_ent):
 			if team_v[ei] == o.team:
+				if _osp:
+					CFWorldSight.sp_add("obs_cull", Time.get_ticks_usec() - _o0)
+					CFWorldSight.sp_count("n_obs_squads", 1)
+					_o0 = Time.get_ticks_usec()
 				continue
 			var ec: Vector2 = cen_v[ei]
 			var reach: float = max_r + rad_v[ei]
 			var edx: float = ec.x - op.x
 			var edy: float = ec.y - op.y
-			if edx * edx + edy * edy > reach * reach:
+			var _ofar: bool = edx * edx + edy * edy > reach * reach
+			if _osp:
+				CFWorldSight.sp_add("obs_cull", Time.get_ticks_usec() - _o0)
+				CFWorldSight.sp_count("n_obs_squads", 1)
+				_o0 = Time.get_ticks_usec()
+			if _ofar:
 				continue
 			for tsi in (sols_v[ei] as Array):
 				var t: CFSoldier = tsi
 				var ddx: float = t.pos.x - op.x
 				var ddy: float = t.pos.y - op.y
-				if ddx * ddx + ddy * ddy > max_r2:
+				var _onear: bool = ddx * ddx + ddy * ddy <= max_r2
+				if _osp:
+					CFWorldSight.sp_add("obs_man_dist", Time.get_ticks_usec() - _o0)
+					CFWorldSight.sp_count("n_obs_men", 1)
+					_o0 = Time.get_ticks_usec()
+				if not _onear:
 					continue
-				if w._can_soldier_spot_target(o, t, base, fwd):
+				if _osp:
+					CFWorldSight.sp_in_tank = true
+				var _ohit: bool = w._can_soldier_spot_target(o, t, base, fwd)
+				if _osp:
+					CFWorldSight.sp_in_tank = false
+					CFWorldSight.sp_add("obs_can_spot", Time.get_ticks_usec() - _o0)
+					CFWorldSight.sp_count("n_obs_spot_calls", 1)
+					_o0 = Time.get_ticks_usec()
+				if _ohit:
 					t.set_spot_timer(o.team, 0.42)
 					if o.team == CF.Team.US:
 						t.last_seen_us = t.pos
@@ -476,32 +546,66 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 					v.last_seen_ins = v.pos
 				w._note_contact(o.team, v.unit_id)
 	if SimWorld.step_prof_on:
-		SimWorld.sp_mark("spot_tanks")
+		SimWorld.sp_mark("spot_obs")
 	for v in w.vehicles:
 		if not v.alive:
 			continue
 		var tmax: float = maxf(135.0, w.TANK_SPOT_RANGE * 1.4 * v.optics_spot_factor())
 		var tmax2: float = tmax * tmax
 		var vp: Vector2 = v.pos
+		var _psp: bool = CFWorldSight.sp_on
+		var _t0: int = Time.get_ticks_usec() if _psp else 0
+		if _psp:
+			CFWorldSight.sp_count("n_tanks", 1)
 		for ei in range(n_ent):
 			if team_v[ei] == v.team:
+				if _psp:
+					CFWorldSight.sp_add("squad_cull", Time.get_ticks_usec() - _t0)
+					CFWorldSight.sp_count("n_squads", 1)
+					_t0 = Time.get_ticks_usec()
 				continue
 			var ec2: Vector2 = cen_v[ei]
 			var reach2: float = tmax + rad_v[ei]
 			var edx2: float = ec2.x - vp.x
 			var edy2: float = ec2.y - vp.y
-			if edx2 * edx2 + edy2 * edy2 > reach2 * reach2:
+			var _far: bool = edx2 * edx2 + edy2 * edy2 > reach2 * reach2
+			if _psp:
+				CFWorldSight.sp_add("squad_cull", Time.get_ticks_usec() - _t0)
+				CFWorldSight.sp_count("n_squads", 1)
+				_t0 = Time.get_ticks_usec()
+			if _far:
 				continue
 			for tsi in (sols_v[ei] as Array):
 				var t: CFSoldier = tsi
 				var tdx: float = t.pos.x - vp.x
 				var tdy: float = t.pos.y - vp.y
-				if tdx * tdx + tdy * tdy > tmax2:
+				var _near: bool = tdx * tdx + tdy * tdy <= tmax2
+				if _psp:
+					CFWorldSight.sp_add("man_dist", Time.get_ticks_usec() - _t0)
+					CFWorldSight.sp_count("n_men", 1)
+					_t0 = Time.get_ticks_usec()
+				if not _near:
 					continue
-				if w._tank_can_spot_soldier(v, t):
+				if _psp:
+					CFWorldSight.sp_in_tank = true
+				var _hit: bool = w._tank_can_spot_soldier(v, t)
+				if _psp:
+					CFWorldSight.sp_in_tank = false
+				if _psp:
+					CFWorldSight.sp_add("can_spot", Time.get_ticks_usec() - _t0)
+					CFWorldSight.sp_count("n_spot_calls", 1)
+					_t0 = Time.get_ticks_usec()
+				if _hit:
 					t.set_spot_timer(v.team, 0.42)
 					t.last_seen_us = t.pos
 					w._note_contact(v.team, t.unit_id)
+					if _psp:
+						CFWorldSight.sp_add("hit_book", Time.get_ticks_usec() - _t0)
+						CFWorldSight.sp_count("n_hits", 1)
+						_t0 = Time.get_ticks_usec()
+	if SimWorld.step_prof_on:
+		SimWorld.sp_mark("spot_tanks")
+	var _dt0: int = Time.get_ticks_usec() if CFWorldSight.sp_on else 0
 	for dr in w.drone_list:
 		if not bool(dr["alive"]):
 			continue
@@ -541,6 +645,12 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 				else:
 					v.last_seen_ins = v.pos
 				w._note_contact(dteam, v.unit_id)
+	if CFWorldSight.sp_on:
+		CFWorldSight.sp_add("drones", Time.get_ticks_usec() - _dt0)
+		CFWorldSight.sp_count("n_dromes", w.drone_list.size())
+	if SimWorld.step_prof_on:
+		SimWorld.sp_mark("spot_drones")
+	var _ct0: int = Time.get_ticks_usec() if CFWorldSight.sp_on else 0
 	for v in w.vehicles:
 		if not v.alive:
 			continue
@@ -559,7 +669,17 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 					o.last_seen_us = o.pos
 				else:
 					o.last_seen_ins = o.pos
+	if CFWorldSight.sp_on:
+		CFWorldSight.sp_add("vehcrew", Time.get_ticks_usec() - _ct0)
+		CFWorldSight.sp_count("n_crew_tanks", w.vehicles.size())
+	if SimWorld.step_prof_on:
+		SimWorld.sp_mark("spot_vehcrew")
+	var _mt0: int = Time.get_ticks_usec() if CFWorldSight.sp_on else 0
 	w._update_mine_detection()
+	if CFWorldSight.sp_on:
+		CFWorldSight.sp_add("mines", Time.get_ticks_usec() - _mt0)
+	if SimWorld.step_prof_on:
+		SimWorld.sp_mark("spot_mines")
 
 static func _note_contact(w: SimWorld, observer_team: int, enemy_unit_id: int) -> void:
 	var key: String = "ever_us" if observer_team == CF.Team.US else "ever_ins"
@@ -628,7 +748,13 @@ static func _tank_can_spot_soldier(w: SimWorld, v: CFVehicle, t: CFSoldier) -> b
 		return false
 	if dist > 135.0 and dist > w.TANK_SPOT_RANGE * conceal * v.optics_spot_factor():
 		return false
-	return CFWorldSight.has_los(w, v.pos, t.pos, 0, t.floor_level)
+	var _psp: bool = CFWorldSight.sp_on
+	var _t0: int = Time.get_ticks_usec() if _psp else 0
+	var _res: bool = CFWorldSight.has_los(w, v.pos, t.pos, 0, t.floor_level)
+	if _psp:
+		CFWorldSight.sp_add("tank_los", Time.get_ticks_usec() - _t0)
+		CFWorldSight.sp_count("n_los", 1)
+	return _res
 
 static func _update_spot_timers(w: SimWorld, dt: float) -> void:
 	for s in w.soldiers:
