@@ -51,6 +51,20 @@ static func has_cost(option_id: String) -> bool:
 static func budget_for_map(map_id: String) -> int:
 	return int(CFFactions.MAP_BUDGET.get(map_id, DEFAULT_BUDGET))
 
+## A field army is eight grand-battle forces on one field, so its map budget is
+## eight times the map's own budget. Every other size keeps the map budget as it
+## was, so no force that could deploy before reads a different number now.
+const ARMY_BUDGET_SCALE: int = 8
+
+## How many times the map budget a battle size may spend.
+static func budget_scale(size: int) -> int:
+	return ARMY_BUDGET_SCALE if CF.normalize_battle_size(size) >= CF.SIZE_ARMY else 1
+
+## Point budget of a map for one battle size. A field army gets eight times the
+## map budget because it fields eight times the squads of a grand battle.
+static func budget_for_map_size(map_id: String, size: int) -> int:
+	return budget_for_map(map_id) * budget_scale(size)
+
 ## Points the picked force spends.
 static func spend(slot_list: Array, choices: Array) -> int:
 	var total: int = 0

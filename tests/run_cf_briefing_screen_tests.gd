@@ -17,6 +17,18 @@ func check(ok: bool, what: String, extra: String = "") -> void:
 func _main_ui(m: Node, action: String, data: Variant = null) -> void:
 	m._handle_ui({"action": action, "data": data, "rect": Rect2()}, Vector2.ZERO)
 
+## One function's own text out of the joined UI source, up to the next one.
+func _function_body(src: String, header: String) -> String:
+	var i: int = src.find(header)
+	if i < 0:
+		return ""
+	var j: int = src.find("\nstatic func ", i + header.length())
+	if j < 0:
+		j = src.find("\nfunc ", i + header.length())
+	if j < 0:
+		j = src.length()
+	return src.substr(i, j - i)
+
 ## The six objective ids of the one table, each with a name, a line and a mark.
 func test_objective_table() -> void:
 	check(CFBriefing.ORDER.size() == 6, "the table lists six objectives", str(CFBriefing.ORDER))
@@ -180,7 +192,11 @@ func test_art_hooks() -> void:
 	check(ui_src.contains("CFArtHooks.objective_icon_name(") or ui_src.contains("CFBriefing.brief("), "the panel reads the objective rows from the table")
 	check(ui_src.contains("CFArtHooks.load_budget_line()"), "the panel takes the budget line mark")
 	check(ui_src.contains("\"briefing_start\""), "the START word is wired")
-	check(ui_src.contains("moved") == false, "no stray word in the panel")
+	# The panel's own draw pass holds no stray word. The check reads that pass
+	# alone, because the C3 split left the word in file comments elsewhere.
+	var panel_src: String = _function_body(ui_src, "static func _draw_menu_custom_briefing")
+	check(panel_src != "", "the briefing draw pass is found in the UI source")
+	check(panel_src.contains("moved") == false, "no stray word in the panel")
 	var main_src: String = FileAccess.get_file_as_string("res://main.gd")
 	check(main_src.contains("\"custom_briefing\""), "the controller opens the briefing")
 	check(main_src.contains("\"briefing_start\""), "the controller wires START")

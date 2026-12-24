@@ -411,7 +411,7 @@ func _loadout_attachments_now() -> Array:
 	return CFSquadAttachments.validate_all(loadout_slots, loadout_choices, loadout_attachments)
 
 func _loadout_budget() -> int:
-	return CFSquadBudget.budget_for_map(_loadout_map())
+	return CFSquadBudget.budget_for_map_size(_loadout_map(), loadout_size)
 
 func _start_custom_game() -> void:
 	battle_mission_id = ""

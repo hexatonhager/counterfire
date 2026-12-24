@@ -223,6 +223,61 @@ func _draw_menu_custom_side(w: float, h: float, top: float) -> void:
 	CFMenuDraw._draw_menu_custom_side(self, w, h, top)
 func _draw_size_pick_button(r: Rect2, label: String, sub: String, active: bool, size_value: int) -> void:
 	CFMenuDraw._draw_size_pick_button(self, r, label, sub, active, size_value)
+func _draw_pick_chip(r: Rect2, label: String, sub: String, active: bool, action_id: String, data: Variant = null, lsz: int = 17, ssz: int = 10) -> void:
+	CFMenuDraw._draw_pick_chip(self, r, label, sub, active, action_id, data, lsz, ssz)
+
+## The custom game difficulty step: three difficulty choices, the four battle
+## sizes and the NEXT button. A tall screen keeps the three big difficulty rows
+## and puts the four sizes in one row under them. A phone screen has one row of
+## three short difficulty chips, then the same row of four sizes, so the fourth
+## size stays on the screen and is never cut off by the bottom edge.
+static func custom_difficulty_layout(viewport: Vector2) -> Dictionary:
+	var compact: bool = viewport.y < 640.0
+	var top: float = 146.0 if compact else 180.0
+	var x: float = 46.0
+	var bw: float = minf(600.0, viewport.x - 76.0)
+	var gap: float = 6.0
+	var diff: Array = []
+	var sizes: Array = []
+	var size_label_y: float = 0.0
+	var next: Rect2 = Rect2()
+	if compact:
+		var dh: float = 38.0
+		var dy: float = top + 4.0
+		var dw: float = (bw - gap * 2.0) / 3.0
+		for i in range(3):
+			diff.append(Rect2(x + float(i) * (dw + gap), dy, dw, dh))
+		size_label_y = dy + dh + 6.0
+		var sy: float = size_label_y + 16.0
+		var sw: float = (bw - gap * 3.0) / 4.0
+		for i in range(4):
+			sizes.append(Rect2(x + float(i) * (sw + gap), sy, sw, 44.0))
+		next = Rect2(x, sy + 44.0 + 6.0, bw, 40.0)
+	else:
+		diff = menu_button_layout(viewport, 3, top + 16.0, 190.0, 600.0)
+		size_label_y = (diff[2] as Rect2).end.y + 8.0
+		var sy2: float = size_label_y + 16.0
+		var sw2: float = (bw - gap * 3.0) / 4.0
+		for i in range(4):
+			sizes.append(Rect2(x + float(i) * (sw2 + gap), sy2, sw2, 44.0))
+		next = Rect2(x, sy2 + 54.0, bw, 54.0)
+	return {"compact": compact, "top": top, "bw": bw, "diff": diff, "size": sizes, "size_label_y": size_label_y, "next": next}
+
+## One line that says how big the chosen battle size is, for the picker step.
+static func size_detail_line(n: int) -> String:
+	var s: int = CF.normalize_battle_size(n)
+	var squads: int = CF.squad_count_for_size(s)
+	var per: int = CF.men_per_squad_for_size(s)
+	var side: int = CF.men_per_side_for_size(s)
+	if squads == 1 and side == 1:
+		return "one man a side  ·  two men on the field"
+	if squads == 1:
+		return "one squad of %d men a side  ·  %d men on the field" % [side, side * 2]
+	return "%d squads of %d men a side  ·  %d men on the field" % [squads, per, side * 2]
+
+## The four battle sizes the custom game step offers, smallest first.
+static func battle_size_choices() -> Array[int]:
+	return [CF.SIZE_DUEL, CF.SIZE_SKIRMISH, CF.SIZE_GRAND, CF.SIZE_ARMY]
 func _draw_menu_custom_difficulty(w: float, h: float, top: float) -> void:
 	CFMenuDraw._draw_menu_custom_difficulty(self, w, h, top)
 static func briefing_layout(viewport: Vector2) -> Dictionary:
