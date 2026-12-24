@@ -62,8 +62,9 @@ contact. One side on AI is not this measurement: both sides were on AI.
 Ranges are over three runs of the same tool, seed and map, and no run on
 either head went over 33.3 ms.
 
-The exact key costs 0.62 ms a tick at this size, and that cost is the price of a
-true answer: the old key answered 52 per cent of the 31,192 sight queries in the
+The exact key costs 0.62 to 0.70 ms a tick more than the old key at 32 a side,
+from the mean range against 3.44 ms, and that cost is the price of a true
+answer: the old key answered 52 per cent of the 31,192 sight queries in the
 window from cache, and the exact key answers 21.5 per cent. The wall scan cut
 takes back what it can without a wrong answer. Quiet ticks before contact cost
 1.25 ms both before and after.
