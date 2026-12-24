@@ -6,7 +6,9 @@ Measured 2026-12-24 by gameplay-dev. Measurement only, plus one cut.
 ## How to read the numbers
 
 One map (district), one seed (7711), one setup path: `firefight`, US player,
-tank on, six warmup steps then 240 timed steps. The same tool prints every
+tank on, six warmup steps then 240 timed steps. In that path the US side is the
+player and its own AI is off, so one side is on AI: the insurgent side. Each
+perf line below states how many sides were on AI. The same tool prints every
 size, so the sizes are comparable. Run it yourself:
 
     godot --headless --path . -s res://tools/cf_size_cost.gd
@@ -28,7 +30,7 @@ budget the simulation takes, and the rest is left for the draw.
 
 ## One step, before and after the cut
 
-Milliseconds per step, 240 steps, district, seed 7711.
+Milliseconds per step, 240 steps, district, seed 7711, one side on AI (US AI off).
 
 | Men a side | Mean before | Mean after | Worst before | Worst after | Ticks over 16.7 ms after |
 | --- | --- | --- | --- | --- | --- |
@@ -37,7 +39,7 @@ Milliseconds per step, 240 steps, district, seed 7711.
 | 32 | 0.97 | 0.96 | 2.23 | 2.21 | 0 |
 | 384 | 9.92 | 9.11 | 19.37 | 19.28 | 12 of 240 |
 
-In that measurement no tick at any size went over 33.3 ms. At 384 the step takes
+In that measurement (one side on AI) no tick at any size went over 33.3 ms. At 384 the step takes
 9.1 ms of a 33.3 ms frame, so 27 per cent of the frame, and the draw has the
 other 24 ms.
 
@@ -47,7 +49,7 @@ measured, printed and recorded below, but the suite does not fail on it.
 
 ## Top four cost centres at 384 men a side
 
-Mean milliseconds a step, worst in brackets, and the call behind each one.
+Mean milliseconds a step, worst in brackets, and the call behind each one. One side on AI (US AI off).
 
 | # | Phase | Mean (worst) | Share | Call |
 | --- | --- | --- | --- | --- |
@@ -84,8 +86,8 @@ One call, before and after, on the district buildings:
 | `movement_blockers(0)` | 0.0117 ms | 0.0001 ms |
 | `_resolve_soldier_position` | 0.0090 ms | 0.0050 ms |
 
-Result at 384: `move_men` 2.06 to 1.28 ms a step, a 38 per cent cut, and the
-whole step 9.92 to 9.11 ms, a 8 per cent cut.
+Result at 384 (one side on AI): `move_men` 2.06 to 1.28 ms a step, a 38 per
+cent cut, and the whole step 9.92 to 9.11 ms, a 8 per cent cut.
 
 ## No count moved
 
@@ -102,8 +104,8 @@ The pre-merge pin suite reads the same three fingerprints as cf-next:
 
 ## What is left
 
-`cover_stance` is now the biggest single cost at 384, 1.60 ms a step, 5.9 ms on
-the tick it runs. It costs 6.3 microseconds a man to answer one question, is
+`cover_stance` is now the biggest single cost at 384 (one side on AI), 1.60 ms
+a step, 5.9 ms on the tick it runs. It costs 6.3 microseconds a man to answer one question, is
 this man within 18 px of a usable spot on the 3x3 grid cells around him, and it
 pays for two function calls and two dictionary reads per spot it looks at. A
 per-cell list of spot indices, with floor and usable worked out once when the
@@ -111,9 +113,10 @@ cover set changes, would answer the same question with array reads and no calls.
 That is a second cut, worth about 0.8 ms a step at this size, and it is not in
 this branch.
 
-`ai` and `spot_tanks` do not matter on the mean but they own the worst tick:
-`ai` 8.15 ms and `spot_tanks` 6.71 ms, both landing on the same tick as the
-cover pass, which is why the worst step is 19.3 ms and not about 11.
+`ai` and `spot_tanks` do not matter on the mean but they own the worst tick
+(one side on AI): `ai` 8.15 ms and `spot_tanks` 6.71 ms, both landing on the
+same tick as the cover pass, which is why the worst step is 19.3 ms and not
+about 11.
 
 ## Rebase onto d18e381 and a paired re-measure
 
@@ -125,7 +128,7 @@ itself.
 
 Measurements drift with the load on this machine, so the cut was measured again
 as a pair, base d18e381 and branch, three runs each, back to back, 384 men a
-side:
+side, one side on AI (US AI off):
 
 | Run | Base d18e381 | Branch 420acbb |
 | --- | --- | --- |
@@ -143,37 +146,40 @@ same cut seen per phase.
 ## 384 a side suite stress runs
 
 The size_cost suite runs the 384 a side battle three times and writes the mean
-and the worst tick of each run into the block below on every run. Sizes 1, 6 and
-32 must keep both the mean and the worst tick inside the 33.3 ms frame. The 384
-size is a stress size: the box drifts with load, so the suite does not fail on
-these numbers.
+and the worst tick of each run into the block below on every run. The suite
+runs it with one side on AI (US AI off): a 240 tick clock window after six
+warmup steps. Sizes 1, 6 and 32 must keep both the mean and the worst tick
+inside the 33.3 ms frame. The 384 size is a stress size: the box drifts with
+load, so the suite does not fail on these numbers.
 
 <!-- SIZE_COST_384_BEGIN -->
-Run 1: mean 24.54 ms, worst tick 171.48 ms, 40 of 240 ticks over 33.3 ms
-Run 2: mean 27.32 ms, worst tick 114.46 ms, 57 of 240 ticks over 33.3 ms
-Run 3: mean 32.32 ms, worst tick 108.41 ms, 88 of 240 ticks over 33.3 ms
-Worst tick over the 33.3 ms frame in 3 of 3 runs. This size is a stress size; the suite does not fail on these numbers.
+Run 1: mean 10.28 ms, worst tick 24.42 ms, 0 of 240 ticks over 33.3 ms
+Run 2: mean 9.88 ms, worst tick 25.05 ms, 0 of 240 ticks over 33.3 ms
+Run 3: mean 9.68 ms, worst tick 24.78 ms, 0 of 240 ticks over 33.3 ms
+Worst tick over the 33.3 ms frame in 0 of 3 runs. This size is a stress size; the suite does not fail on these numbers.
 <!-- SIZE_COST_384_END -->
 
 ## What is not proven
 
 No phone has run this. This machine is a cloud x86 core, and a 2022 mid-range
 phone core is slower by a factor of about 2.5 to 4 on this kind of code. At 9.1
-ms on the cloud, the 384 tier is roughly 23 to 36 ms on a phone before the
-draw, so 384 at 30 fps is not proven by this and needs a real device run. The
+ms on the cloud (one side on AI), the 384 tier is roughly 23 to 36 ms on a
+phone before the draw, so 384 at 30 fps is not proven by this and needs a real
+device run. The
 small tiers have room to spare either way.
 
 # Gap 5: the slow ticks at 384
 
-One step at 768 men costs about 8 to 10 ms on average, well inside a 30 fps
-frame, but a few ticks in every 240 cost 20 to 28 ms. Those are the ticks that
+One step at 768 men with one side on AI costs about 8 to 10 ms on average, well
+inside a 30 fps frame, but a few ticks in every 240 cost 20 to 28 ms. Those are the ticks that
 would break a 60 fps frame, and on a slower machine they are the ones that break
 a 30 fps frame too. `tools/cf_tick_spike.gd` records every phase of every step
 and names what carries the excess.
 
 ## Where the spikes come from
 
-Measured on d01d6de, 384 a side, district, seed 7711, 240 ticks after 6 warmup:
+Measured on d01d6de, 384 a side, district, seed 7711, 240 ticks after 6 warmup,
+one side on AI (US AI off):
 
 - the cover pass, every 3 ticks: 4.5 ms on the tick it runs, 0.0 ms on the others
 - the spotting pass, every 12 ticks: 4.2 ms, half of it the soldier-sees-tank scan
@@ -199,7 +205,7 @@ battle pin caught it (9 failures, 3 seeds), and the pin went green once the
 cached value was written back.
 
 Paired runs, base d01d6de against the branch, back to back, 384 a side, 240
-ticks, three each:
+ticks, three each, one side on AI (US AI off):
 
 | Run | Base mean | Base worst | Branch mean | Branch worst |
 | --- | --- | --- | --- | --- |
@@ -207,8 +213,8 @@ ticks, three each:
 | 2 | 11.97 ms | 24.10 ms | 10.78 ms | 21.16 ms |
 | 3 | 11.18 ms | 22.72 ms | 9.81 ms | 19.86 ms |
 
-Mean a step: 11.37 ms base against 10.16 ms on the branch, 1.21 ms and 10.6 per
-cent. The mean was already inside budget; the spikes are not gone. The worst
+Mean a step (one side on AI): 11.37 ms base against 10.16 ms on the branch, 1.21
+ms and 10.6 per cent. The mean was already inside budget; the spikes are not gone. The worst
 tick still sits at 20 to 22 ms.
 
 ## What is left, and why it needs a decision
@@ -220,11 +226,13 @@ them rarer means spreading a pass over two or three ticks, and that changes when
 spotting, cover and the AI read the world, so it changes the battle. It needs a
 yes before I take it.
 
-Until then the honest number is: worst tick at 384 is 20 to 22 ms, not 16.7.
+Until then the honest number is: worst tick at 384 with one side on AI is 20 to
+22 ms, not 16.7.
 
 ## The AI burst is one route search
 
-The AI job's sub-parts, same run, 300 ticks at 384: `_ai_update_unit` 214 ms
+The AI job's sub-parts, same run (one side on AI), 300 ticks at 384:
+`_ai_update_unit` 214 ms
 total over the run, `issue_move_order` 144 ms of it, and `find_path` for the
 squad route 123 ms of that, worst 7.1 ms for one order. The enemy scan over all
 768 men is 0.24 ms a job. The cover scan is 0.28 ms worst. The per-man loop that
@@ -249,7 +257,7 @@ walking the path it already has. The order keeps its own route; what moves is
 when the men are given it. No route cache, no shorter guard.
 
 Paired runs, base d01d6de against the branch, back to back, 384 a side, 240
-ticks, three each:
+ticks, three each, one side on AI (US AI off):
 
 | Run | Base mean | Base worst | Branch mean | Branch worst |
 | --- | --- | --- | --- | --- |
@@ -257,7 +265,7 @@ ticks, three each:
 | 2 | 9.31 ms | 24.42 ms | 8.48 ms | 18.68 ms |
 | 3 | 9.25 ms | 19.96 ms | 8.39 ms | 17.44 ms |
 
-Ticks over 16.7 ms in 240: base 10, 11, 9. Branch 5, 5, 3.
+Ticks over 16.7 ms in 240 (one side on AI): base 10, 11, 9. Branch 5, 5, 3.
 
 This one moves the battle, by design. Battle pin at the three pinned seeds:
 contact 28.80 s on the base, 28.40 s here; down counts 51/165, 113/154, 92/160
@@ -267,27 +275,51 @@ contact and bot times as the proof, not the pin. The pin moved on a reviewed
 route spread, re-pinned only on another reviewed trade; 55/160 and 84/146 were
 read from a truncated log and corrected at 2407.
 
-## The contact window at the field army size (buffy's call at 2423)
+## The contact window (buffy's call at 2423, corrected at 2431)
 
 The clock window measures a walk on one branch and a fight on the other, so the
 number this doc records is 240 ticks after first contact (an opposite pair
 within 400 px). The clock window is printed beside it. Both lines come from one
-run of tools/cf_contact_window.gd: 384 a side, 768 men, seed 7711, district,
-both sides on AI.
+run of tools/cf_contact_window.gd with both sides on AI: seed 7711, district.
 
-| Branch | First contact | Contact window mean / worst / over 16.7 ms | Clock window mean / worst / over 16.7 ms |
-| --- | --- | --- | --- |
-| cf-perf-spikes d95942f | 37.10 s | 22.56 / 152.51 ms / 44 of 240 | 10.26 / 22.71 ms / 0 |
-| cf-grand-meet 6cb18a5 | 24.23 s | 40.73 / 291.56 ms / 70 of 240 | 10.67 / 25.75 ms / 0 |
+| Size a side | Branch | Sides on AI | First contact | Contact window mean / worst / over 16.7 ms | Clock window mean / worst / over 16.7 ms |
+| --- | --- | --- | --- | --- | --- |
+| 32 | cf-grand-meet merge 27ee2ee | both | 12.87 s | 3.45 / 12.77 ms / 0 of 240 | 1.25 / 3.11 ms / 0 |
+| 384 | cf-perf-spikes d95942f | both | 23.43 s | 45.47 / 368.66 ms / 89 of 240 | 10.83 / 22.98 ms / 0 |
+| 384 | cf-grand-meet merge 27ee2ee | both | 16.00 s | 79.10 / 673.99 ms / 131 of 240 | 13.03 / 73.98 ms / 3 |
 
-The clock windows agree inside measurement noise, so the meeting line costs
-nothing in the walk. The contact window is where it costs more: 40.73 against
-22.56 ms mean. That is the design doing its job, because both armies now meet on
-one band and all 768 men are in the same fight at once, where the two columns
-used to touch a squad at a time. The first contact tick carries the worst tick
-of each run (291.56 and 152.51 ms), which is the sight and cover work for both
-sides landing together.
+At 32 a side, both sides on AI, the fighting case is 3.45 ms a tick on district
+and 1.80 ms on grand (contact 55.78 s), so the number that has to hold on a
+phone holds by a wide margin at the size the game is played.
 
-If 384 a side has to hold 30 fps on a phone, the fighting case is the one to
-fix, and the place to start is the per-tick sight and cover passes over the men
-in contact.
+At 384, both sides on AI, the clock windows agree inside measurement noise, so
+the meeting line costs nothing in the walk. The contact window is where it
+costs more: 79.10 against 45.47 ms mean. Both armies now meet on one band and all 768 men are in
+the same fight at once, where two columns used to touch a squad at a time.
+
+The first version of this table was measured with one side on AI only (US AI
+off), which understated the fight. The tool now sets us_ai_enabled, and these
+lines replace it.
+
+## Where the 384 fight tick goes, by function
+
+From the same tool, both sides on AI, the phases of a step for the first contact
+tick and for the worst tick of the window. Times are the phase's own time in
+that tick.
+
+First contact tick on the meet branch, both sides on AI (16.00 s), 73.98 ms:
+spot_soldier_vs_tank 34.61, combat 21.11, cover_stance 8.00, move_men 3.55,
+soldier_status 1.89, occupancy 1.04, everything else under 1 ms.
+
+Worst tick of the meet branch window, both sides on AI (tick 408), 673.99 ms:
+spot_soldier_vs_tank 370.34 (55 per cent), combat 275.31 (41 per cent),
+projectiles_support 10.62, cover_stance 5.68, then soldier_status, move_men,
+occupancy, movement and ai_scan all under 3 ms. AI does not appear at all: the
+whole cost is the sight test against tanks plus the shooting.
+
+The perf branch worst tick, both sides on AI, shows the same split: spot_soldier_vs_tank 202.79 of
+368.66 ms, combat 129.11.
+
+So the fight is expensive in one place, the per-man test against every enemy
+tank, and in the combat work that follows the first sight. Nothing here is AI,
+pathing or movement.
