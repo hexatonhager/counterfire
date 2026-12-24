@@ -155,8 +155,47 @@ Gate on freebuff/cf-c3-main4:
 - tests/run_cf_picker_input_tests.gd: 111 checks, 0 failures
 - tests/run_cf_jump_cache_tests.gd: 23 checks, 0 failures
 
+## Step 5: the settings pages and the end screens (branch freebuff/cf-c3-main5)
+
+Sixteen draw functions, 494 lines, went to the new file ui/cf_screen_draw.gd as
+class CFScreenDraw, off ui/game_ui.gd:
+
+- _draw_pause, _desktop_hint, _draw_menu_button, _draw_tab, _draw_settings
+- _draw_settings_audio, _draw_settings_mission, _draw_settings_pad,
+  _draw_settings_keys, _key_short, _draw_toggle, _draw_mission_toggle,
+  _draw_difficulty_toggle
+- _draw_report, _draw_stat_column, _draw_debrief
+
+ui/game_ui.gd keeps a wrapper with the old name and signature for each of the 16.
+The static settings and debrief layout helpers (settings_frame, settings_tab_area,
+settings_grid, debrief_layout) and the SETTINGS_* constants stay in ui/game_ui.gd
+and are called through the same node, so every settings tab, every toggle and the
+debrief card land on the same pixels and in the same hit order.
+
+Two source checks changed with it, and only in the receiver they name: the end
+card wire checks looked for "CFEndcard.draw_card(self, ...)" and
+"CFEndcard.draw_buttons(self, lay, get_local_mouse_position())" in the UI text.
+The debrief screen now names its own node v, so those two checks look for the same
+call with v in place of self. Same call, same arguments, same fallback path.
+
+Line counts after step 5:
+
+- ui/game_ui.gd: 3,068 -> 2,579 lines (-489, plus 16 wrapper lines)
+- main.gd 3,325 lines, unchanged by this step
+- ui/cf_menu_draw.gd 689, ui/cf_screen_draw.gd 540,
+  data/cf_pointer_orders.gd 230, data/cf_support_orders.gd 241,
+  data/cf_marker_orders.gd 204
+
+Gate on freebuff/cf-c3-main5:
+
+- tests/run_tests.gd: 1,501 checks, 0 failures, 0 script errors
+- tests/run_cf_settings_tabs_tests.gd: 61 checks, 0 failures
+- tests/run_cf_settings_pad_tests.gd: 20 checks, 0 failures
+- tests/run_cf_debrief_screen_tests.gd: 117 checks, 0 failures
+- tests/run_cf_endcard_wire_tests.gd: 35 checks, 0 failures
+
 ## Next
 
-The rest of ui/game_ui.gd is the battle HUD, the order drawer, the picker, the
-settings pages and the debrief. The wrappers stay until the last step, then come
-out in one step with its own gate.
+ui/game_ui.gd now holds the battle HUD, the order drawer and bar, the roster, the
+unit and building cards, the minimap, the picker and the layout helpers. The
+wrappers stay until the last step, then come out in one step with its own gate.
