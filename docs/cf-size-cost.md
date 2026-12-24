@@ -221,3 +221,22 @@ spotting, cover and the AI read the world, so it changes the battle. It needs a
 yes before I take it.
 
 Until then the honest number is: worst tick at 384 is 20 to 22 ms, not 16.7.
+
+## The AI burst is one route search
+
+The AI job's sub-parts, same run, 300 ticks at 384: `_ai_update_unit` 214 ms
+total over the run, `issue_move_order` 144 ms of it, and `find_path` for the
+squad route 123 ms of that, worst 7.1 ms for one order. The enemy scan over all
+768 men is 0.24 ms a job. The cover scan is 0.28 ms worst. The per-man loop that
+gives twelve men their paths is 0.13 ms worst.
+
+So one squad move order carries one route search on the whole map, and the slow
+ones are searches that run out of guard and fall back to a second full search.
+Keeping the coarse search arrays between calls (resetting only the touched
+cells, the same trade the fine search already makes) changed nothing measurable:
+121.55 ms against 123.16 ms, worst 7.04 against 7.14. The cost is the expansions
+themselves, not the allocation.
+
+Cutting that means changing which route comes back, and a route is what every
+man in the squad follows, so the battle moves. That is a decision, not a
+cleanup.
