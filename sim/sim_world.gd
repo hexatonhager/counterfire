@@ -910,6 +910,11 @@ var _block_covers_serial: int = -1
 var _block_epoch: int = -1
 var _block_seen: PackedInt32Array = PackedInt32Array()
 var _block_stamp: int = 0
+## The block indices the current line of sight crosses, held between calls so a
+## crowded tick does not build one array per query. _cand_n is how many entries
+## of _cand_buf are live.
+var _cand_buf: Array[int] = []
+var _cand_n: int = 0
 
 # Can-spot reuse. The concealment multiplier and the special forces hide test
 # read only the man being looked at, so one copy a tick serves every observer.

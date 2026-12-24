@@ -135,8 +135,11 @@ static func _collect_block_cell(w: SimWorld, cell: Vector2i, out: Array[int]) ->
 			w._block_seen[idx] = w._block_stamp
 			out.append(idx)
 
-static func _block_candidates(w: SimWorld, a: Vector2, b: Vector2) -> Array[int]:
-	var out: Array[int] = []
+## The same list as _block_candidates, written into the world's reused buffer:
+## same indices, same order, no array built for every line of sight. A crowded
+## tick asks about 26,000 lines, so this saves 26,000 arrays a tick.
+static func _block_candidates_into(w: SimWorld, a: Vector2, b: Vector2) -> void:
+	var out: Array[int] = w._cand_buf
 	if not (w.battle_size >= CF.SIZE_GRAND):
 		var x0: int = int(floor(minf(a.x, b.x) / w.BLOCK_CELL))
 		var x1: int = int(floor(maxf(a.x, b.x) / w.BLOCK_CELL))
@@ -150,15 +153,27 @@ static func _block_candidates(w: SimWorld, a: Vector2, b: Vector2) -> Array[int]
 					for idx in (bucket as Array):
 						cand.append(int(idx))
 		if cand.size() <= 1:
-			return cand
+			if cand.is_empty():
+				w._cand_n = 0
+			else:
+				out[0] = cand[0]
+				w._cand_n = 1
+			return
 		cand.sort()
 		var prev: int = -1
+		var n: int = 0
 		for idx in cand:
 			if idx != prev:
-				out.append(idx)
+				if n < out.size():
+					out[n] = idx
+				else:
+					out.append(idx)
+				n += 1
 				prev = idx
-		return out
+		w._cand_n = n
+		return
 	# Walk the block cells the segment crosses instead of its whole bounding box.
+	out.clear()
 	w._block_stamp += 1
 	var d: Vector2 = b - a
 	var cx: int = int(floor(a.x / w.BLOCK_CELL))
@@ -169,7 +184,8 @@ static func _block_candidates(w: SimWorld, a: Vector2, b: Vector2) -> Array[int]
 		w._block_seen.resize(w._block_rects.size())
 	CFWorldSight._collect_block_cell(w, Vector2i(cx, cy), out)
 	if cx == ex and cy == ey:
-		return out
+		w._cand_n = out.size()
+		return
 	var sx: int = 0
 	var sy: int = 0
 	var tmaxx: float = INF
@@ -213,7 +229,7 @@ static func _block_candidates(w: SimWorld, a: Vector2, b: Vector2) -> Array[int]
 			CFWorldSight._collect_block_cell(w, Vector2i(cx, cy), out)
 		if absf(cx - ex) > 2 and (cx < mini(int(floor(a.x / w.BLOCK_CELL)), ex) or cx > maxi(int(floor(a.x / w.BLOCK_CELL)), ex)):
 			break
-	return out
+	w._cand_n = out.size()
 
 static func _has_los_uncached(w: SimWorld, a: Vector2, b: Vector2, floor_a: int = 0, floor_b: int = 0) -> bool:
 	# Smoke clouds block sight both ways. They grow quickly and thin at the end.
@@ -235,7 +251,11 @@ static func _has_los_uncached(w: SimWorld, a: Vector2, b: Vector2, floor_a: int 
 			if float(f["life"]) > 0.0 and CFGeo.seg_point_dist(a, b, f["pos"]) <= 50.0:
 				return false
 	CFWorldSight._ensure_block_index(w)
-	for bi in CFWorldSight._block_candidates(w, a, b):
+	CFWorldSight._block_candidates_into(w, a, b)
+	var cands: Array[int] = w._cand_buf
+	var n_cand: int = w._cand_n
+	for ci in range(n_cand):
+		var bi: int = cands[ci]
 		if w._block_blds[bi] != null:
 			if w.battle_size >= CF.SIZE_GRAND:
 				var gb_l: CFBuilding = w._block_blds[bi]
@@ -343,7 +363,7 @@ static func _refresh_spotting(w: SimWorld) -> void:
 			var dvy: float = v.pos.y - o.pos.y
 			if dvx * dvx + dvy * dvy > tank_r2:
 				continue
-			if w._can_soldier_spot_tank(o, v, base, fwd):
+			if CFWorldSight._can_soldier_spot_tank(w, o, v, base, fwd):
 				v.set_spot_timer(o.team, 0.42)
 				if o.team == CF.Team.US:
 					v.last_seen_us = v.pos
@@ -497,7 +517,7 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 				var ddy: float = t.pos.y - op.y
 				if ddx * ddx + ddy * ddy > max_r2:
 					continue
-				var hit: bool = CFWorldSight._can_soldier_spot_target_reuse(w, o, t, base, fwd) if reuse else w._can_soldier_spot_target(o, t, base, fwd)
+				var hit: bool = CFWorldSight._can_soldier_spot_target_reuse(w, o, t, base, fwd) if reuse else CFWorldSight._can_soldier_spot_target(w, o, t, base, fwd)
 				if hit:
 					t.set_spot_timer(o.team, 0.42)
 					if o.team == CF.Team.US:
@@ -512,7 +532,7 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 			var dvy: float = v.pos.y - op.y
 			if dvx * dvx + dvy * dvy > tank_r2:
 				continue
-			if w._can_soldier_spot_tank(o, v, base, fwd):
+			if CFWorldSight._can_soldier_spot_tank(w, o, v, base, fwd):
 				v.set_spot_timer(o.team, 0.42)
 				if o.team == CF.Team.US:
 					v.last_seen_us = v.pos
@@ -542,7 +562,7 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 				var tdy: float = t.pos.y - vp.y
 				if tdx * tdx + tdy * tdy > tmax2:
 					continue
-				var hit: bool = CFWorldSight._tank_can_spot_soldier_reuse(w, v, t) if reuse else w._tank_can_spot_soldier(v, t)
+				var hit: bool = CFWorldSight._tank_can_spot_soldier_reuse(w, v, t) if reuse else CFWorldSight._tank_can_spot_soldier(w, v, t)
 				if hit:
 					t.set_spot_timer(v.team, 0.42)
 					t.last_seen_us = t.pos
@@ -653,6 +673,15 @@ static func _can_soldier_spot_tank(w: SimWorld, o: CFSoldier, v: CFVehicle, base
 		if dist > eff:
 			return false
 	return CFWorldSight.has_los(w, o.pos, v.pos, o.floor_level, 0)
+
+## The list as a fresh array, for the caller outside sight.
+static func _block_candidates(w: SimWorld, a: Vector2, b: Vector2) -> Array[int]:
+	CFWorldSight._block_candidates_into(w, a, b)
+	var out: Array[int] = []
+	var n: int = w._cand_n
+	for i in range(n):
+		out.append(w._cand_buf[i])
+	return out
 
 ## The same test as _can_soldier_spot_target, with the target numbers read from
 ## the tick's copy. The arithmetic and its order are the same, so it answers
