@@ -12,9 +12,20 @@ extends RefCounted
 ##
 ## Save and load state are not here and stay in sim_world.gd, untouched.
 
+static func _los_cache_max(w: SimWorld) -> int:
+	if not w._los_verify_checked:
+		w._los_verify_checked = true
+		w._los_verify = OS.get_environment("CF_LOS_VERIFY") == "1"
+	if not w._los_cache_max_checked:
+		w._los_cache_max_checked = true
+		var env: String = OS.get_environment("CF_LOS_CACHE_MAX")
+		if env != "":
+			w._los_cache_max = maxi(16, int(env))
+	return w._los_cache_max
+
 static func _invalidate_los(w: SimWorld) -> void:
 	w._los_epoch += 1
-	if w._los_cache.size() > 3500:
+	if w._los_cache.size() > CFWorldSight._los_cache_max(w) - 1000:
 		w._los_cache.clear()
 
 static func _current_tank_code(w: SimWorld) -> int:
@@ -28,10 +39,49 @@ static func _current_tank_code(w: SimWorld) -> int:
 	w._tank_code_val = tc
 	return tc
 
+## The cached answer must equal the uncached answer every time, so the cache is
+## keyed on the query and the sight state, and an entry is reused only when both
+## match exactly. The endpoint grid below is a bucket only: it groups nearby
+## queries so two men in one cell do not each pay the wall scan twice in a tick.
+##
+## Three things changed from the old key, each one a wrong answer removed:
+##  - the two points were quantised and the answer was returned for any pair that
+##    fell in the same 2 unit cell, so a man who moved under 2 units got the
+##    answer from up to 20 ticks earlier. The exact points are compared now.
+##  - cover, fire and smoke counters were masked to 11, 10 and 10 bits, so an
+##    older entry could match a wrapped counter. The whole counters are compared.
+##  - vehicles were folded in as one number quantised to 1/8 unit, so a tank
+##    moving inside one cell kept stale answers near it. A pair near a live
+##    vehicle is computed now and never cached.
+static func _smoke_near(w: SimWorld, a: Vector2, b: Vector2) -> bool:
+	for c in w.smoke_clouds:
+		if float(c["life"]) <= 0.15:
+			continue
+		var grow: float = clampf(float(c["age"]) / 0.55, 0.45, 1.0)
+		var thin: float = clampf(float(c["life"]) / 2.5, 0.35, 1.0)
+		var reach: float = float(c["radius"]) * grow * (0.72 + 0.28 * thin) + 1.0
+		if CFGeo.seg_point_dist(a, b, c["pos"]) <= reach:
+			return true
+	return false
+
+static func _vehicle_near(w: SimWorld, a: Vector2, b: Vector2) -> bool:
+	if w._veh_pos_tick != w.tick:
+		w._veh_pos_tick = w.tick
+		w._veh_pos.clear()
+		for vv in w.vehicles:
+			if vv.alive:
+				w._veh_pos.append(vv.pos)
+	var lim: float = 34.0 * 34.0
+	for p in w._veh_pos:
+		if a.distance_squared_to(p) <= lim or b.distance_squared_to(p) <= lim:
+			return true
+	return false
+
 static func has_los(w: SimWorld, a: Vector2, b: Vector2, floor_a: int = 0, floor_b: int = 0) -> bool:
 	if a.distance_squared_to(b) < 1.0:
 		return true
-	var tank_code: int = CFWorldSight._current_tank_code(w)
+	if CFWorldSight._vehicle_near(w, a, b) or CFWorldSight._smoke_near(w, a, b):
+		return w._has_los_uncached(a, b, floor_a, floor_b)
 	var ax: int = clampi(int(a.x * 0.5), 0, 4095)
 	var ay: int = clampi(int(a.y * 0.5), 0, 4095)
 	var bx: int = clampi(int(b.x * 0.5), 0, 4095)
@@ -48,16 +98,29 @@ static func has_los(w: SimWorld, a: Vector2, b: Vector2, floor_a: int = 0, floor
 		floor_a = floor_b
 		floor_b = tf
 	var ka: int = ax | (ay << 12)
-	var kb: int = bx | (by << 12) | ((floor_a & 3) << 24) | ((floor_b & 3) << 26)
-	var kc: int = (w.cover_serial & 2047) | ((w._fire_epoch & 1023) << 11) | ((w._smoke_epoch & 1023) << 21)
-	var kd: int = w._los_epoch ^ (tank_code * 7919)
-	var key: Vector4i = Vector4i(ka, kb, kc, kd)
-	if w._los_cache.has(key):
-		return bool(w._los_cache[key])
+	var kb: int = bx | (by << 12)
+	var key: Vector4i = Vector4i(ka, kb, (floor_a & 3) | ((floor_b & 3) << 2), 0)
+	# CFBuilding.sight_rev moves the moment any wall is breached, any core collapses
+	# or any building changes state, and grand keeps one static block index that
+	# cannot notice a breach by itself. Both counters only ever go up, so their sum
+	# only ever goes up too, and an entry from before a wall came down never matches.
+	var state: Vector4i = Vector4i(w.cover_serial, w._fire_epoch, w._los_epoch, w._block_epoch + CFBuilding.sight_rev)
+	var pts: Vector4 = Vector4(a.x, a.y, b.x, b.y)
+	var have: Variant = w._los_cache.get(key)
+	if have != null:
+		var rec: Array = have
+		if rec[0] == state and rec[1] == pts:
+			if w._los_verify:
+				var direct: bool = w._has_los_uncached(a, b, floor_a, floor_b)
+				if direct != bool(rec[2]):
+					w._los_bad += 1
+					if w._los_bad < 8:
+						print("LOS STALE tick %d cached %s direct %s a %s b %s floor %d/%d state %s" % [w.tick, str(rec[2]), str(direct), str(a), str(b), floor_a, floor_b, str(state)])
+			return bool(rec[2])
 	var res: bool = w._has_los_uncached(a, b, floor_a, floor_b)
-	if w._los_cache.size() > 4500:
+	if w._los_cache.size() > CFWorldSight._los_cache_max(w):
 		w._los_cache.clear()
-	w._los_cache[key] = res
+	w._los_cache[key] = [state, pts, res]
 	return res
 
 ## Spatial index of bullet and sight blockers (intact wall/core parts and tall
@@ -81,6 +144,7 @@ static func _ensure_block_index(w: SimWorld) -> void:
 			return
 		w._block_sig = sig
 	w._block_covers_serial = w.cover_serial
+	w._block_epoch += 1
 	w._block_cells.clear()
 	w._block_rects.clear()
 	w._block_blds.clear()

@@ -31,13 +31,17 @@ extends SceneTree
 ## Env CF_PIN_SEED=<seed> runs one seed only, so the gate can be split across
 ## jobs; with no env it runs all three. CF_PIN_TICKS overrides 1800.
 
-## This pin moved because the meeting line changed on a reviewed design change
-## (freebuff/cf-grand-meet 95d668c), not on drift: the pin is re-pinned only on
-## another reviewed change.
+## Re-pinned on 18761c7+ for freebuff/cf-sight-cache-key (sight cache keyed on
+## the exact query and the sight state, and a breach now moves the sight epoch).
+## buffy called the re-pin at room 2484: a corrected sight model re-pins the bar,
+## and the bar is then the new number. Both sides on AI, seed, district map,
+## 32 squads a side, 1800 ticks. Contact 15.60 s on all three seeds, unchanged.
+## The wall-breach fix moved no result here: the fingerprints below equal the
+## ones before it, so the exactness cost on this fight is zero.
 const PINNED: Dictionary = {
-	7711: {"us": 174, "ins": 254, "fp": 1300339232},
-	992: {"us": 110, "ins": 240, "fp": 1704994849},
-	4242: {"us": 165, "ins": 252, "fp": 491925998},
+	7711: {"us": 134, "ins": 253, "fp": 419285260},
+	992: {"us": 147, "ins": 257, "fp": 1440522658},
+	4242: {"us": 185, "ins": 258, "fp": 1480045084},
 }
 
 var checks: int = 0

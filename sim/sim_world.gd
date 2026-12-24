@@ -126,8 +126,18 @@ var _building_smoke_timer: float = 0.0
 var _fire_fx_timer: float = 0.0
 var _los_epoch: int = 1
 var _los_cache: Dictionary = {}
+## Shipped ceiling is 4,500 entries, and the invalidate path clears at 3,500.
+## CF_LOS_CACHE_MAX raises or lowers both by the same 1,000, so a proof run can
+## hold 60,000 answers and show the cache gives the same answers either way.
+var _los_cache_max: int = 4500
+var _los_cache_max_checked: bool = false
 var _tank_code_tick: int = -1
 var _tank_code_val: int = 0
+var _veh_pos_tick: int = -1
+var _veh_pos: Array = []
+var _los_verify: bool = false
+var _los_verify_checked: bool = false
+var _los_bad: int = 0
 var _move_cache_serial: int = -2
 var _move_cache_count: int = -1
 var _move_cover_grid: Dictionary = {}
@@ -906,8 +916,10 @@ var _block_rects: Array[Rect2] = []
 var _block_blds: Array = []
 var _block_parts: Array = []
 var _block_sig: int = -1
+## Counts block index rebuilds. A rebuild can change a sight answer on its own,
+## so a cached answer is only reused for the rebuild it was computed under.
+var _block_epoch: int = 0
 var _block_covers_serial: int = -1
-var _block_epoch: int = -1
 var _block_seen: PackedInt32Array = PackedInt32Array()
 var _block_stamp: int = 0
 ## The block indices the current line of sight crosses, held between calls so a

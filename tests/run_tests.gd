@@ -105,6 +105,8 @@ func _initialize() -> void:
 	test_phase8_force_selection()
 	test_phase8_flow_all_modes()
 	test_phase8_slim_hud_and_tactical_map()
+	print("=== Counterfire sight cache tests ===")
+	test_sight_cache_soundness()
 	print("=== RESULT: %d passed, %d failed ===" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
@@ -6352,3 +6354,113 @@ func test_phase8_slim_hud_and_tactical_map() -> void:
 	ui_probe.free()
 	m.free()
 
+
+# ---------------------------------------------------------------------------
+# Sight cache soundness (the gate for any later cache change)
+# ---------------------------------------------------------------------------
+
+## A pair that one intact wall blocks, and that reads clear once that wall is
+## breached. Returned as {a, b, bld, part} or {} when the map has no such spot.
+func _sight_cache_wall_pair(w: SimWorld) -> Dictionary:
+	for bld in w.buildings:
+		var bb: CFBuilding = bld
+		if bb.state >= CF.BuildingState.RUINED:
+			continue
+		for p in bb.parts:
+			if String(p["kind"]) != "wall" or bool(p["breached"]):
+				continue
+			var r: Rect2 = p["rect"]
+			if r.size.x < 1.0 or r.size.y < 1.0:
+				continue
+			var m: Vector2 = r.position + r.size * 0.5
+			var horiz: bool = r.size.x >= r.size.y
+			var off: float = (r.size.y if horiz else r.size.x) * 0.5 + 2.5
+			var a: Vector2 = m + (Vector2(0.0, -off) if horiz else Vector2(-off, 0.0))
+			var b: Vector2 = m + (Vector2(0.0, off) if horiz else Vector2(off, 0.0))
+			if CFWorldSight._has_los_uncached(w, a, b, 0, 0):
+				continue
+			var saved: bool = bool(p["breached"])
+			p["breached"] = true
+			var clear_after: bool = CFWorldSight._has_los_uncached(w, a, b, 0, 0)
+			p["breached"] = saved
+			if not clear_after:
+				continue
+			return {"a": a, "b": b, "bld": bb, "part": p}
+	return {}
+
+## The three cases that were wrong before the fix. Grand keeps one static block
+## index, so a breach could not move the index and a cached answer outlived the
+## wall. The verify flag re-checks every cache hit. The probe compares the cached
+## answer with the direct one on random pairs. None of these may fail again.
+func test_sight_cache_soundness() -> void:
+	# 1. A breached wall must change the sight answer, in the same tick.
+	var loadout: Array = CFLoadouts.default_choices(CF.Team.US, "firefight", CF.SIZE_GRAND)
+	var gw: SimWorld = SimWorld.new(7711, true, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "", CF.SIZE_GRAND, loadout)
+	var spot: Dictionary = _sight_cache_wall_pair(gw)
+	check(not spot.is_empty(), "sight cache: found a pair that one wall blocks")
+	if not spot.is_empty():
+		var a: Vector2 = spot["a"]
+		var b: Vector2 = spot["b"]
+		var bld: CFBuilding = spot["bld"]
+		var part: Dictionary = spot["part"]
+		check(not gw.has_los(a, b, 0, 0), "sight cache: blocked while the wall stands")
+		check(not gw.has_los(a, b, 0, 0), "sight cache: the blocked answer is served from the cache")
+		var br: Dictionary = bld._breach_wall_part(part, (a + b) * 0.5)
+		check(not br.is_empty(), "sight cache: the breach returns a hole")
+		check(gw.has_los(a, b, 0, 0), "sight cache: the pair reads clear once the wall is breached")
+	# 2. A ruin moves it the same way.
+	var gw2: SimWorld = SimWorld.new(992, true, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "", CF.SIZE_GRAND, loadout)
+	var spot2: Dictionary = _sight_cache_wall_pair(gw2)
+	if not spot2.is_empty():
+		var a2: Vector2 = spot2["a"]
+		var b2: Vector2 = spot2["b"]
+		var bld2: CFBuilding = spot2["bld"]
+		check(not gw2.has_los(a2, b2, 0, 0), "sight cache: blocked while the building stands")
+		bld2.integrity = 0.0
+		bld2._recompute_state()
+		check(bld2.state >= CF.BuildingState.RUINED, "sight cache: the building is RUINED after the collapse")
+		check(gw2.has_los(a2, b2, 0, 0), "sight cache: the pair reads clear once the building ruins")
+	# 3. The verify flag: every cache hit re-checked against the direct answer.
+	var sw: SimWorld = SimWorld.new(4242, true, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "", CF.SIZE_SKIRMISH, CFLoadouts.default_choices(CF.Team.US, "firefight", CF.SIZE_SKIRMISH))
+	sw._los_verify = true
+	sw._los_verify_checked = true
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 991
+	for i in range(90):
+		sw.step()
+		var n: int = sw.soldiers.size()
+		for k in range(80):
+			var ia: int = rng.randi_range(0, n - 1)
+			var ib: int = rng.randi_range(0, n - 1)
+			if ia == ib:
+				continue
+			var sa: CFSoldier = sw.soldiers[ia]
+			var sb: CFSoldier = sw.soldiers[ib]
+			if not sa.is_effective() or not sb.is_effective():
+				continue
+			sw.has_los(sa.pos, sb.pos, sa.floor_level, sb.floor_level)
+	check(sw._los_bad == 0, "sight cache: verify flag finds 0 stale reads in 90 ticks, got %d" % sw._los_bad)
+	# 4. The probe, cached against direct on random pairs, at the shipped ceiling.
+	var pw: SimWorld = SimWorld.new(7711, true, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "", CF.SIZE_SKIRMISH, CFLoadouts.default_choices(CF.Team.US, "firefight", CF.SIZE_SKIRMISH))
+	var rng2: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng2.seed = 7711 * 31 + 7
+	var checked: int = 0
+	var stale: int = 0
+	for i in range(90):
+		pw.step()
+		var n2: int = pw.soldiers.size()
+		for k in range(80):
+			var ja: int = rng2.randi_range(0, n2 - 1)
+			var jb: int = rng2.randi_range(0, n2 - 1)
+			if ja == jb:
+				continue
+			var pa: CFSoldier = pw.soldiers[ja]
+			var pb: CFSoldier = pw.soldiers[jb]
+			if not pa.is_effective() or not pb.is_effective():
+				continue
+			var cached: bool = pw.has_los(pa.pos, pb.pos, pa.floor_level, pb.floor_level)
+			var direct: bool = CFWorldSight._has_los_uncached(pw, pa.pos, pb.pos, pa.floor_level, pb.floor_level)
+			checked += 1
+			if cached != direct:
+				stale += 1
+	check(checked > 500 and stale == 0, "sight cache: probe finds 0 stale reads in %d pairs, got %d" % [checked, stale])
