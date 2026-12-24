@@ -145,7 +145,7 @@ func test_tap_outside() -> void:
 	check(not main.drag_active, "the closing tap gives no drag order")
 
 func test_chip_toggle() -> void:
-	var ui_src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var ui_src: String = CFUiSource.text()
 	var main_src: String = FileAccess.get_file_as_string("res://main.gd")
 	check(ui_src.contains("_hit(r, \"civ_detail_toggle\", null, interactive)"), "the chip carries the toggle hit")
 	check(ui_src.contains("var pressed: bool = bool(game.get(\"civ_detail_open\"))"), "the chip reads the open panel for its pressed state")

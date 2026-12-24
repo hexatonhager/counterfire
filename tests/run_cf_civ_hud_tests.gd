@@ -225,7 +225,7 @@ func test_hud_wiring() -> void:
 	check(ui.civ_hud != null and ui.civ_hud.state == "off", "the HUD holds a civilian chip tracker that starts off")
 	check(ui.has_method("_draw_civ_chip"), "the HUD draws the civilian chip in the top bar")
 	ui.free()
-	var src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var src: String = CFUiSource.text()
 	check(src.contains("civ_hud.update(int(w.civilian_total), int(w.civilian_dead), delta, int(w.get(\"civilian_limit\")))"), "the HUD reads the count and the limit from the sim every frame")
 	check(src.contains("_draw_civ_chip(vp, interactive)"), "the top bar calls the civilian chip draw")
 	check(src.count("CIVILIANS %d/%d") == 0, "the slim top bar reads the lost line from the rule, not the old text")

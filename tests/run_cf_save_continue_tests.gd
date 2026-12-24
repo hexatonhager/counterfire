@@ -176,7 +176,7 @@ func test_refused_record_stays_on_menu() -> void:
 	check(String(main.continue_sub) == CFSave.MSG_VERSION, "the menu says why in plain words", String(main.continue_sub))
 	main._continue_save()
 	check(main.screen == "menu", "CONTINUE on a refused record stays on the menu", String(main.screen))
-	var src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var src: String = CFUiSource.text()
 	check(src.contains("\"continue_save\""), "the menu draws a CONTINUE button")
 	check(src.contains("game.get(\"continue_sub\")"), "the menu shows the CONTINUE line")
 	var msrc: String = FileAccess.get_file_as_string("res://main.gd")

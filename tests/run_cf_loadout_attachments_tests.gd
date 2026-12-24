@@ -259,7 +259,7 @@ func test_panel_rows() -> void:
 
 ## The screen draws the panel over the picker and closes it again.
 func test_ui_wiring() -> void:
-	var src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var src: String = CFUiSource.text()
 	check(src.contains("_draw_loadout_attach_panel("), "the picker draws the attachment panel")
 	check(src.contains("\"loadout_attach_set\""), "a choice row is tappable")
 	check(src.contains("\"loadout_attach_close\""), "the panel has a back word")

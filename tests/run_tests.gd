@@ -570,7 +570,7 @@ func test_audio_assets_and_settings() -> void:
 	var sound_txt: String = FileAccess.open("res://audio/cf_sound_bank.gd", FileAccess.READ).get_as_text()
 	check(sound_txt.contains("AudioStreamPlayer2D") and main_txt.contains("play_world_sound"), "the sound bank uses a positional AudioStreamPlayer2D pool")
 	check(sound_txt.contains("settings.sound_enabled") and sound_txt.contains("settings.radio_enabled"), "sound and radio toggles gate playback")
-	var ui_txt: String = FileAccess.open("res://ui/game_ui.gd", FileAccess.READ).get_as_text()
+	var ui_txt: String = CFUiSource.text()
 	check(ui_txt.contains("SETTINGS") and ui_txt.contains("toggle_sound") and ui_txt.contains("toggle_radio"), "settings sheet in UI exposes sound and radio toggles")
 
 func test_mission_settings_and_ai_spread() -> void:
@@ -586,7 +586,7 @@ func test_mission_settings_and_ai_spread() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var main_txt: String = FileAccess.open("res://main.gd", FileAccess.READ).get_as_text()
 	check(main_txt.contains("toggle_ai_command") and main_txt.contains("toggle_mission_tank") and main_txt.contains("settings.us_ai_command or _benchmark_mode"), "main.gd wires AI command and mission tank toggles")
-	var ui_txt: String = FileAccess.open("res://ui/game_ui.gd", FileAccess.READ).get_as_text()
+	var ui_txt: String = CFUiSource.text()
 	check(ui_txt.contains("LET AI COMMAND ALPHA") and ui_txt.contains("MISSION TANK") and ui_txt.contains("toggle_ai_command") and ui_txt.contains("toggle_mission_tank"), "UI exposes Let AI command Alpha and mission tank toggles")
 	# AI decisions are spread across frames: at most one AI job per sim tick.
 	var w: SimWorld = SimWorld.new(505, false)
@@ -3849,10 +3849,7 @@ func test_phase3b_roster_art_sounds_docs() -> void:
 	check(sound_names_ok, "main controller registers the Phase 3B sound names")
 	check(main_src.contains("support_panel") and main_src.contains("phase3b_support") and main_src.contains("phase3b_mortar") and main_src.contains("phase3b_arty_ranging") and main_src.contains("phase3b_drone") and main_src.contains("phase3b_battle"), "main controller has support actions and Phase 3B screenshot shots")
 	# UI.
-	var ui_src: String = ""
-	var fui: FileAccess = FileAccess.open("res://ui/game_ui.gd", FileAccess.READ)
-	if fui != null:
-		ui_src = fui.get_as_text()
+	var ui_src: String = CFUiSource.text()
 	check(ui_src.contains("FIRE SUPPORT") and ui_src.contains("HE MISSION") and ui_src.contains("AIR STRIKE") and ui_src.contains("MORTAR TEAM") and ui_src.contains("SET DRONE PATROL") and ui_src.contains("FRIENDLY UNITS IN TARGET AREA"), "UI has support panel, mission buttons and friendly-fire warning")
 	check(ui_src.contains("FIRE SUPPORT BATTLE") and ui_src.contains("cycle_difficulty") and ui_src.contains("toggle_support_battle"), "menu has the combined-arms support scenario and AI difficulty options")
 	# Art contract and manifests.
@@ -4064,7 +4061,7 @@ func test_surrender_ends_match_all_modes() -> void:
 	check(wh.result == "us" and wh.unit_effective_count(CF.UNIT_RED_CELL) > 0, "support battle: Hornet surrender ends match at once while Red Cell remains", wh.result)
 	# Pause/menu and end-screen button wiring stays intact.
 	var main_src: String = FileAccess.open("res://main.gd", FileAccess.READ).get_as_text()
-	var ui_src: String = FileAccess.open("res://ui/game_ui.gd", FileAccess.READ).get_as_text()
+	var ui_src: String = CFUiSource.text()
 	check(main_src.contains("\"pause_resume\"") and main_src.contains("\"pause_restart\"") and main_src.contains("\"pause_menu\""), "pause menu resume/restart/main menu actions are wired")
 	check(main_src.contains("\"report_again\"") and main_src.contains("\"report_menu\""), "end-screen play again/main menu actions are wired")
 	check(ui_src.contains("\"pause_resume\"") and ui_src.contains("\"pause_restart\"") and ui_src.contains("\"pause_menu\"") and ui_src.contains("\"report_again\"") and ui_src.contains("\"report_menu\""), "UI draws pause and report buttons")
@@ -4631,7 +4628,7 @@ func test_phase3c_counterplay_ai_ui_saves() -> void:
 		if r.position.x < 0.0 or r.end.x > 960.0 or r.position.y < 0.0 or r.end.y > 540.0 or r.size.x < 44.0 or r.size.y < 44.0:
 			all_in = false
 	check(all_in, "phone order bar fits 960x540 with 44px buttons", str(p2))
-	var ui_src: String = FileAccess.open("res://ui/game_ui.gd", FileAccess.READ).get_as_text()
+	var ui_src: String = CFUiSource.text()
 	check(ui_src.contains("order_place_av") and ui_src.contains("order_place_ied") and ui_src.contains("order_mark_mine") and ui_src.contains("order_clear_mine") and ui_src.contains("HIDDEN MINE NEARBY"), "UI has engineer buttons and hidden-mine hint")
 	var main_src: String = FileAccess.open("res://main.gd", FileAccess.READ).get_as_text()
 	check(main_src.contains("engineer_mode") and main_src.contains("order_place_av") and main_src.contains("mine_triggered") and main_src.contains("vehicle_mine_reroute"), "main wires engineer controls and mine events")
@@ -4978,7 +4975,7 @@ func test_phase4_missions_and_completion() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(old_path))
 
 func test_phase4_ui_and_saves() -> void:
-	var ui_src: String = FileAccess.open("res://ui/game_ui.gd", FileAccess.READ).get_as_text()
+	var ui_src: String = CFUiSource.text()
 	var main_src: String = FileAccess.open("res://main.gd", FileAccess.READ).get_as_text()
 	check(ui_src.contains("MISSIONS") and ui_src.contains("CUSTOM GAME") and ui_src.contains("EXISTING MODES") and ui_src.contains("SETTINGS"), "menu draws Missions, Custom Game, Existing Modes and Settings sections")
 	check(ui_src.contains("mission_select") and ui_src.contains("start_mission") and ui_src.contains("custom_start") and ui_src.contains("custom_pick_map") and ui_src.contains("custom_pick_mode") and ui_src.contains("custom_pick_side") and ui_src.contains("custom_pick_difficulty"), "menu UI wires mission and custom game steps")
@@ -5590,7 +5587,7 @@ func test_phase5_performance_budgets() -> void:
 			print("PHASE5_PERF %s ticks=%d avg_ms=%.3f p95_ms=%.3f max_ms=%.3f" % [label, ticks, avg_ms, p95_ms, max_ms])
 
 func test_phase5_source_checks() -> void:
-	var ui_src: String = FileAccess.open("res://ui/game_ui.gd", FileAccess.READ).get_as_text()
+	var ui_src: String = CFUiSource.text()
 	var main_src: String = FileAccess.open("res://main.gd", FileAccess.READ).get_as_text()
 	var view_src: String = FileAccess.open("res://view/dynamic_layer.gd", FileAccess.READ).get_as_text()
 	var sim_src: String = FileAccess.open("res://sim/sim_world.gd", FileAccess.READ).get_as_text()
@@ -5880,7 +5877,7 @@ func test_phase7_grand_citadel() -> void:
 	check(cam_ok, "Grand Citadel camera limit, pinch zoom and minimap jump work at desktop and phone sizes", cam_detail)
 	m.free()
 	# UI, project and export source checks.
-	var ui_src: String = FileAccess.open("res://ui/game_ui.gd", FileAccess.READ).get_as_text()
+	var ui_src: String = CFUiSource.text()
 	var main_src: String = FileAccess.open("res://main.gd", FileAccess.READ).get_as_text()
 	var proj_src: String = FileAccess.open("res://project.godot", FileAccess.READ).get_as_text()
 	var preset_src: String = FileAccess.open("res://export_presets.cfg", FileAccess.READ).get_as_text()
@@ -6336,7 +6333,7 @@ func test_phase8_slim_hud_and_tactical_map() -> void:
 	check(bool(m.fire_mode), "CANNON FIRE button arms the tank fire mode")
 	m.fire_mode = false
 	# Source checks for the new flow and slim HUD.
-	var ui_src: String = FileAccess.open("res://ui/game_ui.gd", FileAccess.READ).get_as_text()
+	var ui_src: String = CFUiSource.text()
 	var main_src: String = FileAccess.open("res://main.gd", FileAccess.READ).get_as_text()
 	check(ui_src.contains("custom_pick_force") and ui_src.contains("loadout_step") and ui_src.contains("loadout_save") and ui_src.contains("loadout_reset") and ui_src.contains("loadout_layout") and ui_src.contains("STEP 5 OF 5"), "menu UI wires the pre-match force picker, step 5, save and reset")
 	check(ui_src.contains("CFSquadCard.card_line") and ui_src.contains("loadout_slot_men"), "force picker card shows the squad readout, men, roles, launcher and armour")

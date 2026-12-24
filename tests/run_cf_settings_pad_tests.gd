@@ -73,7 +73,7 @@ func _initialize() -> void:
 	_main_ui(m, "settings_close")
 	check(not m.settings_open and not bool(m.settings_pad_page) and String(m.pad_awaiting) == "", "closing settings leaves no page or wait behind")
 	# The page itself: one row per action from the controls table, and its buttons.
-	var ui_src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var ui_src: String = CFUiSource.text()
 	check(ui_src.contains("func _draw_settings_pad("), "the pad page is its own sheet")
 	check(ui_src.contains("CFControls.rows(bindings)"), "the page takes its rows from the controls table")
 	check(ui_src.contains("\"PRESS A BUTTON\""), "a waiting row says it waits")

@@ -79,7 +79,7 @@ func _initialize() -> void:
 	check(cache_us * 2 < build_us, "a cached frame is less than half the built frame cost", "%d vs %d us" % [cache_us, build_us])
 
 	# 6. The HUD draws through the cache.
-	var src: String = FileAccess.open("res://ui/game_ui.gd", FileAccess.READ).get_as_text()
+	var src: String = CFUiSource.text()
 	check(src.contains("var lay: Dictionary = jump_layout(Vector2(w, h), squads.size(), sector_n)"), "the jump bar draws the cached layout")
 	check(not src.contains("var lay: Dictionary = big_battle_jump_layout("), "the jump bar no longer builds it every frame")
 

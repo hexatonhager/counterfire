@@ -159,7 +159,7 @@ func test_page() -> void:
 	main._handle_ui({"action": "settings_close", "data": null, "rect": Rect2()}, Vector2.ZERO)
 	check(not main.settings_open and not bool(main.settings_keys_page) and String(main.key_awaiting) == "", "closing settings leaves no page or wait behind")
 	# The page itself and the hint line read the layout.
-	var ui_src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var ui_src: String = CFUiSource.text()
 	check(ui_src.contains("func _draw_settings_keys("), "the key page is its own sheet")
 	check(ui_src.contains("CFControls.key_rows(bindings)"), "the key page takes its rows from the keyboard table")
 	check(ui_src.contains("\"PRESS A KEY\""), "a waiting key row says it waits")

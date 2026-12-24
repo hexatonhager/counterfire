@@ -190,7 +190,7 @@ func test_picker_wiring() -> void:
 	check(main_src.contains("CFLoadoutRecall.save("), "a deployed force is remembered for its map")
 	check(main_src.contains("CFLoadoutRecall.clear("), "CLEAR forgets the map's force")
 	check(main_src.contains("\"loadout_recall_restored\""), "the picker state says a force was restored")
-	var ui_src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var ui_src: String = CFUiSource.text()
 	check(ui_src.contains("CFLoadoutRecall.status_text("), "the picker shows the remembered force line")
 	check(ui_src.contains("\"loadout_recall_clear\""), "the CLEAR word is tappable")
 	check(ui_src.contains("CFLoadoutRecall.clear_word()"), "the CLEAR word comes from the recall module")

@@ -90,7 +90,7 @@ func test_no_world() -> void:
 ## list once, so the cost is a tick, not a frame.
 func test_bar_reads_the_cache() -> void:
 	await _grand_battle()
-	var ui_src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var ui_src: String = CFUiSource.text()
 	var bar_at: int = ui_src.find("func _draw_jump_bar(")
 	check(bar_at >= 0, "the jump bar is where the suite expects it")
 	var bar_src: String = ui_src.substr(bar_at, 700) if bar_at >= 0 else ""

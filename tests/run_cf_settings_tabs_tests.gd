@@ -86,7 +86,7 @@ func test_behaviour() -> void:
 	check(not main.settings_open and not bool(main.settings_mission_page) and not bool(main.settings_pad_page), "closing the sheet leaves no tab behind")
 
 func test_source() -> void:
-	var ui_src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var ui_src: String = CFUiSource.text()
 	check(ui_src.contains("func settings_frame("), "the sheet layout is one function a test can measure")
 	check(ui_src.contains("func settings_grid("), "row fitting is one function a test can measure")
 	check(ui_src.contains("\"settings_tab\""), "the tab row is wired")

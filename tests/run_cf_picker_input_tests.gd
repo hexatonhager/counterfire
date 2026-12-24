@@ -249,7 +249,7 @@ func test_fit() -> void:
 				min_h = minf(min_h, (c as Rect2).size.y)
 			check(min_h >= 48.0 + 2.0 * 4.0 + 6.0, "%s with %d rows: every row is tall enough for the 48 px squad mark" % [str(vp), slots], str(min_h))
 	# The picker code draws the lit border on the focused row.
-	var src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var src: String = CFUiSource.text()
 	check(src.contains("2.0 if selected else 1.0"), "the focused row carries the lit amber border")
 	var main_src: String = FileAccess.get_file_as_string("res://main.gd")
 	var picker_src: String = FileAccess.get_file_as_string("res://ui/cf_picker_input.gd")

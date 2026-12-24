@@ -150,7 +150,7 @@ func test_scroll_track() -> void:
 		check(is_equal_approx(last_thumb.end.y, track.end.y), "the thumb reaches the bottom at the last row at %s" % str(v))
 
 func test_ui_wiring() -> void:
-	var src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var src: String = CFUiSource.text()
 	check(src.contains("CFLoadoutNav.window_first(sel_i"), "the picker draws the rows of the focus window")
 	check(src.contains("loadout_scroll_track(Vector2(w, h), slots.size(), sel_i)"), "the picker draws its own scroll track")
 	check(src.contains("first_row + vi"), "the picker maps the visible row to its real slot")

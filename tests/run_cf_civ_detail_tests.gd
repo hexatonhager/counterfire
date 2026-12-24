@@ -106,7 +106,7 @@ func test_close_rules() -> void:
 
 func test_ui_wiring() -> void:
 	var main_src: String = FileAccess.get_file_as_string("res://main.gd")
-	var ui_src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var ui_src: String = CFUiSource.text()
 	check(main_src.contains("var civ_detail_open: bool = false"), "the battle keeps the panel state")
 	check(main_src.contains("\"civ_detail_toggle\""), "a tap on the chip toggles the panel")
 	check(ui_src.contains("_hit(r, \"civ_detail_toggle\", null, interactive)"), "the chip carries the toggle hit")

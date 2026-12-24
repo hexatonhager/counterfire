@@ -146,7 +146,7 @@ func test_numbers() -> void:
 	check(cont.end.y <= 390.0, "the debrief CONTINUE button sits on a 844x390 screen", str(cont))
 	var lay720: Dictionary = CFGameUI.debrief_layout(Vector2(1280, 720))
 	check((lay720["back"] as Rect2).position.y > (lay720["panel"] as Rect2).end.y, "at 1280x720 the buttons stay under the panel")
-	var ui_src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var ui_src: String = CFUiSource.text()
 	check(ui_src.contains("var slim: bool = bh < 58.0"), "a mission row fits the room under the title")
 	check(ui_src.contains("if not slim:"), "a short mission row drops its description line")
 

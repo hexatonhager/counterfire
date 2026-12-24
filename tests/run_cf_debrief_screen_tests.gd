@@ -170,7 +170,7 @@ func test_art_hooks() -> void:
 	check(CFArtHooks.stat_mark("stat_time") == "stat_time" and CFArtHooks.stat_mark("no_such") == "", "a stat mark falls to empty for an unknown stat")
 	check(CFDebrief.STAT_MARKS["objectives_met"] == "", "the objectives line keeps plain text")
 	check(CFArtHooks.load_debrief_art("no_such_sheet") == null, "a missing sheet loads as null")
-	var ui_src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var ui_src: String = CFUiSource.text()
 	check(ui_src.contains("_draw_debrief"), "the UI draws the debrief")
 	check(ui_src.contains("CFArtHooks.debrief_panel("), "the debrief takes its frame from the art hooks")
 	check(ui_src.contains("CFArtHooks.load_debrief_art("), "the debrief loads the marks from the art hooks")

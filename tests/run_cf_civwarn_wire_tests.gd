@@ -79,7 +79,7 @@ func _init() -> void:
 	check(sb != null and sb.texture_margin_left == 24.0, "the band cuts at its 24 px border")
 	var stamp_box: StyleBoxTexture = CFCivWarn.nine(CFCivWarn.STAMP, CFCivWarn.M_STAMP)
 	check(stamp_box != null and stamp_box.texture_margin_left == 32.0, "the stamp cuts at its 32 px border")
-	var ui_src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var ui_src: String = CFUiSource.text()
 	check(ui_src.contains("_draw_civ_warn(Vector2(w, h))\n") or ui_src.contains("_draw_civ_warn(Vector2(w, h))"), "the battle screen draws the band")
 	check(ui_src.contains("CFCivWarn.draw_band(self, vp, state, bar_h)"), "the band comes from the set")
 	check(ui_src.contains("CFCivWarn.draw_hatch(self, Rect2(0, bar_h, vp.x, vp.y - bar_h))"), "the hatch covers the play area while the limit holds")

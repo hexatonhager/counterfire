@@ -172,7 +172,7 @@ func test_art_hooks() -> void:
 	# A sheet that is not on the branch loads as null, so the panel draws plain.
 	check(CFArtHooks.brief_paths("frame_no_such_192").is_empty(), "a missing sheet has no path")
 	check(CFArtHooks.load_brief_art("frame_no_such_192") == null, "a missing sheet loads as null")
-	var ui_src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var ui_src: String = CFUiSource.text()
 	check(ui_src.contains("custom_briefing"), "the menu draws the briefing page")
 	check(ui_src.contains("_draw_menu_custom_briefing"), "the briefing has its own draw pass")
 	check(ui_src.contains("CFArtHooks.map_card("), "the panel takes the map card frame")

@@ -171,7 +171,7 @@ func test_phone_case() -> void:
 		check(detail.end.x <= v.x and detail.end.y <= v.y, "the detail panel stays on screen at %s" % str(v))
 
 func test_ui_wiring() -> void:
-	var src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var src: String = CFUiSource.text()
 	check(src.contains("loadout_row_measure(card, font_scale, mark_inset"), "the picker rows use the measured row layout")
 	check(src.contains("CFLoadouts.effect_for(chosen"), "the picker rows take the one-line effect from the loadout data")
 	check(src.contains("loadout_row_min_width(CFCivHud.font_scale(viewport)"), "the picker row width never goes under the fitted width")

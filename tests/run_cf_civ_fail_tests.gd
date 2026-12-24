@@ -98,7 +98,7 @@ func test_no_report_screen() -> void:
 	main._finish_battle()
 	check(main.screen == "civ_fail", "the fail ends on the fail panel, not the report", String(main.screen))
 	check(main.screen != "report", "there is no after-action report for this fail")
-	var src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var src: String = CFUiSource.text()
 	check(src.contains("_draw_civ_fail(w, h)"), "the fail panel has its own draw path")
 	check(not src.contains("func _draw_civ_fail(w: float, h: float) -> void:\n\tdraw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.045, 0.62))\n\tCFTheme.draw_star"), "the fail panel draws no stars")
 	# The report source still exists for wins; the fail path simply never uses it.

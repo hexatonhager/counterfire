@@ -82,7 +82,7 @@ func test_plate_line() -> void:
 	ci.queue_free()
 
 func test_same_plate_both_paths() -> void:
-	var src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var src: String = CFUiSource.text()
 	var uses: int = src.count("CFCivFail.summary_line(")
 	check(uses >= 2, "the plate over the map and the end panel both carry the summary line", str(uses))
 	check(src.contains("func _draw_civ_fail_plate") and src.contains("func _draw_civ_fail("), "the two draws stay separate")
@@ -116,7 +116,7 @@ func test_no_reward() -> void:
 	main._finish_battle()
 	check(main.screen != "report", "the fail never lands on the after-action report", String(main.screen))
 	check(not main.settings.is_mission_done(mission), "the fail marks no mission done")
-	var src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var src: String = CFUiSource.text()
 	var i: int = src.find("func _draw_civ_fail(")
 	var j: int = src.find("\nfunc ", i + 5)
 	var body: String = src.substr(i, j - i) if j > i else src.substr(i)

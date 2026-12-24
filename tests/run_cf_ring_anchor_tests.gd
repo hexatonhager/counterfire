@@ -57,7 +57,7 @@ func test_draw() -> void:
 	var src: String = FileAccess.get_file_as_string("res://view/dynamic_layer.gd")
 	check(src.contains("CFArt.ui_anchor(p)"), "the soldier layer draws the ring on the shared anchor")
 	check(not src.contains("-p[\"anchor\"]"), "the soldier layer no longer reads an anchor off the piece")
-	var ui_src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var ui_src: String = CFUiSource.text()
 	check(ui_src.contains("CFArt.ui_anchor(p)"), "the HUD ring uses the same anchor")
 	check(not ui_src.contains("-p[\"anchor\"]"), "the HUD ring no longer reads an anchor off the piece")
 	var art_src: String = FileAccess.get_file_as_string("res://art/art_layer.gd")

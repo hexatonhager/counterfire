@@ -106,7 +106,57 @@ Gate on freebuff/cf-c3-main3:
 - tests/run_tests.gd: 1,501 checks, 0 failures, 0 script errors
 - tests/run_cf_mission_smoke_tests.gd: 73 checks, 0 failures
 
+## Step 4: the menu and loadout screens (branch freebuff/cf-c3-main4)
+
+Twenty one draw functions, 671 lines, went to the new file ui/cf_menu_draw.gd as
+class CFMenuDraw, off ui/game_ui.gd:
+
+- _menu_compact, _menu_content_top, _draw_menu_backdrop, _draw_menu_back,
+  _draw_big_menu_button, _draw_menu_side_card, _draw_menu, _draw_menu_main
+- _draw_menu_missions, _draw_menu_mission_detail, _draw_menu_custom_map,
+  _draw_menu_custom_mode, _draw_menu_custom_side, _draw_size_pick_button,
+  _draw_menu_custom_difficulty, _draw_menu_custom_briefing
+- _loadout_option, _draw_menu_action_button, _draw_menu_custom_loadout,
+  _draw_loadout_attach_panel, _draw_menu_existing
+
+ui/game_ui.gd keeps a wrapper with the old name and signature for each of the 21,
+so every hit box, every label and the order they are added in stay exactly as they
+were. The layout helpers that are static functions (menu_button_layout,
+main_menu_layout, map_picker_layout, briefing_layout, the loadout row and attach
+layout functions and is_phone_wide) stay in ui/game_ui.gd, and the moved drawing
+code calls them through the same CFGameUI node. The constants ATTACH_* and ROW_*
+also stay in ui/game_ui.gd and are read through the node.
+
+### One test change, and why
+
+The old main suite has source checks that look for a menu label, a button id or a
+version tag in the UI source, and they read ui/game_ui.gd as text. After the move
+those labels live in ui/cf_menu_draw.gd, and 14 of those checks failed on the first
+gate run.
+
+So the source checks now read the UI code as a whole: the new file
+tests/cf_ui_source.gd joins ui/game_ui.gd and every ui/cf_*.gd helper in one string,
+and the 26 test files that read the UI source call CFUiSource.text() instead of
+opening one file. Not one check was dropped or loosened: each one still looks for
+the same label in the same code, which now lives in more than one file. Nothing in
+the game changed.
+
+Line counts after step 4:
+
+- ui/game_ui.gd: 3,697 -> 3,068 lines (-629, plus 21 wrapper lines)
+- main.gd: 3,325 lines, unchanged by this step
+- ui/cf_menu_draw.gd 689 lines, data/cf_pointer_orders.gd 230 lines,
+  data/cf_support_orders.gd 241 lines, data/cf_marker_orders.gd 204 lines
+
+Gate on freebuff/cf-c3-main4:
+
+- tests/run_tests.gd: 1,501 checks, 0 failures, 0 script errors
+- tests/run_cf_screen_fit_tests.gd: 93 checks, 0 failures
+- tests/run_cf_picker_input_tests.gd: 111 checks, 0 failures
+- tests/run_cf_jump_cache_tests.gd: 23 checks, 0 failures
+
 ## Next
 
-ui/game_ui.gd (3,697 lines) is still untouched, and the wrappers stay until the
-last step, then come out in one step with its own gate.
+The rest of ui/game_ui.gd is the battle HUD, the order drawer, the picker, the
+settings pages and the debrief. The wrappers stay until the last step, then come
+out in one step with its own gate.

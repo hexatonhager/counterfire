@@ -76,7 +76,7 @@ func test_old_pins_hold() -> void:
 	check(r1 >= 26.0 and r1 < 42.0 and r2 > r1, "the row height rule is unchanged", "%.1f / %.1f" % [r1, r2])
 
 func test_draw_path() -> void:
-	var src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	var src: String = CFUiSource.text()
 	check(src.contains("roster_grid(r.size.y, head_h, n_men)"), "the roster reads its grid from the panel it was given")
 	check(src.contains("float(idx % cols)") and src.contains("float(int(idx / cols))"), "a row is placed by its column and row")
 	check(src.contains("_draw_roster_row_narrow"), "a narrow column has its own row draw")
