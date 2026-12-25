@@ -258,9 +258,21 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 				else:
 					_join_route_to(fp, dest, w.nav_inf)
 				# A route that still has one segment the nav grid refuses is not
-				# sent to the man. He gets one searched path of his own instead.
+				# sent to the man. The refused part is cut off and the route is
+				# joined to his spot again with straight-line tests only, which is
+				# cheap. Only when that cannot end the route at his spot does he
+				# get one searched path of his own, as before.
 				if not _route_is_legal(w.nav_inf, s.pos, fp):
-					fp = w.nav_inf.find_path(s.pos, dest)
+					var cut: PackedVector2Array = _trim_to_legal(w.nav_inf, s.pos, fp)
+					var joined: bool = false
+					if man_spot.has(i):
+						joined = _join_spot_route_cheap(w, cut, man_spot[i], dest, w.nav_inf)
+					else:
+						joined = _join_route_to(cut, dest, w.nav_inf)
+					if joined and cut.size() > 0 and cut[cut.size() - 1].distance_to(dest) <= 1.0 and _route_is_legal(w.nav_inf, s.pos, cut):
+						fp = cut
+					else:
+						fp = w.nav_inf.find_path(s.pos, dest)
 				s.path = fp
 		if not start_ok:
 			if w.battle_size >= CF.SIZE_GRAND:
@@ -345,6 +357,44 @@ static func _path_nears(s: CFSoldier, region: Rect2) -> bool:
 				if r.has_point(cur.lerp(wp, float(i) / float(steps))):
 					return true
 		cur = wp
+	return false
+
+## The longest run of points from the man's feet that the grid lets him walk.
+## A route built before a wall came down or a cover was crushed can hold one
+## segment the grid now refuses. Cutting at it keeps the part he can walk, and
+## the route is joined to his spot again from that point.
+static func _trim_to_legal(nav: CFNavGrid, from_pt: Vector2, fp: PackedVector2Array) -> PackedVector2Array:
+	var out: PackedVector2Array = PackedVector2Array()
+	var cur: Vector2 = from_pt
+	for pi in range(fp.size()):
+		var to: Vector2 = fp[pi]
+		if not nav.is_clear_path(cur, to):
+			break
+		out.append(to)
+		cur = to
+	return out
+
+## End a route at the man's spot with straight-line tests only, no grid search.
+## This is the cheap half of _join_spot_route, used when a route had to be cut.
+## Returns true when the route now ends within 1.0 m of the spot.
+static func _join_spot_route_cheap(w: SimWorld, fp: PackedVector2Array, sp: Dictionary, dest: Vector2, nav: CFNavGrid) -> bool:
+	if _join_route_to(fp, dest, nav):
+		return true
+	if fp.size() == 0:
+		return false
+	var keep: int = fp.size()
+	if not sp.has("leg") and not bool(sp.get("leg_none", false)):
+		_prepare_spot_leg(w, sp, dest, nav)
+	if sp.has("leg"):
+		var gate: Vector2 = sp["gate"]
+		if nav.is_clear_path(fp[fp.size() - 1], gate):
+			if fp[fp.size() - 1].distance_to(gate) > 0.6:
+				fp.append(gate)
+			for p in sp["leg"]:
+				fp.append(p)
+			if fp[fp.size() - 1].distance_to(dest) <= 1.0:
+				return true
+		fp.resize(keep)
 	return false
 
 ## True when every segment of a route is one the nav grid lets a man walk.
