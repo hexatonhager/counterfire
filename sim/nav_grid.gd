@@ -20,6 +20,24 @@ var gate_on: bool = false
 var tick_search_left: int = 0
 var tick_search_time: float = -1.0
 var gate_refused: int = 0
+## Cell scan budget. Every grid search a squad order starts, fresh or a
+## correction, takes its expanded cells from one budget per tick, so a tick
+## cannot stack searches without end. A search that cannot start because the
+## budget is spent is refused and counted in cells_refused, exactly like a
+## search over the order cap: the man is asked again on a later tick and gets no
+## route until then. A search that does start always runs to its end, so no man
+## is ever handed half a route. The first man of an order is always served: his
+## searches pass the budget check and are charged to it.
+## The budget counts cells, never wall clock, so a run is the same on any machine.
+var budget_on: bool = false
+var cell_budget: int = 8000
+var cells_left: int = 0
+var cells_spent: int = 0
+var cells_refused: int = 0
+var budget_tick: float = -1.0
+## True only while the first man of an order is routed: his searches are always
+## served, so no order is left without a single man on its way.
+var serve_always: bool = false
 ## How often a man's last leg had to fall back to a search. Should be rare.
 var last_leg_searches: int = 0
 ## One row per fallback search: who he was and why the route could not end at
@@ -630,16 +648,24 @@ func _find_path_huge(start: Vector2, end: Vector2) -> PackedVector2Array:
 ## A found path is kept under the start cell and the end cell, so a squad that
 ## asks for the same trip again does not search the grid again. The cache is
 ## dropped whole when any blocked cell changes.
-## from_cap is true only for a search that starts a fresh squad order. A
-## correction to a route already given, such as a last leg, a stub fix or a
-## re-route after a map change, never takes from the cap: a man who stops
-## because his fix was refused is a bug, not a saving.
+## from_cap is true only for a search that starts a fresh squad order, so only
+## that search takes from the order cap of searches per tick. The cell budget is
+## different: every search spends it, fresh or correction, because a correction
+## costs the same to scan as a fresh route.
+## While serve_always is true every search passes the budget check: it is set
+## only while the first man of an order is routed, because he is always served.
+## His searches still charge their cells to the budget.
+## A refused search returns empty and the caller is expected to ask again later.
 func find_path(start: Vector2, end: Vector2, from_cap: bool = false) -> PackedVector2Array:
 	if from_cap and gate_on:
 		if tick_search_left <= 0:
 			gate_refused += 1
 			return PackedVector2Array()
 		tick_search_left -= 1
+	if budget_on and not serve_always:
+		if cells_left <= 0:
+			cells_refused += 1
+			return PackedVector2Array()
 	find_calls += 1
 	var out: PackedVector2Array = PackedVector2Array()
 	start = _clamp_world(start, 12.0)
@@ -666,6 +692,9 @@ func find_path(start: Vector2, end: Vector2, from_cap: bool = false) -> PackedVe
 		var hweight_now: float = fast_weight if fast_mode else 1.0
 		var guard_now: int = fast_guard if fast_mode else maxi(30000, cols * rows * 2)
 		found = _astar_fine(start, end, hweight_now, guard_now)
+	if budget_on:
+		cells_spent += last_expanded
+		cells_left -= last_expanded
 	if found.size() > 1 and last_found:
 		if path_cache.size() >= PATH_CACHE_MAX:
 			path_cache.clear()
