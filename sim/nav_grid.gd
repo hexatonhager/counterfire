@@ -630,8 +630,12 @@ func _find_path_huge(start: Vector2, end: Vector2) -> PackedVector2Array:
 ## A found path is kept under the start cell and the end cell, so a squad that
 ## asks for the same trip again does not search the grid again. The cache is
 ## dropped whole when any blocked cell changes.
-func find_path(start: Vector2, end: Vector2) -> PackedVector2Array:
-	if gate_on:
+## from_cap is true only for a search that starts a fresh squad order. A
+## correction to a route already given, such as a last leg, a stub fix or a
+## re-route after a map change, never takes from the cap: a man who stops
+## because his fix was refused is a bug, not a saving.
+func find_path(start: Vector2, end: Vector2, from_cap: bool = false) -> PackedVector2Array:
+	if from_cap and gate_on:
 		if tick_search_left <= 0:
 			gate_refused += 1
 			return PackedVector2Array()

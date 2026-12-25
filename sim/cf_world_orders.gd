@@ -211,7 +211,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 	_drop_pending_for_unit(w, unit_id)
 	_open_gate(w)
 	var _ts: int = Time.get_ticks_usec()
-	shared_path = w.nav_inf.find_path(cen, target_pos)
+	shared_path = w.nav_inf.find_path(cen, target_pos, true)
 	shared_ok = shared_path.size() > 0
 	# Room gate counters: what this order hands each man, counted as it is given.
 	var routed_men: int = 0
@@ -371,7 +371,7 @@ static func _route_man(w: SimWorld, s: CFSoldier, dest: Vector2, sp: Dictionary,
 			fp.append_array(shared_path)
 			start_ok = true
 		elif s.pos.distance_to(cen) < 120.0:
-			for p in w.nav_inf.find_path(s.pos, cen):
+			for p in w.nav_inf.find_path(s.pos, cen, true):
 				fp.append(p)
 			fp.append_array(shared_path)
 			start_ok = true
@@ -413,7 +413,7 @@ static func _route_man(w: SimWorld, s: CFSoldier, dest: Vector2, sp: Dictionary,
 			s.path = fallback_fp
 			s.path_origin = s.pos
 		else:
-			s.path = w.nav_inf.find_path(s.pos, dest)
+			s.path = w.nav_inf.find_path(s.pos, dest, true)
 			s.path_origin = s.pos
 	# A route the shared leg leaves as one point far from where the man was
 	# told to stand is a stub: he walks to that point and stops short. One
