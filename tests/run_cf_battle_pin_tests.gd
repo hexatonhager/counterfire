@@ -68,10 +68,18 @@ extends SceneTree
 ##   7711: us down 172, ins down 305, fingerprint 1540641076
 ##    992: us down 156, ins down 312, fingerprint 331784344
 ##   4242: us down 230, ins down 285, fingerprint 844092489
+## Re-pinned on freebuff/cf-repath fd8ed6c for the stale path pass (a man is
+## re-pathed when a nav change crossed his planned path or made it illegal).
+## The rows from c9a8fea (us 154/108/230, ins 310/321/272) are not used: that
+## pass judged the leg each man was walking, which is not a planned leg. Contact
+## 13.60 s on all three seeds. Down counts and men re-pathed:
+##   7711: us down 245, ins down 263, fingerprint 1603054409, re-pathed 8
+##    992: us down 167, ins down 321, fingerprint 674101853, re-pathed 73
+##   4242: us down 214, ins down 275, fingerprint 2076301213, re-pathed 7
 const PINNED: Dictionary = {
-	7711: {"us": 172, "ins": 305, "fp": 1540641076},
-	992: {"us": 156, "ins": 312, "fp": 331784344},
-	4242: {"us": 230, "ins": 285, "fp": 844092489},
+	7711: {"us": 245, "ins": 263, "fp": 1603054409, "repathed": 8, "contact": 13.60},
+	992: {"us": 167, "ins": 321, "fp": 674101853, "repathed": 73, "contact": 13.60},
+	4242: {"us": 214, "ins": 275, "fp": 2076301213, "repathed": 7, "contact": 13.60},
 }
 
 var checks: int = 0
@@ -107,11 +115,12 @@ func _run(seed_value: int, ticks: int) -> void:
 				ins_down += 1
 	var fp: int = _fingerprint(w)
 	var pin: Dictionary = PINNED[seed_value]
-	print("seed %d: us %d, ins %d, fp %d, contact %.2f s" % [seed_value, us_down, ins_down, fp, w.first_contact_time])
+	print("seed %d: us %d, ins %d, fp %d, contact %.2f s, re-pathed %d" % [seed_value, us_down, ins_down, fp, w.first_contact_time, w.repath_count])
 	_check(us_down == int(pin["us"]), "seed %d us down %d, pinned %d" % [seed_value, us_down, int(pin["us"])])
 	_check(ins_down == int(pin["ins"]), "seed %d ins down %d, pinned %d" % [seed_value, ins_down, int(pin["ins"])])
 	_check(fp == int(pin["fp"]), "seed %d fingerprint %d, pinned %d" % [seed_value, fp, int(pin["fp"])])
-	_check(w.first_contact_time >= 0.0, "seed %d reached contact" % seed_value)
+	_check(w.repath_count == int(pin["repathed"]), "seed %d re-pathed %d, pinned %d" % [seed_value, w.repath_count, int(pin["repathed"])])
+	_check(absf(w.first_contact_time - float(pin["contact"])) <= 0.01, "seed %d contact %.2f s, pinned %.2f s" % [seed_value, w.first_contact_time, float(pin["contact"])])
 
 
 func _initialize() -> void:

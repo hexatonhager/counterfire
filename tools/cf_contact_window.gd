@@ -49,7 +49,17 @@ func _initialize() -> void:
 	var ticks: int = int(args[1]) if args.size() > 1 else 240
 	var map_id: String = String(args[2]) if args.size() > 2 else CFMaps.DISTRICT_ID
 	var seed_v: int = int(args[3]) if args.size() > 3 else 7711
+	# The force is the game's own default force, and the run prints what it spends
+	# against the budget the picker shows for this map and size, so the figure is
+	# a battle a player can start and not a force the budget could never pay for.
+	var battle_map: String = CFMaps.battle_map_id(map_id, size)
+	var budget: int = CFSquadBudget.battle_budget(battle_map, size, "firefight")
+	var slots: Array = CFLoadouts.slots(CF.Team.US, "firefight", size)
 	var loadout: Array = CFLoadouts.default_choices(CF.Team.US, "firefight", size)
+	var spend: int = CFSquadBudget.spend(slots, loadout)
+	if spend > budget:
+		loadout = CFSquadBudget.ai_choices(slots, budget, loadout)
+		spend = CFSquadBudget.spend(slots, loadout)
 	var w: SimWorld = SimWorld.new(seed_v, true, "us_army", "insurgents", false, false, 1, map_id, "firefight", CF.Team.US, "", size, loadout)
 	w.us_ai_enabled = true
 	for i in range(6):
@@ -78,7 +88,11 @@ func _initialize() -> void:
 		if contact.size() >= ticks:
 			break
 	SimWorld.step_prof_on = false
-	print("=== contact window, size %d, %d men, seed %d, %s, both AI ===" % [size, w.soldiers.size(), seed_v, map_id])
+	var us_men: int = 0
+	for s in w.soldiers:
+		if s.team == CF.Team.US:
+			us_men += 1
+	print("=== contact window, size %d, map %s, force %d of %d points, %d slots, %d men on the field (%d US, %d INS), seed %d, both AI ===" % [size, battle_map, spend, budget, slots.size(), w.soldiers.size(), us_men, w.soldiers.size() - us_men, seed_v])
 	print("--- first contact at %.2f s (tick %d)" % [w.time, first_contact_tick])
 	_line("contact window", contact)
 	_line("clock window", clock)

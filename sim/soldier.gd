@@ -122,6 +122,9 @@ var has_move_target: bool = false
 var assigned_spot: int = -1
 var path: PackedVector2Array = PackedVector2Array()
 var path_index: int = 0
+# Where the man stood when this path was issued, so the first leg can be judged
+# from the plan rather than from wherever he has walked to since.
+var path_origin: Vector2 = Vector2.ZERO
 var in_cover: bool = false
 var cover_protected: bool = false
 # Cover result cache. A man who has not moved and whose own spot and the spot

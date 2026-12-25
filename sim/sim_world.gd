@@ -441,6 +441,7 @@ func _rebuild_nav(region: Rect2 = Rect2(), update_tank: bool = true) -> void:
 		nav_inf.update_region(self, region, false)
 		if update_tank:
 			nav_tank.update_region(self, region, true)
+		CFWorldOrders.repath_after_nav_change(self, region)
 		return
 	nav_inf = CFNavGrid.new()
 	if huge_map:
@@ -452,6 +453,7 @@ func _rebuild_nav(region: Rect2 = Rect2(), update_tank: bool = true) -> void:
 		nav_tank.fast_guard = 6000
 	nav_tank.build(self, true)
 	nav_tank.fast_mode = battle_size >= CF.SIZE_GRAND
+	CFWorldOrders.repath_after_nav_change(self, region)
 
 func _add_rubble_cover(rect: Rect2, inside_ruin: bool, building_id: int = -1) -> void:
 	var c: Dictionary = {
@@ -1871,6 +1873,8 @@ func _ensure_move_cache() -> void:
 
 func _resolve_soldier_position(pos: Vector2, s: CFSoldier) -> Vector2:
 	return CFWorldWounds._resolve_soldier_position(self, pos, s)
+
+var repath_count: int = 0
 
 func _refresh_all_cover_and_stance(dt: float) -> void:
 	CFWorldWounds._refresh_all_cover_and_stance(self, dt)
