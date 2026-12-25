@@ -112,7 +112,44 @@ func test_seed_battle_last_legs(seed_value: int) -> void:
 	_check(illegal == 0, "seed %d: no planned leg crosses a blocked cell (%d men)" % [seed_value, illegal])
 
 
+## Option 2 gate: a man leaves the shared route at the point nearest his spot.
+## The route is cut there, so his last leg is as short as the route allows. A
+## point that can also see the spot may be taken instead, but only within 15 m of
+## the nearest one.
+func test_cut_at_nearest_point() -> void:
+	var loadout: Array = CFLoadouts.default_choices(CF.Team.US, "firefight", CF.SIZE_SKIRMISH)
+	var w: SimWorld = SimWorld.new(992, true, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "", CF.SIZE_SKIRMISH, loadout)
+	var nav: CFNavGrid = w.nav_inf
+	var route: PackedVector2Array = nav.find_path(Vector2(600.0, 560.0), Vector2(900.0, 300.0))
+	_check(route.size() > 3, "the test route has more than three points (%d)" % route.size())
+	var cuts: int = 0
+	var worse: int = 0
+	var longer_than_nearest: int = 0
+	for sp in w.cover_spots:
+		var stand: Vector2 = sp["pos"]
+		if nav.is_blocked_point(stand):
+			stand = nav.nearest_free_world(stand)
+		var nearest: float = 1e18
+		for i in range(route.size()):
+			nearest = minf(nearest, route[i].distance_to(stand))
+		if nearest > 120.0:
+			continue
+		var fp: PackedVector2Array = route.duplicate()
+		CFWorldOrders._take_route_to(fp, stand, nav)
+		var end_d: float = fp[fp.size() - 1].distance_to(stand)
+		cuts += 1
+		if end_d > nearest + 15.01:
+			longer_than_nearest += 1
+		if nearest + 15.0 < route[route.size() - 1].distance_to(stand) and end_d >= route[route.size() - 1].distance_to(stand):
+			worse += 1
+	print("  nearest point cut tried on %d spots near the route" % cuts)
+	_check(cuts >= 10, "the gate tries at least ten spots near the route (%d)" % cuts)
+	_check(longer_than_nearest == 0, "every cut ends within 15 m of the nearest route point (%d over)" % longer_than_nearest)
+	_check(worse == 0, "no cut leaves a man further from his spot than the route end (%d)" % worse)
+
+
 func _initialize() -> void:
+	test_cut_at_nearest_point()
 	test_one_order_one_search()
 	test_seed_battle_last_legs(992)
 	test_seed_battle_last_legs(7711)
