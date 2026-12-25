@@ -195,6 +195,11 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 	var _ts: int = Time.get_ticks_usec()
 	shared_path = w.nav_inf.find_path(cen, target_pos)
 	shared_ok = shared_path.size() > 0
+	# Room gate counters: what this order hands each man, counted as it is given.
+	var routed_men: int = 0
+	w.nav_inf.order_squads += 1
+	if shared_ok and shared_path.size() <= 1:
+		w.nav_inf.order_routes_short += 1
 	if w.step_prof_on:
 		w.ai_sub_add("order/shared_path", Time.get_ticks_usec() - _ts)
 	var _tm: int = Time.get_ticks_usec()
@@ -293,6 +298,16 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 				s.path_origin = s.pos
 		s.path_index = 0
 		s.moving = s.path.size() > 0 and s.pos.distance_to(dest) > 3.0
+		w.nav_inf.order_men += 1
+		if s.path.size() == 0:
+			w.nav_inf.order_men_noroute += 1
+		elif s.path.size() == 1:
+			if s.path[0].distance_to(dest) > 1.0:
+				w.nav_inf.order_men_stub += 1
+		if s.path.size() > 1:
+			routed_men += 1
+	if routed_men == 0 and target_pos.distance_to(cen) > 15.0:
+		w.nav_inf.order_squads_one_point += 1
 
 	if w.step_prof_on:
 		w.ai_sub_add("order/men_loop", Time.get_ticks_usec() - _tm)

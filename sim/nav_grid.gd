@@ -21,6 +21,14 @@ var last_leg_log: Array = []
 var last_leg_fails: int = 0
 ## Searches spent once per spot working out its own last leg. Not battle cost.
 var spot_prep_searches: int = 0
+## Order counters, for the room gate that a route was never cut down to a stub.
+## They count what a squad order hands each man at the moment it is given.
+var order_squads: int = 0
+var order_routes_short: int = 0
+var order_men: int = 0
+var order_men_noroute: int = 0
+var order_men_stub: int = 0
+var order_squads_one_point: int = 0
 const COLS: int = 128
 const ROWS: int = 72
 ## Slight greedy bias trims A* expansions on the large maps; paths still route

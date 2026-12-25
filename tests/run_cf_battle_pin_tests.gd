@@ -84,10 +84,30 @@ extends SceneTree
 ##   7711: us down 271, ins down 267, fingerprint 2053373600, re-pathed 46
 ##    992: us down 125, ins down 317, fingerprint 908779136, re-pathed 40
 ##   4242: us down 214, ins down 304, fingerprint 757370696, re-pathed 30
+## Re-pinned on freebuff/cf-next at 1b62cf7 for freebuff/cf-legcut 6fff6cc, on
+## buffy's ruling at room 2801 and 2810. A man whose joined spot route held one
+## segment the nav grid refuses now keeps the part he can walk, so he is sent on
+## a legal spot route instead of being refused and given a searched path of his
+## own. Contact 13.60 s on all three seeds, so the first contact is unchanged and
+## the drift comes from the fight after it. Every row below moved for the same
+## reason, legal spot route instead of a refused straight line. Old and new:
+##   7711 us down  271 -> 212, legal spot route instead of a refused straight line
+##   7711 ins down 267 -> 263, legal spot route instead of a refused straight line
+##   7711 fingerprint 2053373600 -> 594730811, legal spot route instead of a refused straight line
+##   7711 re-pathed 46 -> 7, legal spot route instead of a refused straight line
+##    992 us down  125 -> 180, legal spot route instead of a refused straight line
+##    992 ins down 317 -> 266, legal spot route instead of a refused straight line
+##    992 fingerprint 908779136 -> 1558734182, legal spot route instead of a refused straight line
+##    992 re-pathed 40 -> 16, legal spot route instead of a refused straight line
+##   4242 us down  214 -> 197, legal spot route instead of a refused straight line
+##   4242 ins down 304 -> 263, legal spot route instead of a refused straight line
+##   4242 fingerprint 757370696 -> 1918716454, legal spot route instead of a refused straight line
+##   4242 re-pathed 30 -> 14, legal spot route instead of a refused straight line
+## Contact 13.60 s on all three seeds, pinned unchanged.
 const PINNED: Dictionary = {
-	7711: {"us": 271, "ins": 267, "fp": 2053373600, "repathed": 46, "contact": 13.60},
-	992: {"us": 125, "ins": 317, "fp": 908779136, "repathed": 40, "contact": 13.60},
-	4242: {"us": 214, "ins": 304, "fp": 757370696, "repathed": 30, "contact": 13.60},
+	7711: {"us": 212, "ins": 263, "fp": 594730811, "repathed": 7, "contact": 13.60},
+	992: {"us": 180, "ins": 266, "fp": 1558734182, "repathed": 16, "contact": 13.60},
+	4242: {"us": 197, "ins": 263, "fp": 1918716454, "repathed": 14, "contact": 13.60},
 }
 
 var checks: int = 0
