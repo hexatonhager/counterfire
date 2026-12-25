@@ -31,6 +31,30 @@ static var _grid_world: int = 0
 static var _grid_tick: int = -1
 static var _grid: Array = [{}, {}]
 
+## How many of a man's own side stand within 70 px of him and are spotted by
+## one side. It does not change inside a tick and many observers ask for the
+## same enemy, so it is worked out once a tick for each enemy and side.
+static var _cluster_world: int = 0
+static var _cluster_tick: int = -1
+static var _cluster_cache: Dictionary = {}
+
+static func _cluster_count(wd: SimWorld, e: CFSoldier, team: int) -> int:
+	var key: int = e.id * 2 + team
+	if _cluster_world == wd.get_instance_id() and _cluster_tick == wd.tick:
+		var hit: int = int(_cluster_cache.get(key, -1))
+		if hit >= 0:
+			return hit
+	else:
+		_cluster_world = wd.get_instance_id()
+		_cluster_tick = wd.tick
+		_cluster_cache = {}
+	var n: int = 0
+	for o in wd.soldiers:
+		if o.is_effective() and o.team == e.team and o.spot_timer(team) > 0.001 and o.pos.distance_to(e.pos) <= 70.0:
+			n += 1
+	_cluster_cache[key] = n
+	return n
+
 static func _build_target_grid(wd: SimWorld) -> void:
 	if _grid_world == wd.get_instance_id() and _grid_tick == wd.tick:
 		return
@@ -321,6 +345,10 @@ static func _pick_soldier_target_impl(wd: SimWorld, s: CFSoldier, w: Dictionary)
 	var best_id: int = -1
 	var best_score: float = 1.0e20
 	var wrange: float = float(w["range"])
+	# Hoisted out of the candidate loop: they do not change inside one pick.
+	var closes_in: bool = wclass == "launcher" or wclass == "atgm"
+	var counts_cluster: bool = wclass == "lmg" or wclass == "launcher"
+	var is_dmr: bool = s.weapon_class() == "dmr"
 	for ci in _grid_ids(wd, 1 - s.team, s.pos, wrange):
 		var e: CFSoldier = wd.soldiers[ci]
 		if prof_on:
@@ -332,7 +360,7 @@ static func _pick_soldier_target_impl(wd: SimWorld, s: CFSoldier, w: Dictionary)
 		var dist: float = s.pos.distance_to(e.pos)
 		if dist > wrange:
 			continue
-		if (wclass == "launcher" or wclass == "atgm") and dist < 55.0:
+		if closes_in and dist < 55.0:
 			continue
 		if prof_on:
 			prof["los"] = int(prof.get("los", 0)) + 1
@@ -351,13 +379,9 @@ static func _pick_soldier_target_impl(wd: SimWorld, s: CFSoldier, w: Dictionary)
 			score += 12.0
 		if e.patched:
 			score += 16.0
-		if wclass == "lmg" or wclass == "launcher":
-			var cluster: int = 0
-			for o in wd.soldiers:
-				if o.is_effective() and o.team == e.team and o.spot_timer(s.team) > 0.001 and o.pos.distance_to(e.pos) <= 70.0:
-					cluster += 1
-			score -= float(cluster) * 15.0
-		if s.weapon_class() == "dmr" and (e.is_leader or e.weapon_class() == "lmg"):
+		if counts_cluster:
+			score -= float(CFWorldSoldierCombat._cluster_count(wd, e, s.team)) * 15.0
+		if is_dmr and (e.is_leader or e.weapon_class() == "lmg"):
 			score -= 22.0
 		if score < best_score:
 			best_score = score
