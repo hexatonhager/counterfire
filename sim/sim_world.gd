@@ -235,9 +235,7 @@ func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: Strin
 	with_tank = p_with_tank or p_destruction_test
 	us_faction = p_us_faction if CFFactions.has_faction(p_us_faction) else "us_army"
 	ins_faction = p_ins_faction if CFFactions.has_faction(p_ins_faction) else "insurgents"
-	map_id = p_map_id if CFMaps.has_map(p_map_id) else CFMaps.TEST_ID
-	if battle_size >= CF.SIZE_GRAND and not bool(CFMaps.get_map(map_id).get("big", false)):
-		map_id = CFMaps.DISTRICT_ID
+	map_id = CFMaps.battle_map_id(p_map_id, battle_size)
 	mode = p_mode if p_mode in ["firefight", "attack", "defense"] else "firefight"
 	player_side = clampi(p_player_side, 0, 1)
 	player_loadout.clear()

@@ -370,7 +370,8 @@ static func _draw_menu_custom_difficulty(v, w: float, h: float, top: float) -> v
 
 static func _draw_menu_custom_briefing(v, w: float, h: float, top: float) -> void:
 	var map_id: String = String(v.game.custom_map_id)
-	var b: Dictionary = CFBriefing.brief(map_id, String(v.game.custom_mode), int(v.game.custom_side))
+	var brief_size: int = CF.normalize_battle_size(int(v.game.custom_battle_size))
+	var b: Dictionary = CFBriefing.brief(map_id, String(v.game.custom_mode), int(v.game.custom_side), "", 0, brief_size)
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "MISSION BRIEF", 18, CFTheme.COL_AMBER)
 	CFMenuDraw._draw_menu_back(v, w, h)
 	var lay: Dictionary = v.briefing_layout(Vector2(w, h))
@@ -472,7 +473,7 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 		summary = "EXISTING MODE  ·  TEST MAP  ·  %s  ·  %s  ·  %s" % [CFMaps.mode_name(mode), CF.battle_size_name(bsize), CFMaps.side_name(side)]
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - (1.0 if phone else 3.0)), summary, 15 if phone else (12 if not compact else 11), CFTheme.COL_MUTED)
 	# Force points: what the picks spend and the map's budget, right of the head.
-	var map_id: String = CFMaps.TEST_ID if ctx == "existing" else String(v.game.custom_map_id)
+	var map_id: String = CFMaps.battle_map_id(CFMaps.TEST_ID if ctx == "existing" else String(v.game.custom_map_id), bsize)
 	var budget: int = CFSquadBudget.battle_budget(map_id, bsize, mode)
 	var spend_now: int = CFSquadBudget.spend(slots, choices)
 	var budget_col: Color = CFTheme.COL_BAD if spend_now > budget else CFTheme.COL_GOOD

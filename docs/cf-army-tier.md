@@ -24,24 +24,32 @@ a slot table, but no menu entry, so nobody could reach it.
 
 `CFSquadBudget.budget_for_map_size()` scales the map budget by battle size. A
 field army is eight grand-battle forces on one field, so it may spend eight
-times the map budget; every other size keeps the map budget it had, so no force
-that could deploy before reads a different number. Without this, the 33 slot
-field army picker could never pass the start guard (its default force costs 142
-points against Old District's 30) and the tier would still be unreachable.
+times the map budget; every other size keeps the map budget it had. Without
+this, the 33 slot field army picker could never pass the start guard (its
+default force costs 142 points against Old District's 30) and the tier would
+still be unreachable.
 
 ### One budget, and why it cannot be lower
 
 `CFSquadBudget.battle_budget(map_id, size, mode)` is the only budget any caller
 reads now: the picker, the briefing and the simulation. It is the map budget for
 the size, but never less than the fixed slots of that size cost with the force
-they start with, so a player who never opens a row can always deploy.
+they start with, so a player who never opens a row can always deploy. The floor
+lifts the Test map at 32 a side from 24 to 30, because its default force costs
+30. `CFMaps.battle_map_id(map_id, size)` is the one map resolver the picker, the
+briefing, the start guard and the simulation use: the Test map at 32 a side or
+bigger moves to Old District, so the picker, the briefing and the battle all
+read 240 at field army.
 
 Grand Citadel at a field army is 48 x 8 = 384 points. The numbers behind it: one
-12 man rifle slot costs 4 points, a US field army has 33 slots: 32 squads plus
-the armour slot, and 33 slots of rifle men is 132. The default force is 32
-rifle squads plus the armoured column at 14, which is 142. The cheapest force
-that fills all 33 slots is 103. So 142 is the lowest budget that keeps the fixed
-slots legal, and 384 pays it with room for a heavier force.
+12 man rifle slot costs 4 points, and a US field army has 33 slots: 32 squad
+slots plus the armour slot. A rifle squad fits the 32 squad slots, so 32 rifle
+squads cost 128. The 33rd slot is the armour slot, with no rifle option, and its
+cheapest kind, light armour, costs 7. The default force is 32 rifle squads plus
+the armoured column at 14, which is 142. The cheapest force that fills all 33
+slots is 103: 32 suicide bomber squads at 3 points and light armour at 7. So 142
+is the lowest budget that keeps the fixed slots legal, and 384 pays it with room
+for a heavier force.
 
 Before this, `ui/cf_menu_draw.gd` and `sim/sim_world.gd` read the map budget with
 no size, so the screen showed `POINTS 142 OF 48` on a field army and every row
@@ -61,5 +69,5 @@ the bottom buttons never move.
 drawn inside the screen at 844 x 390, 1080 x 608, 1280 x 720 and 1920 x 1080; a
 tap on 384 sets the size; the picker opens with 32 slots of 12 soldiers and the
 armour slot; the custom game path then spawns a world of 768 men, 384 a side in
-32 squads of 12, on Old District; and the budget of every other size is
-unchanged.
+32 squads of 12, on Old District; and every other size keeps its map budget,
+except the Test map at 32 a side, where the floor lifts 24 to 30.

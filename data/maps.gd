@@ -20,6 +20,16 @@ static func all_ids() -> Array[String]:
 static func has_map(id: String) -> bool:
 	return id in all_ids()
 
+## The map a battle at this size really fights on. A map too small for 32 a side
+## or a field army (big is false) moves to Old District. The picker, the
+## briefing, the start guard and the simulation all read this one answer, so the
+## number on the screen is the number the battle builds.
+static func battle_map_id(map_id: String, size: int) -> String:
+	var id: String = map_id if has_map(map_id) else TEST_ID
+	if CF.normalize_battle_size(size) >= CF.SIZE_GRAND and not bool(get_map(id).get("big", false)):
+		return DISTRICT_ID
+	return id
+
 static func map_name(id: String) -> String:
 	match id:
 		DISTRICT_ID:

@@ -121,17 +121,18 @@ static func objective_rows(map_id: String, mode: String, mission_id: String = ""
 static func map_line(map_id: String) -> String:
 	return CFMaps.map_desc(map_id)
 
-## The points budget of the map, from the one budget table the picker uses.
-static func budget(map_id: String) -> int:
-	return CFFactions.squad_budget(map_id)
+## The points budget of a battle on this map: the same size and mode budget the
+## picker and the simulation use, on the map the battle is really fought on.
+static func budget(map_id: String, size: int = CF.SIZE_SKIRMISH, mode: String = "firefight") -> int:
+	return CFSquadBudget.battle_budget(CFMaps.battle_map_id(map_id, size), size, mode)
 
-## The budget line of the panel: the points the map allows.
-static func budget_line(map_id: String) -> String:
-	return "POINTS  %d" % budget(map_id)
+## The budget line of the panel: the points the map allows for this size.
+static func budget_line(map_id: String, size: int = CF.SIZE_SKIRMISH, mode: String = "firefight") -> String:
+	return "POINTS  %d" % budget(map_id, size, mode)
 
-## The spend line: what the force on show costs against the map's budget.
-static func spend_line(map_id: String, spent: int) -> String:
-	return "SPEND  %d OF %d" % [maxi(0, spent), budget(map_id)]
+## The spend line: what the force on show costs against the battle's budget.
+static func spend_line(map_id: String, spent: int, size: int = CF.SIZE_SKIRMISH, mode: String = "firefight") -> String:
+	return "SPEND  %d OF %d" % [maxi(0, spent), budget(map_id, size, mode)]
 
 ## The short header line of the panel: map, mode and side.
 static func header_line(map_id: String, mode: String, side: int) -> String:
@@ -139,8 +140,8 @@ static func header_line(map_id: String, mode: String, side: int) -> String:
 
 ## The whole briefing of one map in one dictionary, so the panel and the tests
 ## read the same words.
-static func brief(map_id: String, mode: String, side: int, mission_id: String = "", spent: int = 0) -> Dictionary:
-	var map_use: String = map_id if CFMaps.has_map(map_id) else CFMaps.TEST_ID
+static func brief(map_id: String, mode: String, side: int, mission_id: String = "", spent: int = 0, size: int = CF.SIZE_SKIRMISH) -> Dictionary:
+	var map_use: String = CFMaps.battle_map_id(map_id, size)
 	return {
 		"map_id": map_use,
 		"title": CFMaps.map_name(map_use),
@@ -148,7 +149,7 @@ static func brief(map_id: String, mode: String, side: int, mission_id: String = 
 		"header": header_line(map_use, mode, side),
 		"objectives": objective_rows(map_use, mode, mission_id),
 		"objective_count": objective_count(map_use),
-		"budget": budget(map_use),
-		"budget_line": budget_line(map_use),
-		"spend_line": spend_line(map_use, spent),
+		"budget": budget(map_use, size, mode),
+		"budget_line": budget_line(map_use, size, mode),
+		"spend_line": spend_line(map_use, spent, size, mode),
 	}

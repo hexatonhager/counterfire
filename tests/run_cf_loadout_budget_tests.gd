@@ -18,6 +18,9 @@ func _slots(side: int, size: int) -> Array:
 func _defaults(side: int, size: int) -> Array:
 	return CFLoadouts.default_choices(side, "firefight", size)
 
+func _main_ui(m: Node, action: String, data: Variant = null) -> void:
+	m._handle_ui({"action": action, "data": data, "rect": Rect2()}, Vector2.ZERO)
+
 ## Every id the picker can offer must carry a price, or the budget would count
 ## that squad as free.
 func test_every_option_has_a_cost() -> void:
@@ -70,9 +73,7 @@ func test_spend_sums_the_picks() -> void:
 ## A grand battle moves off the Test map, so it is fought and paid for on Old
 ## District. That is the same swap _start_custom_game makes.
 func _battle_map(id: String, size: int) -> String:
-	if CF.normalize_battle_size(size) >= CF.SIZE_GRAND and id == CFMaps.TEST_ID:
-		return CFMaps.DISTRICT_ID
-	return id
+	return CFMaps.battle_map_id(id, size)
 
 func test_defaults_fit_every_map() -> void:
 	for id in CFMaps.all_ids():
@@ -94,7 +95,26 @@ func test_fixed_slot_floor() -> void:
 	check(us_slots.size() == 33, "a US field army is 33 slots", str(us_slots.size()))
 	check(ins_slots.size() == 32, "an INS field army is 32 slots", str(ins_slots.size()))
 	check(CFSquadBudget.cost_for("rifle") == 4, "one 12 man rifle slot costs 4 points", str(CFSquadBudget.cost_for("rifle")))
-	check(us_slots.size() * 4 == 132, "33 rifle slots cost 132 points")
+	# 32 of the 33 slots take a rifle squad; the 33rd is the armour slot, whose
+	# cheapest kind is light armour at 7. The cheapest force that fills all 33
+	# slots is 32 bomber squads at 3 points and light armour at 7, which is 103.
+	var rifle_slots: int = 0
+	var cheapest: int = 0
+	for sd in us_slots:
+		var cheapest_slot: int = 999
+		var takes_rifle: bool = false
+		for op in ((sd as Dictionary)["options"] as Array):
+			var oid: String = String((op as Dictionary).get("id", ""))
+			cheapest_slot = mini(cheapest_slot, CFSquadBudget.cost_for(oid))
+			if oid == "rifle":
+				takes_rifle = true
+		if takes_rifle:
+			rifle_slots += 1
+		cheapest += cheapest_slot
+	check(rifle_slots == 32, "32 of the 33 US field army slots take a rifle squad", str(rifle_slots))
+	check(rifle_slots * 4 == 128, "those 32 rifle slots cost 128 points", str(rifle_slots * 4))
+	check(cheapest == 103, "the cheapest force that fills all 33 slots costs 103", str(cheapest))
+	check(CFSquadBudget.cost_for("tank_only") == 7, "the armour slot's cheapest kind costs 7")
 	check(CFSquadBudget.fixed_slot_floor(CF.SIZE_ARMY) == 142, "the field army default force costs 142", str(CFSquadBudget.fixed_slot_floor(CF.SIZE_ARMY)))
 	check(CFSquadBudget.battle_budget(CFMaps.GRAND_ID, CF.SIZE_ARMY) == 384, "Grand Citadel at a field army pays 384", str(CFSquadBudget.battle_budget(CFMaps.GRAND_ID, CF.SIZE_ARMY)))
 	# A map budget under the fixed slots is lifted to the fixed slots, so the
@@ -193,6 +213,53 @@ func test_world_budget() -> void:
 		w4.step()
 	check(w4.tick == 30, "the 384 vs 384 grand battle runs 30 ticks", str(w4.tick))
 
+## The number on the briefing is the number the battle builds. All four big maps
+## at 32 a side and at field army, through the one map resolver.
+func test_briefing_and_battle_agree() -> void:
+	for id in [CFMaps.DISTRICT_ID, CFMaps.VALLEY_ID, CFMaps.CITADEL_ID, CFMaps.GRAND_ID]:
+		for size in [CF.SIZE_GRAND, CF.SIZE_ARMY]:
+			var resolved: String = CFMaps.battle_map_id(id, size)
+			check(resolved == id, "%s stays %s at size %d" % [id, id, size], resolved)
+			var battle: int = CFSquadBudget.battle_budget(resolved, size, "firefight")
+			check(CFBriefing.budget(id, size) == battle, "%s size %d: the briefing pays %d like the battle" % [id, size, battle], str(CFBriefing.budget(id, size)))
+			check(CFBriefing.budget_line(id, size) == "POINTS  %d" % battle, "%s size %d: the briefing line shows %d" % [id, size, battle], CFBriefing.budget_line(id, size))
+			var br: Dictionary = CFBriefing.brief(id, "firefight", CF.Team.US, "", 0, size)
+			check(int(br["budget"]) == battle, "%s size %d: the brief carries %d" % [id, size, battle], str(br["budget"]))
+			check(String(br["budget_line"]) == "POINTS  %d" % battle, "%s size %d: the brief line shows %d" % [id, size, battle], String(br["budget_line"]))
+			var w: SimWorld = SimWorld.new(20261216, false, "us_army", "insurgents", false, false, 1, id, "firefight", CF.Team.US, "", size, [])
+			check(w.map_id == resolved, "%s size %d: the battle fights on %s" % [id, size, resolved], w.map_id)
+			check(w.squad_budget == battle, "%s size %d: the battle pays %d like the briefing" % [id, size, battle], str(w.squad_budget))
+	# The Test map at field army is fought on Old District and reads 240 on the
+	# briefing, on the picker and in the battle.
+	check(CFMaps.battle_map_id(CFMaps.TEST_ID, CF.SIZE_ARMY) == CFMaps.DISTRICT_ID, "the Test map at field army resolves to Old District")
+	check(CFSquadBudget.battle_budget(CFMaps.battle_map_id(CFMaps.TEST_ID, CF.SIZE_ARMY), CF.SIZE_ARMY, "firefight") == 240, "the Test map at field army pays 240 on Old District")
+	check(CFBriefing.budget(CFMaps.TEST_ID, CF.SIZE_ARMY) == 240, "the Test map field army briefing reads 240", str(CFBriefing.budget(CFMaps.TEST_ID, CF.SIZE_ARMY)))
+	var w_test: SimWorld = SimWorld.new(20261216, false, "us_army", "insurgents", false, false, 1, CFMaps.TEST_ID, "firefight", CF.Team.US, "", CF.SIZE_ARMY, [])
+	check(w_test.map_id == CFMaps.DISTRICT_ID, "the Test map field army battle fights on Old District", w_test.map_id)
+	check(w_test.squad_budget == 240, "the Test map field army battle pays 240", str(w_test.squad_budget))
+	var m: Node = load("res://main.gd").new()
+	m.shot_mode = false
+	m._to_menu()
+	m.settings.reset_loadouts()
+	_main_ui(m, "menu_page", "custom_map")
+	_main_ui(m, "custom_pick_map", CFMaps.TEST_ID)
+	_main_ui(m, "custom_pick_mode", "firefight")
+	_main_ui(m, "custom_pick_side", CF.Team.US)
+	_main_ui(m, "custom_pick_difficulty", 1)
+	_main_ui(m, "custom_pick_size", CF.SIZE_ARMY)
+	_main_ui(m, "custom_pick_force")
+	check(m.menu_page == "custom_briefing", "the Test map field army opens the briefing", String(m.menu_page))
+	var br_test: Dictionary = CFBriefing.brief(String(m.custom_map_id), String(m.custom_mode), int(m.custom_side), "", 0, int(m.custom_battle_size))
+	check(int(br_test["budget"]) == 240, "the Test map field army brief shows 240", str(br_test["budget"]))
+	check(String(br_test["title"]) == CFMaps.map_name(CFMaps.DISTRICT_ID), "the Test map field army brief names Old District", String(br_test["title"]))
+	_main_ui(m, "briefing_start")
+	check(m.menu_page == "custom_loadout", "START opens the picker for the Test map field army", String(m.menu_page))
+	check(String(m.custom_map_id) == CFMaps.TEST_ID, "the chosen map stays the Test map", String(m.custom_map_id))
+	check(m._loadout_map() == CFMaps.DISTRICT_ID, "the picker map resolves to Old District", m._loadout_map())
+	check(m._loadout_budget() == 240, "the Test map field army picker reads 240", str(m._loadout_budget()))
+	check(CFUiSource.text().contains("CFMaps.battle_map_id("), "the picker draws through the map resolver")
+	m.free()
+
 func test_points_text() -> void:
 	check(CFSquadBudget.points_text(16, 24) == "POINTS 16 OF 24", "the picker line", CFSquadBudget.points_text(16, 24))
 	check(CFSquadBudget.points_text(30, 24) == "POINTS 30 OF 24", "the picker line over budget")
@@ -209,6 +276,7 @@ func _init() -> void:
 	test_start_guard()
 	test_ai_never_over_budget()
 	test_world_budget()
+	test_briefing_and_battle_agree()
 	test_points_text()
 	print("CHECKS: %d FAILURES: %d" % [checks, fails])
 	quit(0 if fails == 0 else 1)

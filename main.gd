@@ -349,9 +349,7 @@ func _loadout_map() -> String:
 	var map_id: String = CFMaps.TEST_ID
 	if loadout_context != "existing":
 		map_id = custom_map_id
-		if CF.normalize_battle_size(loadout_size) >= CF.SIZE_GRAND and map_id == CFMaps.TEST_ID:
-			map_id = CFMaps.DISTRICT_ID
-	return map_id
+	return CFMaps.battle_map_id(map_id, loadout_size)
 
 func _open_loadout(context: String) -> void:
 	loadout_context = context
@@ -428,10 +426,10 @@ func _start_custom_game() -> void:
 	battle_mission_id = ""
 	battle_custom = true
 	battle_size = CF.normalize_battle_size(custom_battle_size)
-	battle_map_id = custom_map_id
-	if battle_size >= CF.SIZE_GRAND and battle_map_id == CFMaps.TEST_ID:
-		# 32 vs 32 needs a big map; the Test map stays for small and standard games.
-		battle_map_id = CFMaps.DISTRICT_ID
+	# 32 vs 32 and the field army need a big map; the Test map stays for small and
+	# standard games. One resolver gives the picker, the briefing and the sim the
+	# same map.
+	battle_map_id = CFMaps.battle_map_id(custom_map_id, battle_size)
 	battle_mode = custom_mode
 	battle_side = custom_side
 	battle_difficulty = custom_difficulty
