@@ -48,10 +48,30 @@ extends SceneTree
 ##   7711: us down 106, ins down 258, fingerprint 1935442715
 ##    992: us down 129, ins down 257, fingerprint 50680261
 ##   4242: us down 118, ins down 260, fingerprint 176653846
+## Re-pinned on 8ec38a7 for freebuff/cf-ai-path-share d1b1eb1. The pin moved on
+## a reviewed route change: one move order now searches one shared squad route
+## and each man leaves it at the point nearest his spot, instead of twelve men
+## running twelve private searches. buffy called the re-pin at room 2610, on the
+## ground that a squad which walks one shared route instead of twelve private
+## ones is a real change in how it fights, and a pin is a photograph, not a rule.
+## Contact 15.60 s on all three seeds, unchanged. Down counts:
+##   7711: us down 124, ins down 241, fingerprint 1701202939
+##    992: us down 148, ins down 266, fingerprint 196496208
+##   4242: us down 189, ins down 280, fingerprint 965245647
+## Re-pinned a second time on 205c299 for the same branch, legal routes. The
+## legality print buffy asked for at room 2615 found that a man's own spot was
+## appended to the shared route with no clear check, and that a man close to the
+## squad centroid walked to it with none either. With both fixed the squad
+## reaches the enemy at 13.60 s instead of 15.60 s, because it no longer cuts the
+## last leg through a wall. buffy called the second re-pin at room 2621. Down
+## counts:
+##   7711: us down 172, ins down 305, fingerprint 1540641076
+##    992: us down 156, ins down 312, fingerprint 331784344
+##   4242: us down 230, ins down 285, fingerprint 844092489
 const PINNED: Dictionary = {
-	7711: {"us": 106, "ins": 258, "fp": 1935442715},
-	992: {"us": 129, "ins": 257, "fp": 50680261},
-	4242: {"us": 118, "ins": 260, "fp": 176653846},
+	7711: {"us": 172, "ins": 305, "fp": 1540641076},
+	992: {"us": 156, "ins": 312, "fp": 331784344},
+	4242: {"us": 230, "ins": 285, "fp": 844092489},
 }
 
 var checks: int = 0

@@ -183,20 +183,20 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 		if not best_sp.is_empty():
 			man_spot[i] = best_sp
 			used_spots[int(best_sp["id"])] = true
-	# Grand battles share one route per squad order. Small battles keep the
-	# per-soldier path search unchanged.
+	# Every battle size shares one route per squad order, so 12 men do not each
+	# search the grid. A man leaves the shared route at the point nearest his
+	# own spot and walks the rest of the way himself.
 	var shared_path: PackedVector2Array = PackedVector2Array()
 	var shared_ok: bool = false
 	var cen: Vector2 = Vector2.ZERO
-	if w.battle_size >= CF.SIZE_GRAND:
-		for s_l in living:
-			cen += (s_l as CFSoldier).pos
-		cen /= float(n)
-		var _ts: int = Time.get_ticks_usec()
-		shared_path = w.nav_inf.find_path(cen, target_pos)
-		shared_ok = shared_path.size() > 0
-		if w.step_prof_on:
-			w.ai_sub_add("order/shared_path", Time.get_ticks_usec() - _ts)
+	for s_l in living:
+		cen += (s_l as CFSoldier).pos
+	cen /= float(n)
+	var _ts: int = Time.get_ticks_usec()
+	shared_path = w.nav_inf.find_path(cen, target_pos)
+	shared_ok = shared_path.size() > 0
+	if w.step_prof_on:
+		w.ai_sub_add("order/shared_path", Time.get_ticks_usec() - _ts)
 	var _tm: int = Time.get_ticks_usec()
 	var shared_start: Vector2 = shared_path[0] if shared_ok else Vector2.ZERO
 	var shared_end: Vector2 = shared_path[shared_path.size() - 1] if shared_ok else Vector2.ZERO
@@ -223,18 +223,34 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 		s.has_move_target = true
 		s.stuck_time = 0.0
 		var start_ok: bool = false
-		if shared_ok and (bool(s.assigned_spot == -1) or not bool(w.cover_spots[int(s.assigned_spot)].get("interior", false)) or w.nav_inf.is_clear_path(shared_end, dest)):
+		if w.nav_inf.is_clear_path(s.pos, dest):
+			# He can walk straight there. This is the same path find_path would
+			# return, so no grid search is needed at all.
+			var straight: PackedVector2Array = PackedVector2Array()
+			straight.append(dest)
+			s.path = straight
+			start_ok = true
+		if not start_ok and shared_ok and (bool(s.assigned_spot == -1) or not bool(w.cover_spots[int(s.assigned_spot)].get("interior", false)) or w.nav_inf.is_clear_path(shared_end, dest)):
 			var fp: PackedVector2Array = PackedVector2Array()
 			start_ok = w.nav_inf.is_clear_path(s.pos, shared_start)
 			if start_ok:
 				fp = shared_path.duplicate()
-			elif w.battle_size >= CF.SIZE_GRAND and (w.nav_inf.is_clear_path(s.pos, cen) or s.pos.distance_to(cen) < 120.0):
+			elif w.nav_inf.is_clear_path(s.pos, cen):
 				fp.append(cen)
 				fp.append_array(shared_path)
 				start_ok = true
+			elif s.pos.distance_to(cen) < 120.0:
+				for p in w.nav_inf.find_path(s.pos, cen):
+					fp.append(p)
+				fp.append_array(shared_path)
+				start_ok = true
 			if start_ok:
-				if fp.size() == 0 or fp[fp.size() - 1].distance_to(dest) > 1.5:
-					fp.append(dest)
+				_take_route_to(fp, dest, w.nav_inf)
+				_join_route_to(fp, dest, w.nav_inf)
+				# A route that still has one segment the nav grid refuses is not
+				# sent to the man. He gets one searched path of his own instead.
+				if not _route_is_legal(w.nav_inf, s.pos, fp):
+					fp = w.nav_inf.find_path(s.pos, dest)
 				s.path = fp
 		if not start_ok:
 			if w.battle_size >= CF.SIZE_GRAND:
@@ -244,8 +260,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 				var fallback_fp: PackedVector2Array = PackedVector2Array()
 				if shared_ok:
 					fallback_fp = shared_path.duplicate()
-				if fallback_fp.size() == 0 or fallback_fp[fallback_fp.size() - 1].distance_to(dest) > 1.5:
-					fallback_fp.append(dest)
+				_join_route_to(fallback_fp, dest, w.nav_inf)
 				s.path = fallback_fp
 			else:
 				s.path = w.nav_inf.find_path(s.pos, dest)
@@ -255,6 +270,48 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 	if w.step_prof_on:
 		w.ai_sub_add("order/men_loop", Time.get_ticks_usec() - _tm)
 		w.ai_sub_add("order/total", Time.get_ticks_usec() - _tp)
+
+## True when every segment of a route is one the nav grid lets a man walk.
+static func _route_is_legal(nav: CFNavGrid, from_pt: Vector2, fp: PackedVector2Array) -> bool:
+	var cur: Vector2 = from_pt
+	for pi in range(fp.size()):
+		var to: Vector2 = fp[pi]
+		if not nav.is_clear_path(cur, to):
+			return false
+		cur = to
+	return true
+
+## End a route at the man's own spot. A straight step is only used when the nav
+## grid allows it; otherwise the last short leg is searched, so a man is never
+## sent through a wall on the way to his own spot.
+static func _join_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid) -> void:
+	if fp.size() > 0 and fp[fp.size() - 1].distance_to(dest) <= 1.5:
+		return
+	var from_pt: Vector2 = fp[fp.size() - 1] if fp.size() > 0 else dest
+	if fp.size() == 0 or nav.is_clear_path(from_pt, dest):
+		fp.append(dest)
+		return
+	for p in nav.find_path(from_pt, dest):
+		fp.append(p)
+
+## Cut the shared route at the point nearest the man's own spot, so he leaves
+## the squad line there. The cut is only kept when the last point of the route
+## can still see his spot; otherwise the route stays whole.
+static func _take_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid) -> void:
+	if fp.size() < 2:
+		return
+	var best_i: int = fp.size() - 1
+	var best_d: float = fp[best_i].distance_squared_to(dest)
+	for i in range(fp.size()):
+		var d: float = fp[i].distance_squared_to(dest)
+		if d < best_d:
+			best_d = d
+			best_i = i
+	if best_i >= fp.size() - 1:
+		return
+	if not nav.is_clear_path(fp[best_i], dest):
+		return
+	fp.resize(best_i + 1)
 
 static func _clear_area_fire(w: SimWorld, unit_id: int) -> void:
 	var unit: Dictionary = w.units[unit_id]

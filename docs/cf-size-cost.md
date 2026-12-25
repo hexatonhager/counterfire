@@ -153,10 +153,10 @@ inside the 33.3 ms frame. The 384 size is a stress size: the box drifts with
 load, so the suite does not fail on these numbers.
 
 <!-- SIZE_COST_384_BEGIN -->
-Run 1: mean 10.28 ms, worst tick 24.42 ms, 0 of 240 ticks over 33.3 ms
-Run 2: mean 9.88 ms, worst tick 25.05 ms, 0 of 240 ticks over 33.3 ms
-Run 3: mean 9.68 ms, worst tick 24.78 ms, 0 of 240 ticks over 33.3 ms
-Worst tick over the 33.3 ms frame in 0 of 3 runs. This size is a stress size; the suite does not fail on these numbers.
+Run 1: mean 13.67 ms, worst tick 101.72 ms, 17 of 240 ticks over 33.3 ms
+Run 2: mean 13.76 ms, worst tick 105.34 ms, 17 of 240 ticks over 33.3 ms
+Run 3: mean 13.70 ms, worst tick 106.16 ms, 17 of 240 ticks over 33.3 ms
+Worst tick over the 33.3 ms frame in 3 of 3 runs. This size is a stress size; the suite does not fail on these numbers.
 <!-- SIZE_COST_384_END -->
 
 ## What is not proven
@@ -345,3 +345,26 @@ side line already in this doc.
 
 Tool fix: tools/cf_contact_window.gd now counts and prints both thresholds, over
 16.7 ms and over 33.3 ms. It merged at 4aa3955.
+
+## Two AI ideas measured and rejected, 2026-12-24
+
+Both were measured before merge and both were dropped on the numbers. They are
+written down so the next person does not spend a night on them again.
+
+**Shorter think interval near the enemy.** The AI think interval was made to
+follow the distance to the nearest enemy: 1.2 s under 140 px, rising to 3.0 s
+far away, instead of a flat 1.6 s. The worst tick got worse, not better, because
+orders bunched: more squads reach their order tick in the same second, and an
+order tick is the expensive one. Old District, both sides on AI, seed 992, 900
+ticks: 32 a side worst tick 19.63 ms before, 50.08 ms after. Grand Citadel, seed
+992, 6 a side: 33.11 ms before, 34.32 ms after. Reverted.
+
+**Skipping idle men in the cover, stance and status passes.** A man whose cover
+answer is still good, who did not start or stop walking and whose prone state did
+not change skips the cover and stance pass, and a man with no timer running, no
+suppression and full morale skips the status pass. Exact on paper, and worth
+nothing in practice, because the cover answer was already cached by the cover
+result cache. 900 ticks, both sides on AI: Old District 32 a side mean 2.80 to
+2.69 ms, worst 19.63 to 17.27 (seed 992); Grand Citadel 32 a side worst 4.30 to
+3.25 (seed 992); 6 a side Old District worst 26.67 to 26.36. That is inside the
+noise, so it was reverted rather than carried as dead weight.
