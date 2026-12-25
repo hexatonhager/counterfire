@@ -939,6 +939,9 @@ var _block_gx: int = 0
 var _block_gy: int = 0
 var _block_gw: int = 0
 var _block_gh: int = 0
+## True while a full rebuild fills the rect list, so a rect added then does
+## not refill the grid one rect at a time.
+var _block_building: bool = false
 var _block_start: PackedInt32Array = PackedInt32Array()
 var _block_items: PackedInt32Array = PackedInt32Array()
 var _block_rects: Array[Rect2] = []

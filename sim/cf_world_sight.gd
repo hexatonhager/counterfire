@@ -145,6 +145,7 @@ static func _ensure_block_index(w: SimWorld) -> void:
 		w._block_sig = sig
 	w._block_covers_serial = w.cover_serial
 	w._block_epoch += 1
+	w._block_building = true
 	w._block_rects.clear()
 	w._block_blds.clear()
 	w._block_parts.clear()
@@ -172,6 +173,7 @@ static func _ensure_block_index(w: SimWorld) -> void:
 		w._block_seen.resize(w._block_rects.size())
 		w._block_seen.fill(0)
 		w._block_stamp = 0
+	w._block_building = false
 	CFWorldSight._build_block_cell_grid(w)
 
 static func _add_block_rect(w: SimWorld, r: Rect2, bld: Variant, part: Dictionary) -> void:
@@ -179,6 +181,11 @@ static func _add_block_rect(w: SimWorld, r: Rect2, bld: Variant, part: Dictionar
 	w._block_grown.append(r.grow(0.3) if bld != null else r)
 	w._block_blds.append(bld)
 	w._block_parts.append(part)
+	# A blocker can also arrive outside a rebuild, when a tank wall goes up. The
+	# dictionary took it as it came; the flat grid has to be refilled from the
+	# whole rect list, which is what it is built from anyway.
+	if not w._block_building and w._block_gw > 0:
+		CFWorldSight._build_block_cell_grid(w)
 
 ## Fills the flat cell grid once per rebuild: a count pass over every rect's
 ## cells, a prefix sum, then a fill pass in rect order. Every cell of a rect is
