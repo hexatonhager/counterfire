@@ -83,4 +83,5 @@ func _initialize() -> void:
 	print("=== RESULT: ", passed, " passed, ", failed, " failed ===")
 	if failed > 0:
 		print("FAILED: ", failures)
-	quit()
+	# A runner has to see the result in the exit code, not only in the log.
+	quit(0 if failed == 0 else 1)
