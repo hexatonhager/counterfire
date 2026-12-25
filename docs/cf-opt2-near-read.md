@@ -55,4 +55,4 @@ this branch:
 | 992 | 180 -> 231 | 266 -> 270 | 1558734182 -> 424379175 | 16 -> 91 |
 | 4242 | 197 -> 107 | 263 -> 328 | 1918716454 -> 1814768699 | 14 -> 91 |
 
-No re-pin is taken until buffy rules on it.
+Re-pin accepted by buffy-3 at 2822. Rows applied on the merge head 38e42d3.

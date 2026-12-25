@@ -104,10 +104,25 @@ extends SceneTree
 ##   4242 fingerprint 757370696 -> 1918716454, legal spot route instead of a refused straight line
 ##   4242 re-pathed 30 -> 14, legal spot route instead of a refused straight line
 ## Contact 13.60 s on all three seeds, pinned unchanged.
+## Option 2 (shared route left at the point nearest the man's spot), accepted
+## by buffy-3 at 2822. Old (7e0e023) and new, re-pin 12 rows:
+##   7711 us down  212 -> 193, shared route left at the point nearest the man's spot
+##   7711 ins down 263 -> 288, shared route left at the point nearest the man's spot
+##   7711 fingerprint 594730811 -> 1846654013, shared route left at the point nearest the man's spot
+##   7711 re-pathed 7 -> 8, shared route left at the point nearest the man's spot
+##    992 us down  180 -> 231, shared route left at the point nearest the man's spot
+##    992 ins down 266 -> 270, shared route left at the point nearest the man's spot
+##    992 fingerprint 1558734182 -> 424379175, shared route left at the point nearest the man's spot
+##    992 re-pathed 16 -> 91, shared route left at the point nearest the man's spot
+##   4242 us down  197 -> 107, shared route left at the point nearest the man's spot
+##   4242 ins down 263 -> 328, shared route left at the point nearest the man's spot
+##   4242 fingerprint 1918716454 -> 1814768699, shared route left at the point nearest the man's spot
+##   4242 re-pathed 14 -> 91, shared route left at the point nearest the man's spot
+## Contact 13.60 s on all three seeds, pinned unchanged.
 const PINNED: Dictionary = {
-	7711: {"us": 212, "ins": 263, "fp": 594730811, "repathed": 7, "contact": 13.60},
-	992: {"us": 180, "ins": 266, "fp": 1558734182, "repathed": 16, "contact": 13.60},
-	4242: {"us": 197, "ins": 263, "fp": 1918716454, "repathed": 14, "contact": 13.60},
+	7711: {"us": 193, "ins": 288, "fp": 1846654013, "repathed": 8, "contact": 13.60},
+	992: {"us": 231, "ins": 270, "fp": 424379175, "repathed": 91, "contact": 13.60},
+	4242: {"us": 107, "ins": 328, "fp": 1814768699, "repathed": 91, "contact": 13.60},
 }
 
 var checks: int = 0
