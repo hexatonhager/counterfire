@@ -532,22 +532,36 @@ static func _prepare_spot_leg(w: SimWorld, sp: Dictionary, dest: Vector2, nav: C
 	nav.spot_prep_searches += nav.find_calls - before
 
 
-## Cut the shared route at the last point that can see the spot's gate, so he
-## leaves the squad line there. The cut is only kept when the last point of the
-## route can still see the gate; otherwise the route stays whole.
+## Cut the shared route at the point closest to his own spot, so he leaves the
+## squad line there and his last leg is as short as the route allows. A point
+## that can also see the spot is preferred when it sits within 15 m of the
+## closest point, because then the last leg is one straight line with no search.
+## The nearest point is used when no point near it can see the spot, and the
+## stored last leg carries him from there.
 static func _take_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid) -> void:
 	if fp.size() < 2:
 		return
-	# The last point on the route that can still see his spot is where he leaves
-	# the squad line. Scanning back from the end needs no search, and it keeps
-	# the cut on his side of a wall instead of the nearest point as the crow
-	# flies, which can leave him on the far side of the building.
 	var cut: int = -1
-	for i in range(fp.size() - 1, -1, -1):
-		if nav.is_clear_path(fp[i], dest):
+	var best_d: float = 1e18
+	for i in range(fp.size()):
+		var d: float = fp[i].distance_to(dest)
+		if d < best_d:
+			best_d = d
 			cut = i
-			break
 	if cut < 0 or cut >= fp.size() - 1:
+		return
+	var seen: int = -1
+	var seen_d: float = 1e18
+	for i in range(cut + 1):
+		var d2: float = fp[i].distance_to(dest)
+		if d2 > best_d + 15.0 or d2 >= seen_d:
+			continue
+		if nav.is_clear_path(fp[i], dest):
+			seen = i
+			seen_d = d2
+	if seen >= 0:
+		cut = seen
+	if cut >= fp.size() - 1:
 		return
 	fp.resize(cut + 1)
 
