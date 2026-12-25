@@ -119,10 +119,25 @@ extends SceneTree
 ##   4242 fingerprint 1918716454 -> 1814768699, shared route left at the point nearest the man's spot
 ##   4242 re-pathed 14 -> 91, shared route left at the point nearest the man's spot
 ## Contact 13.60 s on all three seeds, pinned unchanged.
+## Nav core (refuse a straight route out of a blocked cell, and snap the squad
+## mean to the centroid), accepted by buffy at 2839. Old (17fd9d2) and new,
+## re-pin 11 rows:
+##   7711 us down  193 -> 158, centroid snap on the squad mean
+##   7711 fingerprint 1846654013 -> 707797579, centroid snap on the squad mean
+##   7711 re-pathed 8 -> 43, centroid snap on the squad mean
+##    992 us down  231 -> 184, centroid snap on the squad mean
+##    992 ins down 270 -> 258, centroid snap on the squad mean
+##    992 fingerprint 424379175 -> 1547144135, centroid snap on the squad mean
+##    992 re-pathed 91 -> 3, centroid snap on the squad mean
+##   4242 us down  107 -> 132, centroid snap on the squad mean
+##   4242 ins down 328 -> 296, centroid snap on the squad mean
+##   4242 fingerprint 1814768699 -> 1011317872, centroid snap on the squad mean
+##   4242 re-pathed 91 -> 60, centroid snap on the squad mean
+## 7711 ins down stays 288.
 const PINNED: Dictionary = {
-	7711: {"us": 193, "ins": 288, "fp": 1846654013, "repathed": 8, "contact": 13.60},
-	992: {"us": 231, "ins": 270, "fp": 424379175, "repathed": 91, "contact": 13.60},
-	4242: {"us": 107, "ins": 328, "fp": 1814768699, "repathed": 91, "contact": 13.60},
+	7711: {"us": 158, "ins": 288, "fp": 707797579, "repathed": 43, "contact": 13.60},
+	992: {"us": 184, "ins": 258, "fp": 1547144135, "repathed": 3, "contact": 13.60},
+	4242: {"us": 132, "ins": 296, "fp": 1011317872, "repathed": 60, "contact": 13.60},
 }
 
 var checks: int = 0

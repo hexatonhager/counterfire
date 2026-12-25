@@ -172,6 +172,18 @@ func nearest_free_cell(c: Vector2i, max_ring: int = 12) -> Vector2i:
 func nearest_free_world(p: Vector2) -> Vector2:
 	return _center(nearest_free_cell(_cell_of(p)))
 
+## True when a man can walk the straight line from a to b.
+## A man standing inside a blocked cell cannot start a walk at all. The line
+## test below begins at the cell he stands in and never judges it, so a search
+## started from inside a wall used to return one point straight across the
+## buildings between him and his target. That straight line was then given to
+## every man of his squad. A blocked start now goes to the grid search, which
+## leaves from the nearest free cell.
+func _straight_walkable(a: Vector2, b: Vector2) -> bool:
+	if is_blocked_point(a):
+		return false
+	return _line_clear(a, b)
+
 ## Grid traversal line check (Amanatides and Woo). Visits only the cells the
 ## segment crosses, so long checks stay fast on the 256 x 144 Twin Valley grid.
 func _line_clear(a: Vector2, b: Vector2) -> bool:
@@ -613,7 +625,7 @@ func find_path(start: Vector2, end: Vector2) -> PackedVector2Array:
 	var out: PackedVector2Array = PackedVector2Array()
 	start = _clamp_world(start, 12.0)
 	end = _clamp_world(end, 12.0)
-	if _line_clear(start, end):
+	if _straight_walkable(start, end):
 		out.append(end)
 		last_found = true
 		return out
@@ -660,7 +672,7 @@ func _cached_for(cached: PackedVector2Array, start: Vector2, end: Vector2) -> Pa
 
 func _astar_fine(start: Vector2, end: Vector2, hweight: float, max_guard: int) -> PackedVector2Array:
 	var out: PackedVector2Array = PackedVector2Array()
-	if _line_clear(start, end):
+	if _straight_walkable(start, end):
 		out.append(end)
 		last_found = true
 		return out
@@ -816,7 +828,7 @@ func _heuristic(a: Vector2i, b: Vector2i) -> float:
 ## Grand Citadel grid. Small and medium maps keep _astar_fine unchanged.
 func _astar_fine_large(start: Vector2, end: Vector2, hweight: float, max_guard: int) -> PackedVector2Array:
 	var out: PackedVector2Array = PackedVector2Array()
-	if _line_clear(start, end):
+	if _straight_walkable(start, end):
 		out.append(end)
 		last_found = true
 		return out
