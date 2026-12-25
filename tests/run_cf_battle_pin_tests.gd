@@ -134,10 +134,24 @@ extends SceneTree
 ##   4242 fingerprint 1814768699 -> 1011317872, centroid snap on the squad mean
 ##   4242 re-pathed 91 -> 60, centroid snap on the squad mean
 ## 7711 ins down stays 288.
+## Stub route fix (one search ends a stub order at the man's spot), accepted by
+## buffy at 2849. Old (d9d3fca, nav core merged) and new, re-pin 11 rows:
+##   7711 us down  158 -> 225, one search ends a stub order at the man's spot
+##   7711 ins down 288 -> 277, one search ends a stub order at the man's spot
+##   7711 fingerprint 707797579 -> 1834845876, one search ends a stub order at the man's spot
+##    992 us down  184 -> 195, one search ends a stub order at the man's spot
+##    992 ins down 258 -> 279, one search ends a stub order at the man's spot
+##    992 fingerprint 1547144135 -> 69092329, one search ends a stub order at the man's spot
+##    992 re-pathed 3 -> 37, one search ends a stub order at the man's spot
+##   4242 us down  132 -> 136, one search ends a stub order at the man's spot
+##   4242 ins down 296 -> 276, one search ends a stub order at the man's spot
+##   4242 fingerprint 1011317872 -> 963061547, one search ends a stub order at the man's spot
+##   4242 re-pathed 60 -> 19, one search ends a stub order at the man's spot
+## 7711 re-pathed stays 43.
 const PINNED: Dictionary = {
-	7711: {"us": 158, "ins": 288, "fp": 707797579, "repathed": 43, "contact": 13.60},
-	992: {"us": 184, "ins": 258, "fp": 1547144135, "repathed": 3, "contact": 13.60},
-	4242: {"us": 132, "ins": 296, "fp": 1011317872, "repathed": 60, "contact": 13.60},
+	7711: {"us": 225, "ins": 277, "fp": 1834845876, "repathed": 43, "contact": 13.60},
+	992: {"us": 195, "ins": 279, "fp": 69092329, "repathed": 37, "contact": 13.60},
+	4242: {"us": 136, "ins": 276, "fp": 963061547, "repathed": 19, "contact": 13.60},
 }
 
 var checks: int = 0
