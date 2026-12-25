@@ -39,12 +39,18 @@ var fast_mode: bool = false
 var fast_weight: float = ASTAR_WEIGHT
 var fast_guard: int = 1800
 var last_found: bool = false
+## Paths found here, kept by start cell and end cell. Dropped whole on any grid change.
+var path_cache: Dictionary = {}
+var path_cache_hits: int = 0
+const PATH_CACHE_MAX: int = 512
 var last_expanded: int = 0
 var last_reset_us: int = 0
 var last_astar_us: int = 0
 var last_tail_us: int = 0
 
 func build(world: RefCounted, p_for_tank: bool) -> void:
+	path_cache.clear()
+	path_cache_hits = 0
 	for_tank = p_for_tank
 	var ww_v: Variant = world.get("world_w")
 	var wh_v: Variant = world.get("world_h")
@@ -355,6 +361,8 @@ func _build_coarse() -> void:
 func update_region(world: RefCounted, region: Rect2, p_for_tank: bool) -> void:
 	if blocked.size() != cols * rows or not region.has_area():
 		return
+	# Any change of a blocked cell makes every kept path suspect.
+	path_cache.clear()
 	var grow: float = 16.0 if p_for_tank else 7.0
 	var clear: Rect2 = region.grow(42.0).intersection(Rect2(0.0, 0.0, world_w, world_h))
 	if not clear.has_area():
@@ -578,6 +586,9 @@ func _find_path_huge(start: Vector2, end: Vector2) -> PackedVector2Array:
 	return out
 
 ## Returns waypoints after start, ending at end (or the nearest free point to the goal).
+## A found path is kept under the start cell and the end cell, so a squad that
+## asks for the same trip again does not search the grid again. The cache is
+## dropped whole when any blocked cell changes.
 func find_path(start: Vector2, end: Vector2) -> PackedVector2Array:
 	var out: PackedVector2Array = PackedVector2Array()
 	start = _clamp_world(start, 12.0)
@@ -586,11 +597,46 @@ func find_path(start: Vector2, end: Vector2) -> PackedVector2Array:
 		out.append(end)
 		last_found = true
 		return out
+	var sc: Vector2i = nearest_free_cell(_cell_of(start))
+	var ec: Vector2i = nearest_free_cell(_cell_of(end))
+	var fast_bit: int = 1 if fast_mode else 0
+	var key: int = (((sc.y * cols + sc.x) << 20) | (ec.y * cols + ec.x)) | (fast_bit << 40)
+	if path_cache.has(key):
+		var hit: PackedVector2Array = _cached_for(path_cache[key], start, end)
+		if hit.size() > 0:
+			path_cache_hits += 1
+			last_found = true
+			return hit
+		path_cache.erase(key)
+	var found: PackedVector2Array = PackedVector2Array()
 	if fast_mode and cols >= 600:
-		return _find_path_huge(start, end)
-	var hweight_now: float = fast_weight if fast_mode else 1.0
-	var guard_now: int = fast_guard if fast_mode else maxi(30000, cols * rows * 2)
-	return _astar_fine(start, end, hweight_now, guard_now)
+		found = _find_path_huge(start, end)
+	else:
+		var hweight_now: float = fast_weight if fast_mode else 1.0
+		var guard_now: int = fast_guard if fast_mode else maxi(30000, cols * rows * 2)
+		found = _astar_fine(start, end, hweight_now, guard_now)
+	if found.size() > 1 and last_found:
+		if path_cache.size() >= PATH_CACHE_MAX:
+			path_cache.clear()
+		path_cache[key] = found
+	return found
+
+## A cached path is only used when the man can still walk to its first point
+## and its last point still reaches the place he was sent to.
+func _cached_for(cached: PackedVector2Array, start: Vector2, end: Vector2) -> PackedVector2Array:
+	var out: PackedVector2Array = PackedVector2Array()
+	if cached.size() == 0:
+		return out
+	if not _line_clear(start, cached[0]):
+		return out
+	out.append(cached[0])
+	for i in range(1, cached.size()):
+		out.append(cached[i])
+	if out[out.size() - 1].distance_to(end) > 1.0:
+		if not _line_clear(out[out.size() - 1], end):
+			return PackedVector2Array()
+		out.append(end)
+	return out
 
 func _astar_fine(start: Vector2, end: Vector2, hweight: float, max_guard: int) -> PackedVector2Array:
 	var out: PackedVector2Array = PackedVector2Array()
