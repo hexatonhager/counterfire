@@ -12,6 +12,12 @@ extends RefCounted
 ##
 ## Save and load state are not here and stay in sim_world.gd, untouched.
 
+## Most grid searches one squad order phase may start on one tick. Men whose
+## route needs a search past this are served on the ticks after it.
+const ORDER_SEARCH_CAP: int = 6
+## How many men may wait for a route at once. A squad order fills far less.
+const PENDING_MAN_CAP: int = 256
+
 static func set_unit_hold_fire(w: SimWorld, unit_id: int, hold: bool) -> void:
 	w.units[unit_id]["hold_fire"] = hold
 
@@ -197,6 +203,12 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 	# searched from the nearest point a man could stand on instead.
 	if w.nav_inf.is_blocked_point(cen):
 		cen = w.nav_inf.nearest_free_world(cen)
+	# One squad order phase may start only a few grid searches on its tick. The
+	# rest of the men are served on the ticks after it, worst first, so a phone
+	# never eats a 50 ms tick from one order. A new order for this squad drops
+	# whatever was still waiting for it.
+	_drop_pending_for_unit(w, unit_id)
+	_open_gate(w)
 	var _ts: int = Time.get_ticks_usec()
 	shared_path = w.nav_inf.find_path(cen, target_pos)
 	shared_ok = shared_path.size() > 0
@@ -238,89 +250,18 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 		s.move_target = dest
 		s.has_move_target = true
 		s.stuck_time = 0.0
-		var start_ok: bool = false
-		if w.nav_inf.is_clear_path(s.pos, dest):
-			# He can walk straight there. This is the same path find_path would
-			# return, so no grid search is needed at all.
-			var straight: PackedVector2Array = PackedVector2Array()
-			straight.append(dest)
-			s.path = straight
-			s.path_origin = s.pos
-			start_ok = true
-		if not start_ok and shared_ok:
-			var fp: PackedVector2Array = PackedVector2Array()
-			start_ok = w.nav_inf.is_clear_path(s.pos, shared_start)
-			if start_ok:
-				fp = shared_path.duplicate()
-			elif w.nav_inf.is_clear_path(s.pos, cen):
-				fp.append(cen)
-				fp.append_array(shared_path)
-				start_ok = true
-			elif s.pos.distance_to(cen) < 120.0:
-				for p in w.nav_inf.find_path(s.pos, cen):
-					fp.append(p)
-				fp.append_array(shared_path)
-				start_ok = true
-			if start_ok:
-				_take_route_to(fp, dest, w.nav_inf)
-				if man_spot.has(i):
-					_join_spot_route(w, fp, man_spot[i], dest, w.nav_inf, _man_label(s))
-				else:
-					_join_route_to(fp, dest, w.nav_inf)
-				# A route that still has one segment the nav grid refuses is not
-				# sent to the man. The refused part is cut off and the route is
-				# joined to his spot again with straight-line tests only, which is
-				# cheap. Only when that cannot end the route at his spot does he
-				# get one searched path of his own, as before.
-				if not _route_is_legal(w.nav_inf, s.pos, fp):
-					var cut: PackedVector2Array = _trim_to_legal(w.nav_inf, s.pos, fp)
-					var joined: bool = false
-					if man_spot.has(i):
-						joined = _join_spot_route_cheap(w, cut, man_spot[i], dest, w.nav_inf)
-					else:
-						joined = _join_route_to(cut, dest, w.nav_inf)
-					if joined and cut.size() > 0 and cut[cut.size() - 1].distance_to(dest) <= 1.0 and _route_is_legal(w.nav_inf, s.pos, cut):
-						fp = cut
-					else:
-						fp = w.nav_inf.find_path(s.pos, dest)
-				s.path = fp
-		if not start_ok:
-			if w.battle_size >= CF.SIZE_GRAND:
-				# Grand battles use the shared squad route plus a short local step.
-				# No per-soldier full-map A* search, so an unreachable cover spot
-				# cannot stall the tick.
-				var fallback_fp: PackedVector2Array = PackedVector2Array()
-				if shared_ok:
-					fallback_fp = shared_path.duplicate()
-				if man_spot.has(i):
-					_join_spot_route(w, fallback_fp, man_spot[i], dest, w.nav_inf, _man_label(s))
-				else:
-					_join_route_to(fallback_fp, dest, w.nav_inf)
-				s.path = fallback_fp
-				s.path_origin = s.pos
-			else:
-				s.path = w.nav_inf.find_path(s.pos, dest)
-				s.path_origin = s.pos
-		# A route the shared leg leaves as one point far from where the man was
-		# told to stand is a stub: he walks to that point and stops short. One
-		# search from where he stands ends the route at his spot. It is spent only
-		# on a stub order, so a squad whose shared route already reaches its spots
-		# costs nothing extra.
-		if s.path.size() == 1 and s.path[0].distance_to(dest) > 1.0 and s.pos.distance_to(dest) > 1.0:
-			var fixed_fp: PackedVector2Array = w.nav_inf.find_path(s.pos, dest)
-			if fixed_fp.size() > 1 and fixed_fp[fixed_fp.size() - 1].distance_to(dest) < s.path[0].distance_to(dest):
-				s.path = fixed_fp
-				w.nav_inf.order_men_stub_fixed += 1
-		s.path_index = 0
-		s.moving = s.path.size() > 0 and s.pos.distance_to(dest) > 3.0
-		w.nav_inf.order_men += 1
-		if s.path.size() == 0:
-			w.nav_inf.order_men_noroute += 1
-		elif s.path.size() == 1:
-			if s.path[0].distance_to(dest) > 1.0:
-				w.nav_inf.order_men_stub += 1
+		var routed: bool = _route_man(w, s, dest, man_spot.get(i, {}), shared_path, shared_ok, shared_start, cen)
+		if not routed:
+			# A search this man needed was over the tick cap. He asks again on a
+			# later tick, worst first, and keeps no half route until then.
+			s.path = PackedVector2Array()
+			s.path_index = 0
+			s.moving = false
+			_pend_man(w, unit_id, s, dest, man_spot.get(i, {}), shared_path, shared_ok, shared_start, cen)
+			continue
 		if s.path.size() > 1:
 			routed_men += 1
+	w.nav_inf.gate_on = false
 	if routed_men == 0 and target_pos.distance_to(cen) > 15.0:
 		w.nav_inf.order_squads_one_point += 1
 
@@ -403,6 +344,100 @@ static func _trim_to_legal(nav: CFNavGrid, from_pt: Vector2, fp: PackedVector2Ar
 		out.append(to)
 		cur = to
 	return out
+
+## Work out one man's route for a squad order. Every grid search goes through
+## the order gate, so a phase that would start many searches in one tick stops
+## here and the man is asked again on a later tick. Returns false in that case,
+## and then the man keeps no route at all until he is served.
+static func _route_man(w: SimWorld, s: CFSoldier, dest: Vector2, sp: Dictionary, shared_path: PackedVector2Array, shared_ok: bool, shared_start: Vector2, cen: Vector2) -> bool:
+	var refused_before: int = w.nav_inf.gate_refused
+	var start_ok: bool = false
+	if w.nav_inf.is_clear_path(s.pos, dest):
+		# He can walk straight there. This is the same path find_path would
+		# return, so no grid search is needed at all.
+		var straight: PackedVector2Array = PackedVector2Array()
+		straight.append(dest)
+		s.path = straight
+		s.path_origin = s.pos
+		start_ok = true
+	if not start_ok and shared_ok:
+		var fp: PackedVector2Array = PackedVector2Array()
+		start_ok = w.nav_inf.is_clear_path(s.pos, shared_start)
+		if start_ok:
+			fp = shared_path.duplicate()
+		elif w.nav_inf.is_clear_path(s.pos, cen):
+			fp.append(cen)
+			fp.append_array(shared_path)
+			start_ok = true
+		elif s.pos.distance_to(cen) < 120.0:
+			for p in w.nav_inf.find_path(s.pos, cen):
+				fp.append(p)
+			fp.append_array(shared_path)
+			start_ok = true
+		if start_ok:
+			_take_route_to(fp, dest, w.nav_inf)
+			if not sp.is_empty():
+				_join_spot_route(w, fp, sp, dest, w.nav_inf, _man_label(s))
+			else:
+				_join_route_to(fp, dest, w.nav_inf)
+			# A route that still has one segment the nav grid refuses is not
+			# sent to the man. The refused part is cut off and the route is
+			# joined to his spot again with straight-line tests only, which is
+			# cheap. Only when that cannot end the route at his spot does he
+			# get one searched path of his own, as before.
+			if not _route_is_legal(w.nav_inf, s.pos, fp):
+				var cut: PackedVector2Array = _trim_to_legal(w.nav_inf, s.pos, fp)
+				var joined: bool = false
+				if not sp.is_empty():
+					joined = _join_spot_route_cheap(w, cut, sp, dest, w.nav_inf)
+				else:
+					joined = _join_route_to(cut, dest, w.nav_inf)
+				if joined and cut.size() > 0 and cut[cut.size() - 1].distance_to(dest) <= 1.0 and _route_is_legal(w.nav_inf, s.pos, cut):
+					fp = cut
+				else:
+					fp = w.nav_inf.find_path(s.pos, dest)
+			s.path = fp
+	if not start_ok:
+		if w.battle_size >= CF.SIZE_GRAND:
+			# Grand battles use the shared squad route plus a short local step.
+			# No per-soldier full-map A* search, so an unreachable cover spot
+			# cannot stall the tick.
+			var fallback_fp: PackedVector2Array = PackedVector2Array()
+			if shared_ok:
+				fallback_fp = shared_path.duplicate()
+			if not sp.is_empty():
+				_join_spot_route(w, fallback_fp, sp, dest, w.nav_inf, _man_label(s))
+			else:
+				_join_route_to(fallback_fp, dest, w.nav_inf)
+			s.path = fallback_fp
+			s.path_origin = s.pos
+		else:
+			s.path = w.nav_inf.find_path(s.pos, dest)
+			s.path_origin = s.pos
+	# A route the shared leg leaves as one point far from where the man was
+	# told to stand is a stub: he walks to that point and stops short. One
+	# search from where he stands ends the route at his spot. It is spent only
+	# on a stub order, so a squad whose shared route already reaches its spots
+	# costs nothing extra.
+	if s.path.size() == 1 and s.path[0].distance_to(dest) > 1.0 and s.pos.distance_to(dest) > 1.0:
+		var fixed_fp: PackedVector2Array = w.nav_inf.find_path(s.pos, dest)
+		if fixed_fp.size() > 1 and fixed_fp[fixed_fp.size() - 1].distance_to(dest) < s.path[0].distance_to(dest):
+			s.path = fixed_fp
+			w.nav_inf.order_men_stub_fixed += 1
+	# A man whose route needed a search the tick cap refused is not counted as
+	# routed and gets no counters at all: he is counted when he is served.
+	if w.nav_inf.gate_refused > refused_before:
+		return false
+	s.path_index = 0
+	s.moving = s.path.size() > 0 and s.pos.distance_to(dest) > 3.0
+	w.nav_inf.order_men += 1
+	if s.path.size() == 0:
+		w.nav_inf.order_men_noroute += 1
+	elif s.path.size() == 1:
+		if s.path[0].distance_to(dest) > 1.0:
+			w.nav_inf.order_men_stub += 1
+	return true
+
 
 ## End a route at the man's spot with straight-line tests only, no grid search.
 ## This is the cheap half of _join_spot_route, used when a route had to be cut.
@@ -810,3 +845,66 @@ static func _nearest_spotted_enemy_pos(w: SimWorld, team: int, origin: Vector2) 
 			best_d = d
 			best = p
 	return best
+
+
+## Open the order gate for this tick. The budget is per tick and per world, so
+## four squads ordered on one tick share the same six searches between them.
+static func _open_gate(w: SimWorld) -> void:
+	if w.nav_inf.tick_search_time != w.time:
+		w.nav_inf.tick_search_time = w.time
+		w.nav_inf.tick_search_left = ORDER_SEARCH_CAP
+	w.nav_inf.gate_on = true
+
+## Hold one man back for a later tick. He keeps his target and his spot, and no
+## route at all until he is served, so he never walks a half route.
+static func _pend_man(w: SimWorld, unit_id: int, s: CFSoldier, dest: Vector2, sp: Dictionary, shared_path: PackedVector2Array, shared_ok: bool, shared_start: Vector2, cen: Vector2) -> void:
+	if w._pending_man_orders.size() >= PENDING_MAN_CAP:
+		return
+	w._pending_man_orders.append({
+		"unit": unit_id, "man": s.id, "dest": dest, "spot": sp,
+		"shared": shared_path, "shared_ok": shared_ok, "shared_start": shared_start,
+		"cen": cen,
+	})
+
+## A new order for this squad makes every waiting man of it out of date.
+static func _drop_pending_for_unit(w: SimWorld, unit_id: int) -> void:
+	if w._pending_man_orders.is_empty():
+		return
+	var kept: Array = []
+	for e in w._pending_man_orders:
+		if int(e["unit"]) != unit_id:
+			kept.append(e)
+	w._pending_man_orders = kept
+
+## Serve men still waiting for a route, worst first: the man furthest from his
+## spot goes first, because his route is the one that would cost the most to
+## search. Runs every tick and stops when the tick cap is used up.
+static func serve_pending_man_orders(w: SimWorld) -> void:
+	if w._pending_man_orders.is_empty() or w.nav_inf == null:
+		return
+	w._pending_man_orders.sort_custom(func(a, b):
+		var sa: CFSoldier = w.soldiers[int(a["man"])] if int(a["man"]) < w.soldiers.size() else null
+		var sb: CFSoldier = w.soldiers[int(b["man"])] if int(b["man"]) < w.soldiers.size() else null
+		if sa == null or sb == null:
+			return false
+		return sa.pos.distance_to(a["dest"]) > sb.pos.distance_to(b["dest"]))
+	_open_gate(w)
+	var still: Array = []
+	for e in w._pending_man_orders:
+		if w.nav_inf.tick_search_left <= 0:
+			still.append(e)
+			continue
+		var mid: int = int(e["man"])
+		if mid < 0 or mid >= w.soldiers.size():
+			continue
+		var s: CFSoldier = w.soldiers[mid]
+		var uid: int = int(e["unit"])
+		if not s.is_effective() or uid < 0 or uid >= w.units.size() or not w.unit_is_alive(uid):
+			continue
+		if not s.has_move_target or s.move_target.distance_to(e["dest"]) > 0.5:
+			continue
+		var ok: bool = _route_man(w, s, e["dest"], e["spot"], e["shared"], bool(e["shared_ok"]), e["shared_start"], e["cen"])
+		if not ok:
+			still.append(e)
+	w.nav_inf.gate_on = false
+	w._pending_man_orders = still
