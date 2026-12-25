@@ -229,6 +229,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 			var straight: PackedVector2Array = PackedVector2Array()
 			straight.append(dest)
 			s.path = straight
+			s.path_origin = s.pos
 			start_ok = true
 		if not start_ok and shared_ok and (bool(s.assigned_spot == -1) or not bool(w.cover_spots[int(s.assigned_spot)].get("interior", false)) or w.nav_inf.is_clear_path(shared_end, dest)):
 			var fp: PackedVector2Array = PackedVector2Array()
@@ -262,8 +263,10 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 					fallback_fp = shared_path.duplicate()
 				_join_route_to(fallback_fp, dest, w.nav_inf)
 				s.path = fallback_fp
+				s.path_origin = s.pos
 			else:
 				s.path = w.nav_inf.find_path(s.pos, dest)
+				s.path_origin = s.pos
 		s.path_index = 0
 		s.moving = s.path.size() > 0 and s.pos.distance_to(dest) > 3.0
 
@@ -284,7 +287,11 @@ static func repath_after_nav_change(w: SimWorld, region: Rect2) -> int:
 			continue
 		if region.has_area() and not _path_nears(s, region):
 			continue
-		var cur: Vector2 = s.pos
+		# Judge the legs the path still plans. The leg under way is judged from the
+		# waypoint he last passed, not from where he stands: a man who has walked
+		# round a corner can have a clear line to nothing, and that is not a fault.
+		var start_from: Vector2 = s.path_origin if s.path_origin != Vector2.ZERO else s.pos
+		var cur: Vector2 = s.path[s.path_index - 1] if s.path_index > 0 else start_from
 		var bad: bool = false
 		for pi in range(s.path_index, s.path.size()):
 			var wp: Vector2 = s.path[pi]
@@ -296,6 +303,7 @@ static func repath_after_nav_change(w: SimWorld, region: Rect2) -> int:
 			continue
 		s.path = w.nav_inf.find_path(s.pos, s.move_target)
 		s.path_index = 0
+		s.path_origin = s.pos
 		n += 1
 	w.repath_count += n
 	return n

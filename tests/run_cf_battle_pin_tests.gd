@@ -107,7 +107,7 @@ func _run(seed_value: int, ticks: int) -> void:
 				ins_down += 1
 	var fp: int = _fingerprint(w)
 	var pin: Dictionary = PINNED[seed_value]
-	print("seed %d: us %d, ins %d, fp %d, contact %.2f s" % [seed_value, us_down, ins_down, fp, w.first_contact_time])
+	print("seed %d: us %d, ins %d, fp %d, contact %.2f s, re-pathed %d" % [seed_value, us_down, ins_down, fp, w.first_contact_time, w.repath_count])
 	_check(us_down == int(pin["us"]), "seed %d us down %d, pinned %d" % [seed_value, us_down, int(pin["us"])])
 	_check(ins_down == int(pin["ins"]), "seed %d ins down %d, pinned %d" % [seed_value, ins_down, int(pin["ins"])])
 	_check(fp == int(pin["fp"]), "seed %d fingerprint %d, pinned %d" % [seed_value, fp, int(pin["fp"])])

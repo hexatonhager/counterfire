@@ -30,8 +30,12 @@ func _check(ok: bool, what: String) -> void:
 ## cover spot sits against a wall and the grid blocks a margin around every wall,
 ## so a man may stand in a blocked cell: the first step out of it is not judged.
 func _path_legal(w: SimWorld, s: CFSoldier) -> bool:
-	var cur: Vector2 = s.pos
-	var skip_first: bool = w.nav_inf.is_blocked_point(s.pos)
+	# The legs the path still plans, judged from the waypoint he last passed. The
+	# leg under way is walked by the movement resolver, which slides him past a
+	# corner, so judging it from where he stands reports corners as faults.
+	var start_from: Vector2 = s.path_origin if s.path_origin != Vector2.ZERO else s.pos
+	var cur: Vector2 = s.path[s.path_index - 1] if s.path_index > 0 else start_from
+	var skip_first: bool = w.nav_inf.is_blocked_point(cur)
 	for pi in range(s.path_index, s.path.size()):
 		var wp: Vector2 = s.path[pi]
 		if not (pi == s.path_index and skip_first) and not w.nav_inf._line_clear(cur, wp):
@@ -53,6 +57,7 @@ func test_breach_repaths_a_stale_path() -> void:
 	var stale: PackedVector2Array = PackedVector2Array()
 	stale.append(Vector2(495.0, 200.0))
 	s.path = stale
+	s.path_origin = s.pos
 	w.repath_count = 0
 	var before: PackedVector2Array = s.path.duplicate()
 	w._damage_building(Vector2(550.0, 122.0), w.building, null, {"kind": "shell", "force_fire": false})
@@ -71,6 +76,7 @@ func test_breach_repaths_a_stale_path() -> void:
 	var good: PackedVector2Array = PackedVector2Array()
 	good.append(Vector2(200.0, 620.0))
 	other.path = good
+	other.path_origin = other.pos
 	var good_before: PackedVector2Array = other.path.duplicate()
 	var count_before: int = w.repath_count
 	w._damage_building(Vector2(550.0, 122.0), w.building, null, {"kind": "shell", "force_fire": false})
