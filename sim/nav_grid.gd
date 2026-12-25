@@ -62,6 +62,14 @@ const ROWS: int = 72
 ## Slight greedy bias trims A* expansions on the large maps; paths still route
 ## through doors and around every blocked cell.
 const ASTAR_WEIGHT: float = 2.0
+## The eight grid steps, east, west, south, north, then the four diagonals in
+## the same order the search has always taken them. Tables keep the inner loop
+## free of a match on every cell it expands.
+const DIR_COUNT = 8
+const DIR_X = [1, -1, 0, 0, 1, 1, -1, -1]
+const DIR_Y = [0, 0, 1, -1, 1, -1, 1, -1]
+const DIR_DIAG = [0, 0, 0, 0, 1, 1, 1, 1]
+const DIR_COST = [1.0, 1.0, 1.0, 1.0, 1.41421356, 1.41421356, 1.41421356, 1.41421356]
 
 var cols: int = COLS
 var rows: int = ROWS
@@ -767,6 +775,9 @@ func _astar_fine(start: Vector2, end: Vector2, hweight: float, max_guard: int) -
 	var found: bool = false
 	last_expanded = 0
 	var guard: int = 0
+	# Read only alias for the blocked cells, so the inner loop does not look the
+	# member up again for every step it tests.
+	var blk: PackedByteArray = blocked
 	while _heap_i.size() > 0 and guard < max_guard:
 		guard += 1
 		var cur: int = _heap_pop()
@@ -779,54 +790,35 @@ func _astar_fine(start: Vector2, end: Vector2, hweight: float, max_guard: int) -
 			break
 		var cx: int = cur % cols
 		var cy: int = cur / cols
-		for dir_i in range(8):
-			var dx: int = 0
-			var dy: int = 0
-			var cost: float = 1.0
-			match dir_i:
-				0: dx = 1
-				1: dx = -1
-				2: dy = 1
-				3: dy = -1
-				4:
-					dx = 1
-					dy = 1
-					cost = 1.41421356
-				5:
-					dx = 1
-					dy = -1
-					cost = 1.41421356
-				6:
-					dx = -1
-					dy = 1
-					cost = 1.41421356
-				7:
-					dx = -1
-					dy = -1
-					cost = 1.41421356
-			var nx: int = cx + dx
-			var ny: int = cy + dy
+		# The eight steps are read from tables, in the same order as before, so
+		# every search expands and settles its cells in exactly the same order.
+		var row_base: int = cy * cols
+		for dir_i in DIR_COUNT:
+			var nx: int = cx + DIR_X[dir_i]
+			var ny: int = cy + DIR_Y[dir_i]
 			if nx < 0 or ny < 0 or nx >= cols or ny >= rows:
 				continue
 			var ni: int = ny * cols + nx
-			if blocked[ni] != 0 or _closed[ni] != 0:
+			if blk[ni] != 0 or _closed[ni] != 0:
 				continue
-			if dx != 0 and dy != 0:
-				if blocked[cy * cols + nx] != 0 or blocked[ny * cols + cx] != 0:
+			if DIR_DIAG[dir_i] != 0:
+				if blk[row_base + nx] != 0 or blk[ny * cols + cx] != 0:
 					continue
-			var tentative: float = _g[cur] + cost
+			var tentative: float = _g[cur] + DIR_COST[dir_i]
 			if tentative >= _g[ni]:
 				continue
 			if _g[ni] >= 1.0e19:
 				_touched.append(ni)
 			_came[ni] = cur
 			_g[ni] = tentative
-			_f[ni] = tentative + _heuristic(Vector2i(nx, ny), ec) * hweight
+			# The heuristic is worked out here, not in a call, because this line runs
+			# for every cell the search improves. Same arithmetic as _heuristic.
+			var hx: int = absi(nx - ec.x)
+			var hy: int = absi(ny - ec.y)
+			_f[ni] = tentative + (float(maxi(hx, hy)) + 0.41421356 * float(mini(hx, hy))) * hweight
 			if _open_flag[ni] == 0:
 				_open_flag[ni] = 1
-				_heap_push(ni, _f[ni])
-			else:
-				_heap_push(ni, _f[ni])
+			_heap_push(ni, _f[ni])
 	var _t2: int = Time.get_ticks_usec()
 	last_astar_us = _t2 - _t1
 	last_found = found
