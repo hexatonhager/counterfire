@@ -210,7 +210,13 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 		var dest: Vector2 = slots[i]
 		if man_spot.has(i):
 			var sp: Dictionary = man_spot[i]
-			dest = sp["pos"]
+			# Where he stands for this spot, worked out once per spot and kept on
+			# it. A spot against a wall sits inside the blocked margin the grid
+			# keeps round every wall, and no man can stand there.
+			if not sp.has("stand"):
+				var spot_pos: Vector2 = sp["pos"]
+				sp["stand"] = spot_pos if not w.nav_inf.is_blocked_point(spot_pos) else w.nav_inf.nearest_free_world(spot_pos)
+			dest = sp["stand"]
 			s.assigned_spot = int(sp["id"])
 			sp["occupant"] = s.id
 			s.facing = (threat_pos - dest).angle() if dest.distance_to(threat_pos) > 1.0 else facing
@@ -395,18 +401,18 @@ static func _join_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid
 static func _take_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid) -> void:
 	if fp.size() < 2:
 		return
-	var best_i: int = fp.size() - 1
-	var best_d: float = fp[best_i].distance_squared_to(dest)
-	for i in range(fp.size()):
-		var d: float = fp[i].distance_squared_to(dest)
-		if d < best_d:
-			best_d = d
-			best_i = i
-	if best_i >= fp.size() - 1:
+	# The last point on the route that can still see his spot is where he leaves
+	# the squad line. Scanning back from the end needs no search, and it keeps
+	# the cut on his side of a wall instead of the nearest point as the crow
+	# flies, which can leave him on the far side of the building.
+	var cut: int = -1
+	for i in range(fp.size() - 1, -1, -1):
+		if nav.is_clear_path(fp[i], dest):
+			cut = i
+			break
+	if cut < 0 or cut >= fp.size() - 1:
 		return
-	if not nav.is_clear_path(fp[best_i], dest):
-		return
-	fp.resize(best_i + 1)
+	fp.resize(cut + 1)
 
 static func _clear_area_fire(w: SimWorld, unit_id: int) -> void:
 	var unit: Dictionary = w.units[unit_id]
