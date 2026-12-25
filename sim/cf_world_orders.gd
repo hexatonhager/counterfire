@@ -296,6 +296,16 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 			else:
 				s.path = w.nav_inf.find_path(s.pos, dest)
 				s.path_origin = s.pos
+		# A route the shared leg leaves as one point far from where the man was
+		# told to stand is a stub: he walks to that point and stops short. One
+		# search from where he stands ends the route at his spot. It is spent only
+		# on a stub order, so a squad whose shared route already reaches its spots
+		# costs nothing extra.
+		if s.path.size() == 1 and s.path[0].distance_to(dest) > 1.0 and s.pos.distance_to(dest) > 1.0:
+			var fixed_fp: PackedVector2Array = w.nav_inf.find_path(s.pos, dest)
+			if fixed_fp.size() > 1 and fixed_fp[fixed_fp.size() - 1].distance_to(dest) < s.path[0].distance_to(dest):
+				s.path = fixed_fp
+				w.nav_inf.order_men_stub_fixed += 1
 		s.path_index = 0
 		s.moving = s.path.size() > 0 and s.pos.distance_to(dest) > 3.0
 		w.nav_inf.order_men += 1
