@@ -319,7 +319,7 @@ static func _on_local_damage(w: SimWorld, b: CFBuilding, res: Dictionary, pos: V
 		return
 	if bool(res.get("window_broken", false)):
 		b.window_dirty()
-		w._invalidate_los()
+		w._los_changed(b.rect)
 		for i in range(4):
 			w._add_effect({"type": "spark", "pos": pos + Vector2(w.rng.randf_range(-5.0, 5.0), w.rng.randf_range(-5.0, 5.0)), "vel": Vector2(w.rng.randf_range(-22.0, 22.0), w.rng.randf_range(-22.0, 22.0)), "life": w.rng.randf_range(0.2, 0.4), "max_life": 0.4, "radius": 2.2, "seed": w._next_seed()})
 		w._emit_event({"type": "window_break", "pos": pos, "building": w._building_index(b), "team": team})
@@ -334,7 +334,7 @@ static func _on_local_damage(w: SimWorld, b: CFBuilding, res: Dictionary, pos: V
 		w._apply_dust_to_occupants(b, 2.0, pos)
 		w._emit_event({"type": "breach", "pos": br["pos"], "building": w._building_index(b), "inner": bool(br.get("inner", false)), "small_arms": true})
 		w._rebuild_nav(Rect2((br["pos"] as Vector2) - Vector2(80.0, 80.0), Vector2(160.0, 160.0)), false)
-		w._invalidate_los()
+		w._los_changed(Rect2((br["pos"] as Vector2) - Vector2(40.0, 40.0), Vector2(80.0, 80.0)))
 
 ## A rocket that has not armed yet: it falls to the ground and does nothing.
 static func _dud(w: SimWorld, p: CFProjectile, pos: Vector2) -> void:
@@ -464,7 +464,7 @@ static func _damage_building(w: SimWorld, hit_pos: Vector2, b: CFBuilding = null
 		w._on_state_changed(hit_b, old_state, hit_pos)
 	else:
 		w._rebuild_nav(Rect2(hit_pos - Vector2(140.0, 140.0), Vector2(280.0, 280.0)), false)
-		w._invalidate_los()
+		w._los_changed(hit_b.rect)
 	# A hit can start a fire inside; it spreads slowly, burns out and can clear the ground.
 	if new_state < CF.BuildingState.GROUND_CLEARED:
 		var fire_opt = opts.get("force_fire", null)
@@ -475,7 +475,7 @@ static func _damage_building(w: SimWorld, hit_pos: Vector2, b: CFBuilding = null
 			var nf: Dictionary = hit_b.ignite_fire(fp, 0)
 			if not nf.is_empty():
 				w._fire_epoch += 1
-				w._invalidate_los()
+				w._los_changed(Rect2(fp - Vector2(60.0, 60.0), Vector2(120.0, 120.0)))
 				w._emit_event({"type": "fire_started", "pos": fp, "building": bi})
 	res["fire_count"] = hit_b.fires.size()
 	return res

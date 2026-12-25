@@ -24,9 +24,26 @@ static func _los_cache_max(w: SimWorld) -> int:
 	return w._los_cache_max
 
 static func _invalidate_los(w: SimWorld) -> void:
-	w._los_epoch += 1
-	if w._los_cache.size() > CFWorldSight._los_cache_max(w) - 1000:
-		w._los_cache.clear()
+	# A caller that cannot say where the sight blocker changed throws every answer
+	# away. Every caller that can say where calls _los_changed with a rectangle.
+	w._los_changed_all()
+
+## True when a sight blocker changed near this line since the entry was written.
+static func _los_seg_dirty(w: SimWorld, a: Vector2, b: Vector2, stamp: int) -> bool:
+	var n: int = w._los_dirty.size()
+	var skip: int = int(w._los_dirty_n) - n
+	if stamp < skip:
+		return true
+	var sminx: float = minf(a.x, b.x)
+	var smaxx: float = maxf(a.x, b.x)
+	var sminy: float = minf(a.y, b.y)
+	var smaxy: float = maxf(a.y, b.y)
+	for i in range(stamp - skip, n):
+		var r: Rect2 = w._los_dirty[i]
+		if r.end.x < sminx or r.position.x > smaxx or r.end.y < sminy or r.position.y > smaxy:
+			continue
+		return true
+	return false
 
 static func _current_tank_code(w: SimWorld) -> int:
 	if w._tank_code_tick == w.tick:
@@ -78,9 +95,18 @@ static func _vehicle_near(w: SimWorld, a: Vector2, b: Vector2) -> bool:
 	return false
 
 static func has_los(w: SimWorld, a: Vector2, b: Vector2, floor_a: int = 0, floor_b: int = 0) -> bool:
+	if SimWorld.step_prof_on:
+		SimWorld.los_calls += 1
 	if a.distance_squared_to(b) < 1.0:
 		return true
 	if CFWorldSight._vehicle_near(w, a, b) or CFWorldSight._smoke_near(w, a, b):
+		return w._has_los_uncached(a, b, floor_a, floor_b)
+	if w.battle_size >= CF.SIZE_ARMY:
+		# At field army size one spotting pass asks about 30,000 different cell
+		# pairs and almost none of them repeats: men move between passes, so the
+		# answer is only reusable when both positions match exactly. Measured hit
+		# rate there is 24 of 32,832, and the bookkeeping costs about 4 per cent
+		# of the mean tick. So the cache is off here and on everywhere below.
 		return w._has_los_uncached(a, b, floor_a, floor_b)
 	var ax: int = clampi(int(a.x * 0.5), 0, 4095)
 	var ay: int = clampi(int(a.y * 0.5), 0, 4095)
@@ -100,27 +126,31 @@ static func has_los(w: SimWorld, a: Vector2, b: Vector2, floor_a: int = 0, floor
 	var ka: int = ax | (ay << 12)
 	var kb: int = bx | (by << 12)
 	var key: Vector4i = Vector4i(ka, kb, (floor_a & 3) | ((floor_b & 3) << 2), 0)
-	# CFBuilding.sight_rev moves the moment any wall is breached, any core collapses
-	# or any building changes state, and grand keeps one static block index that
-	# cannot notice a breach by itself. Both counters only ever go up, so their sum
-	# only ever goes up too, and an entry from before a wall came down never matches.
-	var state: Vector4i = Vector4i(w.cover_serial, w._fire_epoch, w._los_epoch, w._block_epoch + CFBuilding.sight_rev)
+	# A caching answer is kept until a sight blocker changes near its line. The
+	# epoch only moves when the changed rectangles cannot be tracked one by one.
+	w._los_take_building_changes()
 	var pts: Vector4 = Vector4(a.x, a.y, b.x, b.y)
 	var have: Variant = w._los_cache.get(key)
 	if have != null:
 		var rec: Array = have
-		if rec[0] == state and rec[1] == pts:
+		if rec[0] == pts and int(rec[2]) == w._los_epoch and not CFWorldSight._los_seg_dirty(w, a, b, int(rec[3])):
+			if SimWorld.step_prof_on:
+				SimWorld.los_hits += 1
 			if w._los_verify:
 				var direct: bool = w._has_los_uncached(a, b, floor_a, floor_b)
-				if direct != bool(rec[2]):
+				if direct != bool(rec[1]):
 					w._los_bad += 1
 					if w._los_bad < 8:
-						print("LOS STALE tick %d cached %s direct %s a %s b %s floor %d/%d state %s" % [w.tick, str(rec[2]), str(direct), str(a), str(b), floor_a, floor_b, str(state)])
-			return bool(rec[2])
+						print("LOS STALE tick %d cached %s direct %s a %s b %s floor %d/%d" % [w.tick, str(rec[1]), str(direct), str(a), str(b), floor_a, floor_b])
+			return bool(rec[1])
+	if SimWorld.step_prof_on:
+		SimWorld.los_miss += 1
 	var res: bool = w._has_los_uncached(a, b, floor_a, floor_b)
-	if w._los_cache.size() > CFWorldSight._los_cache_max(w):
-		w._los_cache.clear()
-	w._los_cache[key] = [state, pts, res]
+	# At the cap, keep the warm entries and stop adding new ones. Emptying the
+	# cache here made every entry miss again on the next query.
+	var cap: int = CFWorldSight._los_cache_max(w)
+	if w._los_cache.size() < cap or w._los_cache.has(key):
+		w._los_cache[key] = [pts, res, w._los_epoch, w._los_dirty_n]
 	return res
 
 ## Spatial index of bullet and sight blockers (intact wall/core parts and tall

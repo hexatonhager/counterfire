@@ -1100,6 +1100,7 @@ static func _tank_ram_building(w: SimWorld, v: CFVehicle, dt: float) -> void:
 			p["breached"] = true
 			p["hp"] = 0.0
 			hit_b.broken_windows += 1
+			CFBuilding.mark_sight(p["rect"])
 	hit_b._recompute_state()
 	if not br.is_empty():
 		w._add_rubble_for_breach(hit_b, br, hit_b.state)
@@ -1118,7 +1119,7 @@ static func _tank_ram_building(w: SimWorld, v: CFVehicle, dt: float) -> void:
 		w._on_state_changed(hit_b, old_state, probe)
 	else:
 		w._rebuild_nav(hit_b.rect.grow(50.0), false)
-		w._invalidate_los()
+		w._los_changed(hit_b.rect)
 	w._emit_event({"type": "crush", "pos": probe})
 
 static func _try_crush_cover(w: SimWorld, v: CFVehicle, probe: Vector2, c: Dictionary) -> bool:
@@ -1177,4 +1178,5 @@ static func _crush_covers_under_tank(w: SimWorld, v: CFVehicle) -> void:
 				changed = true
 	if changed:
 		w.cover_serial += 1
+		w._los_changed(reg)
 		w._rebuild_nav(reg, false)

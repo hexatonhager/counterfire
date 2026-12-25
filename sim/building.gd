@@ -11,6 +11,13 @@ extends RefCounted
 ## before the wall fell would otherwise outlive the wall. The sight cache key
 ## carries this counter, so that stale answer can never be served.
 static var sight_rev: int = 0
+## Rectangles of sight blockers that changed since the world last read them. The
+## world turns each one into a cache clear for the line of sight answers whose
+## line could cross it, so a window in one house does not rewrite the battle.
+static var sight_dirty: Array = []
+
+static func mark_sight(r: Rect2) -> void:
+	sight_dirty.append(r.grow(2.0))
 
 const WALL_N: int = 0
 const WALL_E: int = 1
@@ -417,6 +424,7 @@ func _recompute_state() -> int:
 		serial += 1
 		_dirty = true
 		CFBuilding.sight_rev += 1
+		CFBuilding.mark_sight(rect)
 	return old
 
 func _apply_ruin() -> void:
@@ -427,6 +435,7 @@ func _apply_ruin() -> void:
 				p["breached"] = true
 				p["hp"] = 0.0
 				CFBuilding.sight_rev += 1
+				CFBuilding.mark_sight(p["rect"])
 		elif String(p["kind"]) == "window":
 			if not bool(p["broken"]):
 				p["broken"] = true
@@ -691,6 +700,7 @@ func _breach_wall_part(part: Dictionary, hit_pos: Vector2) -> Dictionary:
 	part["hp"] = 0.0
 	CFBuilding.sight_rev += 1
 	var r: Rect2 = part["rect"]
+	CFBuilding.mark_sight(r)
 	var outer: bool = bool(part["outer"])
 	var wall_side: int = int(part["wall_side"])
 	var horiz: bool = r.size.x >= r.size.y
@@ -746,6 +756,7 @@ func apply_small_arms_hit(hit_pos: Vector2, weapon_class: String, opts: Dictiona
 			part["broken"] = true
 			broken_windows += 1
 			part["breached"] = true
+			CFBuilding.mark_sight(part["rect"])
 			window_dirty()
 			result["window_broken"] = true
 		add_scar(hit_pos)
@@ -767,6 +778,7 @@ func apply_small_arms_hit(hit_pos: Vector2, weapon_class: String, opts: Dictiona
 			# Sustained fire destroys the core: collapse.
 			part["breached"] = true
 			CFBuilding.sight_rev += 1
+			CFBuilding.mark_sight(part["rect"])
 			wall_serial += 1
 			integrity = minf(integrity, 18.0)
 			core_hit_count += 1
@@ -874,6 +886,7 @@ func take_heavy_hit(hit_pos: Vector2, opts: Dictionary = {}) -> Dictionary:
 				p["hp"] = 0.0
 				p["breached"] = true
 				broken_windows += 1
+				CFBuilding.mark_sight(pr)
 				result["local_windows"] = int(result["local_windows"]) + 1
 		elif pk == "object":
 			var ob: Dictionary = {}

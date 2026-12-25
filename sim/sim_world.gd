@@ -8,6 +8,10 @@ static var step_prof_on: bool = false
 static var step_prof: Dictionary = {}
 static var step_prof_tick: int = -1
 static var _sp_t0: int = 0
+## Line-of-sight cache counters, for tools/cf_spot_spike.gd only.
+static var los_calls: int = 0
+static var los_hits: int = 0
+static var los_miss: int = 0
 ## Temporary sub-profile of the AI job: name -> [total usec, worst usec].
 static var ai_sub: Dictionary = {}
 static func ai_sub_add(name: String, usec: int) -> void:
@@ -126,6 +130,13 @@ var _building_smoke_timer: float = 0.0
 var _fire_fx_timer: float = 0.0
 var _los_epoch: int = 1
 var _los_cache: Dictionary = {}
+## Every sight blocker that changes is recorded as the small rectangle it covers.
+## A cached answer for one cell pair is thrown away only when its line could have
+## crossed one of those rectangles, so a window breaking across the street no
+## longer rewrites every answer in the battle. When the list passes the cap the
+## epoch moves and every answer goes, which keeps the stale check bounded.
+var _los_dirty: Array = []
+var _los_dirty_n: int = 0
 ## Shipped ceiling is 4,500 entries, and the invalidate path clears at 3,500.
 ## CF_LOS_CACHE_MAX raises or lowers both by the same 1,000, so a proof run can
 ## hold 60,000 answers and show the cache gives the same answers either way.
@@ -463,7 +474,7 @@ func _add_rubble_cover(rect: Rect2, inside_ruin: bool, building_id: int = -1) ->
 	_add_spots_for_rect(int(c["id"]), rect, 16.0, 30.0, inside_ruin)
 	rubble_added += 1
 	cover_serial += 1
-	_los_epoch += 1
+	_los_changed(rect)
 
 func _add_rubble_for_breach(b: CFBuilding, breach: Dictionary, state: int) -> void:
 	var wall: int = int(breach["wall"])
@@ -949,6 +960,33 @@ var _spot_inputs_tick: int = -1
 
 func _invalidate_los() -> void:
 	return CFWorldSight._invalidate_los(self)
+
+## One sight blocker appeared, disappeared or changed inside this rectangle.
+func _los_changed(r: Rect2) -> void:
+	_los_dirty.append(r.grow(2.0))
+	_los_dirty_n += 1
+	if _los_dirty.size() > 64:
+		_los_dirty.clear()
+		_los_epoch += 1
+
+## Nothing is known about where the change was: throw every answer away.
+func _los_changed_all() -> void:
+	_los_dirty.clear()
+	_los_epoch += 1
+
+## Buildings report their own wall, window and core changes, because the wall
+## part that broke knows its rectangle and the world does not.
+func _los_take_building_changes() -> void:
+	if CFBuilding.sight_dirty.is_empty():
+		return
+	for r in CFBuilding.sight_dirty:
+		_los_changed(r)
+	CFBuilding.sight_dirty.clear()
+
+func los_stat_reset() -> void:
+	los_calls = 0
+	los_hits = 0
+	los_miss = 0
 
 func _current_tank_code() -> int:
 	return CFWorldSight._current_tank_code(self)
@@ -1633,7 +1671,7 @@ func _try_spread_fire(b: CFBuilding, f: Dictionary):
 	var nf: Dictionary = b.ignite_fire(p, 0)
 	if not nf.is_empty():
 		_fire_epoch += 1
-		_invalidate_los()
+		_los_changed(Rect2(p - Vector2(60.0, 60.0), Vector2(120.0, 120.0)))
 		_emit_event({"type": "fire_spread", "pos": p, "building": _building_index(b)})
 
 func _building_exits(b: CFBuilding) -> Array:
@@ -1758,7 +1796,7 @@ func _on_state_changed(b: CFBuilding, old_state: int, hit_pos: Vector2) -> void:
 		_add_ruin_rubble(b)
 		_collapse_occupants(b, hit_pos, {})
 	_rebuild_nav(b.rect.grow(60.0), false)
-	_invalidate_los()
+	_los_changed(b.rect)
 	_emit_event({"type": "building_state", "state": b.state, "old_state": old_state, "pos": hit_pos, "building": bi, "name": b.display_name})
 
 func _finish_ground_cleared(b: CFBuilding, bi: int) -> void:
@@ -1770,7 +1808,7 @@ func _finish_ground_cleared(b: CFBuilding, bi: int) -> void:
 		var off: Vector2 = Vector2(rng.randf_range(-b.rect.size.x * 0.3, b.rect.size.x * 0.3), rng.randf_range(-b.rect.size.y * 0.3, b.rect.size.y * 0.3))
 		_add_effect({"type": "dust", "pos": c + off, "vel": Vector2(rng.randf_range(-4.0, 4.0), rng.randf_range(-16.0, -4.0)), "life": rng.randf_range(2.2, 3.8), "max_life": 3.8, "radius": rng.randf_range(14.0, 24.0), "seed": _next_seed()})
 	_rebuild_nav(b.rect.grow(60.0), false)
-	_invalidate_los()
+	_los_changed(b.rect)
 	_emit_event({"type": "ground_cleared", "pos": c, "building": bi, "name": b.display_name})
 	_emit_event({"type": "building_state", "state": CF.BuildingState.GROUND_CLEARED, "old_state": CF.BuildingState.RUINED, "pos": c, "building": bi, "name": b.display_name})
 
@@ -1802,7 +1840,7 @@ func _update_buildings(dt: float) -> void:
 			b.fires = keep
 			b.serial += 1
 			_fire_epoch += 1
-			_invalidate_los()
+			_los_changed(b.rect)
 		if drop > 0.0 and b.state < CF.BuildingState.RUINED:
 			var old_state: int = b.state
 			b.integrity = maxf(6.0, b.integrity - drop)

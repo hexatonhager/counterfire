@@ -593,7 +593,7 @@ static func _destroy_vehicle(w: SimWorld, v: CFVehicle, proj: CFProjectile, caus
 		w._add_block_rect(wrect, null, wc)
 	w._add_spots_for_rect(int(wc["id"]), wrect, 16.0, 30.0, false)
 	w.cover_serial += 1
-	w._invalidate_los()
+	w._los_changed(wrect)
 	w._rebuild_nav(Rect2(v.pos - Vector2(100.0, 100.0), Vector2(200.0, 200.0)))
 	w._emit_event({"type": "tank_destroyed", "pos": v.pos, "team": v.team, "kind": v.kind, "vehicle": v.id, "cause": cause})
 	w._emit_event({"type": "vehicle_destroyed", "pos": v.pos, "team": v.team, "kind": v.kind, "vehicle": v.id, "cause": cause})
