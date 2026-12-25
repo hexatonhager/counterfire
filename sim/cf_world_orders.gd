@@ -237,7 +237,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 			s.path = straight
 			s.path_origin = s.pos
 			start_ok = true
-		if not start_ok and shared_ok and (bool(s.assigned_spot == -1) or not bool(w.cover_spots[int(s.assigned_spot)].get("interior", false)) or w.nav_inf.is_clear_path(shared_end, dest)):
+		if not start_ok and shared_ok:
 			var fp: PackedVector2Array = PackedVector2Array()
 			start_ok = w.nav_inf.is_clear_path(s.pos, shared_start)
 			if start_ok:
@@ -253,7 +253,10 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 				start_ok = true
 			if start_ok:
 				_take_route_to(fp, dest, w.nav_inf)
-				_join_route_to(fp, dest, w.nav_inf)
+				if man_spot.has(i):
+					_join_spot_route(w, fp, man_spot[i], dest, w.nav_inf)
+				else:
+					_join_route_to(fp, dest, w.nav_inf)
 				# A route that still has one segment the nav grid refuses is not
 				# sent to the man. He gets one searched path of his own instead.
 				if not _route_is_legal(w.nav_inf, s.pos, fp):
@@ -267,7 +270,10 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 				var fallback_fp: PackedVector2Array = PackedVector2Array()
 				if shared_ok:
 					fallback_fp = shared_path.duplicate()
-				_join_route_to(fallback_fp, dest, w.nav_inf)
+				if man_spot.has(i):
+					_join_spot_route(w, fallback_fp, man_spot[i], dest, w.nav_inf)
+				else:
+					_join_route_to(fallback_fp, dest, w.nav_inf)
 				s.path = fallback_fp
 				s.path_origin = s.pos
 			else:
@@ -393,6 +399,108 @@ static func _join_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid
 	nav.last_leg_searches += 1
 	for p in nav.find_path(from_pt, dest):
 		fp.append(p)
+
+
+## Work out the stored last leg for every cover spot, once, when the map and its
+## grid are built. A man never searches at order time after this, so the cost of
+## finding a way round a wall is paid here and not in a tick.
+static func prepare_spot_legs(w: SimWorld) -> void:
+	if w.nav_inf == null:
+		return
+	for sp in w.cover_spots:
+		if sp.has("leg") or bool(sp.get("leg_none", false)):
+			continue
+		var spot_pos: Vector2 = sp["pos"]
+		var stand: Vector2 = spot_pos if not w.nav_inf.is_blocked_point(spot_pos) else w.nav_inf.nearest_free_world(spot_pos)
+		sp["stand"] = stand
+		_prepare_spot_leg(w, sp, stand, w.nav_inf)
+
+## End a man's route at his spot, still with no search at order time. The cheap
+## attempts go first. A spot the squad route cannot see, such as one behind a
+## barrier or inside a building, needs the door in its last leg, so that leg is
+## worked out once for the spot and then just copied onto the man's path. The
+## search for it is counted apart from battle cost.
+static func _join_spot_route(w: SimWorld, fp: PackedVector2Array, sp: Dictionary, dest: Vector2, nav: CFNavGrid) -> void:
+	var before: int = fp.size()
+	_join_route_to(fp, dest, nav)
+	var joined_ok: bool = fp.size() > 0 and fp[fp.size() - 1].distance_to(dest) <= 3.0
+	if not sp.has("leg") and not bool(sp.get("leg_none", false)):
+		_prepare_spot_leg(w, sp, dest, nav)
+	if not sp.has("leg") or fp.size() == 0:
+		return
+	if joined_ok:
+		return
+	# The route end cannot see his spot. Walk the stored last leg from the point
+	# the route comes nearest its start.
+	var gate: Vector2 = sp["gate"]
+	fp.resize(before)
+	_take_route_to(fp, gate, nav)
+	if fp.size() > 0 and not nav.is_clear_path(fp[fp.size() - 1], gate):
+		# The route end cannot see the start of his last leg either. Try the free
+		# cells round that start, which sits by his spot and not behind the wall.
+		_join_route_to(fp, gate, nav)
+	if fp.size() == 0 or not nav.is_clear_path(fp[fp.size() - 1], gate):
+		_join_route_to(fp, dest, nav)
+		return
+	if fp[fp.size() - 1].distance_to(gate) > 0.6:
+		fp.append(gate)
+	for p in sp["leg"]:
+		fp.append(p)
+
+
+## The last leg for one spot, worked out once and kept on the spot: from a free
+## point its man can reach in a straight line to the point he stands at, through
+## the door if the spot is inside a building. Bounded to the free cells round the
+## spot, nearest first, so it is cheap and it never grows with the battle size.
+static func _prepare_spot_leg(w: SimWorld, sp: Dictionary, dest: Vector2, nav: CFNavGrid) -> void:
+	# A region rebuild makes the cover spots again, so the legs are kept on the
+	# world and found by where a man stands, not by the spot's id.
+	var key: Vector2i = Vector2i(roundi(dest.x * 2.0), roundi(dest.y * 2.0))
+	if w._spot_leg_cache.has(key):
+		var cached: Dictionary = w._spot_leg_cache[key]
+		if bool(cached.get("none", false)):
+			sp["leg_none"] = true
+		else:
+			sp["gate"] = cached["gate"]
+			sp["leg"] = cached["leg"]
+		return
+	var before: int = nav.find_calls
+	var c: Vector2i = nav._cell_of(dest)
+	var found: bool = false
+	var gate_pt: Vector2 = Vector2.ZERO
+	var gate_path: PackedVector2Array = PackedVector2Array()
+	for ring in range(0, 5):
+		var best_d: float = 1e18
+		for dx in range(-ring, ring + 1):
+			for dy in range(-ring, ring + 1):
+				if maxi(absi(dx), absi(dy)) != ring:
+					continue
+				var cc: Vector2i = c + Vector2i(dx, dy)
+				if nav.is_cell_blocked(cc):
+					continue
+				var pt: Vector2 = nav._center(cc)
+				var d: float = pt.distance_to(dest)
+				if d < 1.0 or d >= best_d:
+					continue
+				var pth: PackedVector2Array = nav.find_path(pt, dest)
+				if pth.size() == 0:
+					continue
+				if pth[pth.size() - 1].distance_to(dest) > 0.6:
+					continue
+				best_d = d
+				gate_pt = pt
+				gate_path = pth
+				found = true
+		if found:
+			break
+	if found:
+		sp["gate"] = gate_pt
+		sp["leg"] = gate_path
+		w._spot_leg_cache[key] = {"none": false, "gate": gate_pt, "leg": gate_path}
+	else:
+		sp["leg_none"] = true
+		w._spot_leg_cache[key] = {"none": true}
+	nav.spot_prep_searches += nav.find_calls - before
 
 
 ## Cut the shared route at the point nearest the man's own spot, so he leaves

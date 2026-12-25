@@ -75,6 +75,9 @@ var buildings: Array = []
 var destruction_test: bool = false
 var covers: Array = []
 var cover_spots: Array = []
+## Stored last legs per standing point, so a rebuilt spot keeps its leg.
+var _spot_leg_cache: Dictionary = {}
+var _spots_prepared: bool = false
 var cover_serial: int = 0
 var nav_inf: CFNavGrid
 var nav_tank: CFNavGrid
@@ -453,6 +456,9 @@ func _rebuild_nav(region: Rect2 = Rect2(), update_tank: bool = true) -> void:
 		nav_tank.fast_guard = 6000
 	nav_tank.build(self, true)
 	nav_tank.fast_mode = battle_size >= CF.SIZE_GRAND
+	if not _spots_prepared:
+		_spots_prepared = true
+		CFWorldOrders.prepare_spot_legs(self)
 	CFWorldOrders.repath_after_nav_change(self, region)
 
 func _add_rubble_cover(rect: Rect2, inside_ruin: bool, building_id: int = -1) -> void:
