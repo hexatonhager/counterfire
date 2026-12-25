@@ -271,6 +271,55 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 		w.ai_sub_add("order/men_loop", Time.get_ticks_usec() - _tm)
 		w.ai_sub_add("order/total", Time.get_ticks_usec() - _tp)
 
+## A path made before the blocked cells changed can send a man into a wall or a
+## pile of rubble that was not there when he set off. Every man whose remaining
+## path is no longer one the grid allows gets a fresh search from where he
+## stands. Returns how many men were re-pathed.
+static func repath_after_nav_change(w: SimWorld, region: Rect2) -> int:
+	var n: int = 0
+	for s in w.soldiers:
+		if not s.alive or not s.has_move_target or s.path.size() == 0:
+			continue
+		if s.path_index >= s.path.size():
+			continue
+		if region.has_area() and not _path_nears(s, region):
+			continue
+		var cur: Vector2 = s.pos
+		var bad: bool = false
+		for pi in range(s.path_index, s.path.size()):
+			var wp: Vector2 = s.path[pi]
+			if not w.nav_inf._line_clear(cur, wp):
+				bad = true
+				break
+			cur = wp
+		if not bad:
+			continue
+		s.path = w.nav_inf.find_path(s.pos, s.move_target)
+		s.path_index = 0
+		n += 1
+	w.repath_count += n
+	return n
+
+## True when the rest of a man's path passes through or near a changed region.
+## Cheap filter, so a grid change on a big map only looks at the men it can hit.
+static func _path_nears(s: CFSoldier, region: Rect2) -> bool:
+	var r: Rect2 = region.grow(16.0)
+	if r.has_point(s.pos):
+		return true
+	var cur: Vector2 = s.pos
+	for pi in range(s.path_index, s.path.size()):
+		var wp: Vector2 = s.path[pi]
+		if r.has_point(wp):
+			return true
+		var box: Rect2 = Rect2(cur, Vector2.ZERO).expand(wp)
+		if box.intersects(r):
+			var steps: int = maxi(2, int(ceil(cur.distance_to(wp) / 8.0)))
+			for i in range(steps + 1):
+				if r.has_point(cur.lerp(wp, float(i) / float(steps))):
+					return true
+		cur = wp
+	return false
+
 ## True when every segment of a route is one the nav grid lets a man walk.
 static func _route_is_legal(nav: CFNavGrid, from_pt: Vector2, fp: PackedVector2Array) -> bool:
 	var cur: Vector2 = from_pt
