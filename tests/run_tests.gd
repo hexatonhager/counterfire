@@ -1333,13 +1333,13 @@ func test_tank_regressions() -> void:
 # ---------------------------------------------------------------------------
 
 func test_scripted_6v6_ai_battle() -> void:
-	# Seed 512 gives a full-feature battle with the spread AI queue (aid, surrender,
-	# wounds), and a wide margin for the medic aid: the first treat starts at
-	# 10.18 s and lands at 13.38 s, the second lands at 23.18 s, and the battle
-	# ends at 36.25 s, 13.07 s after the last treat. Seed 549 was moved here
-	# because the cover work changed the geometry and the battle now ends before
-	# a 3.2 s treat can finish (room 2715).
-	var w: SimWorld = SimWorld.new(512, false)
+	# Seed 529 gives a full-feature battle with the spread AI queue (aid,
+	# surrender, wounds): 3 men treated, 2 men surrendered, 9 wounded, and the
+	# battle ends at 28.0 s, the longest of the seeds tried. Seeds 512 and 549
+	# were used before and were moved once the fight around a cover changed, at
+	# room 2715 and room 2810. Room 2810 asked for a seed where both the medic
+	# and the surrender fire on this head.
+	var w: SimWorld = SimWorld.new(529, false)
 	w.us_ai_enabled = true
 	var ev_counts: Dictionary = {}
 	var wall_hits: int = 0
