@@ -2188,7 +2188,7 @@ func _ai_update_unit(uid: int) -> void:
 		else:
 			var face_ang: float = (enemy_c - centroid).angle()
 			if absf(CF.angle_diff(face_ang, float(unit["order_facing"]))) > 0.5 and not bool(unit["holding"]):
-				_ai_move(uid, float(unit["order_pos"]) if bool(unit["has_order"]) else centroid, face_ang, float(unit["order_frontage"]))
+				_ai_move(uid, CFWorldOrders.hold_pos(unit, centroid), face_ang, float(unit["order_frontage"]))
 				unit["holding"] = true
 		return
 	# A body in sight put the squad on alert: go to the kill spot.
