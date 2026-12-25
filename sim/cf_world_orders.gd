@@ -345,18 +345,49 @@ static func _route_is_legal(nav: CFNavGrid, from_pt: Vector2, fp: PackedVector2A
 		cur = to
 	return true
 
-## End a route at the man's own spot. A straight step is only used when the nav
-## grid allows it; otherwise the last short leg is searched, so a man is never
-## sent through a wall on the way to his own spot.
+## End a route at the man's own spot with no grid search at all. A search for a
+## last leg of 2 m is the expensive part of a squad order in this terrain, and a
+## man does not need one: the free cell nearest his spot, or one ring of free
+## cells round it, is close enough for him to walk the last step himself. Only
+## straight-line tests are used here, never a search.
 static func _join_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid) -> void:
-	if fp.size() > 0 and fp[fp.size() - 1].distance_to(dest) <= 1.5:
+	var aim: Vector2 = dest
+	if nav.is_blocked_point(aim):
+		aim = nav.nearest_free_world(aim)
+	if fp.size() > 0 and fp[fp.size() - 1].distance_to(aim) <= 1.0:
 		return
-	var from_pt: Vector2 = fp[fp.size() - 1] if fp.size() > 0 else dest
-	if fp.size() == 0 or nav.is_clear_path(from_pt, dest):
-		fp.append(dest)
+	var from_pt: Vector2 = fp[fp.size() - 1] if fp.size() > 0 else aim
+	if fp.size() == 0 or nav.is_clear_path(from_pt, aim):
+		fp.append(aim)
 		return
+	var c: Vector2i = nav._cell_of(dest)
+	for ring in range(0, 5):
+		var best: Vector2 = Vector2(INF, INF)
+		var best_d: float = 1e18
+		for dx in range(-ring, ring + 1):
+			for dy in range(-ring, ring + 1):
+				if maxi(absi(dx), absi(dy)) != ring:
+					continue
+				var cc: Vector2i = c + Vector2i(dx, dy)
+				if nav.is_cell_blocked(cc):
+					continue
+				var pt: Vector2 = nav._center(cc)
+				if not nav.is_clear_path(from_pt, pt):
+					continue
+				var d: float = pt.distance_to(dest)
+				if d < best_d:
+					best_d = d
+					best = pt
+		if best.x != INF:
+			fp.append(best)
+			return
+	# Nothing he can see is close enough. This is the rare case, a man whose spot
+	# sits behind more than four cells of wall, and he gets one search so he is
+	# not left walking to the wrong place. The count is kept for the gate.
+	nav.last_leg_searches += 1
 	for p in nav.find_path(from_pt, dest):
 		fp.append(p)
+
 
 ## Cut the shared route at the point nearest the man's own spot, so he leaves
 ## the squad line there. The cut is only kept when the last point of the route

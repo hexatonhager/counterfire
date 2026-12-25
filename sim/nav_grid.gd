@@ -10,6 +10,10 @@ const CELL: float = 10.0
 ## Default fine cell size. Grand Citadel uses 20 px cells so the 8192 px grid
 ## stays 410 x 410, the same cell count as Citadel Quarter.
 var cell_size: float = CELL
+## Every full grid search goes through find_path, so a test can count them.
+var find_calls: int = 0
+## How often a man's last leg had to fall back to a search. Should be rare.
+var last_leg_searches: int = 0
 const COLS: int = 128
 const ROWS: int = 72
 ## Slight greedy bias trims A* expansions on the large maps; paths still route
@@ -590,6 +594,7 @@ func _find_path_huge(start: Vector2, end: Vector2) -> PackedVector2Array:
 ## asks for the same trip again does not search the grid again. The cache is
 ## dropped whole when any blocked cell changes.
 func find_path(start: Vector2, end: Vector2) -> PackedVector2Array:
+	find_calls += 1
 	var out: PackedVector2Array = PackedVector2Array()
 	start = _clamp_world(start, 12.0)
 	end = _clamp_world(end, 12.0)
