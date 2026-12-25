@@ -106,6 +106,11 @@ func _print_top(m: Dictionary) -> void:
 ## Write the 384 stress runs into the size cost doc. The block is rewritten after
 ## each run, so even a run that stops early leaves the numbers it saw on disk.
 func _write_doc_384(runs: Array) -> void:
+	# A runner keeps the tree clean: with CF_NO_DOC_WRITE set the numbers stay in
+	# the log and the doc is left as it is.
+	if OS.get_environment("CF_NO_DOC_WRITE") != "":
+		print("SIZE 384: doc write skipped (CF_NO_DOC_WRITE set); the numbers printed above stand")
+		return
 	var lines: Array = [DOC_BEGIN]
 	var over_runs: int = 0
 	for ri in range(runs.size()):
