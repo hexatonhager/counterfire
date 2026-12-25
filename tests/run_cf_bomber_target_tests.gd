@@ -36,6 +36,7 @@ func _initialize() -> void:
 	test_pick_opens_with_bomber()
 	test_pick_cancel_no_order()
 	test_pick_tap_sends_order()
+	test_pick_finger_tap_sends_order()
 	print("CHECKS: %d   FAILURES: %d" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
@@ -193,6 +194,31 @@ func test_pick_cancel_no_order() -> void:
 	main._right_click(Vector2(200.0, 200.0))
 	check(not main.bomber_pick_open, "right click closes the pick")
 	check(b != null and not b.bomber_has_order, "right click sends no order")
+
+func _touch(pos: Vector2, pressed: bool) -> InputEventScreenTouch:
+	var e: InputEventScreenTouch = InputEventScreenTouch.new()
+	e.index = 3
+	e.position = pos
+	e.pressed = pressed
+	return e
+
+## A phone sends a finger as a screen touch. Godot's mouse emulation is off in
+## project.godot, so the pick must close from the touch event itself.
+func test_pick_finger_tap_sends_order() -> void:
+	_battle()
+	var uid: int = main.world.player_unit_id()
+	main._select_unit(uid)
+	var b: CFSoldier = _bomber_of(main.world, CF.Team.US)
+	check(main.bomber_pick_open, "the pick is open before the finger tap")
+	var aim: Vector2 = b.pos + Vector2(0.0, 130.0)
+	var at: Vector2 = main._world_to_screen(aim)
+	main._unhandled_input(_touch(at, true))
+	check(not main.bomber_pick_open, "a finger tap on the map closes the pick")
+	var sent: Vector2 = b.bomber_order
+	check(b.bomber_has_order, "the finger tap sends the target")
+	check(main.bomber_pick_cell.size == Vector2.ZERO, "no cell is drawn after the finger tap")
+	main._unhandled_input(_touch(at, false))
+	check(b.bomber_order == sent, "lifting the finger sends no second order")
 
 func test_pick_tap_sends_order() -> void:
 	_battle()
