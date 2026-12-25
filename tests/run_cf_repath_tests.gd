@@ -30,15 +30,17 @@ func _check(ok: bool, what: String) -> void:
 ## cover spot sits against a wall and the grid blocks a margin around every wall,
 ## so a man may stand in a blocked cell: the first step out of it is not judged.
 func _path_legal(w: SimWorld, s: CFSoldier) -> bool:
-	# The legs the path still plans, judged from the waypoint he last passed. The
-	# leg under way is walked by the movement resolver, which slides him past a
-	# corner, so judging it from where he stands reports corners as faults.
-	var start_from: Vector2 = s.path_origin if s.path_origin != Vector2.ZERO else s.pos
-	var cur: Vector2 = s.path[s.path_index - 1] if s.path_index > 0 else start_from
-	var skip_first: bool = w.nav_inf.is_blocked_point(cur)
-	for pi in range(s.path_index, s.path.size()):
+	# The legs the path still plans, from the waypoint he is walking to. The leg
+	# under way is not judged: the movement resolver walks it and slides him round
+	# a corner, and a search starts its plan on the nearest free cell rather than
+	# on the exact spot a man stood on, so that leg is not a planned leg.
+	var start_i: int = s.path_index
+	if start_i >= s.path.size() - 1:
+		return true
+	var cur: Vector2 = s.path[start_i]
+	for pi in range(start_i + 1, s.path.size()):
 		var wp: Vector2 = s.path[pi]
-		if not (pi == s.path_index and skip_first) and not w.nav_inf._line_clear(cur, wp):
+		if not w.nav_inf._line_clear(cur, wp):
 			return false
 		cur = wp
 	return true
@@ -99,7 +101,7 @@ func test_seed_battle_paths_stay_legal(seed_value: int) -> void:
 		if _path_legal(w, s):
 			legal += 1
 		else:
-			print("  man %d: pos (%.1f, %.1f), spot %d, %d waypoints from %d, pos blocked %s" % [s.id, s.pos.x, s.pos.y, s.assigned_spot, s.path.size(), s.path_index, str(w.nav_inf.is_blocked_point(s.pos))])
+			print("  man %d: pos (%.1f, %.1f) origin (%.1f, %.1f) index %d path %d, blocked origin %s" % [s.id, s.pos.x, s.pos.y, s.path_origin.x, s.path_origin.y, s.path_index, s.path.size(), str(w.nav_inf.is_blocked_point(s.path_origin))])
 	print("  seed %d: %d men still hold an order, %d of them legal, %d men were re-pathed over 900 ticks" % [seed_value, ordered, legal, w.repath_count])
 	_check(ordered > 0, "seed %d: the battle still has men under orders" % seed_value)
 	_check(legal == ordered, "seed %d: every ordered man holds a legal remaining path" % seed_value)

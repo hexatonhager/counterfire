@@ -292,9 +292,16 @@ static func repath_after_nav_change(w: SimWorld, region: Rect2) -> int:
 		# round a corner can have a clear line to nothing, and that is not a fault.
 		var start_from: Vector2 = s.path_origin if s.path_origin != Vector2.ZERO else s.pos
 		var cur: Vector2 = s.path[s.path_index - 1] if s.path_index > 0 else start_from
+		# A man can stand, or start his walk, inside a blocked cell: a cover spot
+		# sits against a wall and the grid blocks a margin round every wall. That
+		# first leg is not a fault, so it is not judged.
+		var skip_first: bool = w.nav_inf.is_blocked_point(cur)
 		var bad: bool = false
 		for pi in range(s.path_index, s.path.size()):
 			var wp: Vector2 = s.path[pi]
+			if pi == s.path_index and skip_first:
+				cur = wp
+				continue
 			if not w.nav_inf._line_clear(cur, wp):
 				bad = true
 				break
