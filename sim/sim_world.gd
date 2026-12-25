@@ -930,7 +930,17 @@ func step() -> void:
 # ---------------------------------------------------------------------------
 
 const BLOCK_CELL: float = 128.0
-var _block_cells: Dictionary = {}
+## The block cells as a flat grid: cell (cx, cy) holds the entries
+## _block_items[_block_start[i]] up to _block_start[i + 1] - 1, where
+## i = (cy - _block_gy) * _block_gw + (cx - _block_gx). It is built once per
+## rebuild, filled in rect order, so each cell hands out the same candidates in
+## the same order a dictionary of arrays did. A cell outside the grid is empty.
+var _block_gx: int = 0
+var _block_gy: int = 0
+var _block_gw: int = 0
+var _block_gh: int = 0
+var _block_start: PackedInt32Array = PackedInt32Array()
+var _block_items: PackedInt32Array = PackedInt32Array()
 var _block_rects: Array[Rect2] = []
 var _block_blds: Array = []
 var _block_parts: Array = []

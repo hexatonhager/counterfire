@@ -145,7 +145,6 @@ static func _ensure_block_index(w: SimWorld) -> void:
 		w._block_sig = sig
 	w._block_covers_serial = w.cover_serial
 	w._block_epoch += 1
-	w._block_cells.clear()
 	w._block_rects.clear()
 	w._block_blds.clear()
 	w._block_parts.clear()
@@ -173,30 +172,94 @@ static func _ensure_block_index(w: SimWorld) -> void:
 		w._block_seen.resize(w._block_rects.size())
 		w._block_seen.fill(0)
 		w._block_stamp = 0
+	CFWorldSight._build_block_cell_grid(w)
 
 static func _add_block_rect(w: SimWorld, r: Rect2, bld: Variant, part: Dictionary) -> void:
-	var idx: int = w._block_rects.size()
 	w._block_rects.append(r)
 	w._block_grown.append(r.grow(0.3) if bld != null else r)
 	w._block_blds.append(bld)
 	w._block_parts.append(part)
-	var x0: int = int(floor(r.position.x / w.BLOCK_CELL))
-	var x1: int = int(floor((r.end.x - 0.001) / w.BLOCK_CELL))
-	var y0: int = int(floor(r.position.y / w.BLOCK_CELL))
-	var y1: int = int(floor((r.end.y - 0.001) / w.BLOCK_CELL))
-	for cy in range(y0, y1 + 1):
-		for cx in range(x0, x1 + 1):
-			var key: Vector2i = Vector2i(cx, cy)
-			if not w._block_cells.has(key):
-				w._block_cells[key] = []
-			(w._block_cells[key] as Array).append(idx)
 
-static func _collect_block_cell(w: SimWorld, cell: Vector2i, out: Array[int]) -> void:
-	var bucket: Variant = w._block_cells.get(cell)
-	if not (bucket is Array):
+## Fills the flat cell grid once per rebuild: a count pass over every rect's
+## cells, a prefix sum, then a fill pass in rect order. Every cell of a rect is
+## visited by the same floor arithmetic the dictionary used, so the cell a rect
+## lands in, and the order its entries come out in, do not change.
+static func _build_block_cell_grid(w: SimWorld) -> void:
+	var n: int = w._block_rects.size()
+	if n == 0:
+		w._block_gx = 0
+		w._block_gy = 0
+		w._block_gw = 0
+		w._block_gh = 0
+		w._block_start = PackedInt32Array([0])
+		w._block_items = PackedInt32Array()
 		return
-	for idxv in (bucket as Array):
-		var idx: int = int(idxv)
+	var cell: float = w.BLOCK_CELL
+	var r0: Rect2 = w._block_rects[0]
+	var cx0: int = int(floor(r0.position.x / cell))
+	var cx1: int = int(floor((r0.end.x - 0.001) / cell))
+	var cy0: int = int(floor(r0.position.y / cell))
+	var cy1: int = int(floor((r0.end.y - 0.001) / cell))
+	for i in range(1, n):
+		var r: Rect2 = w._block_rects[i]
+		cx0 = mini(cx0, int(floor(r.position.x / cell)))
+		cx1 = maxi(cx1, int(floor((r.end.x - 0.001) / cell)))
+		cy0 = mini(cy0, int(floor(r.position.y / cell)))
+		cy1 = maxi(cy1, int(floor((r.end.y - 0.001) / cell)))
+	var gw: int = cx1 - cx0 + 1
+	var gh: int = cy1 - cy0 + 1
+	var cells: int = gw * gh
+	var start: PackedInt32Array = PackedInt32Array()
+	start.resize(cells + 1)
+	start.fill(0)
+	for i in range(n):
+		var r2: Rect2 = w._block_rects[i]
+		var ax: int = int(floor(r2.position.x / cell))
+		var bx: int = int(floor((r2.end.x - 0.001) / cell))
+		var ay: int = int(floor(r2.position.y / cell))
+		var by: int = int(floor((r2.end.y - 0.001) / cell))
+		for cy in range(ay, by + 1):
+			var row: int = (cy - cy0) * gw - cx0
+			for cx in range(ax, bx + 1):
+				start[row + cx + 1] += 1
+	for i in range(cells):
+		start[i + 1] += start[i]
+	var items: PackedInt32Array = PackedInt32Array()
+	items.resize(start[cells])
+	var fill: PackedInt32Array = start.duplicate()
+	for i in range(n):
+		var r3: Rect2 = w._block_rects[i]
+		var ax2: int = int(floor(r3.position.x / cell))
+		var bx2: int = int(floor((r3.end.x - 0.001) / cell))
+		var ay2: int = int(floor(r3.position.y / cell))
+		var by2: int = int(floor((r3.end.y - 0.001) / cell))
+		for cy in range(ay2, by2 + 1):
+			var row2: int = (cy - cy0) * gw - cx0
+			for cx in range(ax2, bx2 + 1):
+				var at: int = fill[row2 + cx]
+				items[at] = i
+				fill[row2 + cx] = at + 1
+	w._block_gx = cx0
+	w._block_gy = cy0
+	w._block_gw = gw
+	w._block_gh = gh
+	w._block_start = start
+	w._block_items = items
+
+## The entries of one cell, in rect order, each once per query. The stamp keeps
+## a rect that spans several cells from being handed out twice.
+static func _collect_block_cell(w: SimWorld, cell: Vector2i, out: Array[int]) -> void:
+	var gx: int = cell.x - w._block_gx
+	var gy: int = cell.y - w._block_gy
+	if gx < 0 or gy < 0 or gx >= w._block_gw or gy >= w._block_gh:
+		return
+	var slot: int = gy * w._block_gw + gx
+	var s: int = w._block_start[slot]
+	var e: int = w._block_start[slot + 1]
+	if s == e:
+		return
+	for k in range(s, e):
+		var idx: int = w._block_items[k]
 		if w._block_seen[idx] != w._block_stamp:
 			w._block_seen[idx] = w._block_stamp
 			out.append(idx)
@@ -212,12 +275,18 @@ static func _block_candidates_into(w: SimWorld, a: Vector2, b: Vector2) -> void:
 		var y0: int = int(floor(minf(a.y, b.y) / w.BLOCK_CELL))
 		var y1: int = int(floor(maxf(a.y, b.y) / w.BLOCK_CELL))
 		var cand: Array[int] = []
-		for cy in range(y0, y1 + 1):
-			for cx in range(x0, x1 + 1):
-				var bucket: Variant = w._block_cells.get(Vector2i(cx, cy))
-				if bucket is Array:
-					for idx in (bucket as Array):
-						cand.append(int(idx))
+		var gx0: int = maxi(x0, w._block_gx)
+		var gx1: int = mini(x1, w._block_gx + w._block_gw - 1)
+		var gy0: int = maxi(y0, w._block_gy)
+		var gy1: int = mini(y1, w._block_gy + w._block_gh - 1)
+		for cy in range(gy0, gy1 + 1):
+			var row: int = (cy - w._block_gy) * w._block_gw - w._block_gx
+			for cx in range(gx0, gx1 + 1):
+				var slot: int = row + cx
+				var s: int = w._block_start[slot]
+				var e: int = w._block_start[slot + 1]
+				for k in range(s, e):
+					cand.append(w._block_items[k])
 		if cand.size() <= 1:
 			if cand.is_empty():
 				w._cand_n = 0
