@@ -544,6 +544,13 @@ static func _refresh_spotting(w: SimWorld) -> void:
 ## Battle-scale spotting: index whole squads into flat arrays first, then skip
 ## squads whose centre is out of the observer's reach. Flat arrays keep the
 ## per-observer loop off Dictionary lookups, which cost most of the pass.
+## Width of one cell in the squad index. It must be at least one man's reach,
+## so a squad is never skipped by the cell walk.
+const SQUAD_CELL: float = 768.0
+## Under this distance the sight test always runs with no bounds taken from the
+## body direction.
+const NEAR_SPOT_DIST: float = 115.0
+
 static func _refresh_spotting_grand(w: SimWorld) -> void:
 	var reuse: bool = w.can_spot_reuse
 	var cen_v: PackedVector2Array = PackedVector2Array()
@@ -573,6 +580,21 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 		team_v.append(int(u["team"]))
 		sols_v.append(effs)
 	var n_ent: int = cen_v.size()
+	# Squads go in big cells once, so an observer only walks the squads near him.
+	# A cell is wider than any man's reach, and a squad whose centre sits in a
+	# cell the reach circle touches is still tested by the exact check below, so
+	# no squad is lost.
+	var cell_ent: Dictionary = {}
+	var max_rad: float = 0.0
+	for ei in range(n_ent):
+		max_rad = maxf(max_rad, rad_v[ei])
+		var ck: Vector2i = Vector2i(int(floor(cen_v[ei].x / SQUAD_CELL)), int(floor(cen_v[ei].y / SQUAD_CELL)))
+		if not cell_ent.has(ck):
+			cell_ent[ck] = []
+		(cell_ent[ck] as Array).append(ei)
+	# A man the other side has already spotted this pass needs no second test:
+	# the spot timer, the last seen point and the contact are the same either way.
+	var done: Dictionary = {}
 	if SimWorld.step_prof_on:
 		SimWorld.sp_mark("spot_entries")
 	for o in w.soldiers:
@@ -593,29 +615,58 @@ static func _refresh_spotting_grand(w: SimWorld) -> void:
 		var tank_r: float = maxf(135.0, base * 0.95)
 		var tank_r2: float = tank_r * tank_r
 		var op: Vector2 = o.pos
-		for ei in range(n_ent):
-			if team_v[ei] == o.team:
-				continue
-			var ec: Vector2 = cen_v[ei]
-			var reach: float = max_r + rad_v[ei]
-			var edx: float = ec.x - op.x
-			var edy: float = ec.y - op.y
-			if edx * edx + edy * edy > reach * reach:
-				continue
-			for tsi in (sols_v[ei] as Array):
-				var t: CFSoldier = tsi
-				var ddx: float = t.pos.x - op.x
-				var ddy: float = t.pos.y - op.y
-				if ddx * ddx + ddy * ddy > max_r2:
-					continue
-				var hit: bool = CFWorldSight._can_soldier_spot_target_reuse(w, o, t, base, fwd) if reuse else CFWorldSight._can_soldier_spot_target(w, o, t, base, fwd)
-				if hit:
-					t.set_spot_timer(o.team, 0.42)
-					if o.team == CF.Team.US:
-						t.last_seen_us = t.pos
-					else:
-						t.last_seen_ins = t.pos
-					w._note_contact(o.team, t.unit_id)
+		# Exact bounds from the body direction, so a pair that cannot be seen is
+		# dropped before the sight test: no conceal factor is above 1.40, and a
+		# man more than -0.25 behind keeps at most 0.74 of it.
+		var body2: float = 0.0
+		var rear2: float = 0.0
+		if not reuse:
+			var body_max: float = base * 1.40
+			body2 = body_max * body_max
+			var rear_max: float = body_max * 0.74
+			rear2 = rear_max * rear_max
+		var near2: float = NEAR_SPOT_DIST * NEAR_SPOT_DIST
+		var cell_pad: float = max_r + max_rad
+		var q0x: int = int(floor((op.x - cell_pad) / SQUAD_CELL))
+		var q0y: int = int(floor((op.y - cell_pad) / SQUAD_CELL))
+		var q1x: int = int(floor((op.x + cell_pad) / SQUAD_CELL))
+		var q1y: int = int(floor((op.y + cell_pad) / SQUAD_CELL))
+		for qx in range(q0x, q1x + 1):
+			for qy in range(q0y, q1y + 1):
+				var bucket: Array = cell_ent.get(Vector2i(qx, qy), [])
+				for ei in bucket:
+					if team_v[ei] == o.team:
+						continue
+					var ec: Vector2 = cen_v[ei]
+					var reach: float = max_r + rad_v[ei]
+					var edx: float = ec.x - op.x
+					var edy: float = ec.y - op.y
+					if edx * edx + edy * edy > reach * reach:
+						continue
+					for tsi in (sols_v[ei] as Array):
+						var t: CFSoldier = tsi
+						var ddx: float = t.pos.x - op.x
+						var ddy: float = t.pos.y - op.y
+						var d2: float = ddx * ddx + ddy * ddy
+						if d2 > max_r2:
+							continue
+						var dkey: int = t.get_instance_id() * 2 + o.team
+						if done.has(dkey):
+							continue
+						if d2 > near2:
+							if body2 > 0.0 and d2 > body2:
+								continue
+							if body2 > 0.0 and (ddx * fwd.x + ddy * fwd.y) < -0.25 * sqrt(d2) and d2 > rear2:
+								continue
+						var hit: bool = CFWorldSight._can_soldier_spot_target_reuse(w, o, t, base, fwd) if reuse else CFWorldSight._can_soldier_spot_target(w, o, t, base, fwd)
+						if hit:
+							done[dkey] = true
+							t.set_spot_timer(o.team, 0.42)
+							if o.team == CF.Team.US:
+								t.last_seen_us = t.pos
+							else:
+								t.last_seen_ins = t.pos
+							w._note_contact(o.team, t.unit_id)
 		for v in w.vehicles:
 			if not v.alive or v.team == o.team:
 				continue
