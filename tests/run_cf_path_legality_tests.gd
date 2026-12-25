@@ -29,17 +29,24 @@ func _check(ok: bool, what: String) -> void:
 		print("PASS  %s" % what)
 
 
-## Walks the whole path a man will take and returns the first segment that
-## crosses a blocked cell or a closed door, or an empty string when the path is
-## legal. The test is nav_inf._line_clear, the same test find_path uses to accept
-## a straight run, so a path that passes here is a path the search itself would
-## have produced.
-func _first_blocked(w: SimWorld, from: Vector2, path: PackedVector2Array) -> String:
-	var cur: Vector2 = from
-	for pi in range(path.size()):
+## Walks the whole path a man will take and returns the first step the nav grid
+## refuses, or an empty string when the path is legal. The test is
+## nav_inf._line_clear, the same test find_path uses to accept a straight run, so
+## a path that passes here is a path the search itself would have produced. A
+## closed door and a wall both live in the same blocked cells. A man may stand in
+## a blocked cell, because a cover spot sits against a wall inside the wall
+## margin: the first step out of that cell is not judged.
+func _first_blocked(w: SimWorld, from: Vector2, path: PackedVector2Array, from_index: int = 0) -> String:
+	var start_i: int = from_index
+	if start_i >= path.size() - 1:
+		# One waypoint left: the leg under way is walked by the movement resolver,
+		# which slides him around a corner, so there is no planned leg left to judge.
+		return ""
+	var cur: Vector2 = path[start_i]
+	for pi in range(start_i + 1, path.size()):
 		var to: Vector2 = path[pi]
 		if not w.nav_inf._line_clear(cur, to):
-			return "segment %d (%.1f, %.1f) to (%.1f, %.1f)" % [pi, cur.x, cur.y, to.x, to.y]
+			return "leg %d (%.1f, %.1f) to (%.1f, %.1f)" % [pi, cur.x, cur.y, to.x, to.y]
 		cur = to
 	return ""
 
@@ -58,7 +65,7 @@ func _run(seed_value: int) -> void:
 	_check(men.size() > 0, "seed %d: at least one man holds an order at tick %d" % [seed_value, ORDER_TICK])
 	var legal_count: int = 0
 	for s in men:
-		var bad: String = _first_blocked(w, s.pos, s.path)
+		var bad: String = _first_blocked(w, s.pos, s.path, s.path_index)
 		var legal: bool = bad == ""
 		if legal:
 			legal_count += 1

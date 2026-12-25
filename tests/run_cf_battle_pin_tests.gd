@@ -58,10 +58,20 @@ extends SceneTree
 ##   7711: us down 124, ins down 241, fingerprint 1701202939
 ##    992: us down 148, ins down 266, fingerprint 196496208
 ##   4242: us down 189, ins down 280, fingerprint 965245647
+## Re-pinned a second time on 205c299 for the same branch, legal routes. The
+## legality print buffy asked for at room 2615 found that a man's own spot was
+## appended to the shared route with no clear check, and that a man close to the
+## squad centroid walked to it with none either. With both fixed the squad
+## reaches the enemy at 13.60 s instead of 15.60 s, because it no longer cuts the
+## last leg through a wall. buffy called the second re-pin at room 2621. Down
+## counts:
+##   7711: us down 172, ins down 305, fingerprint 1540641076
+##    992: us down 156, ins down 312, fingerprint 331784344
+##   4242: us down 230, ins down 285, fingerprint 844092489
 const PINNED: Dictionary = {
-	7711: {"us": 124, "ins": 241, "fp": 1701202939},
-	992: {"us": 148, "ins": 266, "fp": 196496208},
-	4242: {"us": 189, "ins": 280, "fp": 965245647},
+	7711: {"us": 172, "ins": 305, "fp": 1540641076},
+	992: {"us": 156, "ins": 312, "fp": 331784344},
+	4242: {"us": 230, "ins": 285, "fp": 844092489},
 }
 
 var checks: int = 0
