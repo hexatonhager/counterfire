@@ -38,6 +38,17 @@ static func release_cover_for_unit(w: SimWorld, unit_id: int) -> void:
 					sp["occupant"] = -1
 			s.assigned_spot = -1
 
+## Where a squad stands while it faces the enemy: the hard order point when it
+## has one, the squad centre when it does not. Typed Vector2 so a caller can
+## never put the order point through a float conversion.
+static func hold_pos(unit: Dictionary, centroid: Vector2) -> Vector2:
+	if not bool(unit.get("has_order", false)):
+		return centroid
+	var p: Variant = unit.get("order_pos", centroid)
+	if p is Vector2:
+		return p
+	return centroid
+
 static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, facing: float, frontage: float) -> void:
 	if unit_id < 0 or unit_id >= w.units.size():
 		return
