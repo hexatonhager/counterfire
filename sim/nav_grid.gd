@@ -14,6 +14,11 @@ var cell_size: float = CELL
 var find_calls: int = 0
 ## How often a man's last leg had to fall back to a search. Should be rare.
 var last_leg_searches: int = 0
+## One row per fallback search: who he was and why the route could not end at
+## his spot without one. The gate prints it so a red count names the men.
+var last_leg_log: Array = []
+## Fallbacks whose search still did not end within 1.0 m of the spot.
+var last_leg_fails: int = 0
 ## Searches spent once per spot working out its own last leg. Not battle cost.
 var spot_prep_searches: int = 0
 const COLS: int = 128

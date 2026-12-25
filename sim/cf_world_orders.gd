@@ -254,7 +254,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 			if start_ok:
 				_take_route_to(fp, dest, w.nav_inf)
 				if man_spot.has(i):
-					_join_spot_route(w, fp, man_spot[i], dest, w.nav_inf)
+					_join_spot_route(w, fp, man_spot[i], dest, w.nav_inf, _man_label(s))
 				else:
 					_join_route_to(fp, dest, w.nav_inf)
 				# A route that still has one segment the nav grid refuses is not
@@ -271,7 +271,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 				if shared_ok:
 					fallback_fp = shared_path.duplicate()
 				if man_spot.has(i):
-					_join_spot_route(w, fallback_fp, man_spot[i], dest, w.nav_inf)
+					_join_spot_route(w, fallback_fp, man_spot[i], dest, w.nav_inf, _man_label(s))
 				else:
 					_join_route_to(fallback_fp, dest, w.nav_inf)
 				s.path = fallback_fp
@@ -357,21 +357,28 @@ static func _route_is_legal(nav: CFNavGrid, from_pt: Vector2, fp: PackedVector2A
 		cur = to
 	return true
 
-## End a route at the man's own spot with no grid search at all. A search for a
-## last leg of 2 m is the expensive part of a squad order in this terrain, and a
-## man does not need one: the free cell nearest his spot, or one ring of free
-## cells round it, is close enough for him to walk the last step himself. Only
-## straight-line tests are used here, never a search.
-static func _join_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid) -> void:
+## A short label for the fallback log: the man's name and his id.
+static func _man_label(s: CFSoldier) -> String:
+	var nm: String = s.name if s.name != "" else "man"
+	return "%s (id %d)" % [nm, s.id]
+
+## End a route at the man's own spot with no grid search at all, if a straight
+## line can do it. A cell is accepted only when the man can see it from the
+## route end and it can see his spot, so he always ends on a point that is next
+## to the spot and not behind a wall. Only straight-line tests are used here.
+## The circles go round the route end, not the spot: the cell must be reachable
+## in a straight line, and a far cell that cannot see the spot is never taken.
+## Returns true when the route now ends at the spot.
+static func _join_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid) -> bool:
 	var aim: Vector2 = dest
 	if nav.is_blocked_point(aim):
 		aim = nav.nearest_free_world(aim)
 	if fp.size() > 0 and fp[fp.size() - 1].distance_to(aim) <= 1.0:
-		return
+		return true
 	var from_pt: Vector2 = fp[fp.size() - 1] if fp.size() > 0 else aim
 	if fp.size() == 0 or nav.is_clear_path(from_pt, aim):
 		fp.append(aim)
-		return
+		return true
 	var c: Vector2i = nav._cell_of(dest)
 	for ring in range(0, 5):
 		var best: Vector2 = Vector2(INF, INF)
@@ -386,19 +393,17 @@ static func _join_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid
 				var pt: Vector2 = nav._center(cc)
 				if not nav.is_clear_path(from_pt, pt):
 					continue
+				if not nav.is_clear_path(pt, aim):
+					continue
 				var d: float = pt.distance_to(dest)
 				if d < best_d:
 					best_d = d
 					best = pt
 		if best.x != INF:
 			fp.append(best)
-			return
-	# Nothing he can see is close enough. This is the rare case, a man whose spot
-	# sits behind more than four cells of wall, and he gets one search so he is
-	# not left walking to the wrong place. The count is kept for the gate.
-	nav.last_leg_searches += 1
-	for p in nav.find_path(from_pt, dest):
-		fp.append(p)
+			fp.append(aim)
+			return true
+	return false
 
 
 ## Work out the stored last leg for every cover spot, once, when the map and its
@@ -420,32 +425,56 @@ static func prepare_spot_legs(w: SimWorld) -> void:
 ## barrier or inside a building, needs the door in its last leg, so that leg is
 ## worked out once for the spot and then just copied onto the man's path. The
 ## search for it is counted apart from battle cost.
-static func _join_spot_route(w: SimWorld, fp: PackedVector2Array, sp: Dictionary, dest: Vector2, nav: CFNavGrid) -> void:
+## End a man's route at his spot. Two cheap ways go first, both with no search:
+## a straight line or a nearby cell that sees the spot, then the stored last leg
+## from the point of the route nearest its start. A man whose spot the route
+## cannot see either way gets one search, and only one, logged with his name and
+## the reason. The gate holds the count to one per man and the end to 1.0 m.
+static func _join_spot_route(w: SimWorld, fp: PackedVector2Array, sp: Dictionary, dest: Vector2, nav: CFNavGrid, who: String = "") -> void:
 	var before: int = fp.size()
-	_join_route_to(fp, dest, nav)
-	var joined_ok: bool = fp.size() > 0 and fp[fp.size() - 1].distance_to(dest) <= 3.0
+	if _join_route_to(fp, dest, nav):
+		return
 	if not sp.has("leg") and not bool(sp.get("leg_none", false)):
 		_prepare_spot_leg(w, sp, dest, nav)
-	if not sp.has("leg") or fp.size() == 0:
-		return
-	if joined_ok:
-		return
-	# The route end cannot see his spot. Walk the stored last leg from the point
-	# the route comes nearest its start.
-	var gate: Vector2 = sp["gate"]
+	var why: String = "route end cannot see the spot"
+	if sp.has("leg") and fp.size() > 0:
+		var gate: Vector2 = sp["gate"]
+		fp.resize(before)
+		_take_route_to(fp, gate, nav)
+		if fp.size() > 0 and nav.is_clear_path(fp[fp.size() - 1], gate):
+			if fp[fp.size() - 1].distance_to(gate) > 0.6:
+				fp.append(gate)
+			for p in sp["leg"]:
+				fp.append(p)
+			if fp.size() > 0 and fp[fp.size() - 1].distance_to(dest) <= 1.0:
+				return
+		else:
+			why = "route end cannot see the spot or the start of its stored last leg"
+	elif bool(sp.get("leg_none", false)):
+		why = "the spot has no stored last leg"
+	# The one search this man is allowed: from the route end, which walks round
+	# the wall through the door. The search aims at the start of the stored last
+	# leg when there is one, so its end is a free cell with a known way to the
+	# spot, and then the leg is walked.
 	fp.resize(before)
-	_take_route_to(fp, gate, nav)
-	if fp.size() > 0 and not nav.is_clear_path(fp[fp.size() - 1], gate):
-		# The route end cannot see the start of his last leg either. Try the free
-		# cells round that start, which sits by his spot and not behind the wall.
-		_join_route_to(fp, gate, nav)
-	if fp.size() == 0 or not nav.is_clear_path(fp[fp.size() - 1], gate):
-		_join_route_to(fp, dest, nav)
+	var from_pt: Vector2 = fp[fp.size() - 1] if fp.size() > 0 else dest
+	if fp.size() > 0 and nav.is_clear_path(from_pt, dest):
+		fp.append(dest)
 		return
-	if fp[fp.size() - 1].distance_to(gate) > 0.6:
-		fp.append(gate)
-	for p in sp["leg"]:
+	var aim: Vector2 = dest
+	if sp.has("leg"):
+		aim = sp["gate"]
+	nav.last_leg_searches += 1
+	nav.last_leg_log.append("%s spot %d: %s" % [who if who != "" else "man", int(sp.get("id", -1)), why])
+	var found: PackedVector2Array = nav.find_path(from_pt, aim)
+	for p in found:
 		fp.append(p)
+	if sp.has("leg") and fp.size() > 0 and fp[fp.size() - 1].distance_to(aim) <= 1.0:
+		for p in sp["leg"]:
+			if fp[fp.size() - 1].distance_to(p) > 0.5:
+				fp.append(p)
+	if fp.size() == 0 or fp[fp.size() - 1].distance_to(dest) > 1.0:
+		nav.last_leg_fails += 1
 
 
 ## The last leg for one spot, worked out once and kept on the spot: from a free
@@ -503,9 +532,9 @@ static func _prepare_spot_leg(w: SimWorld, sp: Dictionary, dest: Vector2, nav: C
 	nav.spot_prep_searches += nav.find_calls - before
 
 
-## Cut the shared route at the point nearest the man's own spot, so he leaves
-## the squad line there. The cut is only kept when the last point of the route
-## can still see his spot; otherwise the route stays whole.
+## Cut the shared route at the last point that can see the spot's gate, so he
+## leaves the squad line there. The cut is only kept when the last point of the
+## route can still see the gate; otherwise the route stays whole.
 static func _take_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid) -> void:
 	if fp.size() < 2:
 		return
