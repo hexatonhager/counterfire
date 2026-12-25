@@ -12,8 +12,9 @@ extends RefCounted
 ##
 ## Save and load state are not here and stay in sim_world.gd, untouched.
 
-## Most grid searches one squad order phase may start on one tick. Men whose
-## route needs a search past this are served on the ticks after it.
+## Most grid searches one squad order phase may start on one tick, below the
+## ARMY tier. Men whose route needs a search past this are served on the ticks
+## after it. The ARMY tier has no cap: see _open_gate.
 const ORDER_SEARCH_CAP: int = 6
 ## How many men may wait for a route at once. A squad order fills far less.
 const PENDING_MAN_CAP: int = 256
@@ -850,6 +851,12 @@ static func _nearest_spotted_enemy_pos(w: SimWorld, team: int, origin: Vector2) 
 ## Open the order gate for this tick. The budget is per tick and per world, so
 ## four squads ordered on one tick share the same six searches between them.
 static func _open_gate(w: SimWorld) -> void:
+	# At the ARMY tier one order phase starts far more searches than a tick cap
+	# can take, the 1.1 s spike there is not search driven, and holding men back
+	# changes the battle outcome, so the cap stays off at that tier.
+	if w.battle_size >= CF.SIZE_ARMY:
+		w.nav_inf.gate_on = false
+		return
 	if w.nav_inf.tick_search_time != w.time:
 		w.nav_inf.tick_search_time = w.time
 		w.nav_inf.tick_search_left = ORDER_SEARCH_CAP
