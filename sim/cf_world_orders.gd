@@ -16,6 +16,9 @@ extends RefCounted
 ## ARMY tier. Men whose route needs a search past this are served on the ticks
 ## after it. The ARMY tier has no cap: see _open_gate.
 const ORDER_SEARCH_CAP: int = 6
+## Cells the searches of one tick may expand, fresh and correction alike. A
+## search that would start with none left waits for a later tick.
+const ORDER_CELL_BUDGET: int = 8000
 ## How many men may wait for a route at once. A squad order fills far less.
 const PENDING_MAN_CAP: int = 256
 
@@ -223,6 +226,9 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 	var _tm: int = Time.get_ticks_usec()
 	var shared_start: Vector2 = shared_path[0] if shared_ok else Vector2.ZERO
 	var shared_end: Vector2 = shared_path[shared_path.size() - 1] if shared_ok else Vector2.ZERO
+	# The first man of the order is always served, whatever the cell budget
+	# holds: his searches pass the budget check while he is routed.
+	var first_served: bool = false
 	for i in range(n):
 		var s: CFSoldier = living[i]
 		if s.engineer_ai_control:
@@ -251,7 +257,11 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 		s.move_target = dest
 		s.has_move_target = true
 		s.stuck_time = 0.0
+		w.nav_inf.serve_always = not first_served
 		var routed: bool = _route_man(w, s, dest, man_spot.get(i, {}), shared_path, shared_ok, shared_start, cen)
+		w.nav_inf.serve_always = false
+		if routed:
+			first_served = true
 		if not routed:
 			# A search this man needed was over the tick cap. He asks again on a
 			# later tick, worst first, and keeps no half route until then.
@@ -263,6 +273,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 		if s.path.size() > 1:
 			routed_men += 1
 	w.nav_inf.gate_on = false
+	w.nav_inf.budget_on = false
 	if routed_men == 0 and target_pos.distance_to(cen) > 15.0:
 		w.nav_inf.order_squads_one_point += 1
 
@@ -352,6 +363,7 @@ static func _trim_to_legal(nav: CFNavGrid, from_pt: Vector2, fp: PackedVector2Ar
 ## and then the man keeps no route at all until he is served.
 static func _route_man(w: SimWorld, s: CFSoldier, dest: Vector2, sp: Dictionary, shared_path: PackedVector2Array, shared_ok: bool, shared_start: Vector2, cen: Vector2) -> bool:
 	var refused_before: int = w.nav_inf.gate_refused
+	var cells_refused_before: int = w.nav_inf.cells_refused
 	var start_ok: bool = false
 	if w.nav_inf.is_clear_path(s.pos, dest):
 		# He can walk straight there. This is the same path find_path would
@@ -425,9 +437,10 @@ static func _route_man(w: SimWorld, s: CFSoldier, dest: Vector2, sp: Dictionary,
 		if fixed_fp.size() > 1 and fixed_fp[fixed_fp.size() - 1].distance_to(dest) < s.path[0].distance_to(dest):
 			s.path = fixed_fp
 			w.nav_inf.order_men_stub_fixed += 1
-	# A man whose route needed a search the tick cap refused is not counted as
-	# routed and gets no counters at all: he is counted when he is served.
-	if w.nav_inf.gate_refused > refused_before:
+	# A man whose route needed a search the tick cap or the cell budget refused
+	# is not counted as routed and gets no counters at all: he is counted when he
+	# is served, and he keeps no half route until then.
+	if w.nav_inf.gate_refused > refused_before or w.nav_inf.cells_refused > cells_refused_before:
 		return false
 	s.path_index = 0
 	s.moving = s.path.size() > 0 and s.pos.distance_to(dest) > 3.0
@@ -582,7 +595,14 @@ static func _join_spot_route(w: SimWorld, fp: PackedVector2Array, sp: Dictionary
 		aim = sp["gate"]
 	nav.last_leg_searches += 1
 	nav.last_leg_log.append("%s spot %d: %s" % [who if who != "" else "man", int(sp.get("id", -1)), why])
+	# A search the cell budget refused is not a last leg. The man is served on a
+	# later tick under the same counters, so nothing is counted twice.
+	var refused_before: int = nav.cells_refused
 	var found: PackedVector2Array = nav.find_path(from_pt, aim)
+	if nav.cells_refused > refused_before:
+		nav.last_leg_searches -= 1
+		nav.last_leg_log.pop_back()
+		return
 	for p in found:
 		fp.append(p)
 	if sp.has("leg") and fp.size() > 0 and fp[fp.size() - 1].distance_to(aim) <= 1.0:
@@ -598,6 +618,14 @@ static func _join_spot_route(w: SimWorld, fp: PackedVector2Array, sp: Dictionary
 ## the door if the spot is inside a building. Bounded to the free cells round the
 ## spot, nearest first, so it is cheap and it never grows with the battle size.
 static func _prepare_spot_leg(w: SimWorld, sp: Dictionary, dest: Vector2, nav: CFNavGrid) -> void:
+	# The leg a spot itself needs is worked out once and kept, not battle cost,
+	# so its searches do not take from the cell budget and cannot be refused.
+	var budget_was: bool = nav.budget_on
+	nav.budget_on = false
+	_prepare_spot_leg_inner(w, sp, dest, nav)
+	nav.budget_on = budget_was
+
+static func _prepare_spot_leg_inner(w: SimWorld, sp: Dictionary, dest: Vector2, nav: CFNavGrid) -> void:
 	# A region rebuild makes the cover spots again, so the legs are kept on the
 	# world and found by where a man stands, not by the spot's id.
 	var key: Vector2i = Vector2i(roundi(dest.x * 2.0), roundi(dest.y * 2.0))
@@ -851,6 +879,19 @@ static func _nearest_spotted_enemy_pos(w: SimWorld, team: int, origin: Vector2) 
 ## Open the order gate for this tick. The budget is per tick and per world, so
 ## four squads ordered on one tick share the same six searches between them.
 static func _open_gate(w: SimWorld) -> void:
+	# The cell budget stays off at the ARMY tier for the same reason the search
+	# cap does: the ARMY spike is not search driven (a census read on 60a9ad1 at
+	# 384 a side found the budget spent under 30k cells on its worst tick and
+	# the tick unchanged), and holding men back there changes the battle
+	# outcome. It holds at every tier below ARMY, where the spike is searches.
+	if w.battle_size >= CF.SIZE_ARMY:
+		w.nav_inf.budget_on = false
+	else:
+		if w.nav_inf.budget_tick != w.time:
+			w.nav_inf.budget_tick = w.time
+			w.nav_inf.cells_left = w.nav_inf.cell_budget
+			w.nav_inf.cells_spent = 0
+		w.nav_inf.budget_on = true
 	# At the ARMY tier one order phase starts far more searches than a tick cap
 	# can take, the 1.1 s spike there is not search driven, and holding men back
 	# changes the battle outcome, so the cap stays off at that tier.
@@ -897,8 +938,14 @@ static func serve_pending_man_orders(w: SimWorld) -> void:
 		return sa.pos.distance_to(a["dest"]) > sb.pos.distance_to(b["dest"]))
 	_open_gate(w)
 	var still: Array = []
+	# The first man served on this tick is always served, so a full budget from
+	# another order cannot leave every waiting man of a squad waiting again.
+	var first_served: bool = false
 	for e in w._pending_man_orders:
-		if w.nav_inf.tick_search_left <= 0:
+		if w.nav_inf.gate_on and w.nav_inf.tick_search_left <= 0:
+			still.append(e)
+			continue
+		if w.nav_inf.cells_left <= 0 and first_served:
 			still.append(e)
 			continue
 		var mid: int = int(e["man"])
@@ -910,8 +957,13 @@ static func serve_pending_man_orders(w: SimWorld) -> void:
 			continue
 		if not s.has_move_target or s.move_target.distance_to(e["dest"]) > 0.5:
 			continue
+		w.nav_inf.serve_always = not first_served
 		var ok: bool = _route_man(w, s, e["dest"], e["spot"], e["shared"], bool(e["shared_ok"]), e["shared_start"], e["cen"])
+		w.nav_inf.serve_always = false
+		if ok:
+			first_served = true
 		if not ok:
 			still.append(e)
 	w.nav_inf.gate_on = false
+	w.nav_inf.budget_on = false
 	w._pending_man_orders = still

@@ -20,6 +20,24 @@ var gate_on: bool = false
 var tick_search_left: int = 0
 var tick_search_time: float = -1.0
 var gate_refused: int = 0
+## Cell scan budget. Every grid search a squad order starts, fresh or a
+## correction, takes its expanded cells from one budget per tick, so a tick
+## cannot stack searches without end. A search that cannot start because the
+## budget is spent is refused and counted in cells_refused, exactly like a
+## search over the order cap: the man is asked again on a later tick and gets no
+## route until then. A search that does start always runs to its end, so no man
+## is ever handed half a route. The first man of an order is always served: his
+## searches pass the budget check and are charged to it.
+## The budget counts cells, never wall clock, so a run is the same on any machine.
+var budget_on: bool = false
+var cell_budget: int = 8000
+var cells_left: int = 0
+var cells_spent: int = 0
+var cells_refused: int = 0
+var budget_tick: float = -1.0
+## True only while the first man of an order is routed: his searches are always
+## served, so no order is left without a single man on its way.
+var serve_always: bool = false
 ## How often a man's last leg had to fall back to a search. Should be rare.
 var last_leg_searches: int = 0
 ## One row per fallback search: who he was and why the route could not end at
@@ -44,6 +62,14 @@ const ROWS: int = 72
 ## Slight greedy bias trims A* expansions on the large maps; paths still route
 ## through doors and around every blocked cell.
 const ASTAR_WEIGHT: float = 2.0
+## The eight grid steps, east, west, south, north, then the four diagonals in
+## the same order the search has always taken them. Tables keep the inner loop
+## free of a match on every cell it expands.
+const DIR_COUNT = 8
+const DIR_X = [1, -1, 0, 0, 1, 1, -1, -1]
+const DIR_Y = [0, 0, 1, -1, 1, -1, 1, -1]
+const DIR_DIAG = [0, 0, 0, 0, 1, 1, 1, 1]
+const DIR_COST = [1.0, 1.0, 1.0, 1.0, 1.41421356, 1.41421356, 1.41421356, 1.41421356]
 
 var cols: int = COLS
 var rows: int = ROWS
@@ -630,16 +656,24 @@ func _find_path_huge(start: Vector2, end: Vector2) -> PackedVector2Array:
 ## A found path is kept under the start cell and the end cell, so a squad that
 ## asks for the same trip again does not search the grid again. The cache is
 ## dropped whole when any blocked cell changes.
-## from_cap is true only for a search that starts a fresh squad order. A
-## correction to a route already given, such as a last leg, a stub fix or a
-## re-route after a map change, never takes from the cap: a man who stops
-## because his fix was refused is a bug, not a saving.
+## from_cap is true only for a search that starts a fresh squad order, so only
+## that search takes from the order cap of searches per tick. The cell budget is
+## different: every search spends it, fresh or correction, because a correction
+## costs the same to scan as a fresh route.
+## While serve_always is true every search passes the budget check: it is set
+## only while the first man of an order is routed, because he is always served.
+## His searches still charge their cells to the budget.
+## A refused search returns empty and the caller is expected to ask again later.
 func find_path(start: Vector2, end: Vector2, from_cap: bool = false) -> PackedVector2Array:
 	if from_cap and gate_on:
 		if tick_search_left <= 0:
 			gate_refused += 1
 			return PackedVector2Array()
 		tick_search_left -= 1
+	if budget_on and not serve_always:
+		if cells_left <= 0:
+			cells_refused += 1
+			return PackedVector2Array()
 	find_calls += 1
 	var out: PackedVector2Array = PackedVector2Array()
 	start = _clamp_world(start, 12.0)
@@ -666,6 +700,9 @@ func find_path(start: Vector2, end: Vector2, from_cap: bool = false) -> PackedVe
 		var hweight_now: float = fast_weight if fast_mode else 1.0
 		var guard_now: int = fast_guard if fast_mode else maxi(30000, cols * rows * 2)
 		found = _astar_fine(start, end, hweight_now, guard_now)
+	if budget_on:
+		cells_spent += last_expanded
+		cells_left -= last_expanded
 	if found.size() > 1 and last_found:
 		if path_cache.size() >= PATH_CACHE_MAX:
 			path_cache.clear()
@@ -738,6 +775,9 @@ func _astar_fine(start: Vector2, end: Vector2, hweight: float, max_guard: int) -
 	var found: bool = false
 	last_expanded = 0
 	var guard: int = 0
+	# Read only alias for the blocked cells, so the inner loop does not look the
+	# member up again for every step it tests.
+	var blk: PackedByteArray = blocked
 	while _heap_i.size() > 0 and guard < max_guard:
 		guard += 1
 		var cur: int = _heap_pop()
@@ -750,54 +790,35 @@ func _astar_fine(start: Vector2, end: Vector2, hweight: float, max_guard: int) -
 			break
 		var cx: int = cur % cols
 		var cy: int = cur / cols
-		for dir_i in range(8):
-			var dx: int = 0
-			var dy: int = 0
-			var cost: float = 1.0
-			match dir_i:
-				0: dx = 1
-				1: dx = -1
-				2: dy = 1
-				3: dy = -1
-				4:
-					dx = 1
-					dy = 1
-					cost = 1.41421356
-				5:
-					dx = 1
-					dy = -1
-					cost = 1.41421356
-				6:
-					dx = -1
-					dy = 1
-					cost = 1.41421356
-				7:
-					dx = -1
-					dy = -1
-					cost = 1.41421356
-			var nx: int = cx + dx
-			var ny: int = cy + dy
+		# The eight steps are read from tables, in the same order as before, so
+		# every search expands and settles its cells in exactly the same order.
+		var row_base: int = cy * cols
+		for dir_i in DIR_COUNT:
+			var nx: int = cx + DIR_X[dir_i]
+			var ny: int = cy + DIR_Y[dir_i]
 			if nx < 0 or ny < 0 or nx >= cols or ny >= rows:
 				continue
 			var ni: int = ny * cols + nx
-			if blocked[ni] != 0 or _closed[ni] != 0:
+			if blk[ni] != 0 or _closed[ni] != 0:
 				continue
-			if dx != 0 and dy != 0:
-				if blocked[cy * cols + nx] != 0 or blocked[ny * cols + cx] != 0:
+			if DIR_DIAG[dir_i] != 0:
+				if blk[row_base + nx] != 0 or blk[ny * cols + cx] != 0:
 					continue
-			var tentative: float = _g[cur] + cost
+			var tentative: float = _g[cur] + DIR_COST[dir_i]
 			if tentative >= _g[ni]:
 				continue
 			if _g[ni] >= 1.0e19:
 				_touched.append(ni)
 			_came[ni] = cur
 			_g[ni] = tentative
-			_f[ni] = tentative + _heuristic(Vector2i(nx, ny), ec) * hweight
+			# The heuristic is worked out here, not in a call, because this line runs
+			# for every cell the search improves. Same arithmetic as _heuristic.
+			var hx: int = absi(nx - ec.x)
+			var hy: int = absi(ny - ec.y)
+			_f[ni] = tentative + (float(maxi(hx, hy)) + 0.41421356 * float(mini(hx, hy))) * hweight
 			if _open_flag[ni] == 0:
 				_open_flag[ni] = 1
-				_heap_push(ni, _f[ni])
-			else:
-				_heap_push(ni, _f[ni])
+			_heap_push(ni, _f[ni])
 	var _t2: int = Time.get_ticks_usec()
 	last_astar_us = _t2 - _t1
 	last_found = found
