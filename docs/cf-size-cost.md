@@ -324,7 +324,7 @@ So the fight is expensive in one place, the per-man test against every enemy
 tank, and in the combat work that follows the first sight. Nothing here is AI,
 pathing or movement.
 
-## 384 side, 900 tick window, corrected counts
+## 384 side, 900 tick window, retired counts
 
 This note uses a 900 tick contact window, not the 240 tick window of the table
 above. Run of tools/cf_contact_window.gd on district, seed 7711, both sides on
@@ -340,8 +340,89 @@ Base pin worst tick: 643.06 ms.
 The old room figures of 359 and 403 were counted at 33.3 ms, not at 16.7 ms,
 and are replaced by the counts in this table.
 
-384 squads a side is a stress ceiling only. The ship size numbers are the 32 a
-side line already in this doc.
+384 squads a side is a stress size. The ship size numbers are the 32 a side rows
+below.
 
 Tool fix: tools/cf_contact_window.gd now counts and prints both thresholds, over
 16.7 ms and over 33.3 ms. It merged at 4aa3955.
+
+## The real battles, budgeted, on cf-next
+
+Measured 2026-12-24 by gameplay-dev on branch freebuff/cf-budget-battles,
+head e405e5d. That is cf-next 537f6d3, which carries the force screen budget,
+plus the accepted AI fix (d541652) cherry-picked onto it. Run of
+tools/cf_contact_window.gd, 900 ticks, both sides on AI. Every line prints the
+force it built: the points it spends, the points the map and size pay, the
+slots, and the men on the field with the split by side.
+
+### What the budget actually caps
+
+The budget is points, not squads. The field army slot list is 32 squad slots of
+12 men plus one armour slot, and the game's default force for it spends 142
+points: 32 rifle squads at 4 points and the armour at 14. Old District at field
+army pays 240 points and Grand Citadel pays 320, so the whole field army fits
+inside the budget on both maps with 98 and 178 points to spare.
+
+So 384 a side on Old District is a battle a player can start, not a ceiling.
+The earlier 768 man figures were taken on head 71fb79a, which predates the force
+screen, and on that head nothing applied the budget at all. The tool was never
+the thing that was wrong; the head was.
+
+### 900 tick contact window, both sides on AI
+
+| Map | Size a side | Men on the field (a side) | Force spend of budget | First contact | Contact mean | Median | Worst | Over 16.7 ms | Over 33.3 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Old District | 384 | 768 (384) | 142 of 240 | 38.00 s | 55.01 ms | 23.59 ms | 779.59 ms | 602 of 900 | 349 of 900 |
+| Old District | 384 | 768 (384) | 142 of 240 | 38.00 s | 60.58 ms | 28.38 ms | 958.90 ms | 667 of 900 | 389 of 900 |
+| Grand Citadel | 384 | 768 (384) | 142 of 320 | 54.30 s | 35.28 ms | 21.03 ms | 249.37 ms | 623 of 900 | 268 of 900 |
+| Grand Citadel | 384 | 768 (384) | 142 of 320 | 54.30 s | 32.49 ms | 20.27 ms | 266.51 ms | 589 of 900 | 244 of 900 |
+| Old District | 32 | 64 (32) | 30 of 30 | 23.87 s | 4.10 ms | 2.61 ms | 21.09 ms | 15 of 900 | 0 of 900 |
+| Old District | 32 | 64 (32) | 30 of 30 | 23.87 s | 4.05 ms | 2.55 ms | 18.74 ms | 7 of 900 | 0 of 900 |
+| Grand Citadel | 32 | 64 (32) | 30 of 40 | 39.38 s | 2.39 ms | 1.98 ms | 6.53 ms | 0 of 900 | 0 of 900 |
+| Grand Citadel | 32 | 64 (32) | 30 of 40 | 39.38 s | 2.51 ms | 2.06 ms | 6.20 ms | 0 of 900 | 0 of 900 |
+
+Each size and map was run twice, seed 7711 and seed 992, in that order in the
+table. The two seeds give the same first contact tick and the same spawn, so
+they measure tick noise on the same battle and not two battles.
+
+Clock windows: Old District 384 is 54.42 ms mean and 627 of 900 over 16.7 ms;
+Grand Citadel 384 is 22.08 ms mean and 370 of 900 over 16.7 ms. At 32 a side the
+clock window is 1.4 to 1.9 ms mean on both maps with 0 ticks over 16.7 ms.
+
+### Where the worst tick goes
+
+Old District 384, 779.59 ms: spot_soldier_vs_tank 420.61 ms and combat 331.39 ms,
+then projectiles_support 10.45, cover_stance 5.55. The whole cost is the per-man
+test against every enemy tank plus the shooting that follows.
+
+Grand Citadel 384, 249.37 ms: combat 137.73 ms first, spot_soldier_vs_tank next.
+
+### 240 tick size cost, one side on AI (US AI off), district, seed 7711
+
+Run of tools/cf_size_cost.gd on the same head e405e5d.
+
+| Men a side | Men on the field | Mean | Worst | Over 16.7 ms | Over 33.3 ms |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 0.09 ms | 0.15 ms | 0 of 240 | 0 of 240 |
+| 6 | 12 | 0.24 ms | 0.32 ms | 0 of 240 | 0 of 240 |
+| 32 | 64 | 0.98 ms | 1.84 ms | 0 of 240 | 0 of 240 |
+| 384 | 768 | 9.33 ms | 23.66 ms | 10 of 240 | 0 of 240 |
+
+### What a phone can hold
+
+No phone has run this. This box is a cloud x86 core, and a 2022 mid-range phone
+core is slower by about 2.5 to 4 times on this kind of code.
+
+- 32 a side, 64 men: 2.4 to 4.1 ms mean and 6 to 21 ms worst on this box, so
+  about 10 to 16 ms mean and a worst tick around 50 to 80 ms on a phone. 30 fps
+  holds. This is the size the game is played at.
+- 384 a side, 768 men, Old District: 55 to 61 ms mean and 780 to 959 ms worst
+  here. That is 2 to 4 times worse on a phone, which is seconds of lag. Old
+  District at a field army cannot ship at 30 fps.
+- 384 a side, Grand Citadel: 32 to 35 ms mean and 249 to 267 ms worst here. Also
+  over a 30 fps frame before a phone is in the picture.
+
+So the field army size does not hold on either big map. Either its multiplier
+comes down until the budgeted battle holds, or the size label goes with it.
+That is a decision for buffy and Jameson, not a cleanup: it changes the size a
+player can pick.
