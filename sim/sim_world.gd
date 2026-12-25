@@ -125,6 +125,9 @@ var _ai_jobs_this_tick: int = 0
 ## one a tick, while the squad keeps walking the path it already has. The route
 ## itself is the same route the order would have taken.
 var _pending_ai_orders: Array = []
+## Men still waiting for a route after a squad order phase hit its search cap.
+## Filled and served by CFWorldOrders, one list per world, worst first.
+var _pending_man_orders: Array = []
 var _building_smoke_timer: float = 0.0
 var _fire_fx_timer: float = 0.0
 var _los_epoch: int = 1
@@ -802,6 +805,9 @@ func step() -> void:
 			_queue_ai()
 		_run_pending_ai_order()
 		_run_ai_job()
+	# Men left without a route by an order burst ask again on the next ticks,
+	# with or without the AI, so a player order is served the same way.
+	CFWorldOrders.serve_pending_man_orders(self)
 	if step_prof_on:
 		sp_mark("ai")
 	if tick % (STATUS_EVERY * 2 if battle_size >= CF.SIZE_ARMY else STATUS_EVERY) == 0:

@@ -12,6 +12,14 @@ const CELL: float = 10.0
 var cell_size: float = CELL
 ## Every full grid search goes through find_path, so a test can count them.
 var find_calls: int = 0
+## Order burst gate. While gate_on is true, squad order work may start at most
+## tick_search_left grid searches on this tick, shared by every squad that gets
+## an order on it. A search past that is refused and counted in gate_refused,
+## and the man who needed it is served on a later tick.
+var gate_on: bool = false
+var tick_search_left: int = 0
+var tick_search_time: float = -1.0
+var gate_refused: int = 0
 ## How often a man's last leg had to fall back to a search. Should be rare.
 var last_leg_searches: int = 0
 ## One row per fallback search: who he was and why the route could not end at
@@ -622,7 +630,16 @@ func _find_path_huge(start: Vector2, end: Vector2) -> PackedVector2Array:
 ## A found path is kept under the start cell and the end cell, so a squad that
 ## asks for the same trip again does not search the grid again. The cache is
 ## dropped whole when any blocked cell changes.
-func find_path(start: Vector2, end: Vector2) -> PackedVector2Array:
+## from_cap is true only for a search that starts a fresh squad order. A
+## correction to a route already given, such as a last leg, a stub fix or a
+## re-route after a map change, never takes from the cap: a man who stops
+## because his fix was refused is a bug, not a saving.
+func find_path(start: Vector2, end: Vector2, from_cap: bool = false) -> PackedVector2Array:
+	if from_cap and gate_on:
+		if tick_search_left <= 0:
+			gate_refused += 1
+			return PackedVector2Array()
+		tick_search_left -= 1
 	find_calls += 1
 	var out: PackedVector2Array = PackedVector2Array()
 	start = _clamp_world(start, 12.0)
