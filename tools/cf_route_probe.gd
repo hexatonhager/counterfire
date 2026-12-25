@@ -43,9 +43,11 @@ func _run(seed_value: int, ticks: int) -> void:
 	var stuck_ticks: int = 0
 	var worst_per_tick_stub: int = 0
 	var worst_per_tick_squad_stub: int = 0
+	var stub_fixed: int = 0
 	for t in range(ticks):
 		w.nav_inf.order_men_noroute = 0
 		w.nav_inf.order_men_stub = 0
+		w.nav_inf.order_men_stub_fixed = 0
 		w.nav_inf.order_squads_one_point = 0
 		w.step()
 		squads += w.nav_inf.order_squads
@@ -54,6 +56,7 @@ func _run(seed_value: int, ticks: int) -> void:
 		w.nav_inf.order_men = 0
 		no_route += w.nav_inf.order_men_noroute
 		stub += w.nav_inf.order_men_stub
+		stub_fixed += w.nav_inf.order_men_stub_fixed
 		squad_stub += w.nav_inf.order_squads_one_point
 		worst_per_tick_stub = maxi(worst_per_tick_stub, w.nav_inf.order_men_stub)
 		worst_per_tick_squad_stub = maxi(worst_per_tick_squad_stub, w.nav_inf.order_squads_one_point)
@@ -70,6 +73,7 @@ func _run(seed_value: int, ticks: int) -> void:
 	print("seed %d: %d squad orders, %d men given a route over %d ticks" % [seed_value, squads, men, ticks])
 	print("  men left without a route: %d" % no_route)
 	print("  stub routes (one point, not his own spot): %d, worst tick %d" % [stub, worst_per_tick_stub])
+	print("  stub routes turned into a real route by one search: %d" % stub_fixed)
 	print("  squads with a one point route: %d, worst tick %d" % [squad_stub, worst_per_tick_squad_stub])
 	print("  shared routes of one point (straight centre to target): %d" % short_routes)
 	print("  stuck ordered men (2.0 s or more): worst tick %d, on %d ticks" % [stuck_seen, stuck_ticks])
