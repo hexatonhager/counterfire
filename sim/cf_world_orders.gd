@@ -241,17 +241,26 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 				fp.append_array(shared_path)
 				start_ok = true
 			elif s.pos.distance_to(cen) < 120.0:
-				for p in w.nav_inf.find_path(s.pos, cen):
-					fp.append(p)
-				fp.append_array(shared_path)
+				# He can see neither the shared start nor the centroid, so his way
+				# onto the route needs a real search. The search waits its turn: he
+				# walks the squad route now and gets his own path a tick later.
+				fp = shared_path.duplicate()
+				_take_route_to(fp, dest, w.nav_inf)
+				_defer_own_path(s, dest)
 				start_ok = true
-			if start_ok:
+			if start_ok and s.deferred_wait:
+				# His own path is queued. The route he walks now is the squad's.
+				s.path = fp
+			elif start_ok:
 				_take_route_to(fp, dest, w.nav_inf)
 				_join_route_to(fp, dest, w.nav_inf)
 				# A route that still has one segment the nav grid refuses is not
-				# sent to the man. He gets one searched path of his own instead.
+				# sent to the man. He gets one searched path of his own instead,
+				# and that search waits its turn.
 				if not _route_is_legal(w.nav_inf, s.pos, fp):
-					fp = w.nav_inf.find_path(s.pos, dest)
+					fp = shared_path.duplicate()
+					_take_route_to(fp, dest, w.nav_inf)
+					_defer_own_path(s, dest)
 				s.path = fp
 		if not start_ok:
 			if w.battle_size >= CF.SIZE_GRAND:
@@ -265,7 +274,16 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 				s.path = fallback_fp
 				s.path_origin = s.pos
 			else:
-				s.path = w.nav_inf.find_path(s.pos, dest)
+				# No way onto the route he can see. His own search goes in the
+				# queue and he walks the squad route until it is his turn.
+				var wait_fp: PackedVector2Array = shared_path.duplicate()
+				_take_route_to(wait_fp, dest, w.nav_inf)
+				if wait_fp.size() == 0:
+					var straight_wait: PackedVector2Array = PackedVector2Array()
+					straight_wait.append(dest)
+					wait_fp = straight_wait
+				_defer_own_path(s, dest)
+				s.path = wait_fp
 				s.path_origin = s.pos
 		s.path_index = 0
 		s.moving = s.path.size() > 0 and s.pos.distance_to(dest) > 3.0
@@ -314,6 +332,37 @@ static func repath_after_nav_change(w: SimWorld, region: Rect2) -> int:
 		n += 1
 	w.repath_count += n
 	return n
+
+## Queue a man's own path search. He walks the route he was given until his turn.
+static func _defer_own_path(s: CFSoldier, dest: Vector2) -> void:
+	s.deferred_dest = dest
+	s.deferred_wait = true
+
+
+## Give one queued man his own searched path. One search a tick, so a squad
+## ordered into cover never pays for every man's search in the same tick.
+static func service_deferred_paths(w: SimWorld) -> int:
+	if w.deferred_tick == w.tick:
+		return 0
+	var pick: CFSoldier = null
+	for s in w.soldiers:
+		if not s.deferred_wait:
+			continue
+		if not s.alive or not s.has_move_target:
+			s.deferred_wait = false
+			continue
+		pick = s
+		break
+	if pick == null:
+		return 0
+	w.deferred_tick = w.tick
+	pick.deferred_wait = false
+	pick.path = w.nav_inf.find_path(pick.pos, pick.deferred_dest)
+	pick.path_index = 0
+	pick.path_origin = pick.pos
+	w.deferred_count += 1
+	return 1
+
 
 ## True when the rest of a man's path passes through or near a changed region.
 ## Cheap filter, so a grid change on a big map only looks at the men it can hit.

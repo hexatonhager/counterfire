@@ -125,6 +125,11 @@ var path_index: int = 0
 # Where the man stood when this path was issued, so the first leg can be judged
 # from the plan rather than from wherever he has walked to since.
 var path_origin: Vector2 = Vector2.ZERO
+## A man can be given the squad route on the tick he is ordered and his own
+## searched path a tick later, so a whole squad's heavy searches never land in
+## the same tick. While this is true he walks the route he was given.
+var deferred_dest: Vector2 = Vector2.ZERO
+var deferred_wait: bool = false
 var in_cover: bool = false
 var cover_protected: bool = false
 # Cover result cache. A man who has not moved and whose own spot and the spot

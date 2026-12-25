@@ -58,6 +58,10 @@ var seed_value: int = 20261216
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var step_dt: float = CF.DT
 var tick: int = 0
+## The tick the queued path search last ran, so it runs at most once a tick.
+var deferred_tick: int = -1
+## How many men have had their queued path search served.
+var deferred_count: int = 0
 var time: float = 0.0
 var with_tank: bool = true
 var us_faction: String = "us_army"
@@ -796,6 +800,9 @@ func step() -> void:
 			_queue_ai()
 		_run_pending_ai_order()
 		_run_ai_job()
+	# One man whose own path was queued gets his search this tick. One search a
+	# tick, so a squad ordered into cover never pays for the whole squad at once.
+	CFWorldOrders.service_deferred_paths(self)
 	if step_prof_on:
 		sp_mark("ai")
 	if tick % (STATUS_EVERY * 2 if battle_size >= CF.SIZE_ARMY else STATUS_EVERY) == 0:
