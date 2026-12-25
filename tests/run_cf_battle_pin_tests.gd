@@ -76,10 +76,18 @@ extends SceneTree
 ##   7711: us down 245, ins down 263, fingerprint 1603054409, re-pathed 8
 ##    992: us down 167, ins down 321, fingerprint 674101853, re-pathed 73
 ##   4242: us down 214, ins down 275, fingerprint 2076301213, re-pathed 7
+## Re-pinned on freebuff/cf-next 95fa991 for freebuff/cf-leg-nosearch 11f983c.
+## The last-leg change moved the movement numbers: ordered men now end on the
+## cell at their spot, not somewhere on a route, so unit seconds (us), inserts
+## and re-paths change. Contact 13.60 s on all three seeds, unchanged. The 4242
+## us down count did not move. Down counts and men re-pathed:
+##   7711: us down 271, ins down 267, fingerprint 2053373600, re-pathed 46
+##    992: us down 125, ins down 317, fingerprint 908779136, re-pathed 40
+##   4242: us down 214, ins down 304, fingerprint 757370696, re-pathed 30
 const PINNED: Dictionary = {
-	7711: {"us": 245, "ins": 263, "fp": 1603054409, "repathed": 8, "contact": 13.60},
-	992: {"us": 167, "ins": 321, "fp": 674101853, "repathed": 73, "contact": 13.60},
-	4242: {"us": 214, "ins": 275, "fp": 2076301213, "repathed": 7, "contact": 13.60},
+	7711: {"us": 271, "ins": 267, "fp": 2053373600, "repathed": 46, "contact": 13.60},
+	992: {"us": 125, "ins": 317, "fp": 908779136, "repathed": 40, "contact": 13.60},
+	4242: {"us": 214, "ins": 304, "fp": 757370696, "repathed": 30, "contact": 13.60},
 }
 
 var checks: int = 0

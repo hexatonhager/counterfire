@@ -17,19 +17,23 @@ const SEED: int = 20261216
 ## b96333e: mission, mode, buildings, soldiers, objectives, defender deploy
 ## count, then a hash of every building rect and every soldier position, team,
 ## unit and weapon.
+## Re-pinned on cf-next 95fa991 for freebuff/cf-leg-nosearch 11f983c: the
+## last-leg change moved the 8 attack and firefight hashes from h921130 to
+## h814413, because ordered men now stop on the cell at their spot. Defense
+## hashes did not move.
 const EXPECTED: Array = [
 	"first_contact defense n4 s12 o2 d6 h83094",
-	"first_contact attack n4 s12 o2 d0 h921130",
-	"first_contact firefight n4 s12 o2 d0 h921130",
+	"first_contact attack n4 s12 o2 d0 h814413",
+	"first_contact firefight n4 s12 o2 d0 h814413",
 	"hold_the_line defense n4 s12 o2 d6 h83094",
-	"hold_the_line attack n4 s12 o2 d0 h921130",
-	"hold_the_line firefight n4 s12 o2 d0 h921130",
+	"hold_the_line attack n4 s12 o2 d0 h814413",
+	"hold_the_line firefight n4 s12 o2 d0 h814413",
 	"valley_push defense n4 s12 o2 d6 h83094",
-	"valley_push attack n4 s12 o2 d0 h921130",
-	"valley_push firefight n4 s12 o2 d0 h921130",
+	"valley_push attack n4 s12 o2 d0 h814413",
+	"valley_push firefight n4 s12 o2 d0 h814413",
 	"valley_ambush defense n4 s12 o2 d6 h83094",
-	"valley_ambush attack n4 s12 o2 d0 h921130",
-	"valley_ambush firefight n4 s12 o2 d0 h921130",
+	"valley_ambush attack n4 s12 o2 d0 h814413",
+	"valley_ambush firefight n4 s12 o2 d0 h814413",
 ]
 
 func check(cond: bool, name: String, detail: String = "") -> void:
