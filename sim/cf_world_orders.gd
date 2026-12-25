@@ -235,14 +235,22 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 			start_ok = w.nav_inf.is_clear_path(s.pos, shared_start)
 			if start_ok:
 				fp = shared_path.duplicate()
-			elif w.nav_inf.is_clear_path(s.pos, cen) or s.pos.distance_to(cen) < 120.0:
+			elif w.nav_inf.is_clear_path(s.pos, cen):
 				fp.append(cen)
+				fp.append_array(shared_path)
+				start_ok = true
+			elif s.pos.distance_to(cen) < 120.0:
+				for p in w.nav_inf.find_path(s.pos, cen):
+					fp.append(p)
 				fp.append_array(shared_path)
 				start_ok = true
 			if start_ok:
 				_take_route_to(fp, dest, w.nav_inf)
-				if fp.size() == 0 or fp[fp.size() - 1].distance_to(dest) > 1.5:
-					fp.append(dest)
+				_join_route_to(fp, dest, w.nav_inf)
+				# A route that still has one segment the nav grid refuses is not
+				# sent to the man. He gets one searched path of his own instead.
+				if not _route_is_legal(w.nav_inf, s.pos, fp):
+					fp = w.nav_inf.find_path(s.pos, dest)
 				s.path = fp
 		if not start_ok:
 			if w.battle_size >= CF.SIZE_GRAND:
@@ -252,8 +260,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 				var fallback_fp: PackedVector2Array = PackedVector2Array()
 				if shared_ok:
 					fallback_fp = shared_path.duplicate()
-				if fallback_fp.size() == 0 or fallback_fp[fallback_fp.size() - 1].distance_to(dest) > 1.5:
-					fallback_fp.append(dest)
+				_join_route_to(fallback_fp, dest, w.nav_inf)
 				s.path = fallback_fp
 			else:
 				s.path = w.nav_inf.find_path(s.pos, dest)
@@ -263,6 +270,29 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 	if w.step_prof_on:
 		w.ai_sub_add("order/men_loop", Time.get_ticks_usec() - _tm)
 		w.ai_sub_add("order/total", Time.get_ticks_usec() - _tp)
+
+## True when every segment of a route is one the nav grid lets a man walk.
+static func _route_is_legal(nav: CFNavGrid, from_pt: Vector2, fp: PackedVector2Array) -> bool:
+	var cur: Vector2 = from_pt
+	for pi in range(fp.size()):
+		var to: Vector2 = fp[pi]
+		if not nav.is_clear_path(cur, to):
+			return false
+		cur = to
+	return true
+
+## End a route at the man's own spot. A straight step is only used when the nav
+## grid allows it; otherwise the last short leg is searched, so a man is never
+## sent through a wall on the way to his own spot.
+static func _join_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid) -> void:
+	if fp.size() > 0 and fp[fp.size() - 1].distance_to(dest) <= 1.5:
+		return
+	var from_pt: Vector2 = fp[fp.size() - 1] if fp.size() > 0 else dest
+	if fp.size() == 0 or nav.is_clear_path(from_pt, dest):
+		fp.append(dest)
+		return
+	for p in nav.find_path(from_pt, dest):
+		fp.append(p)
 
 ## Cut the shared route at the point nearest the man's own spot, so he leaves
 ## the squad line there. The cut is only kept when the last point of the route
