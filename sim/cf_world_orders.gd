@@ -192,6 +192,11 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 	for s_l in living:
 		cen += (s_l as CFSoldier).pos
 	cen /= float(n)
+	# Men spread round a building average into a cell no man can stand in. A
+	# search started from there is refused at the door, so the shared route is
+	# searched from the nearest point a man could stand on instead.
+	if w.nav_inf.is_blocked_point(cen):
+		cen = w.nav_inf.nearest_free_world(cen)
 	var _ts: int = Time.get_ticks_usec()
 	shared_path = w.nav_inf.find_path(cen, target_pos)
 	shared_ok = shared_path.size() > 0
