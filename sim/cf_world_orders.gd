@@ -275,6 +275,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 			s.facing = facing
 		s.move_target = dest
 		s.has_move_target = true
+		s.order_from_player = from_player
 		s.stuck_time = 0.0
 		w.nav_inf.serve_always = not first_served
 		var routed: bool = _route_man(w, s, dest, man_spot.get(i, {}), shared_path, shared_ok, shared_start, cen)

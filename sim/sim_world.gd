@@ -1308,7 +1308,7 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 		spd = 28.0
 	elif s.stance == CF.Stance.CROUCH:
 		spd = 52.0
-	if s.suppress > 50.0:
+	if s.suppress > 50.0 and not s.is_pressing_on():
 		spd *= 0.86
 	if s.patched:
 		spd *= 0.82

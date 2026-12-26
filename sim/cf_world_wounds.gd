@@ -610,6 +610,8 @@ static func _refresh_all_cover_and_stance(w: SimWorld, dt: float) -> void:
 		var desired: int = CF.Stance.STAND
 		if s.force_prone or s.auto_prone_timer > 0.0:
 			desired = CF.Stance.PRONE
+		elif s.is_pressing_on() and s.suppress >= w.AUTO_PRONE_AT:
+			desired = CF.Stance.CROUCH
 		elif s.in_cover and not s.moving:
 			desired = CF.Stance.CROUCH
 		s.stance = desired
@@ -783,7 +785,9 @@ static func apply_suppression(w: SimWorld, s: CFSoldier, amount: float) -> void:
 		return
 	s.suppress = clampf(s.suppress + amount, 0.0, 100.0)
 	s.morale = clampf(s.morale - amount * 0.08, 0.0, 100.0)
-	if s.suppress >= w.AUTO_PRONE_AT:
+	# A man the player has sent forward keeps his feet and goes crouched instead,
+	# so fire slows him without pinning him to a crawl.
+	if s.suppress >= w.AUTO_PRONE_AT and not s.is_pressing_on():
 		s.auto_prone_timer = maxf(s.auto_prone_timer, 3.0)
 
 static func _update_vehicle_movement(w: SimWorld, v: CFVehicle, dt: float) -> void:
