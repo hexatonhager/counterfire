@@ -1054,6 +1054,14 @@ var _block_epoch: int = 0
 var _block_covers_serial: int = -1
 var _block_seen: PackedInt32Array = PackedInt32Array()
 var _block_stamp: int = 0
+## One byte a block rect: bit 0 breached, bit 1 crushed, bit 2 tall. Grand keeps
+## one static block index and filters every query, so these flags stand in for
+## the per query Dictionary.get on the part or the cover. Refreshed when
+## CFBuilding.sight_rev or cover_serial moves, or when a wreck cover grows the
+## index.
+var _block_flags: PackedByteArray = PackedByteArray()
+var _block_flags_sight_rev: int = -1
+var _block_flags_cover_serial: int = -1
 ## The block indices the current line of sight crosses, held between calls so a
 ## crowded tick does not build one array per query. _cand_n is how many entries
 ## of _cand_buf are live.
