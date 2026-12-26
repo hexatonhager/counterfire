@@ -43,6 +43,9 @@ const AUTO_PRONE_AT: float = 50.0
 const MEDIC_SEARCH: float = 250.0
 const AID_RANGE: float = 23.0
 const AID_TIME: float = 3.2
+## Revive needs the medic standing on the man, not in his neighbourhood.
+const REVIVE_RANGE: float = 2.5
+const REVIVE_TIME: float = 3.0
 const MEDIC_STUCK_LIMIT: float = 0.35
 const MEDIC_WAIT_DANGER: float = 0.75
 const MEDIC_WAIT_RESUME: float = 0.45
@@ -1116,6 +1119,11 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 		return
 	# A medic peels off to reach a wounded man, then treats him where he lies.
 	if s.is_medic:
+		# He is walking a man down to cover: the pair moves together until the
+		# spot is reached or the way is blocked, then the medic works there.
+		if s.dragging_id != -1:
+			_drag_update(s, dt)
+			return
 		if s.aiding_target_id != -1:
 			s.medic_moving = false
 			return
@@ -1123,15 +1131,20 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 			var patient: CFSoldier = soldiers[s.medic_patient_id]
 			if patient.alive and patient.downed:
 				var dist_p: float = s.pos.distance_to(patient.pos)
-				if dist_p <= AID_RANGE:
+				# A man down in the open goes to cover first when cover is close.
+				if dist_p <= AID_RANGE and s.drag_tried_id != patient.id and not CFWorldDrag._man_has_cover(self, patient):
+					if _drag_start(s, patient):
+						return
+					s.drag_tried_id = patient.id
+				if dist_p <= REVIVE_RANGE:
 					s.medic_moving = false
 					s.moving = false
 					s.burst_left = 0
 					s.aim_target_id = -1
 					s.area_fire_active = false
 					s.aiding_target_id = patient.id
-					s.treat_timer = AID_TIME
-					s.treat_total = AID_TIME
+					s.treat_timer = REVIVE_TIME
+					s.treat_total = REVIVE_TIME
 					s.medic_patient_id = -1
 					_medic_reset_motion(s)
 					patient.being_aided_by = s.id
@@ -1175,6 +1188,20 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 				while s.medic_path_index < s.medic_path.size() and s.pos.distance_to(s.medic_path[s.medic_path_index]) < 6.0:
 					s.medic_path_index += 1
 				if s.medic_path_index >= s.medic_path.size():
+					# The last waypoint is read at 6 m, so a route can end short of a
+					# man a medic must now stand on. Close that gap on foot.
+					var gap_p: float = s.pos.distance_to(patient.pos)
+					if gap_p <= AID_RANGE and gap_p > REVIVE_RANGE:
+						var dir_gap: Vector2 = (patient.pos - s.pos) / maxf(gap_p, 0.001)
+						var npos: Vector2 = _resolve_soldier_position(s.pos + dir_gap * 76.0 * dt, s)
+						if npos.distance_to(s.pos) >= 0.15:
+							s.pos = npos
+							s.medic_moving = true
+							s.walk_phase += dt * 8.5
+							s.medic_repath_timer = 0.9
+							s.stuck_time = 0.0
+							s.medic_stuck_total = maxf(0.0, s.medic_stuck_total - dt * 0.6)
+							return
 					# Path ended outside aid range: re-path or sidestep around the obstacle.
 					s.medic_repath_timer = 0.0
 					s.stuck_time += dt
@@ -1840,6 +1867,17 @@ func _medic_reset_motion(s: CFSoldier) -> void:
 
 func _medic_clear_task(s: CFSoldier) -> void:
 	CFWorldWounds._medic_clear_task(self, s)
+
+# Drag and revive (body in sim/cf_world_drag.gd, class CFWorldDrag)
+
+func _drag_start(s: CFSoldier, patient: CFSoldier) -> bool:
+	return CFWorldDrag._drag_start(self, s, patient)
+
+func _drag_stop(s: CFSoldier) -> void:
+	CFWorldDrag._drag_stop(self, s)
+
+func _drag_update(s: CFSoldier, dt: float) -> void:
+	CFWorldDrag._drag_update(self, s, dt)
 
 func _medic_blacklist(s: CFSoldier, patient: CFSoldier) -> void:
 	CFWorldWounds._medic_blacklist(self, s, patient)

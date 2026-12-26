@@ -37,6 +37,7 @@ static func _medic_clear_task(w: SimWorld, s: CFSoldier) -> void:
 		s.aiding_target_id = -1
 		s.treat_timer = 0.0
 		s.treat_total = 0.0
+	CFWorldDrag._drag_reset(w, s)
 	CFWorldWounds._medic_reset_motion(w, s)
 
 static func _medic_blacklist(w: SimWorld, s: CFSoldier, patient: CFSoldier) -> void:
@@ -304,6 +305,8 @@ static func _finish_aid(w: SimWorld, medic: CFSoldier, p: CFSoldier) -> void:
 	p.bleed_timer = 0.0
 	p.bleed_total = 0.0
 	p.being_aided_by = -1
+	p.being_dragged_by = -1
+	p.drag_to = -1
 	p.morale = minf(100.0, p.morale + 26.0)
 	p.suppress = maxf(0.0, p.suppress - 40.0)
 	p.auto_prone_timer = 0.0
@@ -317,6 +320,7 @@ static func _finish_aid(w: SimWorld, medic: CFSoldier, p: CFSoldier) -> void:
 	medic.medic_patient_id = -1
 	medic.medic_blacklist_id = -1
 	medic.medic_blacklist_timer = 0.0
+	CFWorldDrag._drag_reset(w, medic)
 	CFWorldWounds._medic_reset_motion(w, medic)
 	medic.medkits_left = maxi(0, medic.medkits_left - 1)
 	medic.morale = minf(100.0, medic.morale + 6.0)

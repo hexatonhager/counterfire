@@ -369,7 +369,7 @@ func _draw_soldier_status_markers(s: CFSoldier, pos: Vector2) -> void:
 		draw_rect(Rect2(pos + Vector2(-3.2, -27.5), Vector2(6.4, 2.2)), Color(0.86, 0.90, 0.84, 0.95))
 		draw_rect(Rect2(pos + Vector2(-1.1, -29.6), Vector2(2.2, 6.4)), Color(0.86, 0.90, 0.84, 0.95))
 		if s.treat_timer > 0.0 and s.treat_total > 0.0:
-			_draw_health_bar(pos + Vector2(-13.0, -34.0), 26.0, 1.0 - s.treat_timer / maxf(0.01, s.treat_total), 2.8)
+			_draw_treat_ring(pos, 1.0 - s.treat_timer / maxf(0.01, s.treat_total))
 	elif s.patched:
 		_draw_health_bar(pos + Vector2(-13.0, -20.0), 26.0, s.health / s.max_health, 2.6)
 	if s.downed:
@@ -505,6 +505,16 @@ func _ellipse(center: Vector2, rx: float, ry: float, n: int) -> PackedVector2Arr
 		var a: float = float(i) * TAU / float(n)
 		pts.append(center + Vector2(cos(a) * rx, sin(a) * ry))
 	return pts
+
+## A revive in progress: one ring over the man, filled clockwise from the top
+## as the medic works. The ring is 22 px wide so it reads on a 720 phone.
+func _draw_treat_ring(pos: Vector2, frac: float) -> void:
+	var f: float = clampf(frac, 0.0, 1.0)
+	var c: Vector2 = pos + Vector2(0.0, -34.0)
+	draw_arc(c, 11.0, 0.0, TAU, 24, Color(0.04, 0.05, 0.055, 0.85), 4.2, true)
+	draw_arc(c, 11.0, 0.0, TAU, 24, Color(0.72, 0.77, 0.71, 0.55), 1.4, true)
+	if f > 0.0:
+		draw_arc(c, 11.0, -PI * 0.5, -PI * 0.5 + TAU * f, 24, Color(0.86, 0.90, 0.84, 0.98), 3.0, true)
 
 func _draw_health_bar(pos: Vector2, width: float, frac: float, height: float, override_col: Color = Color(0, 0, 0, 0)) -> void:
 	var f: float = clampf(frac, 0.0, 1.0)

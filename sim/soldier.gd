@@ -108,6 +108,17 @@ var medic_waiting: bool = false
 var medic_stuck_total: float = 0.0
 var medic_blacklist_id: int = -1
 var medic_blacklist_timer: float = 0.0
+# Dragging a man down to cover: the medic holds the man's id, the man holds
+# the medic's id, and the path takes the pair to the spot the medic chose.
+var dragging_id: int = -1
+var drag_to: int = -1
+var being_dragged_by: int = -1
+var drag_target: Vector2 = Vector2.ZERO
+var drag_path: PackedVector2Array = PackedVector2Array()
+var drag_path_index: int = 0
+var drag_repath_timer: float = 0.0
+var drag_stuck_total: float = 0.0
+var drag_tried_id: int = -1
 var morale: float = 70.0
 var base_morale: float = 70.0
 var stance: int = CF.Stance.STAND

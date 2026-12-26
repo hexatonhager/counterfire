@@ -615,6 +615,12 @@ static func _down_soldier(w: SimWorld, s: CFSoldier, _attacker_soldier_id: int, 
 			helper.treat_total = 0.0
 			w._medic_reset_motion(helper)
 		s.being_aided_by = -1
+	if s.being_dragged_by != -1:
+		var hauler: CFSoldier = w.soldiers[s.being_dragged_by]
+		if hauler.dragging_id == s.id:
+			w._drag_stop(hauler)
+		s.being_dragged_by = -1
+		s.drag_to = -1
 	if s.is_medic:
 		w._medic_clear_task(s)
 	var team: int = s.team
@@ -640,6 +646,12 @@ static func _kill_soldier(w: SimWorld, s: CFSoldier, attacker_soldier_id: int, a
 			helper.treat_timer = 0.0
 			helper.treat_total = 0.0
 			w._medic_reset_motion(helper)
+	if s.being_dragged_by != -1:
+		var hauler: CFSoldier = w.soldiers[s.being_dragged_by]
+		if hauler.dragging_id == s.id:
+			w._drag_stop(hauler)
+		s.being_dragged_by = -1
+		s.drag_to = -1
 	if s.is_medic:
 		w._medic_clear_task(s)
 	if s.clearing_mine_id != -1:
