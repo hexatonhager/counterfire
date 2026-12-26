@@ -177,6 +177,15 @@ static func _draw_roster_row_compact(v, world: RefCounted, s: CFSoldier, rr: Rec
 	var active_man: bool = s.alive and not s.downed and not s.surrendered
 	var name_col: Color = Color(0.93, 0.89, 0.80) if active_man else (CFTheme.COL_WARN if s.downed else CFTheme.COL_DIM)
 	var tx: float = rr.position.x + (46.0 if big else 28.0)
+	# Rank medal in the phone row too: 21.3 canvas = 32 device at 1.50, so a
+	# sergeant reads at a glance on glass. It yields on a short row (16 men and
+	# up) so it never covers the health bar, and the name and role move right
+	# of it (67.3 canvas) but stay well clear of the ammo column at 206.
+	var rank_key: String = v._rank_key(s.rank)
+	var rank_s: float = minf(21.3, rr.size.y - 10.0)
+	var rank_x: float = rr.position.x + (42.0 if big else 26.0)
+	if rank_key != "" and rank_s >= 14.0 and v._icon("rank_medals", rank_key, Vector2(rank_x + rank_s * 0.5, rr.position.y + rr.size.y * 0.5), rank_s, Color(1, 1, 1, 0.9 if active_man else 0.35)):
+		tx = rank_x + rank_s + 4.0
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(tx, rr.position.y + (1.0 if big else -1.0)), s.short_name().to_upper(), 20 if big else 13, name_col)
 	var role_txt: String = s.role
 	if s.is_medic:
