@@ -108,6 +108,7 @@ func _initialize() -> void:
 	test_phase8_slim_hud_and_tactical_map()
 	print("=== Counterfire sight cache tests ===")
 	test_sight_cache_soundness()
+	test_block_flags_follow_a_real_core_blast()
 	print("=== RESULT: %d passed, %d failed ===" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
@@ -6400,10 +6401,14 @@ func _sight_cache_wall_pair(w: SimWorld) -> Dictionary:
 			var b: Vector2 = m + (Vector2(0.0, off) if horiz else Vector2(off, 0.0))
 			if CFWorldSight._has_los_uncached(w, a, b, 0, 0):
 				continue
+			# The poke stands in for a real breach. Every real breach path moves
+			# CFBuilding.sight_rev, so the poke moves it too.
 			var saved: bool = bool(p["breached"])
 			p["breached"] = true
+			CFBuilding.sight_rev += 1
 			var clear_after: bool = CFWorldSight._has_los_uncached(w, a, b, 0, 0)
 			p["breached"] = saved
+			CFBuilding.sight_rev += 1
 			if not clear_after:
 				continue
 			return {"a": a, "b": b, "bld": bb, "part": p}
@@ -6413,6 +6418,95 @@ func _sight_cache_wall_pair(w: SimWorld) -> Dictionary:
 ## index, so a breach could not move the index and a cached answer outlived the
 ## wall. The verify flag re-checks every cache hit. The probe compares the cached
 ## answer with the direct one on random pairs. None of these may fail again.
+## The block filter read two ways on the same tick: once through the grand flag
+## byte array, once through the live part and cover dictionaries. True means a
+## block rect stops the segment.
+func _sight_block_answer(w: SimWorld, a: Vector2, b: Vector2, use_flags: bool) -> bool:
+	CFWorldSight._ensure_block_index(w)
+	CFWorldSight._block_candidates_into(w, a, b)
+	var cands: Array[int] = w._cand_buf
+	var n: int = w._cand_n
+	var sminx: float = minf(a.x, b.x)
+	var smaxx: float = maxf(a.x, b.x)
+	var sminy: float = minf(a.y, b.y)
+	var smaxy: float = maxf(a.y, b.y)
+	for ci in range(n):
+		var bi: int = cands[ci]
+		var ruled_out: bool = false
+		if w._block_blds[bi] != null:
+			var gb: CFBuilding = w._block_blds[bi]
+			var breached: bool = (w._block_flags[bi] & 1) != 0
+			if not use_flags:
+				breached = bool((w._block_parts[bi] as Dictionary).get("breached", false))
+			ruled_out = gb.state >= CF.BuildingState.RUINED or breached
+		else:
+			var crushed: bool = (w._block_flags[bi] & 2) != 0
+			var tall: bool = (w._block_flags[bi] & 4) != 0
+			if not use_flags:
+				var cd: Dictionary = w._block_parts[bi]
+				crushed = bool(cd.get("crushed", false))
+				tall = bool(cd.get("tall", false))
+			ruled_out = crushed or not tall
+		if ruled_out:
+			continue
+		var wg: Rect2 = w._block_grown[bi]
+		if wg.end.x < sminx or wg.position.x > smaxx or wg.end.y < sminy or wg.position.y > smaxy:
+			continue
+		if CFGeo.seg_rect_intersects(a, b, wg):
+			return true
+	return false
+
+## A real caller, not a poke: the heavy blast that takes a core to zero, then the
+## block answer read twice in the same tick, through the flags and through the
+## dictionaries. They may never differ.
+func test_block_flags_follow_a_real_core_blast() -> void:
+	var loadout: Array = CFLoadouts.default_choices(CF.Team.US, "firefight", CF.SIZE_GRAND)
+	var gw: SimWorld = SimWorld.new(7711, true, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "", CF.SIZE_GRAND, loadout)
+	var target: CFBuilding = null
+	var core: Dictionary = {}
+	for bld in gw.buildings:
+		var bb: CFBuilding = bld
+		if bb.state >= CF.BuildingState.RUINED:
+			continue
+		for p in bb.parts:
+			if String(p["kind"]) == "core" and not bool(p["breached"]):
+				target = bb
+				core = p
+				break
+		if target != null:
+			break
+	check(target != null, "block flags: found a building with an intact core")
+	if target == null:
+		return
+	# Across the core, the pair the core itself blocks.
+	var cr: Rect2 = core["rect"]
+	var cm: Vector2 = cr.position + cr.size * 0.5
+	var c_off: float = (cr.size.y if cr.size.x >= cr.size.y else cr.size.x) * 0.5 + 2.5
+	var ca: Vector2 = cm + (Vector2(0.0, -c_off) if cr.size.x >= cr.size.y else Vector2(-c_off, 0.0))
+	var cb: Vector2 = cm + (Vector2(0.0, c_off) if cr.size.x >= cr.size.y else Vector2(c_off, 0.0))
+	# Warm the index and the flags before the blast.
+	gw.has_los(ca, cb, 0, 0)
+	check(not CFWorldSight._has_los_uncached(gw, ca, cb, 0, 0), "block flags: the intact core blocks the pair across it")
+	var rev_before: int = CFBuilding.sight_rev
+	var res: Dictionary = target.take_heavy_hit(cm, {"kind": "tank", "structural_damage": 5000.0})
+	check(bool(res.get("core_hit", false)) and bool(core["breached"]), "block flags: the heavy blast breaches the core")
+	check(CFBuilding.sight_rev > rev_before, "block flags: the heavy core blast moves sight_rev")
+	# Same tick, both reads.
+	var flag_ans: bool = _sight_block_answer(gw, ca, cb, true)
+	var dict_ans: bool = _sight_block_answer(gw, ca, cb, false)
+	check(flag_ans == dict_ans, "block flags: flags and dict agree on the core pair after the blast")
+	check(not flag_ans, "block flags: the pair across the core reads clear once the core is breached")
+	var mismatches: int = 0
+	var x: int = 12345
+	for i in range(400):
+		x = (x * 1103515245 + 12345) & 0x7fffffff
+		var a: Vector2 = Vector2(float(x % 3000), float((x >> 10) % 1700))
+		x = (x * 1103515245 + 12345) & 0x7fffffff
+		var b: Vector2 = a + Vector2(float(x % 500) - 250.0, float((x >> 9) % 500) - 250.0)
+		if _sight_block_answer(gw, a, b, true) != _sight_block_answer(gw, a, b, false):
+			mismatches += 1
+	check(mismatches == 0, "block flags: 400 pairs after the blast read the same through flags and dict, got %d different" % mismatches)
+
 func test_sight_cache_soundness() -> void:
 	# 1. A breached wall must change the sight answer, in the same tick.
 	var loadout: Array = CFLoadouts.default_choices(CF.Team.US, "firefight", CF.SIZE_GRAND)

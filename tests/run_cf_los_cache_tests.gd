@@ -54,10 +54,14 @@ func _find_wall_pair(w: SimWorld) -> Dictionary:
 				continue
 			# The pair must be clear once this one wall is down, or the test
 			# would be measuring some other blocker.
+			# The poke stands in for a real breach. Every real breach path moves
+			# CFBuilding.sight_rev, so the poke moves it too.
 			var saved: bool = bool(p["breached"])
 			p["breached"] = true
+			CFBuilding.sight_rev += 1
 			var clear_after: bool = CFWorldSight._has_los_uncached(w, a, b, 0, 0)
 			p["breached"] = saved
+			CFBuilding.sight_rev += 1
 			if not clear_after:
 				continue
 			return {"a": a, "b": b, "bld": bb, "part": p}
