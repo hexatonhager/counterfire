@@ -172,7 +172,7 @@ def main():
     cell32 = 32 * Z + 24
     cellph = 140
     row_h = max(cell21, cell32, cellph) + 80
-    H = 180 + len(RANKS) * row_h + 80 + 40 + len(report) * 26 + 150
+    H = 250 + len(RANKS) * row_h + 80 + 40 + len(report) * 26 + 150
     im = Image.new("RGB", (W, H), (11, 14, 17))
     d = ImageDraw.Draw(im)
     d.text((40, 30), "CF RANK MEDALS: 21 AND 32 NATIVE", font=f_t, fill=(242, 235, 219))
@@ -181,8 +181,12 @@ def main():
     d.text((40, 112), "Today the phone draws a 64 px cell of art/ui/icons/rank_medals.png at 21.3 canvas = 32 device.",
            font=f_r, fill=(190, 186, 175))
     d.text((40, 140), "Every tile below sits on the roster row ground (18, 24, 31).", font=f_r, fill=(190, 186, 175))
+    d.text((40, 168), "RULE, pick by device scale: 32 file at 1.5x (21.33 canvas = 32 device), 21 file at 1.0x (21 canvas).",
+           font=f_s, fill=(201, 162, 90))
+    d.text((40, 198), "Never upscale: a 21 file at 1.5x is a 1.5x blow up, and that is the rule the hook pass reads here.",
+           font=f_r, fill=(190, 186, 175))
 
-    y = 190
+    y = 250
     for rank in RANKS:
         d.text((40, y), rank.upper(), font=f_s, fill=(201, 162, 90))
         x = 40
