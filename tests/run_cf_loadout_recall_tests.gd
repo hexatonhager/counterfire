@@ -22,6 +22,7 @@ func _defaults(side: int, size: int) -> Array:
 ## Clean the test save file before and after each case.
 func _fresh_settings() -> CFGameSettings:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP_PATH))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP_PATH) + CFGameSettings.BAK_SUFFIX)
 	var s: CFGameSettings = CFGameSettings.new()
 	s.load_from(TMP_PATH)
 	return s
