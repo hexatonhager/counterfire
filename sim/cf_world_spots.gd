@@ -46,6 +46,175 @@ static func generate(w: SimWorld) -> void:
 		CFWorldSpots.generate_interior_spots(w, b, bi)
 	CFWorldSpots.rebuild_spot_grid(w)
 
+## A cover spot whose stand cell is walled off from the main walk area can never
+## be used: no path reaches it, so the man sent there is refused or stranded.
+## A pocket spot moves to the nearest cell a man can walk to that still lies
+## within POCKET_COVER_CAP of its own cover, and is dropped when no such cell
+## exists. A room no man can enter keeps no spots. Runs once per world, after
+## the nav grid is built, so the walk area is the one the men actually use.
+const POCKET_COVER_CAP: float = 30.0
+## Outer-wall spots have no cover of their own, so their cap is on the move.
+## A spot with a cover keeps the cover cap only: the move may be longer than the
+## cap as long as the new point still covers its own prop.
+const POCKET_SHIFT_CAP: float = 30.0
+
+static func snap_pocket_spots(w: SimWorld) -> Array:
+	var out: Array = []
+	var nav: CFNavGrid = w.nav_inf
+	if nav == null or nav.cols <= 0 or nav.rows <= 0:
+		return out
+	var cols: int = nav.cols
+	var rows: int = nav.rows
+	var n: int = cols * rows
+	if nav.blocked.size() != n:
+		return out
+	# 8 way flood fill over the free cells, the same moves the path finder takes.
+	var comp: PackedInt32Array = PackedInt32Array()
+	comp.resize(n)
+	comp.fill(-1)
+	var stack: PackedInt32Array = PackedInt32Array()
+	var cid: int = 0
+	var big_i: int = 0
+	var big_n: int = 0
+	for i in range(n):
+		if comp[i] != -1 or nav.blocked[i] != 0:
+			continue
+		comp[i] = cid
+		stack.clear()
+		stack.append(i)
+		var count: int = 0
+		while stack.size() > 0:
+			var cur: int = stack[stack.size() - 1]
+			stack.remove_at(stack.size() - 1)
+			count += 1
+			var cx: int = cur % cols
+			var cy: int = int(cur / cols)
+			for dy in range(-1, 2):
+				var ny: int = cy + dy
+				if ny < 0 or ny >= rows:
+					continue
+				for dx in range(-1, 2):
+					if dx == 0 and dy == 0:
+						continue
+					var nx: int = cx + dx
+					if nx < 0 or nx >= cols:
+						continue
+					var ni: int = ny * cols + nx
+					if comp[ni] != -1 or nav.blocked[ni] != 0:
+						continue
+					comp[ni] = cid
+					stack.append(ni)
+		if count > big_n:
+			big_n = count
+			big_i = cid
+		cid += 1
+	if big_n <= 0:
+		return out
+	var cell: float = CFNavGrid.CELL
+	var taken: Dictionary = {}
+	var kept: Array = []
+	for sp in w.cover_spots:
+		var pos0: Vector2 = sp["pos"]
+		# The stand cell a man uses: his own point when its cell is free, else the
+		# nearest free cell, the same rule CFWorldOrders applies to a spot.
+		var stand0: Vector2 = nav.nearest_free_world(pos0)
+		var c0: Vector2i = nav._cell_of(stand0)
+		var c0x: int = clampi(c0.x, 0, cols - 1)
+		var c0y: int = clampi(c0.y, 0, rows - 1)
+		if comp[c0y * cols + c0x] == big_i:
+			taken["%d,%d" % [c0x, c0y]] = true
+			kept.append(sp)
+			continue
+		var cid_sp: int = int(sp.get("cover_id", -1))
+		var cov: Rect2 = CFWorldSpots.cover_rect_of(w, cid_sp)
+		var box: Rect2
+		if cid_sp >= 0:
+			box = cov.grow(POCKET_COVER_CAP)
+		else:
+			box = Rect2(stand0 - Vector2(POCKET_SHIFT_CAP, POCKET_SHIFT_CAP), Vector2(POCKET_SHIFT_CAP, POCKET_SHIFT_CAP) * 2.0)
+		var bx0: int = maxi(0, int(floor(box.position.x / cell)))
+		var bx1: int = mini(cols - 1, int(floor(box.end.x / cell)))
+		var by0: int = maxi(0, int(floor(box.position.y / cell)))
+		var by1: int = mini(rows - 1, int(floor(box.end.y / cell)))
+		var best_p: Vector2 = Vector2.ZERO
+		var best_i: int = -1
+		var best_d: float = 1e18
+		for cy2 in range(by0, by1 + 1):
+			for cx2 in range(bx0, bx1 + 1):
+				var i2: int = cy2 * cols + cx2
+				if comp[i2] != big_i or taken.has("%d,%d" % [cx2, cy2]):
+					continue
+				var p3: Vector2 = Vector2((float(cx2) + 0.5) * cell, (float(cy2) + 0.5) * cell)
+				if cid_sp >= 0 and CFGeo.dist_to_rect(p3, cov) > POCKET_COVER_CAP:
+					continue
+				if cid_sp < 0 and p3.distance_to(stand0) > POCKET_SHIFT_CAP:
+					continue
+				if bool(sp.get("interior", false)):
+					# An interior spot belongs to its own room. A room no man can walk
+					# into keeps no spots, so a spot that cannot stay in its room goes.
+					var bi0: int = int(sp.get("building_id", -1))
+					if bi0 < 0 or bi0 >= w.buildings.size():
+						continue
+					if (w.buildings[bi0] as CFBuilding).room_at(p3, int(sp.get("floor", 0))) != int(sp.get("room", -1)):
+						continue
+				if not CFWorldSpots.spot_valid(w, p3, cid_sp):
+					continue
+				var d3: float = p3.distance_to(pos0)
+				if d3 < best_d:
+					best_d = d3
+					best_i = i2
+					best_p = p3
+		var rec: Dictionary = {
+			"id": int(sp.get("id", -1)), "cover_id": cid_sp, "kind": String(sp.get("kind", "")),
+			"interior": bool(sp.get("interior", false)), "old": pos0
+		}
+		if best_i < 0:
+			rec["new"] = null
+			out.append(rec)
+			continue
+		taken["%d,%d" % [best_i % cols, int(best_i / cols)]] = true
+		var sp2: Dictionary = (sp as Dictionary).duplicate()
+		sp2["pos"] = best_p
+		# A cached stand point from an order belongs to the old point.
+		if sp2.has("stand"):
+			sp2.erase("stand")
+		if bool(sp2.get("interior", false)):
+			# A moved interior spot that leaves its building is a plain cover spot.
+			var bi_sp: int = int(sp2.get("building_id", -1))
+			var in_room: int = -1
+			if bi_sp >= 0 and bi_sp < w.buildings.size():
+				in_room = (w.buildings[bi_sp] as CFBuilding).room_at(best_p, int(sp2.get("floor", 0)))
+			if in_room < 0:
+				sp2["interior"] = false
+				sp2["building_id"] = -1
+				sp2["room"] = -1
+				sp2["floor"] = 0
+				sp2["window_id"] = -1
+				sp2["kind"] = "cover"
+			rec["interior_after"] = bool(sp2.get("interior", false))
+		rec["new"] = best_p
+		rec["shift"] = pos0.distance_to(best_p)
+		out.append(rec)
+		kept.append(sp2)
+	if out.is_empty():
+		return out
+	w.cover_spots.clear()
+	for i in range(kept.size()):
+		var sp3: Dictionary = kept[i]
+		sp3["id"] = i
+		sp3["occupant"] = -1
+		w.cover_spots.append(sp3)
+	w._next_spot_id = w.cover_spots.size()
+	w._cover_rev += 1
+	CFWorldSpots.rebuild_spot_grid(w)
+	return out
+
+static func cover_rect_of(w: SimWorld, cover_id: int) -> Rect2:
+	for c in w.covers:
+		if int(c["id"]) == cover_id:
+			return c["rect"]
+	return Rect2()
+
 ## Spatial hash of cover spots so per-tick cover checks stay fast on big maps.
 const SPOT_GRID_CELL: float = 64.0
 

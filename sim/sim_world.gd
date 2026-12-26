@@ -447,6 +447,9 @@ func _generate_cover_spots() -> void:
 func _spot_cell(pos: Vector2) -> Vector2i:
 	return CFWorldSpots.spot_cell(self, pos)
 
+func _snap_pocket_spots() -> Array:
+	return CFWorldSpots.snap_pocket_spots(self)
+
 func _rebuild_spot_grid() -> void:
 	CFWorldSpots.rebuild_spot_grid(self)
 
