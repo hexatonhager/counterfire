@@ -167,25 +167,25 @@
     "seconds": 2.4
   },
   "summary": {
-    "sheet_entries": 489,
+    "sheet_entries": 571,
     "by_category": {
-      "building": 13,
-      "building_env": 14,
-      "building_kit": 13,
-      "fx": 114,
-      "soldier": 177,
-      "terrain_decal": 7,
+      "soldier": 249,
       "terrain_tile": 8,
-      "ui_app_icon": 4,
-      "ui_emblem": 8,
-      "ui_emblem_sheet": 1,
-      "ui_icon_sheet": 12,
-      "ui_keyart_raw": 2,
-      "ui_runtime": 93,
-      "ui_screen": 3,
-      "vehicle": 17,
+      "terrain_decal": 7,
+      "vehicle": 26,
       "vehicle_crew_overlay": 2,
-      "weapon_sprite": 1
+      "building": 13,
+      "building_kit": 13,
+      "building_env": 14,
+      "fx": 114,
+      "ui_emblem_sheet": 1,
+      "ui_emblem": 8,
+      "ui_app_icon": 4,
+      "ui_icon_sheet": 13,
+      "ui_runtime": 93,
+      "weapon_sprite": 1,
+      "ui_screen": 3,
+      "ui_keyart_raw": 2
     },
     "art_png_files": 477,
     "all_png_files_incl_previews": 547,
@@ -29547,6 +29547,8805 @@
       "frames": 1,
       "fps": 1,
       "loop": false
+    },
+    {
+      "file": "sprites/actors/soviet/sov_leader/sov_leader_stand.png",
+      "category": "soldier",
+      "id": "sov_leader:stand",
+      "label": "sov_leader - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_leader",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/soviet/sov_leader/sov_leader_crouch.png",
+      "category": "soldier",
+      "id": "sov_leader:crouch",
+      "label": "sov_leader - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_leader",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/soviet/sov_leader/sov_leader_prone.png",
+      "category": "soldier",
+      "id": "sov_leader:prone",
+      "label": "sov_leader - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_leader",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/soviet/sov_mg/sov_mg_stand.png",
+      "category": "soldier",
+      "id": "sov_mg:stand",
+      "label": "sov_mg - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_mg",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.5,
+            -32.0
+          ],
+          "NE": [
+            24.4,
+            -20.9
+          ],
+          "E": [
+            32.0,
+            2.5
+          ],
+          "SE": [
+            20.9,
+            24.4
+          ],
+          "S": [
+            -2.5,
+            32.0
+          ],
+          "SW": [
+            -24.4,
+            20.9
+          ],
+          "W": [
+            -32.0,
+            -2.5
+          ],
+          "NW": [
+            -20.9,
+            -24.4
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.5,
+            -32.4
+          ],
+          "NE": [
+            24.7,
+            -21.1
+          ],
+          "E": [
+            32.4,
+            2.5
+          ],
+          "SE": [
+            21.1,
+            24.7
+          ],
+          "S": [
+            -2.5,
+            32.4
+          ],
+          "SW": [
+            -24.7,
+            21.1
+          ],
+          "W": [
+            -32.4,
+            -2.5
+          ],
+          "NW": [
+            -21.1,
+            -24.7
+          ]
+        },
+        "prone": {
+          "N": [
+            2.5,
+            -34.0
+          ],
+          "NE": [
+            25.8,
+            -22.3
+          ],
+          "E": [
+            34.0,
+            2.5
+          ],
+          "SE": [
+            22.3,
+            25.8
+          ],
+          "S": [
+            -2.5,
+            34.0
+          ],
+          "SW": [
+            -25.8,
+            22.3
+          ],
+          "W": [
+            -34.0,
+            -2.5
+          ],
+          "NW": [
+            -22.3,
+            -25.8
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/soviet/sov_mg/sov_mg_crouch.png",
+      "category": "soldier",
+      "id": "sov_mg:crouch",
+      "label": "sov_mg - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_mg",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/soviet/sov_mg/sov_mg_prone.png",
+      "category": "soldier",
+      "id": "sov_mg:prone",
+      "label": "sov_mg - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_mg",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/soviet/sov_rifleman/sov_rifleman_stand.png",
+      "category": "soldier",
+      "id": "sov_rifleman:stand",
+      "label": "sov_rifleman - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_rifleman",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/soviet/sov_rifleman/sov_rifleman_crouch.png",
+      "category": "soldier",
+      "id": "sov_rifleman:crouch",
+      "label": "sov_rifleman - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_rifleman",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/soviet/sov_rifleman/sov_rifleman_prone.png",
+      "category": "soldier",
+      "id": "sov_rifleman:prone",
+      "label": "sov_rifleman - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_rifleman",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/soviet/sov_rifleman_2/sov_rifleman_2_stand.png",
+      "category": "soldier",
+      "id": "sov_rifleman_2:stand",
+      "label": "sov_rifleman_2 - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_rifleman_2",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/soviet/sov_rifleman_2/sov_rifleman_2_crouch.png",
+      "category": "soldier",
+      "id": "sov_rifleman_2:crouch",
+      "label": "sov_rifleman_2 - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_rifleman_2",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/soviet/sov_rifleman_2/sov_rifleman_2_prone.png",
+      "category": "soldier",
+      "id": "sov_rifleman_2:prone",
+      "label": "sov_rifleman_2 - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_rifleman_2",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/soviet/sov_dmr/sov_dmr_stand.png",
+      "category": "soldier",
+      "id": "sov_dmr:stand",
+      "label": "sov_dmr - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_dmr",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/soviet/sov_dmr/sov_dmr_crouch.png",
+      "category": "soldier",
+      "id": "sov_dmr:crouch",
+      "label": "sov_dmr - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_dmr",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/soviet/sov_dmr/sov_dmr_prone.png",
+      "category": "soldier",
+      "id": "sov_dmr:prone",
+      "label": "sov_dmr - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_dmr",
+      "faction": "soviet",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/soviet/sov_at/sov_at_stand.png",
+      "category": "soldier",
+      "id": "sov_at:stand",
+      "label": "sov_at - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_at",
+      "faction": "soviet",
+      "group": "rpg_team",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/soviet/sov_at/sov_at_crouch.png",
+      "category": "soldier",
+      "id": "sov_at:crouch",
+      "label": "sov_at - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_at",
+      "faction": "soviet",
+      "group": "rpg_team",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/soviet/sov_at/sov_at_prone.png",
+      "category": "soldier",
+      "id": "sov_at:prone",
+      "label": "sov_at - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "sov_at",
+      "faction": "soviet",
+      "group": "rpg_team",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_leader/hlb_leader_stand.png",
+      "category": "soldier",
+      "id": "hlb_leader:stand",
+      "label": "hlb_leader - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_leader",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_leader/hlb_leader_crouch.png",
+      "category": "soldier",
+      "id": "hlb_leader:crouch",
+      "label": "hlb_leader - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_leader",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_leader/hlb_leader_prone.png",
+      "category": "soldier",
+      "id": "hlb_leader:prone",
+      "label": "hlb_leader - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_leader",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_mg/hlb_mg_stand.png",
+      "category": "soldier",
+      "id": "hlb_mg:stand",
+      "label": "hlb_mg - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_mg",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.5,
+            -32.0
+          ],
+          "NE": [
+            24.4,
+            -20.9
+          ],
+          "E": [
+            32.0,
+            2.5
+          ],
+          "SE": [
+            20.9,
+            24.4
+          ],
+          "S": [
+            -2.5,
+            32.0
+          ],
+          "SW": [
+            -24.4,
+            20.9
+          ],
+          "W": [
+            -32.0,
+            -2.5
+          ],
+          "NW": [
+            -20.9,
+            -24.4
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.5,
+            -32.4
+          ],
+          "NE": [
+            24.7,
+            -21.1
+          ],
+          "E": [
+            32.4,
+            2.5
+          ],
+          "SE": [
+            21.1,
+            24.7
+          ],
+          "S": [
+            -2.5,
+            32.4
+          ],
+          "SW": [
+            -24.7,
+            21.1
+          ],
+          "W": [
+            -32.4,
+            -2.5
+          ],
+          "NW": [
+            -21.1,
+            -24.7
+          ]
+        },
+        "prone": {
+          "N": [
+            2.5,
+            -34.0
+          ],
+          "NE": [
+            25.8,
+            -22.3
+          ],
+          "E": [
+            34.0,
+            2.5
+          ],
+          "SE": [
+            22.3,
+            25.8
+          ],
+          "S": [
+            -2.5,
+            34.0
+          ],
+          "SW": [
+            -25.8,
+            22.3
+          ],
+          "W": [
+            -34.0,
+            -2.5
+          ],
+          "NW": [
+            -22.3,
+            -25.8
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_mg/hlb_mg_crouch.png",
+      "category": "soldier",
+      "id": "hlb_mg:crouch",
+      "label": "hlb_mg - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_mg",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_mg/hlb_mg_prone.png",
+      "category": "soldier",
+      "id": "hlb_mg:prone",
+      "label": "hlb_mg - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_mg",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_rifleman/hlb_rifleman_stand.png",
+      "category": "soldier",
+      "id": "hlb_rifleman:stand",
+      "label": "hlb_rifleman - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_rifleman",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_rifleman/hlb_rifleman_crouch.png",
+      "category": "soldier",
+      "id": "hlb_rifleman:crouch",
+      "label": "hlb_rifleman - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_rifleman",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_rifleman/hlb_rifleman_prone.png",
+      "category": "soldier",
+      "id": "hlb_rifleman:prone",
+      "label": "hlb_rifleman - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_rifleman",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_rifleman_2/hlb_rifleman_2_stand.png",
+      "category": "soldier",
+      "id": "hlb_rifleman_2:stand",
+      "label": "hlb_rifleman_2 - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_rifleman_2",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_rifleman_2/hlb_rifleman_2_crouch.png",
+      "category": "soldier",
+      "id": "hlb_rifleman_2:crouch",
+      "label": "hlb_rifleman_2 - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_rifleman_2",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_rifleman_2/hlb_rifleman_2_prone.png",
+      "category": "soldier",
+      "id": "hlb_rifleman_2:prone",
+      "label": "hlb_rifleman_2 - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_rifleman_2",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_dmr/hlb_dmr_stand.png",
+      "category": "soldier",
+      "id": "hlb_dmr:stand",
+      "label": "hlb_dmr - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_dmr",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_dmr/hlb_dmr_crouch.png",
+      "category": "soldier",
+      "id": "hlb_dmr:crouch",
+      "label": "hlb_dmr - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_dmr",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_dmr/hlb_dmr_prone.png",
+      "category": "soldier",
+      "id": "hlb_dmr:prone",
+      "label": "hlb_dmr - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_dmr",
+      "faction": "halberd",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_at/hlb_at_stand.png",
+      "category": "soldier",
+      "id": "hlb_at:stand",
+      "label": "hlb_at - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_at",
+      "faction": "halberd",
+      "group": "rpg_team",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_at/hlb_at_crouch.png",
+      "category": "soldier",
+      "id": "hlb_at:crouch",
+      "label": "hlb_at - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_at",
+      "faction": "halberd",
+      "group": "rpg_team",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/halberd/hlb_at/hlb_at_prone.png",
+      "category": "soldier",
+      "id": "hlb_at:prone",
+      "label": "hlb_at - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "hlb_at",
+      "faction": "halberd",
+      "group": "rpg_team",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/china/pla_leader/pla_leader_stand.png",
+      "category": "soldier",
+      "id": "pla_leader:stand",
+      "label": "pla_leader - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_leader",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/china/pla_leader/pla_leader_crouch.png",
+      "category": "soldier",
+      "id": "pla_leader:crouch",
+      "label": "pla_leader - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_leader",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/china/pla_leader/pla_leader_prone.png",
+      "category": "soldier",
+      "id": "pla_leader:prone",
+      "label": "pla_leader - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_leader",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/china/pla_mg/pla_mg_stand.png",
+      "category": "soldier",
+      "id": "pla_mg:stand",
+      "label": "pla_mg - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_mg",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.5,
+            -32.0
+          ],
+          "NE": [
+            24.4,
+            -20.9
+          ],
+          "E": [
+            32.0,
+            2.5
+          ],
+          "SE": [
+            20.9,
+            24.4
+          ],
+          "S": [
+            -2.5,
+            32.0
+          ],
+          "SW": [
+            -24.4,
+            20.9
+          ],
+          "W": [
+            -32.0,
+            -2.5
+          ],
+          "NW": [
+            -20.9,
+            -24.4
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.5,
+            -32.4
+          ],
+          "NE": [
+            24.7,
+            -21.1
+          ],
+          "E": [
+            32.4,
+            2.5
+          ],
+          "SE": [
+            21.1,
+            24.7
+          ],
+          "S": [
+            -2.5,
+            32.4
+          ],
+          "SW": [
+            -24.7,
+            21.1
+          ],
+          "W": [
+            -32.4,
+            -2.5
+          ],
+          "NW": [
+            -21.1,
+            -24.7
+          ]
+        },
+        "prone": {
+          "N": [
+            2.5,
+            -34.0
+          ],
+          "NE": [
+            25.8,
+            -22.3
+          ],
+          "E": [
+            34.0,
+            2.5
+          ],
+          "SE": [
+            22.3,
+            25.8
+          ],
+          "S": [
+            -2.5,
+            34.0
+          ],
+          "SW": [
+            -25.8,
+            22.3
+          ],
+          "W": [
+            -34.0,
+            -2.5
+          ],
+          "NW": [
+            -22.3,
+            -25.8
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/china/pla_mg/pla_mg_crouch.png",
+      "category": "soldier",
+      "id": "pla_mg:crouch",
+      "label": "pla_mg - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_mg",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/china/pla_mg/pla_mg_prone.png",
+      "category": "soldier",
+      "id": "pla_mg:prone",
+      "label": "pla_mg - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_mg",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/china/pla_rifleman/pla_rifleman_stand.png",
+      "category": "soldier",
+      "id": "pla_rifleman:stand",
+      "label": "pla_rifleman - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_rifleman",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/china/pla_rifleman/pla_rifleman_crouch.png",
+      "category": "soldier",
+      "id": "pla_rifleman:crouch",
+      "label": "pla_rifleman - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_rifleman",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/china/pla_rifleman/pla_rifleman_prone.png",
+      "category": "soldier",
+      "id": "pla_rifleman:prone",
+      "label": "pla_rifleman - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_rifleman",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/china/pla_rifleman_2/pla_rifleman_2_stand.png",
+      "category": "soldier",
+      "id": "pla_rifleman_2:stand",
+      "label": "pla_rifleman_2 - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_rifleman_2",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/china/pla_rifleman_2/pla_rifleman_2_crouch.png",
+      "category": "soldier",
+      "id": "pla_rifleman_2:crouch",
+      "label": "pla_rifleman_2 - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_rifleman_2",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/china/pla_rifleman_2/pla_rifleman_2_prone.png",
+      "category": "soldier",
+      "id": "pla_rifleman_2:prone",
+      "label": "pla_rifleman_2 - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_rifleman_2",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/china/pla_dmr/pla_dmr_stand.png",
+      "category": "soldier",
+      "id": "pla_dmr:stand",
+      "label": "pla_dmr - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_dmr",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/china/pla_dmr/pla_dmr_crouch.png",
+      "category": "soldier",
+      "id": "pla_dmr:crouch",
+      "label": "pla_dmr - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_dmr",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/china/pla_dmr/pla_dmr_prone.png",
+      "category": "soldier",
+      "id": "pla_dmr:prone",
+      "label": "pla_dmr - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_dmr",
+      "faction": "china",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/china/pla_at/pla_at_stand.png",
+      "category": "soldier",
+      "id": "pla_at:stand",
+      "label": "pla_at - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_at",
+      "faction": "china",
+      "group": "rpg_team",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/china/pla_at/pla_at_crouch.png",
+      "category": "soldier",
+      "id": "pla_at:crouch",
+      "label": "pla_at - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_at",
+      "faction": "china",
+      "group": "rpg_team",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/china/pla_at/pla_at_prone.png",
+      "category": "soldier",
+      "id": "pla_at:prone",
+      "label": "pla_at - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "pla_at",
+      "faction": "china",
+      "group": "rpg_team",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/nato/nato_leader/nato_leader_stand.png",
+      "category": "soldier",
+      "id": "nato_leader:stand",
+      "label": "nato_leader - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_leader",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/nato/nato_leader/nato_leader_crouch.png",
+      "category": "soldier",
+      "id": "nato_leader:crouch",
+      "label": "nato_leader - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_leader",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/nato/nato_leader/nato_leader_prone.png",
+      "category": "soldier",
+      "id": "nato_leader:prone",
+      "label": "nato_leader - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_leader",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/nato/nato_mg/nato_mg_stand.png",
+      "category": "soldier",
+      "id": "nato_mg:stand",
+      "label": "nato_mg - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_mg",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.5,
+            -32.0
+          ],
+          "NE": [
+            24.4,
+            -20.9
+          ],
+          "E": [
+            32.0,
+            2.5
+          ],
+          "SE": [
+            20.9,
+            24.4
+          ],
+          "S": [
+            -2.5,
+            32.0
+          ],
+          "SW": [
+            -24.4,
+            20.9
+          ],
+          "W": [
+            -32.0,
+            -2.5
+          ],
+          "NW": [
+            -20.9,
+            -24.4
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.5,
+            -32.4
+          ],
+          "NE": [
+            24.7,
+            -21.1
+          ],
+          "E": [
+            32.4,
+            2.5
+          ],
+          "SE": [
+            21.1,
+            24.7
+          ],
+          "S": [
+            -2.5,
+            32.4
+          ],
+          "SW": [
+            -24.7,
+            21.1
+          ],
+          "W": [
+            -32.4,
+            -2.5
+          ],
+          "NW": [
+            -21.1,
+            -24.7
+          ]
+        },
+        "prone": {
+          "N": [
+            2.5,
+            -34.0
+          ],
+          "NE": [
+            25.8,
+            -22.3
+          ],
+          "E": [
+            34.0,
+            2.5
+          ],
+          "SE": [
+            22.3,
+            25.8
+          ],
+          "S": [
+            -2.5,
+            34.0
+          ],
+          "SW": [
+            -25.8,
+            22.3
+          ],
+          "W": [
+            -34.0,
+            -2.5
+          ],
+          "NW": [
+            -22.3,
+            -25.8
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/nato/nato_mg/nato_mg_crouch.png",
+      "category": "soldier",
+      "id": "nato_mg:crouch",
+      "label": "nato_mg - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_mg",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/nato/nato_mg/nato_mg_prone.png",
+      "category": "soldier",
+      "id": "nato_mg:prone",
+      "label": "nato_mg - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_mg",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/nato/nato_rifleman/nato_rifleman_stand.png",
+      "category": "soldier",
+      "id": "nato_rifleman:stand",
+      "label": "nato_rifleman - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_rifleman",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/nato/nato_rifleman/nato_rifleman_crouch.png",
+      "category": "soldier",
+      "id": "nato_rifleman:crouch",
+      "label": "nato_rifleman - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_rifleman",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/nato/nato_rifleman/nato_rifleman_prone.png",
+      "category": "soldier",
+      "id": "nato_rifleman:prone",
+      "label": "nato_rifleman - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_rifleman",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/nato/nato_rifleman_2/nato_rifleman_2_stand.png",
+      "category": "soldier",
+      "id": "nato_rifleman_2:stand",
+      "label": "nato_rifleman_2 - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_rifleman_2",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/nato/nato_rifleman_2/nato_rifleman_2_crouch.png",
+      "category": "soldier",
+      "id": "nato_rifleman_2:crouch",
+      "label": "nato_rifleman_2 - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_rifleman_2",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/nato/nato_rifleman_2/nato_rifleman_2_prone.png",
+      "category": "soldier",
+      "id": "nato_rifleman_2:prone",
+      "label": "nato_rifleman_2 - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_rifleman_2",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/nato/nato_dmr/nato_dmr_stand.png",
+      "category": "soldier",
+      "id": "nato_dmr:stand",
+      "label": "nato_dmr - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_dmr",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/nato/nato_dmr/nato_dmr_crouch.png",
+      "category": "soldier",
+      "id": "nato_dmr:crouch",
+      "label": "nato_dmr - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_dmr",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/nato/nato_dmr/nato_dmr_prone.png",
+      "category": "soldier",
+      "id": "nato_dmr:prone",
+      "label": "nato_dmr - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_dmr",
+      "faction": "nato",
+      "group": "rifle_squad",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/nato/nato_at/nato_at_stand.png",
+      "category": "soldier",
+      "id": "nato_at:stand",
+      "label": "nato_at - stand",
+      "size_px": [
+        2112,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 22,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_at",
+      "faction": "nato",
+      "group": "rpg_team",
+      "stance": "stand",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 9,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 10,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 12,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 18,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "surrender": {
+          "start_col": 19,
+          "frames": 2,
+          "fps": 3,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 21,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame",
+      "muzzle_offsets_px": {
+        "stand": {
+          "N": [
+            2.2,
+            -25.5
+          ],
+          "NE": [
+            19.6,
+            -16.5
+          ],
+          "E": [
+            25.5,
+            2.2
+          ],
+          "SE": [
+            16.5,
+            19.6
+          ],
+          "S": [
+            -2.2,
+            25.5
+          ],
+          "SW": [
+            -19.6,
+            16.5
+          ],
+          "W": [
+            -25.5,
+            -2.2
+          ],
+          "NW": [
+            -16.5,
+            -19.6
+          ]
+        },
+        "crouch": {
+          "N": [
+            2.2,
+            -25.9
+          ],
+          "NE": [
+            19.9,
+            -16.8
+          ],
+          "E": [
+            25.9,
+            2.2
+          ],
+          "SE": [
+            16.8,
+            19.9
+          ],
+          "S": [
+            -2.2,
+            25.9
+          ],
+          "SW": [
+            -19.9,
+            16.8
+          ],
+          "W": [
+            -25.9,
+            -2.2
+          ],
+          "NW": [
+            -16.8,
+            -19.9
+          ]
+        },
+        "prone": {
+          "N": [
+            2.2,
+            -27.5
+          ],
+          "NE": [
+            21.0,
+            -17.9
+          ],
+          "E": [
+            27.5,
+            2.2
+          ],
+          "SE": [
+            17.9,
+            21.0
+          ],
+          "S": [
+            -2.2,
+            27.5
+          ],
+          "SW": [
+            -21.0,
+            17.9
+          ],
+          "W": [
+            -27.5,
+            -2.2
+          ],
+          "NW": [
+            -17.9,
+            -21.0
+          ]
+        }
+      }
+    },
+    {
+      "file": "sprites/actors/nato/nato_at/nato_at_crouch.png",
+      "category": "soldier",
+      "id": "nato_at:crouch",
+      "label": "nato_at - crouch",
+      "size_px": [
+        1728,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 18,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_at",
+      "faction": "nato",
+      "group": "rpg_team",
+      "stance": "crouch",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "walk": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "dead": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "sprites/actors/nato/nato_at/nato_at_prone.png",
+      "category": "soldier",
+      "id": "nato_at:prone",
+      "label": "nato_at - prone",
+      "size_px": [
+        2400,
+        768
+      ],
+      "cell_px": [
+        96,
+        96
+      ],
+      "columns": 25,
+      "rows": 8,
+      "anchor_px": [
+        48,
+        48
+      ],
+      "actor": "nato_at",
+      "faction": "nato",
+      "group": "rpg_team",
+      "stance": "prone",
+      "actions": {
+        "idle": {
+          "start_col": 0,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "crawl": {
+          "start_col": 1,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "available": true
+        },
+        "aim": {
+          "start_col": 7,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "fire": {
+          "start_col": 8,
+          "frames": 2,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "reload": {
+          "start_col": 10,
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "available": true
+        },
+        "hit": {
+          "start_col": 16,
+          "frames": 1,
+          "fps": 12,
+          "loop": false,
+          "available": true
+        },
+        "wounded_idle": {
+          "start_col": 17,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        },
+        "wounded_crawl": {
+          "start_col": 18,
+          "frames": 6,
+          "fps": 5,
+          "loop": true,
+          "available": true
+        },
+        "dead": {
+          "start_col": 24,
+          "frames": 1,
+          "fps": 1,
+          "loop": true,
+          "available": true
+        }
+      },
+      "frame_order": "row = direction (0=N, clockwise, 8 dirs); col = action frame"
+    },
+    {
+      "file": "vehicles/t72b3/t72b3.png",
+      "category": "vehicle",
+      "id": "t72b3",
+      "label": "T-72B3 main battle tank",
+      "size_px": [
+        2816,
+        1056
+      ],
+      "cell_px": [
+        352,
+        352
+      ],
+      "columns": 8,
+      "rows": 3,
+      "anchor_px": [
+        176,
+        176
+      ],
+      "states": {
+        "intact": 0,
+        "damaged": 1,
+        "wreck": 2
+      },
+      "rotations": 8,
+      "rotation_step_deg": 45.0,
+      "frame_order": "col = rotation clockwise from N; row = state index",
+      "vehicle": "t72b3",
+      "rotation_pivot_px": [
+        176,
+        176
+      ]
+    },
+    {
+      "file": "vehicles/tigr/tigr.png",
+      "category": "vehicle",
+      "id": "tigr",
+      "label": "GAZ Tigr-M MRAP",
+      "size_px": [
+        1904,
+        714
+      ],
+      "cell_px": [
+        238,
+        238
+      ],
+      "columns": 8,
+      "rows": 3,
+      "anchor_px": [
+        119,
+        119
+      ],
+      "states": {
+        "intact": 0,
+        "damaged": 1,
+        "wreck": 2
+      },
+      "rotations": 8,
+      "rotation_step_deg": 45.0,
+      "frame_order": "col = rotation clockwise from N; row = state index",
+      "vehicle": "tigr",
+      "rotation_pivot_px": [
+        119,
+        119
+      ]
+    },
+    {
+      "file": "vehicles/btr82a/btr82a.png",
+      "category": "vehicle",
+      "id": "btr82a",
+      "label": "BTR-82A light armour",
+      "size_px": [
+        1648,
+        618
+      ],
+      "cell_px": [
+        206,
+        206
+      ],
+      "columns": 8,
+      "rows": 3,
+      "anchor_px": [
+        103,
+        103
+      ],
+      "states": {
+        "intact": 0,
+        "damaged": 1,
+        "wreck": 2
+      },
+      "rotations": 8,
+      "rotation_step_deg": 45.0,
+      "frame_order": "col = rotation clockwise from N; row = state index",
+      "vehicle": "btr82a",
+      "rotation_pivot_px": [
+        103,
+        103
+      ]
+    },
+    {
+      "file": "vehicles/ztz99a/ztz99a.png",
+      "category": "vehicle",
+      "id": "ztz99a",
+      "label": "ZTZ-99A main battle tank",
+      "size_px": [
+        2816,
+        1056
+      ],
+      "cell_px": [
+        352,
+        352
+      ],
+      "columns": 8,
+      "rows": 3,
+      "anchor_px": [
+        176,
+        176
+      ],
+      "states": {
+        "intact": 0,
+        "damaged": 1,
+        "wreck": 2
+      },
+      "rotations": 8,
+      "rotation_step_deg": 45.0,
+      "frame_order": "col = rotation clockwise from N; row = state index",
+      "vehicle": "ztz99a",
+      "rotation_pivot_px": [
+        176,
+        176
+      ]
+    },
+    {
+      "file": "vehicles/mengshi/mengshi.png",
+      "category": "vehicle",
+      "id": "mengshi",
+      "label": "Dongfeng Mengshi MRAP",
+      "size_px": [
+        1904,
+        714
+      ],
+      "cell_px": [
+        238,
+        238
+      ],
+      "columns": 8,
+      "rows": 3,
+      "anchor_px": [
+        119,
+        119
+      ],
+      "states": {
+        "intact": 0,
+        "damaged": 1,
+        "wreck": 2
+      },
+      "rotations": 8,
+      "rotation_step_deg": 45.0,
+      "frame_order": "col = rotation clockwise from N; row = state index",
+      "vehicle": "mengshi",
+      "rotation_pivot_px": [
+        119,
+        119
+      ]
+    },
+    {
+      "file": "vehicles/zbl08/zbl08.png",
+      "category": "vehicle",
+      "id": "zbl08",
+      "label": "ZBL-08 light armour",
+      "size_px": [
+        1648,
+        618
+      ],
+      "cell_px": [
+        206,
+        206
+      ],
+      "columns": 8,
+      "rows": 3,
+      "anchor_px": [
+        103,
+        103
+      ],
+      "states": {
+        "intact": 0,
+        "damaged": 1,
+        "wreck": 2
+      },
+      "rotations": 8,
+      "rotation_step_deg": 45.0,
+      "frame_order": "col = rotation clockwise from N; row = state index",
+      "vehicle": "zbl08",
+      "rotation_pivot_px": [
+        103,
+        103
+      ]
+    },
+    {
+      "file": "vehicles/leopard2a7/leopard2a7.png",
+      "category": "vehicle",
+      "id": "leopard2a7",
+      "label": "Leopard 2A7 main battle tank",
+      "size_px": [
+        2816,
+        1056
+      ],
+      "cell_px": [
+        352,
+        352
+      ],
+      "columns": 8,
+      "rows": 3,
+      "anchor_px": [
+        176,
+        176
+      ],
+      "states": {
+        "intact": 0,
+        "damaged": 1,
+        "wreck": 2
+      },
+      "rotations": 8,
+      "rotation_step_deg": 45.0,
+      "frame_order": "col = rotation clockwise from N; row = state index",
+      "vehicle": "leopard2a7",
+      "rotation_pivot_px": [
+        176,
+        176
+      ]
+    },
+    {
+      "file": "vehicles/dingo/dingo.png",
+      "category": "vehicle",
+      "id": "dingo",
+      "label": "ATF Dingo 1 MRAP",
+      "size_px": [
+        1904,
+        714
+      ],
+      "cell_px": [
+        238,
+        238
+      ],
+      "columns": 8,
+      "rows": 3,
+      "anchor_px": [
+        119,
+        119
+      ],
+      "states": {
+        "intact": 0,
+        "damaged": 1,
+        "wreck": 2
+      },
+      "rotations": 8,
+      "rotation_step_deg": 45.0,
+      "frame_order": "col = rotation clockwise from N; row = state index",
+      "vehicle": "dingo",
+      "rotation_pivot_px": [
+        119,
+        119
+      ]
+    },
+    {
+      "file": "vehicles/amx10rc/amx10rc.png",
+      "category": "vehicle",
+      "id": "amx10rc",
+      "label": "AMX-10RC light armour",
+      "size_px": [
+        1648,
+        618
+      ],
+      "cell_px": [
+        206,
+        206
+      ],
+      "columns": 8,
+      "rows": 3,
+      "anchor_px": [
+        103,
+        103
+      ],
+      "states": {
+        "intact": 0,
+        "damaged": 1,
+        "wreck": 2
+      },
+      "rotations": 8,
+      "rotation_step_deg": 45.0,
+      "frame_order": "col = rotation clockwise from N; row = state index",
+      "vehicle": "amx10rc",
+      "rotation_pivot_px": [
+        103,
+        103
+      ]
+    },
+    {
+      "file": "ui/icons/weapon_icons_factions.png",
+      "category": "ui_icon_sheet",
+      "id": "weapon_icons_factions",
+      "label": "Modern faction weapon icons (7): G36, Minimi, NLAW, Carl Gustaf, PKT, QJZ-89, FN MAG (4x2)",
+      "size_px": [
+        448,
+        88
+      ],
+      "cell_px": [
+        112,
+        44
+      ],
+      "columns": 4,
+      "rows": 2,
+      "anchor_px": [
+        56,
+        22
+      ],
+      "keys": [
+        "g36",
+        "minimi",
+        "nlaw",
+        "carl_gustaf",
+        "pkt",
+        "qjc88",
+        "fnmag",
+        "none"
+      ]
     }
   ],
   "indexes": {

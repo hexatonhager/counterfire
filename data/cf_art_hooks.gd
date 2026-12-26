@@ -139,6 +139,28 @@ const SQUAD_MARK_ART: Dictionary = {
 	],
 }
 
+## Modern faction squad marks (soviet, halberd, china, nato), kept out of the
+## pinned SQUAD_MARK_ART table. 48 px first, 32 px second.
+const FACTION_MARK_ART: Dictionary = {
+	"halberd_team": ["res://art/cfsquadmarks_factions/halberd_team_48.png", "res://art/cfsquadmarks_factions/halberd_team_32.png"],
+	"halberd_assault": ["res://art/cfsquadmarks_factions/halberd_assault_48.png", "res://art/cfsquadmarks_factions/halberd_assault_32.png"],
+	"sov_rifle": ["res://art/cfsquadmarks_factions/sov_rifle_48.png", "res://art/cfsquadmarks_factions/sov_rifle_32.png"],
+	"sov_assault": ["res://art/cfsquadmarks_factions/sov_assault_48.png", "res://art/cfsquadmarks_factions/sov_assault_32.png"],
+	"sov_heavy": ["res://art/cfsquadmarks_factions/sov_heavy_48.png", "res://art/cfsquadmarks_factions/sov_heavy_32.png"],
+	"sov_recon": ["res://art/cfsquadmarks_factions/sov_recon_48.png", "res://art/cfsquadmarks_factions/sov_recon_32.png"],
+	"sov_at": ["res://art/cfsquadmarks_factions/sov_at_48.png", "res://art/cfsquadmarks_factions/sov_at_32.png"],
+	"pla_rifle": ["res://art/cfsquadmarks_factions/pla_rifle_48.png", "res://art/cfsquadmarks_factions/pla_rifle_32.png"],
+	"pla_assault": ["res://art/cfsquadmarks_factions/pla_assault_48.png", "res://art/cfsquadmarks_factions/pla_assault_32.png"],
+	"pla_heavy": ["res://art/cfsquadmarks_factions/pla_heavy_48.png", "res://art/cfsquadmarks_factions/pla_heavy_32.png"],
+	"pla_recon": ["res://art/cfsquadmarks_factions/pla_recon_48.png", "res://art/cfsquadmarks_factions/pla_recon_32.png"],
+	"pla_at": ["res://art/cfsquadmarks_factions/pla_at_48.png", "res://art/cfsquadmarks_factions/pla_at_32.png"],
+	"nato_rifle": ["res://art/cfsquadmarks_factions/nato_rifle_48.png", "res://art/cfsquadmarks_factions/nato_rifle_32.png"],
+	"nato_assault": ["res://art/cfsquadmarks_factions/nato_assault_48.png", "res://art/cfsquadmarks_factions/nato_assault_32.png"],
+	"nato_heavy": ["res://art/cfsquadmarks_factions/nato_heavy_48.png", "res://art/cfsquadmarks_factions/nato_heavy_32.png"],
+	"nato_recon": ["res://art/cfsquadmarks_factions/nato_recon_48.png", "res://art/cfsquadmarks_factions/nato_recon_32.png"],
+	"nato_at": ["res://art/cfsquadmarks_factions/nato_at_48.png", "res://art/cfsquadmarks_factions/nato_at_32.png"],
+}
+
 ## Rocket FX sheets by hook name. gameplay-dev matched launcher speeds to the
 ## original, so rockets are faster and some steer; each effect is found by name
 ## here and the view draws it with CFArt.fx_frame().
@@ -370,9 +392,15 @@ static func _mark_side_token(side: Variant) -> String:
 ## mrap, light_armour and an already side-keyed id resolve by option id alone.
 ## The five squad kinds take the side prefix, and the four leader ids keep their
 ## leader_* key for both sides.
-static func squad_mark_key(option_id: String, side: Variant = -1) -> String:
+static func squad_mark_key(option_id: String, side: Variant = -1, faction_id: String = "") -> String:
 	if SQUAD_MARK_ART.has(option_id):
 		return option_id
+	if CFFactions.is_modern(faction_id):
+		var ft: String = String({"soviet": "sov", "china": "pla", "nato": "nato"}.get(faction_id, ""))
+		if ft != "":
+			var fkey: String = ft + "_" + option_id
+			if FACTION_MARK_ART.has(fkey):
+				return fkey
 	var sk: String = _mark_side_token(side)
 	if sk != "":
 		var keyed: String = sk + "_" + option_id
@@ -416,24 +444,25 @@ static func _mark_paths_for_stretch(paths: Array, stretch: float) -> Array:
 			return out
 	return paths
 
-static func squad_mark_paths(option_id: String, side: Variant = -1, stretch: Variant = 1.0) -> Array:
-	var key: String = squad_mark_key(option_id, side)
+static func squad_mark_paths(option_id: String, side: Variant = -1, stretch: Variant = 1.0, faction_id: String = "") -> Array:
+	var key: String = squad_mark_key(option_id, side, faction_id)
 	if key == "":
 		return []
-	return _mark_paths_for_stretch(SQUAD_MARK_ART[key], _stretch_value(stretch))
+	var table: Dictionary = SQUAD_MARK_ART if SQUAD_MARK_ART.has(key) else FACTION_MARK_ART
+	return _mark_paths_for_stretch(table.get(key, []), _stretch_value(stretch))
 
-static func is_squad_mark(option_id: String, side: Variant = -1) -> bool:
-	return squad_mark_key(option_id, side) != ""
+static func is_squad_mark(option_id: String, side: Variant = -1, faction_id: String = "") -> bool:
+	return squad_mark_key(option_id, side, faction_id) != ""
 
-static func load_squad_mark(option_id: String, side: Variant = -1, stretch: Variant = 1.0) -> Texture2D:
-	return load_texture(squad_mark_paths(option_id, side, stretch))
+static func load_squad_mark(option_id: String, side: Variant = -1, stretch: Variant = 1.0, faction_id: String = "") -> Texture2D:
+	return load_texture(squad_mark_paths(option_id, side, stretch, faction_id))
 
 ## Draw the mark and its well at the left of a picker row. Returns the x inset
 ## that the row text moves right by: the well plus a gap, or 0 when this option
 ## has no mark. vp is the canvas size, so the mrap mark takes its 72 px file on
 ## the 1.5x phone stretch.
-static func draw_squad_mark(ci: CanvasItem, row: Rect2, option_id: String, side: Variant = -1, vp: Variant = 1.0) -> float:
-	var key: String = squad_mark_key(option_id, side)
+static func draw_squad_mark(ci: CanvasItem, row: Rect2, option_id: String, side: Variant = -1, vp: Variant = 1.0, faction_id: String = "") -> float:
+	var key: String = squad_mark_key(option_id, side, faction_id)
 	if key == "":
 		return 0.0
 	var well: float = MARK_PX + 2.0 * MARK_WELL_PAD
@@ -441,7 +470,7 @@ static func draw_squad_mark(ci: CanvasItem, row: Rect2, option_id: String, side:
 		return 0.0
 	var well_r: Rect2 = Rect2(row.position.x + 10.0, row.position.y + (row.size.y - well) * 0.5, well, well)
 	ci.draw_rect(well_r, MARK_WELL)
-	var tex: Texture2D = load_squad_mark(option_id, side, vp)
+	var tex: Texture2D = load_squad_mark(option_id, side, vp, faction_id)
 	var mark_r: Rect2 = Rect2(well_r.position + Vector2(MARK_WELL_PAD, MARK_WELL_PAD), Vector2(MARK_PX, MARK_PX))
 	if tex != null:
 		ci.draw_texture_rect(tex, mark_r, false)

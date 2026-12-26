@@ -414,6 +414,8 @@ static func _draw_stat_column(v, world: RefCounted, team: int, title: String, po
 	var st: Dictionary = world.stats[team]
 	var tcol: Color = CFTheme.COL_US if team == CF.Team.US else CFTheme.COL_INS
 	var emblem_key: String = "us_army" if team == CF.Team.US else "insurgent"
+	if team == CF.Team.US and world.has_method("faction_for_side") and CFFactions.is_modern(String(world.faction_for_side(team))):
+		emblem_key = String(world.faction_for_side(team))
 	if v._emblem(emblem_key, Rect2(pos.x, pos.y - 4.0, 30.0, 30.0)):
 		CFTheme.text(v, CFTheme.F_COND_BOLD, pos + Vector2(36, 0), title, 21, tcol)
 	else:

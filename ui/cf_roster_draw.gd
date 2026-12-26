@@ -20,15 +20,22 @@ static func _draw_roster(v, world: RefCounted, r: Rect2, interactive: bool) -> v
 	CFTheme.panel(v, r, Color(0.04, 0.06, 0.08, 0.93), CFTheme.COL_BORDER, rcol)
 	var unit: Dictionary = world.units[ruid]
 	CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(r.position.x + (16 if phone else 14), r.position.y + (10 if phone else 9)), String(unit["name"]).to_upper(), 34 if phone else 25, Color(0.95, 0.92, 0.84))
-	var sub_txt: String = "%s  ·  EFFECTIVE %d/%d  ·  MORALE %d%%" % [CFMaps.side_name(team), world.unit_effective_count(ruid), world.unit_total_count(ruid), int(round(world.unit_morale_avg(ruid)))]
+	var side_fac: String = String(world.faction_for_side(team)) if world.has_method("faction_for_side") else ""
+	var side_lab: String = CFMaps.side_name(team)
+	if team == CF.Team.US and CFFactions.is_modern(side_fac):
+		side_lab = CFFactions.display_name(side_fac).to_upper()
+	var sub_txt: String = "%s  ·  EFFECTIVE %d/%d  ·  MORALE %d%%" % [side_lab, world.unit_effective_count(ruid), world.unit_total_count(ruid), int(round(world.unit_morale_avg(ruid)))]
 	if world.us_ai_enabled and ruid == CF.UNIT_ALPHA and team == CF.Team.US:
 		sub_txt += "  ·  AI COMMAND"
 	if phone:
-		sub_txt = "%s · EFF %d/%d · MORALE %d%%" % [CFMaps.side_name(team), world.unit_effective_count(ruid), world.unit_total_count(ruid), int(round(world.unit_morale_avg(ruid)))]
+		sub_txt = "%s · EFF %d/%d · MORALE %d%%" % [side_lab, world.unit_effective_count(ruid), world.unit_total_count(ruid), int(round(world.unit_morale_avg(ruid)))]
 		if world.us_ai_enabled and ruid == CF.UNIT_ALPHA and team == CF.Team.US:
 			sub_txt += " · AI"
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(r.position.x + (16 if phone else 14), r.position.y + (52 if phone else 34)), sub_txt, 16 if phone else 12, CFTheme.COL_MUTED)
-	v._emblem("us_army" if team == CF.Team.US else "insurgent", Rect2(r.end.x - (66 if phone else 46), r.position.y + (8 if phone else 6), 52 if phone else 36, 52 if phone else 36))
+	var emb_key: String = "insurgent"
+	if team == CF.Team.US:
+		emb_key = side_fac if side_fac != "" and CFFactions.is_modern(side_fac) else "us_army"
+	v._emblem(emb_key, Rect2(r.end.x - (66 if phone else 46), r.position.y + (8 if phone else 6), 52 if phone else 36, 52 if phone else 36))
 	var head_h: float = 72.0 if phone else 54.0
 	var row_y: float = r.position.y + head_h
 	var idx: int = 0

@@ -13,9 +13,9 @@ extends RefCounted
 ## Role order on the card, as a Firefight player reads it.
 const ROLE_ORDER: Array[String] = ["LEADER", "LMG", "MARKSMAN", "GRENADE", "RPG", "MEDIC", "ENGINEER", "BOMBER"]
 
-const MG_WEAPONS: Array[String] = ["saw", "rpk", "pkm", "hmg"]
-const MARKSMAN_WEAPONS: Array[String] = ["m14", "sks"]
-const LAUNCHER_WEAPONS: Array[String] = ["atgm", "recoilless", "rpg"]
+const MG_WEAPONS: Array[String] = ["saw", "rpk", "pkm", "hmg", "minimi"]
+const MARKSMAN_WEAPONS: Array[String] = ["m14", "sks", "g3"]
+const LAUNCHER_WEAPONS: Array[String] = ["atgm", "recoilless", "rpg", "nlaw", "carl_gustaf"]
 
 ## The US armoured column kept on the map for the armour slot.
 const VEHICLE_FLEET: Array[String] = ["mbt", "mrap", "apc"]
@@ -28,8 +28,8 @@ const FACTION_FOR_SIDE: Dictionary = {
 ## Build the base roster for one squad, the same way SimWorld._squad_roster does:
 ## leader, machine gunner, specialist, medic, riflemen, engineer. The only copy
 ## of the rule lives in SimWorld, so a test compares this against it.
-static func base_roster(side: int, count: int, squad_index: int = 0, combined_extra: bool = false) -> Array:
-	var fac_id: String = String(FACTION_FOR_SIDE.get(side, "us_army"))
+static func base_roster(side: int, count: int, squad_index: int = 0, combined_extra: bool = false, faction_id: String = "") -> Array:
+	var fac_id: String = faction_id if CFFactions.has_faction(faction_id) and faction_id != "insurgents" else String(FACTION_FOR_SIDE.get(side, "us_army"))
 	var fac: Dictionary = CFFactions.get_faction(fac_id)
 	var base: Array = fac["roster"]
 	if count <= 1:
@@ -60,7 +60,12 @@ static func base_roster(side: int, count: int, squad_index: int = 0, combined_ex
 		e["medkits"] = 3 if j == 2 else 0
 		e["engineer"] = j == 5
 		if combined_extra and squad_index == 3:
-			if fac_team == CF.Team.US:
+			if CFFactions.is_modern(fac_id):
+				if j == 3 or j == 7:
+					var slot_k: String = "launcher" if j == 3 else "launcher2"
+					var w_k: String = CFFactions.kit_weapon(fac_id, slot_k)
+					e = {"name": "%s %s" % [String(e["name"]), "II" if j == 7 else ""], "rank": String(e.get("rank", "")), "role": "Anti-Tank Gunner", "weapon": w_k, "faction": fac_id, "actor": CFFactions.actor_id(fac_id, "at"), "leader": false, "medic": false, "engineer": false}
+			elif fac_team == CF.Team.US:
 				if j == 3:
 					e = {"name": "Mira Chen", "rank": "SPC", "role": "ATGM Gunner", "weapon": "atgm", "faction": fac_id, "actor": "psf_at_gunner", "leader": false, "medic": false, "engineer": false}
 				elif j == 7:
@@ -79,8 +84,8 @@ static func _roster_role_template(base: Array, flag: String) -> Dictionary:
 
 ## The roster one slot option gives: the base roster, then the same option call
 ## the game makes before a match.
-static func roster_for(side: int, option_id: String, count: int, squad_index: int = 0, combined_extra: bool = false) -> Array:
-	var roster: Array = base_roster(side, count, squad_index, combined_extra)
+static func roster_for(side: int, option_id: String, count: int, squad_index: int = 0, combined_extra: bool = false, faction_id: String = "") -> Array:
+	var roster: Array = base_roster(side, count, squad_index, combined_extra, faction_id)
 	CFLoadouts.apply_squad_option(roster, option_id, side, squad_index)
 	return roster
 
@@ -174,14 +179,14 @@ static func readout(roster: Array) -> Dictionary:
 
 ## The card for one picker option. Squad options read the squad roster. Armour
 ## slot options read the vehicle fleet and show its armour classes.
-static func readout_for(side: int, option_id: String, count: int, squad_index: int = 0, combined_extra: bool = false) -> Dictionary:
+static func readout_for(side: int, option_id: String, count: int, squad_index: int = 0, combined_extra: bool = false, faction_id: String = "") -> Dictionary:
 	if is_vehicle_option(option_id):
 		var vkind: String = vehicle_kind_for(option_id)
 		var label: String = String((CFVehicles.DATA[vkind] as Dictionary).get("armor_label", vkind)).to_upper() if CFVehicles.DATA.has(vkind) else vkind.to_upper()
 		var txt: String = "ARMOUR · %s · 1 VEHICLE" % label
 		return {"men": 0, "roles": [], "launcher": "", "armour": label, "text": txt}
-	return readout(roster_for(side, option_id, count, squad_index, combined_extra))
+	return readout(roster_for(side, option_id, count, squad_index, combined_extra, faction_id))
 
 ## The one line the picker card draws under the squad name.
-static func card_line(side: int, option_id: String, count: int, squad_index: int = 0, combined_extra: bool = false) -> String:
-	return String(readout_for(side, option_id, count, squad_index, combined_extra)["text"])
+static func card_line(side: int, option_id: String, count: int, squad_index: int = 0, combined_extra: bool = false, faction_id: String = "") -> String:
+	return String(readout_for(side, option_id, count, squad_index, combined_extra, faction_id)["text"])

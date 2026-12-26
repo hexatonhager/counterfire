@@ -271,8 +271,8 @@ func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: Strin
 	squad_budget = CFSquadBudget.battle_budget(map_id, battle_size, mode)
 	ai_loadout = _ai_budget_choices()
 	# The picks ride along with the force. A slot with no attachments reads off.
-	player_attachments = CFSquadAttachments.validate_all(CFLoadouts.slots(player_side, mode, battle_size), player_loadout, p_attachments)
-	ai_attachments = CFSquadAttachments.validate_all(CFLoadouts.slots(ai_side(), mode, battle_size), ai_loadout, [])
+	player_attachments = CFSquadAttachments.validate_all(CFLoadouts.slots(player_side, mode, battle_size, faction_for_side(player_side)), player_loadout, p_attachments)
+	ai_attachments = CFSquadAttachments.validate_all(CFLoadouts.slots(ai_side(), mode, battle_size, faction_for_side(ai_side())), ai_loadout, [])
 	var md: Dictionary = CFMaps.get_map(map_id)
 	map_name = String(md["name"])
 	map_subtitle = String(md["subtitle"])
@@ -308,6 +308,13 @@ func _add_building(b_rect: Rect2, house_id: String, name: String, short: String)
 
 func ai_side() -> int:
 	return CFWorldScenario.ai_side(self)
+
+## The faction id a side fields: the picked conventional faction on team 0,
+## insurgents on team 1.
+func faction_for_side(side: int) -> String:
+	if side == CF.Team.INS:
+		return ins_faction
+	return us_faction
 
 func _ai_budget_choices() -> Array:
 	return CFWorldScenario._ai_budget_choices(self)
@@ -2318,8 +2325,6 @@ func _update_ai() -> void:
 		_run_ai_job()
 
 func _actor_for_entry(s: CFSoldier) -> String:
-	if s.faction != "us_army" and s.faction != "insurgents":
-		return ""
 	var role_key: String = "rifleman"
 	if s.is_leader:
 		role_key = "leader"

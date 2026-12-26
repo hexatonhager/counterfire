@@ -39,6 +39,10 @@ var menu_page: String = "main"
 var custom_map_id: String = CFMaps.TEST_ID
 var custom_mode: String = "firefight"
 var custom_side: int = CF.Team.US
+## The faction picked in the Custom Game faction step for the conventional
+## (team 0) side: us_army, soviet, china or nato. The AI plays it when the
+## player picks the insurgent side.
+var custom_faction: String = "us_army"
 var custom_difficulty: int = 1
 var custom_battle_size: int = CF.SIZE_SKIRMISH
 var battle_size: int = CF.SIZE_SKIRMISH
@@ -47,6 +51,7 @@ var selected_mission_id: String = ""
 var battle_map_id: String = CFMaps.TEST_ID
 var battle_mode: String = "firefight"
 var battle_side: int = CF.Team.US
+var battle_us_faction: String = "us_army"
 var battle_mission_id: String = ""
 ## True while a custom game is the battle in play, so its end opens the debrief.
 var battle_custom: bool = false
@@ -284,7 +289,7 @@ func _sync_battle_from_settings() -> void:
 
 func _new_world() -> void:
 	combined_arms = battle_combined_arms
-	world = SimWorld.new(20261216, battle_combined_arms, "us_army", "insurgents", battle_destruction, battle_support, battle_difficulty, battle_map_id, battle_mode, battle_side, battle_mission_id, battle_size, battle_loadout, battle_attachments)
+	world = SimWorld.new(20261216, battle_combined_arms, battle_us_faction, "insurgents", battle_destruction, battle_support, battle_difficulty, battle_map_id, battle_mode, battle_side, battle_mission_id, battle_size, battle_loadout, battle_attachments)
 	if battle_mode == "firefight" and battle_side == CF.Team.US:
 		world.us_ai_enabled = settings.us_ai_command
 	else:
@@ -359,6 +364,13 @@ func _loadout_map() -> String:
 		map_id = custom_map_id
 	return CFMaps.battle_map_id(map_id, loadout_size)
 
+## The faction the open force picker builds for: the chosen faction on the
+## conventional side, insurgents on the other. Existing modes keep US Army.
+func _loadout_faction() -> String:
+	if loadout_context == "existing":
+		return "us_army"
+	return CFFactions.side_faction(loadout_side, custom_faction)
+
 func _open_loadout(context: String) -> void:
 	loadout_context = context
 	if context == "existing":
@@ -369,18 +381,19 @@ func _open_loadout(context: String) -> void:
 		loadout_side = clampi(custom_side, 0, 1)
 		loadout_mode = custom_mode if custom_mode in ["firefight", "attack", "defense"] else "firefight"
 		loadout_size = CF.normalize_battle_size(custom_battle_size)
-	var key: String = CFLoadouts.loadout_key(loadout_side, loadout_mode, loadout_size)
+	var load_fac: String = _loadout_faction()
+	var key: String = CFLoadouts.loadout_key(loadout_side, loadout_mode, loadout_size, load_fac)
 	# Coming back to the same force in the same pre-match session keeps the picks
 	# made here and the row they were made on. A new force starts from the saved
 	# loadout on row one.
 	var keep: bool = loadout_dirty and key == loadout_key_now and not loadout_choices.is_empty()
 	loadout_attach_open = false
 	loadout_attach_slot = 0
-	loadout_slots = CFLoadouts.slots(loadout_side, loadout_mode, loadout_size)
+	loadout_slots = CFLoadouts.slots(loadout_side, loadout_mode, loadout_size, load_fac)
 	if keep:
 		loadout_choices = CFLoadouts.validate_choices(loadout_slots, loadout_choices, CFLoadouts.default_choices(loadout_side, loadout_mode, loadout_size))
 	else:
-		loadout_choices = CFLoadouts.saved_choices(settings, loadout_side, loadout_mode, loadout_size)
+		loadout_choices = CFLoadouts.saved_choices(settings, loadout_side, loadout_mode, loadout_size, load_fac)
 		loadout_dirty = false
 		loadout_last_index = 0
 	loadout_key_now = key
@@ -443,16 +456,19 @@ func _start_custom_game() -> void:
 	battle_combined_arms = battle_size >= CF.SIZE_GRAND
 	battle_support = false
 	battle_destruction = false
+	var fac_side0: String = CFFactions.side_faction(CF.Team.US, custom_faction)
+	battle_us_faction = fac_side0
+	var fac_side: String = CFFactions.side_faction(battle_side, custom_faction)
 	var chosen: Array = []
-	var slots_now: Array = CFLoadouts.slots(battle_side, battle_mode, battle_size)
+	var slots_now: Array = CFLoadouts.slots(battle_side, battle_mode, battle_size, fac_side)
 	var defaults: Array = CFLoadouts.default_choices(battle_side, battle_mode, battle_size)
-	if menu_page == "custom_loadout" and loadout_context == "custom" and loadout_side == battle_side and loadout_mode == battle_mode and loadout_size == battle_size:
+	if menu_page == "custom_loadout" and loadout_context == "custom" and loadout_side == battle_side and loadout_mode == battle_mode and loadout_size == battle_size and _loadout_faction() == fac_side:
 		chosen = CFLoadouts.validate_choices(slots_now, loadout_choices, defaults)
 		battle_attachments = CFSquadAttachments.validate_all(slots_now, chosen, _loadout_attachments_now())
 		# The force taken into a battle is the one this map remembers.
-		CFLoadoutRecall.save(settings, battle_map_id, chosen, battle_attachments, CFLoadouts.loadout_key(battle_side, battle_mode, battle_size))
+		CFLoadoutRecall.save(settings, battle_map_id, chosen, battle_attachments, CFLoadouts.loadout_key(battle_side, battle_mode, battle_size, fac_side))
 	else:
-		chosen = CFLoadouts.saved_choices(settings, battle_side, battle_mode, battle_size)
+		chosen = CFLoadouts.saved_choices(settings, battle_side, battle_mode, battle_size, fac_side)
 		battle_attachments = CFSquadAttachments.validate_all(slots_now, chosen, [])
 	battle_loadout = chosen
 	combined_arms = battle_combined_arms
@@ -480,6 +496,7 @@ func _start_existing_mode(mode_name: String) -> void:
 	_sync_battle_from_settings()
 	battle_mission_id = ""
 	battle_custom = false
+	battle_us_faction = "us_army"
 	battle_loadout = CFLoadouts.saved_choices(settings, CF.Team.US, "firefight", CF.SIZE_SKIRMISH)
 	battle_attachments = CFSquadAttachments.validate_all(CFLoadouts.slots(CF.Team.US, "firefight", CF.SIZE_SKIRMISH), battle_loadout, [])
 	_start_battle()
@@ -1073,7 +1090,7 @@ func _process(delta: float) -> void:
 			var live11: Dictionary = {
 				"screen": screen, "menu_page": menu_page, "screen_w": screen_size.x, "screen_h": screen_size.y,
 				"loadout_context": loadout_context, "loadout_side": loadout_side, "loadout_mode": loadout_mode, "loadout_size": loadout_size,
-				"loadout_key": CFLoadouts.loadout_key(loadout_side, loadout_mode, loadout_size),
+				"loadout_key": CFLoadouts.loadout_key(loadout_side, loadout_mode, loadout_size, _loadout_faction()),
 				"loadout_choices": loadout_choices.duplicate(), "loadout_slot_index": loadout_slot_index,
 				"loadout_scroll_first": loadout_scroll_first,
 				"loadout_saved": CFLoadouts.is_saved(settings, loadout_side, loadout_mode, loadout_size, loadout_choices),
@@ -1243,6 +1260,15 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			custom_side = clampi(int(data) if data != null else 0, 0, 1)
 			menu_page = "custom_difficulty"
 			play_ui_sound("ui_confirm")
+		"custom_open_faction":
+			menu_page = "custom_faction"
+			play_ui_sound()
+		"custom_pick_faction":
+			var pick_f: String = String(data) if data != null else "us_army"
+			custom_faction = pick_f if (pick_f == "us_army" or CFFactions.is_modern(pick_f)) else "us_army"
+			custom_side = CF.Team.US
+			menu_page = "custom_difficulty"
+			play_ui_sound("ui_confirm")
 		"custom_pick_difficulty":
 			custom_difficulty = clampi(int(data) if data != null else 1, 0, 2)
 			play_ui_sound("ui_confirm")
@@ -1350,7 +1376,7 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 				play_ui_sound()
 		"loadout_save":
 			if not loadout_slots.is_empty():
-				CFLoadouts.save(settings, loadout_side, loadout_mode, loadout_size, loadout_choices)
+				CFLoadouts.save(settings, loadout_side, loadout_mode, loadout_size, loadout_choices, _loadout_faction())
 				play_ui_sound("ui_confirm")
 		"loadout_recall_clear":
 			# CLEAR puts the default force back and forgets this map's own force.
