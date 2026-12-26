@@ -671,7 +671,8 @@ func _find_path_huge(start: Vector2, end: Vector2) -> PackedVector2Array:
 ## While serve_always is true every search passes the budget check: it is set
 ## only while the first man of an order is routed, because he is always served.
 ## His searches still charge their cells to the budget.
-## A refused search returns empty and the caller is expected to ask again later.
+## A refused or failed search returns empty and the caller is expected to ask
+## again later.
 func find_path(start: Vector2, end: Vector2, from_cap: bool = false) -> PackedVector2Array:
 	if from_cap and gate_on:
 		if tick_search_left <= 0:
@@ -868,7 +869,6 @@ func _astar_fine(start: Vector2, end: Vector2, hweight: float, max_guard: int) -
 	last_astar_us = _t2 - _t1
 	last_found = found
 	if not found:
-		out.append(_center(ec))
 		return out
 	var cells: Array[Vector2i] = []
 	var n: int = end_i
@@ -1091,7 +1091,6 @@ func _astar_fine_large(start: Vector2, end: Vector2, hweight: float, max_guard: 
 	last_astar_us = _t2 - _t1
 	last_found = found
 	if not found:
-		out.append(_center(ec))
 		return out
 	var cells: Array[Vector2i] = []
 	var n: int = end_i
