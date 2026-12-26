@@ -52,6 +52,7 @@ static func _setup_test_map(w: SimWorld) -> void:
 		w.covers.append(c)
 	w._generate_cover_spots()
 	w._rebuild_nav()
+	w._snap_pocket_spots()
 
 	# Units are indexed by their id: 0 Alpha, 1 Warhorse, 2 Red Cell, 3 (reserved).
 	# Support battles add 4 (US mortar team) and 5 (INS mortar team).
@@ -147,6 +148,7 @@ static func _setup_large_map(w: SimWorld) -> void:
 	w._generate_cover_spots()
 	var _td3: int = Time.get_ticks_usec()
 	w._rebuild_nav()
+	w._snap_pocket_spots()
 	var _td4: int = Time.get_ticks_usec()
 	w._make_units()
 	if w.battle_size >= CF.SIZE_ARMY:
