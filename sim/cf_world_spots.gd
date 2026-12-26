@@ -58,6 +58,130 @@ const POCKET_COVER_CAP: float = 30.0
 ## cap as long as the new point still covers its own prop.
 const POCKET_SHIFT_CAP: float = 30.0
 
+## A cell the flood has not reached yet. Labels are one byte per cell, so the
+## walk area costs a quarter of the memory an int label would and stays in cache.
+const LABEL_NONE: int = 255
+
+## The component a man can reach most of the map from. The flood from the map
+## centre either covers more than half of all cells, which makes it the largest
+## one by itself, or the centre sits in a small room and every component is
+## counted and the largest one labelled. The fast path touches only the walk
+## area, so the grand grid costs one flood of its open ground, not a walk of
+## every cell.
+static func _largest_component(nav: CFNavGrid) -> Dictionary:
+	var comp: PackedByteArray = PackedByteArray()
+	if nav == null:
+		return {"comp": comp, "big_i": -1, "big_n": 0}
+	var cols: int = nav.cols
+	var rows: int = nav.rows
+	var n: int = cols * rows
+	var blocked: PackedByteArray = nav.blocked
+	comp.resize(n)
+	comp.fill(CFWorldSpots.LABEL_NONE)
+	if cols <= 0 or rows <= 0 or blocked.size() != n:
+		return {"comp": comp, "big_i": -1, "big_n": 0}
+	var mw: Vector2 = nav.nearest_free_world(Vector2(nav.world_w * 0.5, nav.world_h * 0.5))
+	var mc: Vector2i = nav._cell_of(mw)
+	var seed_i: int = clampi(mc.y, 0, rows - 1) * cols + clampi(mc.x, 0, cols - 1)
+	var big_n: int = CFWorldSpots._flood_component(comp, blocked, cols, rows, mc.x, mc.y, 0)
+	if big_n * 2 > n:
+		return {"comp": comp, "big_i": 0, "big_n": big_n}
+	# The centre may sit in a small room. Count every other component and keep
+	# the largest seed, then mark that one: any component left unlabelled after
+	# this is smaller than it.
+	big_n = 0
+	for i in range(n):
+		if blocked[i] != 0 or comp[i] != CFWorldSpots.LABEL_NONE:
+			continue
+		var count: int = CFWorldSpots._flood_component(comp, blocked, cols, rows, i % cols, int(i / cols), 1)
+		if count > big_n:
+			big_n = count
+			seed_i = i
+	if big_n <= 0:
+		return {"comp": comp, "big_i": -1, "big_n": 0}
+	comp.fill(CFWorldSpots.LABEL_NONE)
+	big_n = CFWorldSpots._flood_component(comp, blocked, cols, rows, seed_i % cols, int(seed_i / cols), 1)
+	return {"comp": comp, "big_i": 1, "big_n": big_n}
+
+## Label one free component of the nav grid with cid and return its cell count.
+## It walks a whole row span at a time, the same 8 moves the path finder takes:
+## the span is found once, written in the same pass, and only the runs that
+## touch it on the rows above and below are pushed. The partition is the same
+## one a per cell walk gives, for a fraction of the work on a big grid.
+static func _flood_component(comp: PackedByteArray, blocked: PackedByteArray, cols: int, rows: int, sx: int, sy: int, cid: int) -> int:
+	var xmax: int = cols - 1
+	var start: int = clampi(sy, 0, rows - 1) * cols + clampi(sx, 0, xmax)
+	if blocked[start] != 0 or comp[start] != CFWorldSpots.LABEL_NONE:
+		return 0
+	var st: PackedInt32Array = PackedInt32Array()
+	st.resize(1024)
+	st[0] = clampi(sx, 0, xmax)
+	st[1] = clampi(sy, 0, rows - 1)
+	var top: int = 2
+	var count: int = 0
+	while top > 0:
+		top -= 2
+		var x: int = st[top]
+		var y: int = st[top + 1]
+		var row: int = y * cols
+		if blocked[row + x] != 0 or comp[row + x] != CFWorldSpots.LABEL_NONE:
+			continue
+		# Back to the first cell of the run, then right through the run, writing
+		# the label as the run is walked.
+		var x1: int = x
+		while x1 > 0 and blocked[row + x1 - 1] == 0 and comp[row + x1 - 1] == CFWorldSpots.LABEL_NONE:
+			x1 -= 1
+		var x2: int = x1
+		while x2 <= xmax:
+			var kk: int = row + x2
+			if blocked[kk] != 0 or comp[kk] != CFWorldSpots.LABEL_NONE:
+				break
+			comp[kk] = cid
+			x2 += 1
+		x2 -= 1
+		count += x2 - x1 + 1
+		# A run on the row above or below joins when it touches this span or one
+		# cell past either end, and those are the two diagonal moves. One seed per
+		# run is enough: the span walk then covers the whole run.
+		var lo: int = maxi(0, x1 - 1)
+		var hi: int = mini(xmax, x2 + 1)
+		var ny: int = y - 1
+		for side in range(2):
+			if ny >= 0 and ny < rows:
+				var nrow: int = ny * cols
+				var xs: int = lo
+				while xs <= hi:
+					# Only the wall is read here. A run already labelled is pushed
+					# again and dropped on the pop for one test, which is cheaper
+					# than a label read on every cell of the row.
+					if blocked[nrow + xs] != 0:
+						xs += 1
+						continue
+					if top + 2 > st.size():
+						st.resize(st.size() * 2)
+					st[top] = xs
+					st[top + 1] = ny
+					top += 2
+					while xs <= hi and blocked[nrow + xs] == 0:
+						xs += 1
+			ny = y + 1
+	return count
+
+## The grid cell a point falls in, kept inside the grid. This runs once for
+## every cover spot on every map build, so it stays a plain integer step.
+static func _cell_clamped(p: Vector2, cell: float, cols: int, rows: int) -> Vector2i:
+	var cx: int = int(p.x / cell)
+	var cy: int = int(p.y / cell)
+	if cx < 0:
+		cx = 0
+	elif cx >= cols:
+		cx = cols - 1
+	if cy < 0:
+		cy = 0
+	elif cy >= rows:
+		cy = rows - 1
+	return Vector2i(cx, cy)
+
 static func snap_pocket_spots(w: SimWorld) -> Array:
 	var out: Array = []
 	var nav: CFNavGrid = w.nav_inf
@@ -68,61 +192,33 @@ static func snap_pocket_spots(w: SimWorld) -> Array:
 	var n: int = cols * rows
 	if nav.blocked.size() != n:
 		return out
-	# 8 way flood fill over the free cells, the same moves the path finder takes.
-	var comp: PackedInt32Array = PackedInt32Array()
-	comp.resize(n)
-	comp.fill(-1)
-	var stack: PackedInt32Array = PackedInt32Array()
-	var cid: int = 0
-	var big_i: int = 0
-	var big_n: int = 0
-	for i in range(n):
-		if comp[i] != -1 or nav.blocked[i] != 0:
-			continue
-		comp[i] = cid
-		stack.clear()
-		stack.append(i)
-		var count: int = 0
-		while stack.size() > 0:
-			var cur: int = stack[stack.size() - 1]
-			stack.remove_at(stack.size() - 1)
-			count += 1
-			var cx: int = cur % cols
-			var cy: int = int(cur / cols)
-			for dy in range(-1, 2):
-				var ny: int = cy + dy
-				if ny < 0 or ny >= rows:
-					continue
-				for dx in range(-1, 2):
-					if dx == 0 and dy == 0:
-						continue
-					var nx: int = cx + dx
-					if nx < 0 or nx >= cols:
-						continue
-					var ni: int = ny * cols + nx
-					if comp[ni] != -1 or nav.blocked[ni] != 0:
-						continue
-					comp[ni] = cid
-					stack.append(ni)
-		if count > big_n:
-			big_n = count
-			big_i = cid
-		cid += 1
+	var lab: Dictionary = CFWorldSpots._largest_component(nav)
+	var comp: PackedByteArray = lab["comp"]
+	var big_i: int = int(lab["big_i"])
+	var big_n: int = int(lab["big_n"])
 	if big_n <= 0:
 		return out
 	var cell: float = CFNavGrid.CELL
-	var taken: Dictionary = {}
+	# One flag per cell, 1 when a spot already stands there, so two spots never
+	# share a stand cell. A byte array beats a dictionary key on the big maps.
+	var used: PackedByteArray = PackedByteArray()
+	used.resize(n)
 	var kept: Array = []
 	for sp in w.cover_spots:
 		var pos0: Vector2 = sp["pos"]
 		# The stand cell a man uses: his own point when its cell is free, else the
 		# nearest free cell, the same rule CFWorldOrders applies to a spot.
-		var stand0: Vector2 = nav.nearest_free_world(pos0)
-		var c0: Vector2i = nav._cell_of(stand0)
-		var c0x: int = clampi(c0.x, 0, cols - 1)
-		var c0y: int = clampi(c0.y, 0, rows - 1)
-		if comp[c0y * cols + c0x] == big_i:
-			taken["%d,%d" % [c0x, c0y]] = true
+		# The cell a man uses: his own point's cell when it is free, else the
+		# nearest free cell, the same rule CFWorldOrders applies to a spot.
+		var c0: Vector2i = CFWorldSpots._cell_clamped(pos0, cell, cols, rows)
+		var k0: int = c0.y * cols + c0.x
+		var stand0: Vector2 = pos0
+		if nav.blocked[k0] != 0:
+			stand0 = nav.nearest_free_world(pos0)
+			c0 = CFWorldSpots._cell_clamped(stand0, cell, cols, rows)
+			k0 = c0.y * cols + c0.x
+		if comp[k0] == big_i:
+			used[k0] = 1
 			kept.append(sp)
 			continue
 		# An interior spot's cover_id names a building object, not a cover, so its
@@ -146,7 +242,7 @@ static func snap_pocket_spots(w: SimWorld) -> Array:
 		for cy2 in range(by0, by1 + 1):
 			for cx2 in range(bx0, bx1 + 1):
 				var i2: int = cy2 * cols + cx2
-				if comp[i2] != big_i or taken.has("%d,%d" % [cx2, cy2]):
+				if comp[i2] != big_i or used[i2] != 0:
 					continue
 				var p3: Vector2 = Vector2((float(cx2) + 0.5) * cell, (float(cy2) + 0.5) * cell)
 				if has_cover and CFGeo.dist_to_rect(p3, cov) > POCKET_COVER_CAP:
@@ -176,7 +272,7 @@ static func snap_pocket_spots(w: SimWorld) -> Array:
 			rec["new"] = null
 			out.append(rec)
 			continue
-		taken["%d,%d" % [best_i % cols, int(best_i / cols)]] = true
+		used[best_i] = 1
 		var sp2: Dictionary = (sp as Dictionary).duplicate()
 		sp2["pos"] = best_p
 		# A cached stand point from an order belongs to the old point.
