@@ -55,28 +55,33 @@ CARD = (18, 22, 26)
 # ---------------------------------------------------------------------------
 
 def mrap(size: int) -> Image.Image:
-    """MRAP: tall slab hull, forward sloped nose, roof weapon box, high stance."""
+    """MRAP: low slab hull, sloped nose, raised cab, roof weapon box, four wheels.
+
+    Cut at the weapon profile the other slot marks use, so it sits at the same
+    weight as the at and heavy marks beside it: ink from y 14 to y 42 on the 48
+    grid, about 600 ink px. The earlier cut filled y 6-43 with 1,212 ink px,
+    two and a half times a weapon mark.
+    """
     im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     s = size / 48.0
     def r(x0, y0, x1, y1):
         return [round(x0 * s), round(y0 * s), round(x1 * s), round(y1 * s)]
-    # chunky tires, high stance
+    # four chunky tires, low stance
     for cx in (13, 35):
-        d.ellipse(r(cx - 7, 29, cx + 7, 43), fill=INK)
-    # tall slab hull with a forward sloped nose
-    d.polygon([(round(4 * s), round(11 * s)), (round(43 * s), round(11 * s)),
-               (round(45 * s), round(16 * s)), (round(45 * s), round(25 * s)),
-               (round(42 * s), round(30 * s)), (round(4 * s), round(30 * s))], fill=INK)
-    # roof weapon box
-    d.rectangle(r(28, 6, 38, 11), fill=INK)
-    # cuts: cab window, hull line, clearance between the wheels, hubs
-    d.rectangle(r(31, 14, 45, 21), fill=OUT)
-    d.rectangle(r(4, 27, 45, 29), fill=OUT)
+        d.ellipse(r(cx - 5, 32, cx + 5, 42), fill=INK)
+    # low slab hull with a forward sloped nose
+    d.polygon([(round(4 * s), round(27 * s)), (round(43 * s), round(27 * s)),
+               (round(45 * s), round(31 * s)), (round(43 * s), round(34 * s)),
+               (round(4 * s), round(34 * s))], fill=INK)
+    # raised cab at the rear and the roof weapon box on it
+    d.rectangle(r(29, 20, 43, 30), fill=INK)
+    d.rectangle(r(31, 14, 39, 20), fill=INK)
+    # cuts: cab window, hull line, hubs
+    d.rectangle(r(31, 22, 41, 24), fill=OUT)
+    d.rectangle(r(6, 31, 28, 32), fill=OUT)
     for cx in (13, 35):
-        d.ellipse(r(cx - 2, 34, cx + 2, 38), fill=OUT)
-    if size >= 48:
-        d.rectangle(r(8, 23, 20, 25), fill=OUT)
+        d.ellipse(r(cx - 1, 36, cx + 1, 38), fill=OUT)
     return im
 
 
