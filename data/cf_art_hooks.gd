@@ -451,6 +451,14 @@ static func squad_mark_paths(option_id: String, side: Variant = -1, stretch: Var
 	var table: Dictionary = SQUAD_MARK_ART if SQUAD_MARK_ART.has(key) else FACTION_MARK_ART
 	return _mark_paths_for_stretch(table.get(key, []), _stretch_value(stretch))
 
+## A faction mark by its table key. The 48 px file is first and no 72 px file
+## exists, so a faction mark draws 1:1 at both stretches.
+static func faction_mark_paths(faction_key: String, stretch: Variant = 1.0) -> Array:
+	return _mark_paths_for_stretch(FACTION_MARK_ART.get(faction_key, []), _stretch_value(stretch))
+
+static func load_faction_mark(faction_key: String, stretch: Variant = 1.0) -> Texture2D:
+	return load_texture(faction_mark_paths(faction_key, stretch))
+
 static func is_squad_mark(option_id: String, side: Variant = -1, faction_id: String = "") -> bool:
 	return squad_mark_key(option_id, side, faction_id) != ""
 
@@ -1175,6 +1183,10 @@ static func hook_report(vp: Vector2 = Vector2(1280, 720)) -> Array:
 	out.append({"hook": "civilian chip mark", "name": CFCivHud.first_path(CFCivHud.mark_paths(CFCivHud.STATE_LIVE)), "loaded": CFCivHud.load_mark(CFCivHud.STATE_LIVE) != null})
 	for id in SQUAD_MARK_ART.keys():
 		out.append({"hook": "squad mark " + String(id), "name": first_path(SQUAD_MARK_ART[id]), "loaded": load_squad_mark(String(id)) != null})
+	# The seventeen modern faction marks have no drawn stand-in: a missing one
+	# falls to the chevron, so the report must name each one and fail on it.
+	for id in FACTION_MARK_ART.keys():
+		out.append({"hook": "faction mark " + String(id), "name": first_path(FACTION_MARK_ART[id]), "loaded": load_faction_mark(String(id), vp) != null})
 	for id in ROCKET_FX_ART.keys():
 		out.append({"hook": "rocket fx " + String(id), "name": first_path(ROCKET_FX_ART[id]), "loaded": load_rocket_fx(String(id)) != null})
 	for id in WOUNDED_AID_ART.keys():
