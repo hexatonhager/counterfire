@@ -58,6 +58,11 @@ var order_men_stub: int = 0
 var order_men_stub_fixed: int = 0
 ## Men who took their own slot instead of a cover spot further from the point.
 var order_men_slot_fallback: int = 0
+## Stand points pushed past the cover distance band to stay on the right side.
+var stand_point_relaxed: int = 0
+## Stand points where nothing free sat on the cover's side at all, so the cell
+## centre answer was used after all.
+var stand_point_fallback: int = 0
 var order_squads_one_point: int = 0
 const COLS: int = 128
 const ROWS: int = 72
