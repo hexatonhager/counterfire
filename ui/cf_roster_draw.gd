@@ -82,8 +82,9 @@ static func _draw_roster(v, world: RefCounted, r: Rect2, interactive: bool) -> v
 		CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(rr.position.x + 35, rr.position.y + 2), s.short_name().to_upper(), 15, name_col)
 		var rank_key: String = v._rank_key(s.rank)
 		var role_x: float = rr.position.x + 35.0
-		if rank_key != "" and v._icon("rank_medals", rank_key, Vector2(rr.position.x + 42.0, rr.position.y + 28.0), 14.0, Color(1, 1, 1, 0.9 if active_man else 0.35)):
-			role_x = rr.position.x + 52.0
+		# 21.3 canvas = 32 device px at a 1.5 scale, so the rank reads on glass.
+		if rank_key != "" and v._icon("rank_medals", rank_key, Vector2(rr.position.x + 42.0, rr.position.y + 28.0), 21.3, Color(1, 1, 1, 0.9 if active_man else 0.35)):
+			role_x = rr.position.x + 55.0
 		var role_txt: String = s.role
 		if s.is_medic:
 			role_txt += " · %d KITS" % s.medkits_left
