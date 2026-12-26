@@ -256,28 +256,6 @@ static func size_detail_line(n: int) -> String:
 ## The four battle sizes the custom game step offers, smallest first.
 static func battle_size_choices() -> Array[int]:
 	return [CF.SIZE_DUEL, CF.SIZE_SKIRMISH, CF.SIZE_GRAND, CF.SIZE_ARMY]
-static func briefing_layout(viewport: Vector2) -> Dictionary:
-	var compact: bool = viewport.y < 640.0
-	var top: float = 146.0 if compact else 180.0
-	var x: float = 46.0
-	var bw: float = minf(600.0, viewport.x - 76.0)
-	var card_w: float = minf(192.0 if compact else 256.0, bw)
-	var card_h: float = 120.0 if compact else 160.0
-	var card: Rect2 = Rect2(x, top, card_w, card_h)
-	var text_h: float = 16.0 if compact else 20.0
-	var head: Rect2 = Rect2(x, card.end.y + 6.0, bw, text_h)
-	var row_h: float = 20.0 if compact else 24.0
-	var icon: int = 16 if compact else 32
-	var obj_top: float = head.end.y + 4.0
-	var budget: Rect2 = Rect2(x, obj_top + row_h * float(CFBriefing.ORDER.size()) + 2.0, bw, 24.0)
-	var start_h: float = 52.0 if compact else 56.0
-	var lowest: float = viewport.y - (104.0 if compact else 70.0) - start_h
-	var start: Rect2 = Rect2(x, minf(budget.end.y + 8.0, lowest), bw, start_h)
-	return {
-		"compact": compact, "card": card, "head": head, "row_h": row_h,
-		"icon": icon, "obj_top": obj_top, "budget": budget, "start": start,
-	}
-
 static func loadout_slot_men(slot: Dictionary) -> int:
 	var s: String = String(slot.get("subtitle", "")).strip_edges()
 	var digits: String = ""

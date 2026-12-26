@@ -183,7 +183,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 						continue
 					if (spg["pos"] as Vector2).distance_to(target_pos) > 165.0:
 						continue
-					if bool(spg.get("interior", false)) and not w.nav_inf.is_clear_path(target_pos, spg["pos"]):
+					if bool(spg.get("interior", false)) and not w.nav_inf._line_clear(target_pos, spg["pos"]):
 						continue
 					if not bool(spg.get("interior", false)):
 						var cid: int = int(spg["cover_id"])
@@ -201,7 +201,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 				continue
 			if (sp["pos"] as Vector2).distance_to(target_pos) > 165.0:
 				continue
-			if w.battle_size >= CF.SIZE_GRAND and bool(sp.get("interior", false)) and not w.nav_inf.is_clear_path(target_pos, sp["pos"]):
+			if w.battle_size >= CF.SIZE_GRAND and bool(sp.get("interior", false)) and not w.nav_inf._line_clear(target_pos, sp["pos"]):
 				continue
 			if not bool(sp.get("interior", false)):
 				var cid: int = int(sp["cover_id"])
@@ -427,7 +427,7 @@ static func _trim_to_legal(nav: CFNavGrid, from_pt: Vector2, fp: PackedVector2Ar
 	var cur: Vector2 = from_pt
 	for pi in range(fp.size()):
 		var to: Vector2 = fp[pi]
-		if not nav.is_clear_path(cur, to):
+		if not nav._line_clear(cur, to):
 			break
 		out.append(to)
 		cur = to
@@ -441,7 +441,7 @@ static func _route_man(w: SimWorld, s: CFSoldier, dest: Vector2, sp: Dictionary,
 	var refused_before: int = w.nav_inf.gate_refused
 	var cells_refused_before: int = w.nav_inf.cells_refused
 	var start_ok: bool = false
-	if w.nav_inf.is_clear_path(s.pos, dest):
+	if w.nav_inf._line_clear(s.pos, dest):
 		# He can walk straight there. This is the same path find_path would
 		# return, so no grid search is needed at all.
 		var straight: PackedVector2Array = PackedVector2Array()
@@ -451,10 +451,10 @@ static func _route_man(w: SimWorld, s: CFSoldier, dest: Vector2, sp: Dictionary,
 		start_ok = true
 	if not start_ok and shared_ok:
 		var fp: PackedVector2Array = PackedVector2Array()
-		start_ok = w.nav_inf.is_clear_path(s.pos, shared_start)
+		start_ok = w.nav_inf._line_clear(s.pos, shared_start)
 		if start_ok:
 			fp = shared_path.duplicate()
-		elif w.nav_inf.is_clear_path(s.pos, cen):
+		elif w.nav_inf._line_clear(s.pos, cen):
 			fp.append(cen)
 			fp.append_array(shared_path)
 			start_ok = true
@@ -542,7 +542,7 @@ static func _join_spot_route_cheap(w: SimWorld, fp: PackedVector2Array, sp: Dict
 		_prepare_spot_leg(w, sp, dest, nav)
 	if sp.has("leg"):
 		var gate: Vector2 = sp["gate"]
-		if nav.is_clear_path(fp[fp.size() - 1], gate):
+		if nav._line_clear(fp[fp.size() - 1], gate):
 			if fp[fp.size() - 1].distance_to(gate) > 0.6:
 				fp.append(gate)
 			for p in sp["leg"]:
@@ -557,7 +557,7 @@ static func _route_is_legal(nav: CFNavGrid, from_pt: Vector2, fp: PackedVector2A
 	var cur: Vector2 = from_pt
 	for pi in range(fp.size()):
 		var to: Vector2 = fp[pi]
-		if not nav.is_clear_path(cur, to):
+		if not nav._line_clear(cur, to):
 			return false
 		cur = to
 	return true
@@ -581,7 +581,7 @@ static func _join_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid
 	if fp.size() > 0 and fp[fp.size() - 1].distance_to(aim) <= 1.0:
 		return true
 	var from_pt: Vector2 = fp[fp.size() - 1] if fp.size() > 0 else aim
-	if fp.size() == 0 or nav.is_clear_path(from_pt, aim):
+	if fp.size() == 0 or nav._line_clear(from_pt, aim):
 		fp.append(aim)
 		return true
 	var c: Vector2i = nav._cell_of(dest)
@@ -596,9 +596,9 @@ static func _join_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid
 				if nav.is_cell_blocked(cc):
 					continue
 				var pt: Vector2 = nav._center(cc)
-				if not nav.is_clear_path(from_pt, pt):
+				if not nav._line_clear(from_pt, pt):
 					continue
-				if not nav.is_clear_path(pt, aim):
+				if not nav._line_clear(pt, aim):
 					continue
 				var d: float = pt.distance_to(dest)
 				if d < best_d:
@@ -646,7 +646,7 @@ static func _join_spot_route(w: SimWorld, fp: PackedVector2Array, sp: Dictionary
 		var gate: Vector2 = sp["gate"]
 		fp.resize(before)
 		_take_route_to(fp, gate, nav)
-		if fp.size() > 0 and nav.is_clear_path(fp[fp.size() - 1], gate):
+		if fp.size() > 0 and nav._line_clear(fp[fp.size() - 1], gate):
 			if fp[fp.size() - 1].distance_to(gate) > 0.6:
 				fp.append(gate)
 			for p in sp["leg"]:
@@ -663,7 +663,7 @@ static func _join_spot_route(w: SimWorld, fp: PackedVector2Array, sp: Dictionary
 	# spot, and then the leg is walked.
 	fp.resize(before)
 	var from_pt: Vector2 = fp[fp.size() - 1] if fp.size() > 0 else dest
-	if fp.size() > 0 and nav.is_clear_path(from_pt, dest):
+	if fp.size() > 0 and nav._line_clear(from_pt, dest):
 		fp.append(dest)
 		return
 	var aim: Vector2 = dest
@@ -731,7 +731,15 @@ static func _prepare_spot_leg_inner(w: SimWorld, sp: Dictionary, dest: Vector2, 
 				var d: float = pt.distance_to(dest)
 				if d < 1.0 or d >= best_d:
 					continue
-				var pth: PackedVector2Array = nav.find_path(pt, dest)
+				# A cell that can walk straight to the spot needs no search: find_path
+				# would clamp both ends, see the straight line, and return just the end.
+				var pth: PackedVector2Array
+				var cl_a: Vector2 = nav._clamp_world(pt, 12.0)
+				var cl_b: Vector2 = nav._clamp_world(dest, 12.0)
+				if nav._straight_walkable(cl_a, cl_b):
+					pth = PackedVector2Array([cl_b])
+				else:
+					pth = nav.find_path(pt, dest)
 				if pth.size() == 0:
 					continue
 				if pth[pth.size() - 1].distance_to(dest) > 0.6:
@@ -776,7 +784,7 @@ static func _take_route_to(fp: PackedVector2Array, dest: Vector2, nav: CFNavGrid
 		var d2: float = fp[i].distance_to(dest)
 		if d2 > best_d + 15.0 or d2 >= seen_d:
 			continue
-		if nav.is_clear_path(fp[i], dest):
+		if nav._line_clear(fp[i], dest):
 			seen = i
 			seen_d = d2
 	if seen >= 0:

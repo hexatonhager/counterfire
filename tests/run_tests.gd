@@ -5316,7 +5316,7 @@ func test_phase5_phone_ui_and_orders() -> void:
 	_main_ui(m, "custom_start")
 	var w: SimWorld = m.world
 	check(m.screen == "battle" and w.battle_size == 32 and w.map_id == CFMaps.DISTRICT_ID and w.mode == "firefight" and w.player_side == CF.Team.US and w.mission_id == "", "32 vs 32 on the Test map starts on Old District")
-	check(m.combined_arms and w.vehicles.size() == 8 and w.units[8]["name"] != "", "32 vs 32 custom battle includes combined arms and vehicles")
+	check(m.combined_arms and w.vehicles.size() == 6 and w.units[8]["name"] != "", "32 vs 32 custom battle includes combined arms and 6 vehicles (2 US + 4 AI)", str(w.vehicles.size()))
 	check(CFMarkerOrders._player_card_units(m).size() == 5 and int(CFMarkerOrders._player_card_units(m)[4]) == CF.UNIT_WARHORSE and CFMarkerOrders._player_jump_squads(m).size() == 4, "32 vs 32 HUD shows 4 squad cards, the tank card and 4 jump squads")
 	# Jump to squad and sector.
 	_main_ui(m, "jump_squad", 7)
@@ -5564,7 +5564,7 @@ func test_phase6_new_map() -> void:
 	_main_ui(m, "custom_pick_difficulty", 1)
 	_main_ui(m, "custom_pick_size", CF.SIZE_GRAND)
 	_main_ui(m, "custom_start")
-	check(m.screen == "battle" and m.world.map_id == CFMaps.CITADEL_ID and m.world.battle_size == 32 and m.world.mode == "firefight" and m.world.vehicles.size() == 8, "custom game starts 32 vs 32 on Citadel Quarter")
+	check(m.screen == "battle" and m.world.map_id == CFMaps.CITADEL_ID and m.world.battle_size == 32 and m.world.mode == "firefight" and m.world.vehicles.size() == 6, "custom game starts 32 vs 32 on Citadel Quarter with 6 vehicles", str(m.world.vehicles.size()))
 	check(CFMarkerOrders._player_card_units(m).size() == 5 and CFMarkerOrders._player_jump_squads(m).size() == 4, "Citadel Quarter 32 vs 32 HUD has 4 squad cards, tank card and 4 jump squads")
 	m.free()
 
@@ -5815,7 +5815,7 @@ func test_phase7_grand_citadel() -> void:
 	_main_ui(m, "custom_pick_difficulty", 1)
 	_main_ui(m, "custom_pick_size", CF.SIZE_GRAND)
 	_main_ui(m, "custom_start")
-	check(m.screen == "battle" and m.world.map_id == CFMaps.GRAND_ID and m.world.battle_size == 32 and m.world.mode == "firefight" and m.world.vehicles.size() == 8, "custom game starts 32 vs 32 on Grand Citadel")
+	check(m.screen == "battle" and m.world.map_id == CFMaps.GRAND_ID and m.world.battle_size == 32 and m.world.mode == "firefight" and m.world.vehicles.size() == 6, "custom game starts 32 vs 32 on Grand Citadel with 6 vehicles", str(m.world.vehicles.size()))
 	check(CFMarkerOrders._player_card_units(m).size() == 5 and CFMarkerOrders._player_jump_squads(m).size() == 4, "Grand Citadel 32 vs 32 HUD has 4 squad cards, tank card and 4 jump squads")
 	var cam_ok: bool = true
 	var cam_detail: String = ""
@@ -5914,7 +5914,7 @@ func test_force_screen_budget() -> void:
 	check(us_army.size() == 33, "a US field army force has 33 fixed slots", str(us_army.size()))
 	check(CFSquadBudget.cost_for("rifle") * us_army.size() == 132, "33 slots of 12 rifle men cost 132 points")
 	check(CFSquadBudget.battle_budget(CFMaps.GRAND_ID, CF.SIZE_ARMY) == 384, "Grand Citadel at a field army pays 48 times 8, which is 384", str(CFSquadBudget.battle_budget(CFMaps.GRAND_ID, CF.SIZE_ARMY)))
-	check(CFSquadBudget.spend(us_army, us_def) == 142, "the default field army force costs 142", str(CFSquadBudget.spend(us_army, us_def)))
+	check(CFSquadBudget.spend(us_army, us_def) == 135, "the default field army force costs 135", str(CFSquadBudget.spend(us_army, us_def)))
 	check(CFSquadBudget.start_ready(384, us_army, us_def), "the default field army force may deploy on 384 points")
 	var w: SimWorld = SimWorld.new(20261224, false, "us_army", "insurgents", false, false, 1, CFMaps.GRAND_ID, "attack", CF.Team.US, "", CF.SIZE_ARMY, us_def)
 	check(w.squad_budget == 384, "the field army battle reads the same 384 as the screen", str(w.squad_budget))
@@ -5950,7 +5950,7 @@ func test_phase8_force_selection() -> void:
 	var wd: SimWorld = SimWorld.new(8801, true, "us_army", "insurgents", false, false, 1, CFMaps.GRAND_ID, "attack", CF.Team.US, "", CF.SIZE_GRAND, [])
 	wd.spawn_map_vehicles()
 	check(wd.soldiers.size() == 64 and wd.vehicles.size() == 8, "default 32 vs 32 loadout keeps 64 soldiers and 8 vehicles")
-	var choices: Array = ["assault", "heavy", "recon", "at", "tank_mrap"]
+	var choices: Array = ["assault", "heavy", "recon", "at", "mrap"]
 	var wl: SimWorld = SimWorld.new(8801, true, "us_army", "insurgents", false, false, 1, CFMaps.GRAND_ID, "attack", CF.Team.US, "", CF.SIZE_GRAND, choices)
 	wl.spawn_map_vehicles()
 	var us_n: int = 0
@@ -5960,7 +5960,7 @@ func test_phase8_force_selection() -> void:
 			us_n += 1
 		else:
 			ins_n += 1
-	check(us_n == 32 and ins_n == 32 and wl.vehicles.size() == 7, "custom US loadout keeps 32 vs 32 and tank+2MRAP leaves 7 vehicles (3 US + 4 AI)")
+	check(us_n == 32 and ins_n == 32 and wl.vehicles.size() == 6, "custom US loadout keeps 32 vs 32 and one MRAP slot leaves 6 vehicles (2 US + 4 AI)", str(wl.vehicles.size()))
 	var a0: CFSoldier = wl.soldiers[int(wl.units[CF.UNIT_ALPHA]["member_ids"][0])]
 	check(a0.weapon_id == "mp5" and a0.role == "Assault Leader", "US assault squad leader uses MP5 with the assault role")
 	var bravo_mg: int = 0
@@ -6016,7 +6016,7 @@ func test_phase8_force_selection() -> void:
 	# Save / load loadouts, separate Attack vs Defense, reset, and old-save compatibility.
 	var st: CFGameSettings = CFGameSettings.new()
 	check(CFLoadouts.save(st, CF.Team.US, "attack", CF.SIZE_GRAND, choices), "save stores the chosen attack loadout")
-	var def_choices: Array = ["recon", "rifle", "assault", "heavy", "tank_only"]
+	var def_choices: Array = ["recon", "rifle", "assault", "heavy", "mrap"]
 	CFLoadouts.save(st, CF.Team.US, "defense", CF.SIZE_GRAND, def_choices)
 	CFLoadouts.save(st, CF.Team.INS, "attack", CF.SIZE_GRAND, ["assault", "at", "heavy", "rifle"])
 	check(CFLoadouts.saved_choices(st, CF.Team.US, "attack", CF.SIZE_GRAND) == choices and CFLoadouts.saved_choices(st, CF.Team.US, "defense", CF.SIZE_GRAND) == def_choices, "Attack and Defense loadouts stay different for the same side")
@@ -6054,25 +6054,23 @@ func test_phase8_flow_all_modes() -> void:
 	_main_ui(m, "custom_pick_size", CF.SIZE_GRAND)
 	check(m.menu_page == "custom_difficulty" and m.custom_mode == "attack" and m.custom_side == CF.Team.US, "custom flow step 4 keeps Attack, US and 32 vs 32")
 	_main_ui(m, "custom_pick_force")
-	_main_ui(m, "briefing_start")
-	check(m.menu_page == "custom_loadout" and m.loadout_context == "custom" and m.loadout_slots.size() == 5 and m.loadout_size == 32, "NEXT: PICK YOUR FORCE opens the pre-match picker with 5 fixed slots")
+	check(m.menu_page == "custom_loadout" and m.loadout_context == "custom" and m.loadout_slots.size() == 5 and m.loadout_size == 32, "NEXT: PICK YOUR FORCE opens the pre-match picker with 5 fixed slots, no brief")
 	check(m.loadout_choices == CFLoadouts.default_choices(CF.Team.US, "attack", 32), "pre-match picker starts from default or saved choices")
 	_main_ui(m, "loadout_slot", 0)
 	_main_ui(m, "loadout_step", [0, 1])
 	_main_ui(m, "loadout_step", [4, 1])
 	_main_ui(m, "loadout_slot", 2)
 	_main_ui(m, "loadout_step", [2, -1])
-	check(m.loadout_choices[2] == CFSpecialSquads.SUICIDE_BOMBER_ID, "slot cycle offers the suicide bomber", str(m.loadout_choices))
+	check(m.loadout_choices[2] == CFSpecialSquads.SPECIAL_FORCES_ID, "slot cycle skips the forbidden suicide bomber and offers special forces on US", str(m.loadout_choices))
 	_main_ui(m, "loadout_step", [2, -1])
-	check(m.loadout_choices[2] == CFSpecialSquads.SPECIAL_FORCES_ID, "slot cycle offers special forces", str(m.loadout_choices))
-	_main_ui(m, "loadout_step", [2, -1])
-	check(m.loadout_choices == ["assault", "rifle", "at", "rifle", "tank_mrap"], "pre-match picker cycles slot options", str(m.loadout_choices))
+	check(m.loadout_choices[2] == "at", "slot cycle continues to the RPG cell", str(m.loadout_choices))
+	check(m.loadout_choices == ["assault", "rifle", "at", "rifle", "light_armour"], "pre-match picker cycles slot options", str(m.loadout_choices))
 	_main_ui(m, "loadout_save")
 	check(m.settings.saved_loadouts.has("us_attack_grand") and CFLoadouts.is_saved(m.settings, CF.Team.US, "attack", 32, m.loadout_choices), "SAVE LOADOUT stores choices for side, mode and size")
 	_main_ui(m, "custom_start")
 	var w: SimWorld = m.world
 	check(m.screen == "battle" and w.map_id == CFMaps.GRAND_ID and w.mode == "attack" and w.player_side == CF.Team.US and w.battle_size == 32, "Attack custom match starts on Grand Citadel 32 vs 32 from the loadout screen")
-	check(w.player_loadout == ["assault", "rifle", "at", "rifle", "tank_mrap"] and w.soldiers.size() == 64 and w.vehicles.size() == 7, "match uses saved loadout, 64 soldiers and 7 vehicles (3 US + 4 AI)")
+	check(w.player_loadout == ["assault", "rifle", "at", "rifle", "light_armour"] and w.soldiers.size() == 64 and w.vehicles.size() == 6, "match uses saved loadout, 64 soldiers and 6 vehicles (2 US + 4 AI)", str(w.vehicles.size()))
 	var lead_w: CFSoldier = w.soldiers[int(w.units[CF.UNIT_ALPHA]["member_ids"][0])]
 	check(lead_w.weapon_id == "mp5" and w.units[CF.UNIT_ALPHA]["member_ids"].size() == 8 and w.units[11]["member_ids"].size() == 8, "loadout reaches the live match and both sides stay at 32 soldiers")
 	_main_ui(m, "pause_restart")
@@ -6086,13 +6084,12 @@ func test_phase8_flow_all_modes() -> void:
 	_main_ui(m, "custom_pick_difficulty", 1)
 	_main_ui(m, "custom_pick_size", CF.SIZE_GRAND)
 	_main_ui(m, "custom_pick_force")
-	_main_ui(m, "briefing_start")
 	check(m.loadout_choices == CFLoadouts.default_choices(CF.Team.US, "defense", 32), "Defense loadout opens separate from saved Attack loadout")
 	_main_ui(m, "loadout_step", [0, 1])
 	_main_ui(m, "loadout_save")
 	check(m.settings.saved_loadouts.has("us_defense_grand") and m.settings.saved_loadouts.has("us_attack_grand") and CFLoadouts.saved_choices(m.settings, CF.Team.US, "attack", 32)[0] == "assault" and CFLoadouts.saved_choices(m.settings, CF.Team.US, "defense", 32)[0] == "assault" and CFLoadouts.saved_choices(m.settings, CF.Team.US, "defense", 32)[2] == "rifle", "Attack and Defense saves stay different while sharing the side")
 	_main_ui(m, "custom_start")
-	check(m.screen == "battle" and m.world.mode == "defense" and m.world.player_side == CF.Team.US and m.world.vehicles.size() == 8 and m.world.soldiers.size() == 64, "Defense custom match loads its own loadout (default armor fleet keeps 8 vehicles)")
+	check(m.screen == "battle" and m.world.mode == "defense" and m.world.player_side == CF.Team.US and m.world.vehicles.size() == 6 and m.world.soldiers.size() == 64, "Defense custom match loads its own loadout (default one-MRAP slot gives 6 vehicles)", str(m.world.vehicles.size()))
 	# INS custom Defense Grand Citadel through the picker.
 	m._to_menu()
 	m._sync_battle_from_settings()
@@ -6102,7 +6099,6 @@ func test_phase8_flow_all_modes() -> void:
 	_main_ui(m, "custom_pick_difficulty", 1)
 	_main_ui(m, "custom_pick_size", CF.SIZE_GRAND)
 	_main_ui(m, "custom_pick_force")
-	_main_ui(m, "briefing_start")
 	check(m.loadout_slots.size() == 4, "INS 32 vs 32 force picker shows 4 squad slots")
 	_main_ui(m, "loadout_step", [0, 1])
 	_main_ui(m, "custom_start")
@@ -6142,7 +6138,7 @@ func test_phase8_flow_all_modes() -> void:
 	m._sync_battle_from_settings()
 	# Save state carries loadout and old saves without it still load.
 	var sv: Dictionary = m.world.save_state() if m.world != null else {}
-	var w_sv: SimWorld = SimWorld.new(8805, true, "us_army", "insurgents", false, false, 1, CFMaps.VALLEY_ID, "defense", CF.Team.US, "", CF.SIZE_GRAND, ["heavy", "rifle", "rifle", "rifle", "tank_only"])
+	var w_sv: SimWorld = SimWorld.new(8805, true, "us_army", "insurgents", false, false, 1, CFMaps.VALLEY_ID, "defense", CF.Team.US, "", CF.SIZE_GRAND, ["heavy", "rifle", "rifle", "rifle", "mrap"])
 	var st_sv: Dictionary = w_sv.save_state()
 	check(String(st_sv.get("game_version", "")) == "0.11.0" and (st_sv.get("player_loadout", []) as Array).size() == 5, "save state stores version 0.11.0 and player loadout")
 	var w_load: SimWorld = SimWorld.new(8806, true, "us_army", "insurgents", false, false, 1, CFMaps.VALLEY_ID, "defense", CF.Team.US, "", CF.SIZE_GRAND, [])
@@ -6304,9 +6300,8 @@ func test_phase8_slim_hud_and_tactical_map() -> void:
 	_main_ui(m, "custom_pick_difficulty", 1)
 	_main_ui(m, "custom_pick_size", CF.SIZE_GRAND)
 	_main_ui(m, "custom_pick_force")
-	_main_ui(m, "briefing_start")
 	_main_ui(m, "custom_start")
-	check(m.screen == "battle" and m.world.map_id == CFMaps.GRAND_ID and m.world.vehicles.size() == 8, "Grand Citadel 32 vs 32 HUD test battle starts")
+	check(m.screen == "battle" and m.world.map_id == CFMaps.GRAND_ID and m.world.vehicles.size() == 6, "Grand Citadel 32 vs 32 HUD test battle starts with 6 vehicles", str(m.world.vehicles.size()))
 	var ui_probe: CFGameUI = CFGameUI.new()
 	ui_probe.game = m
 	m._select_unit(CF.UNIT_ALPHA)

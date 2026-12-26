@@ -230,7 +230,6 @@ func test_flow() -> void:
 	_main_ui(m, "custom_pick_difficulty", 1)
 	_main_ui(m, "custom_pick_size", CF.SIZE_SKIRMISH)
 	_main_ui(m, "custom_pick_force")
-	_main_ui(m, "briefing_start")
 	_main_ui(m, "custom_start")
 	check(m.screen == "battle" and m.battle_custom, "the custom game starts and says it is custom")
 	m.world._set_result("ins", "All objectives captured - defenders broken")

@@ -95,8 +95,10 @@ func test_budget_line() -> void:
 	check(String(b["header"]).contains("TEST MAP") and String(b["header"]).contains("ATTACK"), "the header names the map and the mode", String(b["header"]))
 	check((b["objectives"] as Array).size() == 1, "the brief carries its objective rows")
 
-## The briefing opens from the map flow, START opens the picker for the same map
-## and the same budget, and BACK goes to map select. No battle starts here.
+## v0.25.3: the mission brief screen is gone. The map and mode choice opens the
+## force picker straight away, BACK from the picker returns to map select, and
+## no brief page, START word or brief layout is left behind. The CFBriefing
+## data table stays as plain data for the menus that still read it.
 func test_briefing_flow() -> void:
 	var m: Node = load("res://main.gd").new()
 	m.shot_mode = false
@@ -109,67 +111,39 @@ func test_briefing_flow() -> void:
 	_main_ui(m, "custom_pick_difficulty", 1)
 	_main_ui(m, "custom_pick_size", CF.SIZE_GRAND)
 	_main_ui(m, "custom_pick_force")
-	check(m.menu_page == "custom_briefing", "NEXT opens the briefing before the picker", String(m.menu_page))
-	check(m.screen == "menu", "the briefing stays in the menu")
-	check(m.screen != "battle", "no battle starts from the briefing")
-	check(String(m.custom_map_id) == CFMaps.GRAND_ID and String(m.custom_mode) == "attack" and int(m.custom_side) == CF.Team.US, "the briefing keeps the map, the mode and the side")
-	# The panel words for that map come from the one table.
-	var b: Dictionary = CFBriefing.brief(String(m.custom_map_id), String(m.custom_mode), int(m.custom_side))
-	check(String(b["title"]) == "GRAND CITADEL", "the briefing names the chosen map", String(b["title"]))
-	check(int(b["budget"]) == CFSquadBudget.budget_for_map(CFMaps.GRAND_ID), "the briefing shows the map budget")
-	check(String(b["budget_line"]) == "POINTS  %d" % int(CFFactions.MAP_BUDGET[CFMaps.GRAND_ID]), "the briefing budget line matches the table")
-	# START opens the picker for the same map with the same budget.
-	_main_ui(m, "briefing_start")
-	check(m.menu_page == "custom_loadout", "START opens the squad picker", String(m.menu_page))
+	check(m.menu_page == "custom_loadout", "NEXT opens the force picker straight away, no brief screen", String(m.menu_page))
 	check(m.loadout_context == "custom", "the picker is the custom one")
+	check(m.screen == "menu", "the picker stays in the menu")
+	check(m.screen != "battle", "no battle starts from the picker")
+	check(String(m.custom_map_id) == CFMaps.GRAND_ID and String(m.custom_mode) == "attack" and int(m.custom_side) == CF.Team.US, "the picker keeps the map, the mode and the side")
 	check(int(m.loadout_size) == CF.SIZE_GRAND, "the picker keeps the battle size")
 	check(int(m._loadout_budget()) == CFSquadBudget.budget_for_map(CFMaps.GRAND_ID), "the picker keeps the map budget")
 	check(m.loadout_slots.size() == 5, "the picker shows its 5 fixed slots")
 	check(m.loadout_choices == CFLoadouts.saved_choices(m.settings, CF.Team.US, "attack", CF.SIZE_GRAND), "the picker opens on the force of that map")
-	check(m.screen == "menu", "the picker still starts no battle")
-	# BACK from the picker returns to the briefing, and BACK from the briefing
-	# returns to map select.
+	# BACK from the picker goes where the old brief's BACK went: map select.
 	_main_ui(m, "menu_back")
-	check(m.menu_page == "custom_briefing", "BACK from the picker returns to the briefing", String(m.menu_page))
-	_main_ui(m, "briefing_back")
-	check(m.menu_page == "custom_map", "BACK from the briefing returns to map select", String(m.menu_page))
+	check(m.menu_page == "custom_map", "BACK from the picker returns to map select", String(m.menu_page))
 	check(m.screen == "menu", "map select starts no battle either")
-	# The same words for every map: the brief never comes back empty.
+	# The same path again through the picker's own BACK action.
+	_main_ui(m, "custom_pick_force")
+	check(m.menu_page == "custom_loadout", "NEXT opens the picker again", String(m.menu_page))
+	var handled: bool = CFPickerInput.action(m, "back")
+	check(handled and m.menu_page == "custom_map", "picker BACK returns to map select", String(m.menu_page))
+	# No brief state or dead START action is left in the controller.
+	check(not m.has_method("_draw_menu_custom_briefing"), "no brief draw pass exists")
+	_main_ui(m, "briefing_start")
+	check(m.menu_page == "custom_map", "a stale briefing_start action does nothing", String(m.menu_page))
+	_main_ui(m, "briefing_back")
+	check(m.menu_page == "custom_map", "a stale briefing_back action does nothing", String(m.menu_page))
+	# The data table never comes back empty even though its screen is gone.
 	for id in CFMaps.all_ids():
 		var bb: Dictionary = CFBriefing.brief(id, "firefight", CF.Team.INS)
-		check(String(bb["title"]) != "" and String(bb["line"]) != "", "the brief of " + id + " keeps its words")
-		check((bb["objectives"] as Array).size() >= 1, "the brief of " + id + " keeps an objective row")
-	# A map id the table does not know reads as the Test map, never blank.
+		check(String(bb["title"]) != "" and String(bb["line"]) != "", "the brief data of " + id + " keeps its words")
+		check((bb["objectives"] as Array).size() >= 1, "the brief data of " + id + " keeps an objective row")
 	var bad: Dictionary = CFBriefing.brief("no_such_map", "attack", CF.Team.US)
 	check(String(bad["map_id"]) == CFMaps.TEST_ID, "an unknown map reads as the Test map")
 	check(String(bad["title"]) != "", "an unknown map still has a title")
-
-## One screen tall at both canvases: the card, the header, the six objective
-## rows, the budget line and the START word all end above the BACK button.
-func test_layout() -> void:
-	for vp in [Vector2(1280, 720), Vector2(1080, 608)]:
-		var lay: Dictionary = CFGameUI.briefing_layout(vp)
-		var card: Rect2 = lay["card"]
-		var head: Rect2 = lay["head"]
-		var budget: Rect2 = lay["budget"]
-		var start: Rect2 = lay["start"]
-		var row_h: float = float(lay["row_h"])
-		var obj_bottom: float = float(lay["obj_top"]) + row_h * float(CFBriefing.ORDER.size())
-		check(card.position.y >= 0.0 and card.end.y <= vp.y, "the map card fits at %s" % str(vp))
-		check(card.size.x == (192.0 if vp.y < 640.0 else 256.0), "the card takes its art width at %s" % str(vp), str(card.size.x))
-		check(head.position.y >= card.end.y, "the header sits under the card at %s" % str(vp))
-		check(obj_bottom <= budget.position.y, "the six objective rows end above the budget line at %s" % str(vp))
-		check(budget.end.y <= start.position.y, "the budget line ends above START at %s" % str(vp))
-		check(start.end.y <= vp.y - 60.0, "START ends above the BACK button at %s" % str(vp))
-		check(start.size.x >= 320.0 and start.size.y >= 44.0, "START keeps a tappable size at %s" % str(vp))
-		check(start.end.x <= vp.x, "START stays on the canvas at %s" % str(vp))
-	# The 1080 canvas is the tighter one: it still holds every row.
-	var small: Dictionary = CFGameUI.briefing_layout(Vector2(1080, 608))
-	check(bool(small["compact"]), "the 1080 canvas takes the compact layout")
-	check(int(small["icon"]) == 16, "the compact layout takes the 16 px icons")
-	var wide: Dictionary = CFGameUI.briefing_layout(Vector2(1280, 720))
-	check(not bool(wide["compact"]), "the 1280 canvas takes the wide layout")
-	check(int(wide["icon"]) == 32, "the wide layout takes the 32 px icons")
+	m.free()
 
 ## The art hooks are wired, and every row keeps plain text when a sheet is not
 ## on the branch.
@@ -185,31 +159,23 @@ func test_art_hooks() -> void:
 	check(CFArtHooks.brief_paths("frame_no_such_192").is_empty(), "a missing sheet has no path")
 	check(CFArtHooks.load_brief_art("frame_no_such_192") == null, "a missing sheet loads as null")
 	var ui_src: String = CFUiSource.text()
-	check(ui_src.contains("custom_briefing"), "the menu draws the briefing page")
-	check(ui_src.contains("_draw_menu_custom_briefing"), "the briefing has its own draw pass")
-	check(ui_src.contains("CFArtHooks.map_card("), "the panel takes the map card frame")
-	check(ui_src.contains("CFArtHooks.load_brief_art("), "the panel loads the brief sheets")
-	check(ui_src.contains("CFArtHooks.objective_icon_name(") or ui_src.contains("CFBriefing.brief("), "the panel reads the objective rows from the table")
-	check(ui_src.contains("CFArtHooks.load_budget_line()"), "the panel takes the budget line mark")
-	check(ui_src.contains("\"briefing_start\""), "the START word is wired")
-	# The panel's own draw pass holds no stray word. The check reads that pass
-	# alone, because the C3 split left the word in file comments elsewhere.
-	var panel_src: String = _function_body(ui_src, "static func _draw_menu_custom_briefing")
-	check(panel_src != "", "the briefing draw pass is found in the UI source")
-	check(panel_src.contains("moved") == false, "no stray word in the panel")
+	check(not ui_src.contains("custom_briefing"), "the menu no longer draws a brief page")
+	check(not ui_src.contains("_draw_menu_custom_briefing"), "no brief draw pass is left")
+	check(not ui_src.contains("\"briefing_start\""), "no START word is left for a brief")
 	var main_src: String = FileAccess.get_file_as_string("res://main.gd")
-	check(main_src.contains("\"custom_briefing\""), "the controller opens the briefing")
-	check(main_src.contains("\"briefing_start\""), "the controller wires START")
-	check(main_src.contains("\"briefing_back\""), "the controller wires BACK")
-	check(main_src.contains("_open_loadout(\"custom\")"), "START opens the custom picker")
-	check(not main_src.contains("menu_page = \"custom_briefing\"\n\t\t\t_start_battle"), "the briefing never starts a battle")
+	check(not main_src.contains("custom_briefing"), "the controller holds no brief page")
+	check(not main_src.contains("briefing_start") and not main_src.contains("briefing_back"), "the controller wires no brief buttons")
+	check(main_src.contains("_open_loadout(\"custom\")"), "map choice opens the custom picker direct")
+	var gui_src: String = FileAccess.get_file_as_string("res://ui/game_ui.gd")
+	check(not gui_src.contains("briefing_layout"), "no brief layout helper is left")
+	var pick_src: String = FileAccess.get_file_as_string("res://ui/cf_picker_input.gd")
+	check(not pick_src.contains("custom_briefing") and pick_src.contains("\"custom_map\""), "picker BACK goes to map select")
 
 func _init() -> void:
 	test_objective_table()
 	test_objectives_per_map()
 	test_budget_line()
 	test_briefing_flow()
-	test_layout()
 	test_art_hooks()
 	print("CHECKS: %d FAILURES: %d" % [checks, fails])
 	quit(0 if fails == 0 else 1)

@@ -1,6 +1,9 @@
 extends SceneTree
-## MRAP minimum suite: every armour shelf, battle size and big map leaves each
-## side with 1 or 2 MRAP and never over a hard per-side limit (buffy, 3053).
+## Armour single-vehicle slot suite (v0.25.3). The armour slot picks one vehicle:
+## one MRAP or one light armour (scout armoured car), never a group. Every big
+## map and battle size gives exactly one vehicle for the slot, the per-side
+## limits (2 MRAP, 1 light armour) still hold, and an old saved armour group id
+## loads as one MRAP.
 ## Run: godot --headless --path . -s res://tests/run_cf_mrap_min_tests.gd
 
 var passed: int = 0
@@ -50,16 +53,27 @@ func _over_limit(w: SimWorld) -> String:
 	return ""
 
 func _initialize() -> void:
-	print("=== Counterfire MRAP minimum tests ===")
-	check(CFLoadouts.ARMOUR_MIN_MRAP == 1, "the MRAP minimum is 1 a side", str(CFLoadouts.ARMOUR_MIN_MRAP))
+	print("=== Counterfire armour single-vehicle slot tests ===")
 	check(CFLoadouts.ARMOUR_LIMIT_MRAP == 2, "the MRAP limit is still 2 a side", str(CFLoadouts.ARMOUR_LIMIT_MRAP))
 	check(CFLoadouts.ARMOUR_LIMIT_LIGHT == 1, "the light armour limit is still 1 a side", str(CFLoadouts.ARMOUR_LIMIT_LIGHT))
 
-	# Every shelf the picker offers.
+	# The picker offers two single-vehicle picks, no group.
 	var shelves: Array = []
 	for opt in CFLoadouts._armor_options():
 		shelves.append(String((opt as Dictionary)["id"]))
-	check(shelves.size() == 3, "the picker offers three armour shelves", str(shelves))
+	check(shelves == ["mrap", "light_armour"], "the picker offers one MRAP and one light armour", str(shelves))
+	check(shelves.size() == 2, "the picker offers two armour picks, not three groups", str(shelves))
+	var plan_ok: bool = true
+	for shelf in shelves + ["armored", "tank_mrap", "tank_only"]:
+		var plan: Dictionary = CFLoadouts.fleet_plan_for(String(shelf))
+		var total: int = 0
+		for k in plan.keys():
+			total += int(plan[k])
+		if total != 1:
+			plan_ok = false
+	check(plan_ok, "every armour pick, old group ids included, spawns exactly one vehicle")
+	check(CFLoadouts.canonical_armour("armored") == "mrap" and CFLoadouts.canonical_armour("tank_mrap") == "mrap" and CFLoadouts.canonical_armour("tank_only") == "mrap", "old saved armour groups map to one MRAP")
+	check(CFLoadouts.default_choices(CF.Team.US, "firefight", CF.SIZE_GRAND)[4] == "mrap", "the US default armour pick is one MRAP", str(CFLoadouts.default_choices(CF.Team.US, "firefight", CF.SIZE_GRAND)))
 
 	var big_maps: Array = []
 	for id in CFMaps.all_ids():
@@ -68,48 +82,48 @@ func _initialize() -> void:
 	check(big_maps.size() >= 4, "four big maps carry the armour", str(big_maps))
 
 	for mid in big_maps:
-		for size in [CF.SIZE_SKIRMISH, CF.SIZE_GRAND, CF.SIZE_ARMY]:
-			for shelf in shelves:
-				var w: SimWorld = _world(mid, size, shelf)
-				var tag: String = "%s size %d %s" % [mid, size, shelf]
+		# A skirmish has no armour slot; its US fleet is the map's own list.
+		var ws: SimWorld = _world(mid, CF.SIZE_SKIRMISH, "mrap")
+		check(_over_limit(ws) == "" and _count_kind(ws, CF.Team.US, "mrap") >= 1 and _count_kind(ws, CF.Team.US, "mrap") <= CFLoadouts.ARMOUR_LIMIT_MRAP, "%s size 6: map fleet holds the MRAP limits" % mid, _over_limit(ws))
+		for size in [CF.SIZE_GRAND, CF.SIZE_ARMY]:
+			for shelf in shelves + ["armored", "tank_mrap", "tank_only"]:
+				var w: SimWorld = _world(mid, size, String(shelf))
+				var tag: String = "%s size %d %s" % [mid, size, String(shelf)]
+				var us_n: int = _count_team(w, CF.Team.US)
 				var us_m: int = _count_kind(w, CF.Team.US, "mrap")
+				var us_c: int = _count_kind(w, CF.Team.US, "armored_car")
 				var ins_m: int = _count_kind(w, CF.Team.INS, "mrap")
-				check(us_m >= CFLoadouts.ARMOUR_MIN_MRAP and us_m <= CFLoadouts.ARMOUR_LIMIT_MRAP, "%s: US fields 1 to 2 MRAP" % tag, str(us_m))
-				check(ins_m >= CFLoadouts.ARMOUR_MIN_MRAP and ins_m <= CFLoadouts.ARMOUR_LIMIT_MRAP, "%s: INS fields 1 to 2 MRAP" % tag, str(ins_m))
-				check(_count_kind(w, CF.Team.US, "armored_car") <= CFLoadouts.ARMOUR_LIMIT_LIGHT, "%s: US light armour at or under 1" % tag, str(_count_kind(w, CF.Team.US, "armored_car")))
+				# Tank + exactly one vehicle from the slot.
+				check(us_n == 2, "%s: US fields exactly the tank and one slot vehicle" % tag, str(us_n))
+				if shelf == "light_armour":
+					check(us_c == 1 and us_m == 0, "%s: light armour pick spawns one scout car and no MRAP" % tag, "%d mrap / %d car" % [us_m, us_c])
+				else:
+					check(us_m == 1 and us_c == 0, "%s: MRAP pick (or old group) spawns one MRAP and no scout car" % tag, "%d mrap / %d car" % [us_m, us_c])
+				check(ins_m >= CFLoadouts.ARMOUR_MIN_MRAP and ins_m <= CFLoadouts.ARMOUR_LIMIT_MRAP, "%s: INS map fleet stays at 1 to 2 MRAP" % tag, str(ins_m))
 				check(_count_kind(w, CF.Team.INS, "armored_car") <= CFLoadouts.ARMOUR_LIMIT_LIGHT, "%s: INS light armour at or under 1" % tag, str(_count_kind(w, CF.Team.INS, "armored_car")))
 				check(_over_limit(w) == "", "%s: neither side is over a limit" % tag, _over_limit(w))
 
-	# The shelf ladder is armour, not vehicle count: 1 MRAP, 2 MRAP, 2 MRAP with
-	# the scout car.
-	var w_full: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_ARMY, "armored")
-	check(_count_team(w_full, CF.Team.US) == 4, "armoured at field army keeps 4 US vehicles", str(_count_team(w_full, CF.Team.US)))
-	check(_count_kind(w_full, CF.Team.US, "mrap") == 2, "armoured keeps 2 MRAP", str(_count_kind(w_full, CF.Team.US, "mrap")))
-	check(_count_kind(w_full, CF.Team.US, "armored_car") == 1, "armoured keeps 1 scout car", str(_count_kind(w_full, CF.Team.US, "armored_car")))
-	var w_two: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_ARMY, "tank_mrap")
-	check(_count_team(w_two, CF.Team.US) == 3, "tank + MRAP at field army keeps 3 US vehicles", str(_count_team(w_two, CF.Team.US)))
-	check(_count_kind(w_two, CF.Team.US, "mrap") == 2, "tank + MRAP keeps 2 MRAP", str(_count_kind(w_two, CF.Team.US, "mrap")))
-	check(_count_kind(w_two, CF.Team.US, "armored_car") == 0, "tank + MRAP carries no scout car", str(_count_kind(w_two, CF.Team.US, "armored_car")))
-	var w_one: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_ARMY, "tank_only")
-	check(_count_team(w_one, CF.Team.US) == 2, "tank only at field army keeps the tank and its MRAP", str(_count_team(w_one, CF.Team.US)))
-	check(_count_kind(w_one, CF.Team.US, "mrap") == 1, "tank only fields exactly one MRAP", str(_count_kind(w_one, CF.Team.US, "mrap")))
-	check(_count_kind(w_one, CF.Team.US, "armored_car") == 0, "tank only carries no scout car", str(_count_kind(w_one, CF.Team.US, "armored_car")))
-	# Every shelf of the ladder on every big map, by count.
-	for mid in big_maps:
-		var want: Dictionary = {"armored": [2, 1, 4], "tank_mrap": [2, 0, 3], "tank_only": [1, 0, 2]}
-		for shelf in want.keys():
-			var ws: SimWorld = _world(String(mid), CF.SIZE_GRAND, String(shelf))
-			var row: Array = want[shelf]
-			check(_count_kind(ws, CF.Team.US, "mrap") == int(row[0]) and _count_kind(ws, CF.Team.US, "armored_car") == int(row[1]) and _count_team(ws, CF.Team.US) == int(row[2]), "%s %s: US fleet %d MRAP, %d scout, %d vehicles" % [String(mid), String(shelf), int(row[0]), int(row[1]), int(row[2])], "%d/%d/%d" % [_count_kind(ws, CF.Team.US, "mrap"), _count_kind(ws, CF.Team.US, "armored_car"), _count_team(ws, CF.Team.US)])
+	# Old saved loadout with an armour group loads as the single MRAP pick.
+	var settings: CFGameSettings = CFGameSettings.new()
+	settings.saved_loadouts["us_firefight_grand"] = ["rifle", "rifle", "rifle", "rifle", "armored"]
+	var loaded: Array = CFLoadouts.saved_choices(settings, CF.Team.US, "firefight", CF.SIZE_GRAND)
+	check(loaded[4] == "mrap", "an old saved armoured-fleet loadout loads as one MRAP", str(loaded))
+	settings.saved_loadouts["us_firefight_grand"] = ["rifle", "rifle", "rifle", "rifle", "tank_mrap"]
+	check(CFLoadouts.saved_choices(settings, CF.Team.US, "firefight", CF.SIZE_GRAND)[4] == "mrap", "an old saved tank+2 MRAP loadout loads as one MRAP")
+	settings.saved_loadouts["us_firefight_grand"] = ["rifle", "rifle", "rifle", "rifle", "tank_only"]
+	check(CFLoadouts.saved_choices(settings, CF.Team.US, "firefight", CF.SIZE_GRAND)[4] == "mrap", "an old saved tank+1 MRAP loadout loads as one MRAP")
+	var w_old: SimWorld = SimWorld.new(4207, true, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "", CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", "armored"])
+	w_old.spawn_map_vehicles()
+	check(_count_kind(w_old, CF.Team.US, "mrap") == 1 and _count_team(w_old, CF.Team.US) == 2, "a world given an old armour group spawns one MRAP, not a fleet", "%d mrap / %d total" % [_count_kind(w_old, CF.Team.US, "mrap"), _count_team(w_old, CF.Team.US)])
 
-	# The MRAP stands where the map put it, not at the origin.
+	# The one MRAP uses the map's own spawn position, not the origin.
 	var placed: bool = true
-	for v in w_one.vehicles:
+	for v in w_old.vehicles:
 		if v == null or v.team != CF.Team.US or v.kind != "mrap":
 			continue
 		if v.pos.length() < 1.0:
 			placed = false
-	check(placed, "the kept MRAP uses the map's own spawn position")
+	check(placed, "the single MRAP uses the map's own spawn position")
 
 	# A map whose list has no MRAP is left alone, and nothing is invented.
 	var allow: Array = CFWorldScenario._with_min_mrap([], [{"kind": "apc", "pos": Vector2(1, 2)}], [])

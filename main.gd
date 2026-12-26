@@ -435,8 +435,7 @@ func _start_custom_game() -> void:
 	battle_custom = true
 	battle_size = CF.normalize_battle_size(custom_battle_size)
 	# 32 vs 32 and the field army need a big map; the Test map stays for small and
-	# standard games. One resolver gives the picker, the briefing and the sim the
-	# same map.
+	# standard games. One resolver gives the picker and the sim the same map.
 	battle_map_id = CFMaps.battle_map_id(custom_map_id, battle_size)
 	battle_mode = custom_mode
 	battle_side = custom_side
@@ -1219,10 +1218,10 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 		"menu_back":
 			if menu_page == "custom_loadout" and loadout_attach_open:
 				loadout_attach_open = false
-			elif menu_page == "custom_briefing":
-				menu_page = "custom_map"
 			elif menu_page == "custom_loadout":
-				menu_page = "custom_briefing" if loadout_context == "custom" else "existing"
+				# BACK from the force picker returns to map select, where the old
+				# brief's BACK went. There is no brief screen in front of the picker.
+				menu_page = "custom_map" if loadout_context == "custom" else "existing"
 			else:
 				menu_page = "main"
 			play_ui_sound()
@@ -1252,17 +1251,10 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			menu_page = "custom_difficulty"
 			play_ui_sound("ui_confirm")
 		"custom_pick_force":
-			# The mission opens on a short briefing first, like Firefight. No
-			# battle starts from here, and the picker opens from its START word.
-			menu_page = "custom_briefing"
+			# Map and mode choice goes straight to the force picker. The mission
+			# brief screen that used to sit here is gone.
+			_open_loadout("custom")
 			play_ui_sound("ui_confirm")
-		"briefing_start":
-			if menu_page == "custom_briefing":
-				_open_loadout("custom")
-				play_ui_sound("ui_confirm")
-		"briefing_back":
-			menu_page = "custom_map"
-			play_ui_sound()
 		"loadout_slot":
 			# A tap on a row selects it. A second tap on the row already selected
 			# opens its attachment panel, when its squad kind carries any.

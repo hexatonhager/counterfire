@@ -30,7 +30,7 @@ func _fresh_settings() -> CFGameSettings:
 func test_save_and_restore() -> void:
 	var s: CFGameSettings = _fresh_settings()
 	var slots: Array = _slots(CF.Team.US, CF.SIZE_GRAND)
-	var picks: Array = ["special_forces", "rifle", "recon", "heavy", "tank_only"]
+	var picks: Array = ["special_forces", "rifle", "recon", "heavy", "mrap"]
 	var fitted: Array = [
 		{"scope": "thermal", "gear": "bipod"},
 		{"scope": "acog", "gear": "laser"},

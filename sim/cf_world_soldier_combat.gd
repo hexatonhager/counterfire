@@ -639,6 +639,8 @@ static func _down_soldier(w: SimWorld, s: CFSoldier, _attacker_soldier_id: int, 
 static func _kill_soldier(w: SimWorld, s: CFSoldier, attacker_soldier_id: int, attacker_team: int, attacker_vehicle_id: int, cause: String) -> void:
 	if not s.alive:
 		return
+	# A death inside the status loop makes its shared per-unit counts out of date.
+	w.phase_status_tick = -1
 	if s.being_aided_by != -1:
 		var helper: CFSoldier = w.soldiers[s.being_aided_by]
 		if helper.aiding_target_id == s.id:

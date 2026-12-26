@@ -118,8 +118,6 @@ static func _draw_menu(v, w: float, h: float) -> void:
 			CFMenuDraw._draw_menu_custom_side(v, w, h, top)
 		"custom_difficulty":
 			CFMenuDraw._draw_menu_custom_difficulty(v, w, h, top)
-		"custom_briefing":
-			CFMenuDraw._draw_menu_custom_briefing(v, w, h, top)
 		"custom_loadout":
 			CFMenuDraw._draw_menu_custom_loadout(v, w, h, top)
 		"existing":
@@ -371,58 +369,6 @@ static func _draw_menu_custom_difficulty(v, w: float, h: float, top: float) -> v
 		"32 vs 32 and 384 vs 384 use any big map: Old District, Twin Valley, Citadel Quarter or Grand Citadel. The Test map is changed to Old District for both."
 	])
 
-## The briefing panel that opens before the squad picker. Everything is one
-## screen tall at 1280 x 720 and at 1080 x 608: the map card, the header line,
-## six objective rows, the points budget line and the one START word. The BACK
-## word is the usual bottom button and goes to map select.
-
-static func _draw_menu_custom_briefing(v, w: float, h: float, top: float) -> void:
-	var map_id: String = String(v.game.custom_map_id)
-	var brief_size: int = CF.normalize_battle_size(int(v.game.custom_battle_size))
-	var b: Dictionary = CFBriefing.brief(map_id, String(v.game.custom_mode), int(v.game.custom_side), "", 0, brief_size)
-	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "MISSION BRIEF", 18, CFTheme.COL_AMBER)
-	CFMenuDraw._draw_menu_back(v, w, h)
-	var lay: Dictionary = v.briefing_layout(Vector2(w, h))
-	var compact: bool = bool(lay["compact"])
-	var card: Rect2 = lay["card"]
-	# The map card frame from the art hooks, with the same card drawn plain when
-	# the art is not on the branch.
-	var frame_name: String = CFArtHooks.map_card(int(card.size.x), "picked")
-	var frame: Texture2D = CFArtHooks.load_brief_art(frame_name)
-	if frame != null:
-		v.draw_texture_rect(frame, card, false)
-	else:
-		CFTheme.panel(v, card, Color(0.05, 0.068, 0.088, 0.96), CFTheme.COL_BORDER_BRIGHT, CFTheme.COL_AMBER)
-	CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(card.position.x + 12.0, card.position.y + (8.0 if compact else 14.0)), String(b["title"]), 22 if compact else 28, Color(0.96, 0.93, 0.85))
-	CFTheme.draw_wrapped(v, CFTheme.F_REG, String(b["line"]), Vector2(card.position.x + 12.0, card.end.y - (58.0 if compact else 86.0)), 12 if compact else 13, Color(0.86, 0.84, 0.78), card.size.x - 24.0, 15.0)
-	var head: Rect2 = lay["head"]
-	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(head.position.x, head.position.y), String(b["header"]), 13 if compact else 14, CFTheme.COL_MUTED)
-	# Objective rows: icon from the art hooks, plain text when it is missing.
-	var rows: Array = b["objectives"]
-	var row_h: float = float(lay["row_h"])
-	var icon_sz: int = int(lay["icon"])
-	var y: float = float(lay["obj_top"])
-	for row in rows:
-		var r: Dictionary = row
-		var icon_name: String = String(r.get("icon", ""))
-		var icon_tex: Texture2D = CFArtHooks.load_brief_art(icon_name) if icon_name != "" else null
-		if icon_tex != null:
-			v.draw_texture_rect(icon_tex, Rect2(head.position.x, y + (row_h - float(icon_sz)) * 0.5, float(icon_sz), float(icon_sz)), false)
-		var name_x: float = head.position.x + float(icon_sz) + 8.0
-		CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(name_x, y + 1.0), String(r["name"]), 13 if compact else 14, CFTheme.COL_AMBER)
-		CFTheme.text(v, CFTheme.F_REG, Vector2(name_x + 136.0, y + 1.0), String(r["line"]), 12 if compact else 13, Color(0.88, 0.86, 0.8))
-		y += row_h
-	# The points budget line with its mark, then the spend line.
-	var brow: Rect2 = lay["budget"]
-	var mark: Texture2D = CFArtHooks.load_budget_line()
-	var bx: float = brow.position.x
-	if mark != null:
-		v.draw_texture_rect(mark, Rect2(bx, brow.position.y, 24.0, 24.0), false)
-		bx += 30.0
-	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(bx, brow.position.y + 2.0), String(b["budget_line"]), 15, CFTheme.COL_AMBER)
-	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(bx + 116.0, brow.position.y + 2.0), String(b["spend_line"]), 14, Color(0.88, 0.86, 0.8))
-	CFMenuDraw._draw_big_menu_button(v, lay["start"], "START", "Open the squad picker for this map.", "briefing_start", null, true)
-
 ## The smallest row the desktop picker list gives. A narrow canvas (1080x608)
 ## only has room for about seven short rows, and the three lines at font 1.3
 ## need 45.0 px of block plus the 4 px top and bottom inset: a 53 px row holds
@@ -584,6 +530,18 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 	var ty: float = detail.position.y + (108.0 if phone_lay else (60.0 if compact else 72.0))
 	var body_w: float = detail.size.x - (40.0 if phone_lay else 28.0)
 	ty = CFTheme.draw_wrapped(v, CFTheme.F_REG, String(sel_op.get("desc", "")), Vector2(dx, ty), 22 if phone_lay else (11 if compact else 14), Color(0.88, 0.86, 0.8), body_w, 27.0 if phone_lay else (14.0 if compact else 18.0)) + (10.0 if phone_lay else (2.0 if compact else 8.0))
+	# A kind this side cannot have stays listed so the player sees what the
+	# other side has, and the slot says plainly that this side cannot field it.
+	var unavail: Array = []
+	for oo in sel_opts:
+		var ood: Dictionary = oo
+		if not bool(ood.get("allowed", true)):
+			var utxt: String = String(ood.get("unavailable", ""))
+			if utxt == "":
+				utxt = "NOT AVAILABLE FOR THIS SIDE: " + String(ood.get("name", ""))
+			unavail.append(utxt)
+	if not unavail.is_empty() and ty < detail.end.y - 14.0:
+		ty = CFTheme.draw_wrapped(v, CFTheme.F_COND_BOLD, " · ".join(unavail), Vector2(dx, ty), 17 if phone_lay else (10 if compact else 12), CFTheme.COL_BAD, body_w, 21.0 if phone_lay else (12.5 if compact else 16.0)) + (6.0 if phone_lay else 3.0)
 	# Squad card readout: men, roles, the launcher and the armour class, read
 	# from the roster this option builds before a match.
 	var card_txt: String = CFSquadCard.card_line(side, sel_id, v.loadout_slot_men(sel_slot), sel_i)

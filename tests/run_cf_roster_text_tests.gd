@@ -40,6 +40,10 @@ func test_every_option_line_matches_roster() -> void:
 			for op in _options(side, size):
 				var o: Dictionary = op
 				var oid: String = String(o.get("id", ""))
+				# A unit the side cannot field is shown as unavailable, not as a squad
+				# it can deploy; its roster line is checked on the side that can.
+				if not CFLoadouts.option_allowed(oid, side):
+					continue
 				var text: String = String(o.get("roles", ""))
 				var roster: Array = CFSquadCard.roster_for(side, oid, per)
 				check(not text.is_empty(), "side %d %s: the picker line is not empty" % [side, oid])

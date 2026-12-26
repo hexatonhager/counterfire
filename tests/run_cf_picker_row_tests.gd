@@ -48,7 +48,7 @@ func test_effects_present() -> void:
 						var oid: String = String((op as Dictionary).get("id", ""))
 						if not ids.has(oid):
 							ids.append(oid)
-	check(ids.size() >= 14, "the option sets cover every squad kind", str(ids.size()))
+	check(ids.size() >= 13, "the option sets cover every squad kind", str(ids.size()))
 	for oid in ids:
 		var eff: String = CFLoadouts.effect_for(String(oid), "")
 		check(eff != "", "every option has a one-line effect: " + String(oid))

@@ -154,18 +154,44 @@ static func _duel_options(side: int) -> Array:
 		_opt("leader_heavy", "RPK LEADER", "Leader with an RPK machine gun for heavy fire.", "1 soldier · Leader · RPK · 1 smoke")
 	]
 
+## The armour slot picks one vehicle. No option is a group: one MRAP or one
+## scout armoured car, both taken from the map's own list at the map's own spot.
+## The Warhorse main tank stays the player's separate tank unit.
+const ARMOR_OPTION_MRAP: String = "mrap"
+const ARMOR_OPTION_LIGHT: String = "light_armour"
+## Old saved armour shelf ids. They were groups; each one loads as one MRAP so
+## an old save still opens and deploys exactly one vehicle from the slot.
+const ARMOR_LEGACY: Dictionary = {
+	"armored": ARMOR_OPTION_MRAP,
+	"tank_mrap": ARMOR_OPTION_MRAP,
+	"tank_only": ARMOR_OPTION_MRAP,
+}
+
 static func _armor_options() -> Array:
 	return [
-		_opt("armored", "ARMORED FLEET",
-			"Full US armored column on the map: Warhorse MBT, 2 MRAP and 1 scout car.",
-			"4 vehicles · Warhorse MBT · 2 MRAP · 1 scout car"),
-		_opt("tank_mrap", "TANK + 2 MRAP",
-			"Warhorse main battle tank and two MRAP. A lighter, faster column.",
-			"3 vehicles · Warhorse MBT · 2 MRAP"),
-		_opt("tank_only", "TANK + 1 MRAP",
-			"Warhorse main battle tank and one MRAP, the smallest column on the map.",
-			"2 vehicles · Warhorse MBT · 1 MRAP")
+		_opt(ARMOR_OPTION_MRAP, "MRAP",
+			"One MRAP armoured vehicle from the map. One vehicle only for this slot.",
+			"1 vehicle · MRAP"),
+		_opt(ARMOR_OPTION_LIGHT, "LIGHT ARMOUR",
+			"One scout armoured car from the map. One vehicle only for this slot.",
+			"1 vehicle · scout armoured car")
 	]
+
+## Map an old armour group id to its single-vehicle choice, and leave every
+## other option id as it is.
+static func canonical_armour(option_id: String) -> String:
+	if ARMOR_LEGACY.has(option_id):
+		return String(ARMOR_LEGACY[option_id])
+	return option_id
+
+## True for the armour slot's option ids, old and new.
+static func is_armour_option(option_id: String) -> bool:
+	return option_id == ARMOR_OPTION_MRAP or option_id == ARMOR_OPTION_LIGHT or ARMOR_LEGACY.has(option_id)
+
+## True when this side may field this option. A slot list carries the same rule
+## on each option as allowed; this reads it straight from the option id.
+static func option_allowed(option_id: String, side: int) -> bool:
+	return CFSpecialSquads.allowed_for_side(option_id, side)
 
 ## One-line effect for each option, for the deploy picker row. Short on purpose:
 ## the row shows it whole at font 1.0 and 1.3, so it never needs a cut line.
@@ -179,9 +205,8 @@ const EFFECT_TEXT: Dictionary = {
 	"leader_assault": "Close range leader, MP5 and two smoke",
 	"leader_marksman": "Long range leader with a marksman rifle",
 	"leader_heavy": "Leader with a light machine gun",
-	"armored": "Full column: tank, 2 MRAP and 1 scout car",
-	"tank_mrap": "Tank and 2 MRAP, a lighter column",
-	"tank_only": "Tank and 1 MRAP, the smallest column",
+	"mrap": "One MRAP armoured vehicle for this slot",
+	"light_armour": "One scout armoured car for this slot",
 	"special_forces": "Elite, faster, hidden until they fire, no launcher",
 	"suicide_bomber": "Vest men who blow up within 40 px of an enemy",
 }
@@ -189,8 +214,9 @@ const EFFECT_TEXT: Dictionary = {
 ## The one-line effect for an option id, or the first sentence of its own text
 ## when the id is not in the table.
 static func effect_for(option_id: String, desc: String = "") -> String:
-	if EFFECT_TEXT.has(option_id):
-		return String(EFFECT_TEXT[option_id])
+	var canon: String = canonical_armour(option_id)
+	if EFFECT_TEXT.has(canon):
+		return String(EFFECT_TEXT[canon])
 	var cut: int = desc.find(". ")
 	if cut > 0:
 		return desc.substr(0, cut)
@@ -240,19 +266,29 @@ static func slots(side: int, mode: String, size: int) -> Array:
 		out.append({"id": "squad_0", "title": title_s, "subtitle": "6 soldiers", "options": opts_s})
 	return out
 
+## The first option of a slot that this side may have, or "".
+static func _first_allowed_option(sd: Dictionary) -> String:
+	for op in (sd["options"] as Array):
+		var od: Dictionary = op
+		if bool(od.get("allowed", true)):
+			return String(od["id"])
+	return ""
+
+## True when the slot offers this option id and the side may field it.
+static func _slot_accepts(sd: Dictionary, option_id: String) -> bool:
+	for op in (sd["options"] as Array):
+		var od: Dictionary = op
+		if String(od["id"]) == option_id:
+			return bool(od.get("allowed", true))
+	return false
+
 static func default_choices(side: int, mode: String, size: int) -> Array:
 	var out: Array = []
 	for slot in slots(side, mode, size):
 		var sd: Dictionary = slot
-		var opts: Array = sd["options"]
-		var def_id: String = "armored" if String(sd.get("id", "")) == "armor" else ("leader_rifle" if String(sd.get("id", "")) == "leader" else "rifle")
-		var found: bool = false
-		for op in opts:
-			if String((op as Dictionary)["id"]) == def_id:
-				found = true
-				break
-		if not found:
-			def_id = String((opts[0] as Dictionary)["id"])
+		var def_id: String = ARMOR_OPTION_MRAP if String(sd.get("id", "")) == "armor" else ("leader_rifle" if String(sd.get("id", "")) == "leader" else "rifle")
+		if not _slot_accepts(sd, def_id):
+			def_id = _first_allowed_option(sd)
 		out.append(def_id)
 	return out
 
@@ -260,13 +296,13 @@ static func validate_choices(slot_list: Array, raw: Variant, fallback: Array) ->
 	var out: Array = []
 	for i in range(slot_list.size()):
 		var sd: Dictionary = slot_list[i]
-		var want: String = String((fallback[i] if i < fallback.size() else ""))
+		var want: String = canonical_armour(String((fallback[i] if i < fallback.size() else "")))
+		if not _slot_accepts(sd, want):
+			want = _first_allowed_option(sd)
 		if raw is Array and i < (raw as Array).size():
-			var cand: String = String((raw as Array)[i])
-			for op in (sd["options"] as Array):
-				if String((op as Dictionary)["id"]) == cand:
-					want = cand
-					break
+			var cand: String = canonical_armour(String((raw as Array)[i]))
+			if _slot_accepts(sd, cand):
+				want = cand
 		out.append(want)
 	return out
 
@@ -345,6 +381,10 @@ static func _is_ordinary(e: Dictionary) -> bool:
 ## Modify a squad roster in place for the player's chosen slot option, then fill
 ## the weapon roles the squad type is missing. The mix changes no men count.
 static func apply_squad_option(roster: Array, option_id: String, side: int, squad_index: int = 0) -> void:
+	# A special kind this side cannot have never reaches a roster: the slot
+	# falls back to a plain rifle squad whatever the caller passed.
+	if not option_allowed(option_id, side):
+		option_id = "rifle"
 	_apply_base_option(roster, option_id, side, squad_index)
 	CFSquadMix.apply_to_roster(roster, option_id, side)
 
@@ -490,9 +530,9 @@ static func apply_duel_option(roster: Array, option_id: String, side: int) -> vo
 const ARMOUR_LIMIT_MRAP: int = 2
 const ARMOUR_LIMIT_LIGHT: int = 1
 
-## The least MRAP a side may field at any armour shelf and battle size. The
-## shape we agree is 2 MRAP and 1 light armour a side, so a small column still
-## carries its MRAP and no shelf sends a side out with none (buffy, 3053).
+## The least MRAP an AI/map fleet fields. A player's armour slot now spawns
+## exactly the one vehicle it names, so the minimum is not forced onto a slot
+## that picked the scout car.
 const ARMOUR_MIN_MRAP: int = 1
 
 ## Light armour is the scout armoured car. Technicals are marked light in the
@@ -523,29 +563,20 @@ static func clamp_fleet_kinds(kinds: Array) -> Array:
 		out.append(k)
 	return out
 
-## What each armour shelf carries beyond its tank, by kind (buffy, 3058). The
-## ladder is armour, not vehicles: 1 MRAP, then 2 MRAP, then 2 MRAP with the
-## scout car. The spawner takes each count from the map's own vehicle list and
-## the hard limits still cap the result.
+## What the picked armour slot spawns beyond the main tank, by vehicle kind.
+## Exactly one vehicle, never a group. An old saved group id loads as one MRAP.
+## The spawner takes it from the map's own vehicle list and the hard limits
+## still cap the side's total.
 static func fleet_plan_for(option_id: String) -> Dictionary:
-	match option_id:
-		"armored":
-			return {"mrap": 2, "armored_car": 1}
-		"tank_mrap":
-			return {"mrap": 2}
-		"tank_only":
+	match canonical_armour(option_id):
+		ARMOR_OPTION_MRAP:
 			return {"mrap": 1}
+		ARMOR_OPTION_LIGHT:
+			return {"armored_car": 1}
 	return {}
 
 ## Vehicle cap for the player's armor slot choice. AI keeps its normal fleet.
-static func vehicle_cap_for(option_id: String, default_cap: int) -> int:
-	match option_id:
-		"tank_only":
-			return 1
-		"tank_mrap":
-			return 2
-		"armored":
-			return default_cap
+static func vehicle_cap_for(_option_id: String, default_cap: int) -> int:
 	return default_cap
 
 ## Reinforcement waves (buffy, 3120). A wave is men held back off the map at the
@@ -558,6 +589,8 @@ static func vehicle_cap_for(option_id: String, default_cap: int) -> int:
 ## the WAVE button.
 const WAVE_SHELF_OFF: Dictionary = {"us": 0, "ins": 0, "timed": false, "timed_at": 0.0}
 const WAVE_SHELF_PLAN: Dictionary = {
+	"mrap": {"us": 2, "ins": 2, "timed": false, "timed_at": 0.0},
+	"light_armour": {"us": 2, "ins": 2, "timed": false, "timed_at": 0.0},
 	"armored": {"us": 2, "ins": 2, "timed": false, "timed_at": 0.0},
 	"tank_mrap": {"us": 2, "ins": 2, "timed": false, "timed_at": 0.0},
 	"tank_only": {"us": 2, "ins": 2, "timed": false, "timed_at": 0.0}
@@ -578,8 +611,9 @@ static func clear_wave_plan_override() -> void:
 static func wave_shelf_plan(option_id: String) -> Dictionary:
 	if not wave_plan_override.is_empty():
 		return wave_plan_override.duplicate(true)
-	if WAVE_SHELF_PLAN.has(option_id):
-		return (WAVE_SHELF_PLAN[option_id] as Dictionary).duplicate(true)
+	var canon: String = canonical_armour(option_id)
+	if WAVE_SHELF_PLAN.has(canon):
+		return (WAVE_SHELF_PLAN[canon] as Dictionary).duplicate(true)
 	return WAVE_SHELF_OFF.duplicate(true)
 
 ## Squads a side holds back at this shelf. 0 means no reserve and no waves.

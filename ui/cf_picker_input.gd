@@ -131,7 +131,9 @@ static func action(main: Node, action: String) -> bool:
 				main._handle_ui({"action": "custom_start", "data": null, "rect": Rect2()}, Vector2.ZERO)
 				return true
 		"back":
-			main.menu_page = "custom_briefing" if main.loadout_context == "custom" else "existing"
+			# BACK from the picker returns to map select, where the old brief's
+			# BACK went.
+			main.menu_page = "custom_map" if main.loadout_context == "custom" else "existing"
 			main.play_ui_sound()
 		_:
 			return false

@@ -84,9 +84,14 @@ static func roster_for(side: int, option_id: String, count: int, squad_index: in
 	CFLoadouts.apply_squad_option(roster, option_id, side, squad_index)
 	return roster
 
-## Is this one of the armour slot options?
+## Is this one of the armour slot options? Old saved armour ids still read as
+## the single vehicle they now map to.
 static func is_vehicle_option(option_id: String) -> bool:
-	return option_id in ["armored", "tank_mrap", "tank_only"]
+	return CFLoadouts.is_armour_option(option_id)
+
+## The one vehicle kind an armour slot option puts on the map.
+static func vehicle_kind_for(option_id: String) -> String:
+	return "mrap" if CFLoadouts.canonical_armour(option_id) == CFLoadouts.ARMOR_OPTION_MRAP else "armored_car"
 
 ## What one soldier does, as the card names it.
 static func role_of(e: Dictionary) -> String:
@@ -171,11 +176,10 @@ static func readout(roster: Array) -> Dictionary:
 ## slot options read the vehicle fleet and show its armour classes.
 static func readout_for(side: int, option_id: String, count: int, squad_index: int = 0, combined_extra: bool = false) -> Dictionary:
 	if is_vehicle_option(option_id):
-		var classes: Array = armour_classes()
-		var txt: String = "ARMOUR"
-		for c in classes:
-			txt += " · " + String(c)
-		return {"men": 0, "roles": [], "launcher": "", "armour": " · ".join(classes), "text": txt}
+		var vkind: String = vehicle_kind_for(option_id)
+		var label: String = String((CFVehicles.DATA[vkind] as Dictionary).get("armor_label", vkind)).to_upper() if CFVehicles.DATA.has(vkind) else vkind.to_upper()
+		var txt: String = "ARMOUR · %s · 1 VEHICLE" % label
+		return {"men": 0, "roles": [], "launcher": "", "armour": label, "text": txt}
 	return readout(roster_for(side, option_id, count, squad_index, combined_extra))
 
 ## The one line the picker card draws under the squad name.

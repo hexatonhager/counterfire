@@ -159,6 +159,13 @@ var _fire_epoch: int = 1
 var _fire_pts: Array[Vector2] = []
 var _fire_pts_tick: int = -1
 var _fire_pts_epoch: int = -1
+## Per-phase unit caches for the movement and status passes. A man's speed and
+## morale read his squad's leader and size, and the status pass reads how many
+## spotted enemies are in sight; those answers are per squad, not per man.
+var phase_leader_eff: PackedByteArray = PackedByteArray()
+var phase_unit_eff: PackedInt32Array = PackedInt32Array()
+var phase_enemy_spotted: Array[int] = [0, 0]
+var phase_status_tick: int = -1
 var _ins_probe_started: bool = false
 var _ins_push_timer: float = 0.0
 var _ins_fallback: bool = false
@@ -817,6 +824,65 @@ func unit_status_text(unit_id: int, viewer_team: int = CF.Team.US) -> String:
 # Fixed-tick step
 # ---------------------------------------------------------------------------
 
+## Build the per-unit answers for one phase: effective leaders, effective head
+## counts and (for the status pass) spotted effective enemies per team.
+func _cache_phase_units(with_status: bool) -> void:
+	var n: int = units.size()
+	if phase_leader_eff.size() != n:
+		phase_leader_eff.resize(n)
+		phase_unit_eff.resize(n)
+	var c_us: int = 0
+	var c_ins: int = 0
+	for uid in range(n):
+		var u: Dictionary = units[uid]
+		var kind: String = String(u["kind"])
+		var le: bool = false
+		var ec: int = 0
+		if kind == "tank":
+			if with_status:
+				var vid: int = int(u.get("vehicle_id", -1))
+				if vid >= 0 and vid < vehicles.size() and vehicles[vid].alive:
+					ec = 1
+		elif kind == "infantry":
+			if with_status:
+				for mid in u["member_ids"]:
+					var ms: CFSoldier = soldiers[mid]
+					var eff_m: bool = ms.is_effective()
+					if eff_m:
+						ec += 1
+					if ms.is_leader:
+						le = eff_m
+			else:
+				for mid in u["member_ids"]:
+					var ms_l: CFSoldier = soldiers[mid]
+					if ms_l.is_leader:
+						le = ms_l.is_effective()
+						break
+		elif with_status:
+			for mid in u["member_ids"]:
+				var ms2: CFSoldier = soldiers[mid]
+				if ms2.is_effective():
+					ec += 1
+		phase_leader_eff[uid] = 1 if le else 0
+		phase_unit_eff[uid] = ec
+	if with_status:
+		phase_status_tick = tick
+		for s in soldiers:
+			if not s.is_effective():
+				continue
+			if s.team == CF.Team.INS:
+				if s.spot_us > 0.001:
+					c_us += 1
+			elif s.spot_ins > 0.001:
+				c_ins += 1
+		phase_enemy_spotted[0] = c_us
+		phase_enemy_spotted[1] = c_ins
+
+func unit_phase_leader(unit_id: int) -> bool:
+	if unit_id < 0 or unit_id >= phase_leader_eff.size():
+		return unit_leader_effective(unit_id)
+	return phase_leader_eff[unit_id] != 0
+
 func step() -> void:
 	# A field army steps at 30 Hz, so one step covers step_dt of battle time.
 	var dt: float = step_dt
@@ -874,6 +940,7 @@ func step() -> void:
 	# changes, so every pinned battle still steps exactly as it did.
 	var army: bool = battle_size >= CF.SIZE_ARMY
 	var _army_dt: float = dt * 2.0 if army else dt
+	_cache_phase_units(false)
 	for s in soldiers:
 		if s.alive:
 			if battle_size >= CF.SIZE_GRAND and ((s.id + tick) & 1) != 0:
@@ -901,6 +968,7 @@ func step() -> void:
 	# 4b. Phase 3C mines, IEDs and engineer clearing.
 	_update_mines(dt)
 	# 5. Medical aid, bleeding, morale, supply points.
+	_cache_phase_units(true)
 	for s in soldiers:
 		if s.alive:
 			if army and ((s.id + tick) & 1) != 0:
@@ -1326,7 +1394,7 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 		spd *= 0.86
 	if s.patched:
 		spd *= 0.82
-	if s.morale < 24.0 and not unit_leader_effective(s.unit_id):
+	if s.morale < 24.0 and not unit_phase_leader(s.unit_id):
 		spd *= 0.86
 	if s.blind_timer > 0.0:
 		spd *= 0.78
@@ -1399,8 +1467,9 @@ func _soldier_terrain_slow(pos: Vector2) -> float:
 					if (br["pos"] as Vector2).distance_to(pos) <= 26.0:
 						f = minf(f, 0.80)
 	if battle_size >= CF.SIZE_GRAND:
-		_ensure_move_cache()
-		var rbkt: Variant = _cover_near_grid.get(_spot_cell(pos))
+		if _move_cache_count != covers.size() or _move_cover_grid.is_empty():
+			_ensure_move_cache()
+		var rbkt: Variant = _cover_near_grid.get(Vector2i(int(floor(pos.x / CFWorldSpots.SPOT_GRID_CELL)), int(floor(pos.y / CFWorldSpots.SPOT_GRID_CELL))))
 		if rbkt is Array:
 			for c in (rbkt as Array):
 				if bool(c["crushed"]) or String(c["kind"]) != "rubble":
@@ -3287,17 +3356,43 @@ func _ai_attack_advance_grand(uid: int, centroid: Vector2) -> void:
 func _update_objectives(dt: float) -> void:
 	if objectives.is_empty():
 		return
-	for o in objectives:
-		var p_n: int = 0
-		var a_n: int = 0
-		for s in soldiers:
-			if not s.is_effective():
-				continue
-			if s.pos.distance_to(o["pos"]) <= float(o["radius"]):
-				if s.team == player_side:
-					p_n += 1
-				elif s.team == ai_team():
-					a_n += 1
+	var no: int = objectives.size()
+	var p_ns: PackedInt32Array = PackedInt32Array()
+	var a_ns: PackedInt32Array = PackedInt32Array()
+	p_ns.resize(no)
+	a_ns.resize(no)
+	p_ns.fill(0)
+	a_ns.fill(0)
+	var ops: Array = []
+	var r2s: PackedFloat32Array = PackedFloat32Array()
+	r2s.resize(no)
+	for oi in range(no):
+		var o: Dictionary = objectives[oi]
+		ops.append(o["pos"])
+		var rr: float = float(o["radius"])
+		r2s[oi] = rr * rr
+	var ai_t: int = ai_team()
+	for s in soldiers:
+		if not s.is_effective():
+			continue
+		var sp: Vector2 = s.pos
+		var is_p: bool = s.team == player_side
+		var is_a: bool = s.team == ai_t
+		if not is_p and not is_a:
+			continue
+		for oi in range(no):
+			var op: Vector2 = ops[oi]
+			var dx: float = sp.x - op.x
+			var dy: float = sp.y - op.y
+			if dx * dx + dy * dy <= r2s[oi]:
+				if is_p:
+					p_ns[oi] += 1
+				else:
+					a_ns[oi] += 1
+	for oi in range(no):
+		var o: Dictionary = objectives[oi]
+		var p_n: int = p_ns[oi]
+		var a_n: int = a_ns[oi]
 		o["contested"] = p_n > 0 and a_n > 0
 		if bool(o["contested"]):
 			continue
