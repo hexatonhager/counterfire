@@ -56,6 +56,8 @@ var order_men_noroute: int = 0
 var order_men_stub: int = 0
 ## Stub routes that one search from where the man stood turned into a real route.
 var order_men_stub_fixed: int = 0
+## Men who took their own slot instead of a cover spot further from the point.
+var order_men_slot_fallback: int = 0
 var order_squads_one_point: int = 0
 const COLS: int = 128
 const ROWS: int = 72

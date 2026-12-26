@@ -1971,7 +1971,7 @@ func _rotate_order(delta_ang: float) -> void:
 		return
 	var unit: Dictionary = world.units[selected_unit]
 	var new_facing: float = wrapf(float(unit["order_facing"]) + delta_ang, -PI, PI)
-	world.issue_move_order(selected_unit, unit["order_pos"], new_facing, float(unit["order_frontage"]))
+	world.issue_move_order(selected_unit, unit["order_pos"], new_facing, float(unit["order_frontage"]), true)
 	play_ui_sound()
 
 func _change_frontage(delta_f: float) -> void:
@@ -1986,7 +1986,7 @@ func _change_frontage(delta_f: float) -> void:
 		return
 	var new_f: float = clampf(float(unit["order_frontage"]) + delta_f, 0.70, 1.40)
 	if absf(new_f - float(unit["order_frontage"])) > 0.001:
-		world.issue_move_order(selected_unit, unit["order_pos"], float(unit["order_facing"]), new_f)
+		world.issue_move_order(selected_unit, unit["order_pos"], float(unit["order_facing"]), new_f, true)
 		play_ui_sound()
 
 # ---------------------------------------------------------------------------

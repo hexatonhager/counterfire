@@ -59,7 +59,7 @@ static func hold_pos(unit: Dictionary, centroid: Vector2) -> Vector2:
 		return p
 	return centroid
 
-static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, facing: float, frontage: float) -> void:
+static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, facing: float, frontage: float, from_player: bool = false) -> void:
 	if unit_id < 0 or unit_id >= w.units.size():
 		return
 	var unit: Dictionary = w.units[unit_id]
@@ -237,6 +237,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 		if s.clearing_mine_id != -1:
 			w.cancel_clear_mine(s.id, "move_order")
 		var dest: Vector2 = slots[i]
+		var slot: Vector2 = slots[i]
 		if man_spot.has(i):
 			var sp: Dictionary = man_spot[i]
 			# Where he stands for this spot, worked out once per spot and kept on
@@ -245,10 +246,28 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 			if not sp.has("stand"):
 				var spot_pos: Vector2 = sp["pos"]
 				sp["stand"] = spot_pos if not w.nav_inf.is_blocked_point(spot_pos) else w.nav_inf.nearest_free_world(spot_pos)
-			dest = sp["stand"]
-			s.assigned_spot = int(sp["id"])
-			sp["occupant"] = s.id
-			s.facing = (threat_pos - dest).angle() if dest.distance_to(threat_pos) > 1.0 else facing
+			var stand: Vector2 = sp["stand"]
+			# A spot that does not take him any closer to the order point than
+			# he already stands is a settle back: on a small squad it is the
+			# spot he is standing in, and the squad would stop short of where
+			# the player sent it. He walks to his slot instead. A spot that
+			# gains ground works exactly as it always has, so cover is kept.
+			# It is the player's own order this is for. An order the AI or the
+			# scenario issues keeps the old spot choice, so no AI battle moves
+			# by this line.
+			if stand.distance_to(target_pos) >= s.pos.distance_to(target_pos) - 0.5 and from_player:
+				w.nav_inf.order_men_slot_fallback += 1
+				man_spot.erase(i)
+				s.assigned_spot = -1
+				if w.nav_inf.is_blocked_point(slot):
+					slot = w.nav_inf.nearest_free_world(slot)
+				dest = slot
+				s.facing = facing
+			else:
+				dest = stand
+				s.assigned_spot = int(sp["id"])
+				sp["occupant"] = s.id
+				s.facing = (threat_pos - dest).angle() if dest.distance_to(threat_pos) > 1.0 else facing
 		else:
 			s.assigned_spot = -1
 			if w.nav_inf.is_blocked_point(dest):
