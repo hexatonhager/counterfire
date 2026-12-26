@@ -85,6 +85,33 @@ def mrap(size: int) -> Image.Image:
     return im
 
 
+def mrap72() -> Image.Image:
+    """MRAP at 72 native, the phone draw of the 48 canvas well.
+
+    The picker hook draws the armour mark 48 canvas, which is 72 device on the
+    2400 x 1080 phone at 1.5x stretch. A 48 file drawn at 72 device is a 1.5x
+    upscale and its edges land on half pixels, so this file is cut at 72 native
+    and pasted 1:1. Same design as the 48: 1.5x every edge, then snap it to a
+    whole pixel, and give the cuts 2 to 3 px so they read at 1:1.
+    """
+    im = Image.new("RGBA", (72, 72), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    # four chunky tires, low stance, 16 x 16 each, centres whole at 20 and 53
+    for cx in (20, 53):
+        d.ellipse([cx - 8, 48, cx + 8, 63], fill=INK)
+    # low slab hull with a forward sloped nose
+    d.polygon([(6, 40), (64, 40), (67, 46), (64, 51), (6, 51)], fill=INK)
+    # raised cab at the rear and the roof weapon box on it
+    d.rectangle([43, 30, 64, 45], fill=INK)
+    d.rectangle([46, 21, 58, 30], fill=INK)
+    # cuts: cab window, hull line, hubs
+    d.rectangle([46, 33, 61, 35], fill=OUT)
+    d.rectangle([9, 46, 42, 47], fill=OUT)
+    for cx in (20, 53):
+        d.ellipse([cx - 2, 53, cx + 2, 57], fill=OUT)
+    return im
+
+
 def light_armour(size: int) -> Image.Image:
     """Scout armoured car: low long wedge hull, small turret, long angled barrel."""
     im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
@@ -121,6 +148,10 @@ def write_art() -> dict:
             path = os.path.join(OUT_ART, "%s_%d.png" % (name, size))
             im.save(path)
             out[(name, size)] = im
+    im = mrap72()
+    path = os.path.join(OUT_ART, "mrap_72.png")
+    im.save(path)
+    out[("mrap", 72)] = im
     return out
 
 
@@ -236,7 +267,7 @@ def draw_row(sheet, d, art, x, y, option, subtitle, mark, native_device,
 
 def main():
     art = write_art()
-    sheet = Image.new("RGB", (1400, 2400), BG)
+    sheet = Image.new("RGB", (1400, 2480), BG)
     d = ImageDraw.Draw(sheet)
 
     # Header
@@ -247,6 +278,8 @@ def main():
            font=f_(FR, 25), fill=COL_MUTED)
     d.text((60, 136), "Canvas 1600 x 720 on a 2400 x 1080 phone (x1.5). Every rect below is "
                       "the shipped loadout picker rect.", font=f_(FR, 25), fill=COL_MUTED)
+    d.text((60, 164), "Device scale rule: 72 file at 1.5x, 48 file at 1.0x, never upscale.",
+           font=f_(FB, 25), fill=(0xC9, 0xA2, 0x5A))
     d.line([60, 178, 1340, 178], fill=(40, 46, 50), width=2)
 
     # 01 - the marks at 6x
@@ -265,6 +298,12 @@ def main():
         d.text((bx + 300, y + 110),
                "ink box %d,%d\nto %d,%d\n48 x 48 px" % (bb[0], bb[1], bb[2] - 1, bb[3] - 1),
                font=f_(FR, 22), fill=COL_MUTED, spacing=6)
+        if name == "mrap":
+            b72 = art[(name, 72)].getbbox()
+            d.text((bx + 300, y + 200),
+                   "mrap_72.png\nink box %d,%d to %d,%d\n72 x 72 px, the phone draw"
+                   % (b72[0], b72[1], b72[2] - 1, b72[3] - 1),
+                   font=f_(FR, 21), fill=COL_AMBER, spacing=6)
     y += 322
 
     # 02 - small reads
@@ -276,9 +315,16 @@ def main():
     for i, (name, lab) in enumerate(rows):
         gy = y + 8 + i * 118
         d.text((80, gy + 40), lab, font=f_(FB, 22), fill=COL_TEXT)
-        # 48 canvas, native 48, 1:1 in canvas
-        well_and_mark(sheet, d, 320, gy + 50, art[(name, 48)], int(48 * S))
-        d.text((250, gy + 100), "48 canvas  72 device  native 48", font=f_(FR, 19), fill=COL_MUTED)
+        # 48 canvas, 72 device: the phone draw, from the 72 file at 1:1 where
+        # there is one. light_armour_72 is not cut yet, so that row is marked.
+        if (name, 72) in art:
+            well_and_mark(sheet, d, 320, gy + 50, art[(name, 72)], 72)
+            d.text((250, gy + 100), "48 canvas  72 device  native 72, 1:1",
+                   font=f_(FR, 19), fill=COL_GOOD)
+        else:
+            well_and_mark(sheet, d, 320, gy + 50, art[(name, 48)], int(48 * S))
+            d.text((250, gy + 100), "48 canvas  72 device  native 48, upscaled here",
+                   font=f_(FR, 19), fill=COL_DIM)
         # 32 canvas, native 32, 1:1 in canvas
         well_and_mark(sheet, d, 640, gy + 50, art[(name, 32)], int(32 * S))
         d.text((570, gy + 100), "32 canvas  48 device  native 32", font=f_(FR, 19), fill=COL_MUTED)
@@ -328,7 +374,7 @@ def main():
         d.text((70, y + i * 28), a, font=f_(FR, 20), fill=(220, 216, 205))
         d.text((1000, y + i * 30), b, font=f_(FB, 22), fill=COL_AMBER)
     y += len(lines) * 28 + 10
-    for name, native in (("mrap_48", 48), ("mrap_32", 32),
+    for name, native in (("mrap_72", 72), ("mrap_48", 48), ("mrap_32", 32),
                          ("light_armour_48", 48), ("light_armour_32", 32)):
         im = art[(name.rsplit("_", 1)[0], int(name.rsplit("_", 1)[1]))]
         bb = im.getbbox()
@@ -358,11 +404,17 @@ def main():
     os.makedirs(os.path.dirname(OUT_SHEET), exist_ok=True)
     sheet.save(OUT_SHEET)
     print("sheet", sheet.size, os.path.getsize(OUT_SHEET), "B, bottom text at", y + 30)
-    for name, native in (("mrap_48", 48), ("mrap_32", 32), ("light_armour_48", 48),
-                         ("light_armour_32", 32)):
+    for name, native in (("mrap_72", 72), ("mrap_48", 48), ("mrap_32", 32),
+                         ("light_armour_48", 48), ("light_armour_32", 32)):
         im = art[(name.rsplit("_", 1)[0], int(name.rsplit("_", 1)[1]))]
         bb = im.getbbox()
-        print(name, "ink box", bb, "ink px", sum(1 for p in im.getdata() if p[3] > 0))
+        cols = {}
+        for p in im.getdata():
+            if p[3] > 0:
+                cols[p[:3]] = cols.get(p[:3], 0) + 1
+        print(name, "ink box", bb, "ink px", sum(cols.values()),
+              "box %dx%d" % (bb[2] - bb[0], bb[3] - bb[1]),
+              "colours", [("#%02x%02x%02x" % c, n) for c, n in sorted(cols.items())])
 
 
 if __name__ == "__main__":
