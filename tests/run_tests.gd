@@ -5444,10 +5444,10 @@ func test_phase6_new_map() -> void:
 	check(float(md["width"]) > float(md_v["width"]) and float(md["height"]) > float(md_v["height"]) and float(md["width"]) * float(md["height"]) > 2.5 * float(md_d["width"]) * float(md_d["height"]), "Citadel Quarter is clearly bigger than Twin Valley and Old District")
 	var blds: Array = md["buildings"]
 	var cvs: Array = md["covers"]
-	check(blds.size() == 25, "Citadel Quarter has 25 buildings", str(blds.size()))
-	check(cvs.size() >= 140, "Citadel Quarter has 140+ cover pieces", str(cvs.size()))
+	check(blds.size() == 31, "Citadel Quarter has 31 buildings including the compound", str(blds.size()))
+	check(cvs.size() >= 160, "Citadel Quarter has 160+ cover pieces", str(cvs.size()))
 	check((md["objectives"] as Array).size() == 4 and (md["us_spawn_points"] as Array).size() == 32 and (md["ins_spawn_points"] as Array).size() == 32, "Citadel Quarter has 4 objectives and 32 spawn points per side")
-	check((md["extra_roads"] as Array).size() == 3 and (md["ground_patches"] as Array).size() >= 10 and (md["trees"] as Array).size() >= 12 and (md["env_props"] as Array).size() >= 10 and (md["sector_labels"] as Array).size() == 5, "Citadel Quarter has extra roads, ground patches, trees, env props and sector labels")
+	check((md["extra_roads"] as Array).size() == 9 and (md["ground_patches"] as Array).size() >= 12 and (md["trees"] as Array).size() >= 12 and (md["env_props"] as Array).size() >= 10 and (md["sector_labels"] as Array).size() == 5, "Citadel Quarter has extra roads, ground patches, trees, env props and sector labels")
 	var kind_set: Dictionary = {}
 	for c in cvs:
 		kind_set[String((c as Dictionary)["kind"])] = true
@@ -5502,7 +5502,7 @@ func test_phase6_new_map() -> void:
 	var w: SimWorld = SimWorld.new(9600, true, "us_army", "insurgents", false, false, 1, CFMaps.CITADEL_ID, "firefight", CF.Team.US, "", CF.SIZE_GRAND)
 	w.ai_enabled = false
 	check(w.world_w == 4096.0 and w.world_h == 3072.0 and w.map_id == CFMaps.CITADEL_ID and w.map_name == "CITADEL QUARTER", "Citadel Quarter world loads at 4096 x 3072")
-	check(w.buildings.size() == 25 and w.covers.size() == cvs.size() and w.objectives.size() == 4, "Citadel Quarter world builds all 25 buildings, covers and 4 objectives", "b=%d c=%d o=%d" % [w.buildings.size(), w.covers.size(), w.objectives.size()])
+	check(w.buildings.size() == 31 and w.covers.size() == cvs.size() and w.objectives.size() == 4, "Citadel Quarter world builds all 31 buildings, covers and 4 objectives", "b=%d c=%d o=%d" % [w.buildings.size(), w.covers.size(), w.objectives.size()])
 	check(w.nav_inf.cols == 410 and w.nav_inf.rows == 308 and w.nav_tank.cols == 410 and w.nav_tank.rows == 308, "Citadel Quarter nav grid is 410 x 308")
 	var p0: Vector2 = w.unit_effective_centroid(CF.UNIT_RED_CELL)
 	var path: PackedVector2Array = w.nav_inf.find_path(p0, w.objectives[2]["pos"])
@@ -5554,7 +5554,7 @@ func test_phase6_new_map() -> void:
 	var wl: SimWorld = SimWorld.new(9651, false, "us_army", "insurgents", false, false, 1, CFMaps.CITADEL_ID, "defense", CF.Team.US, "", CF.SIZE_GRAND)
 	wl.ai_enabled = false
 	var loaded: bool = wl.load_state(st)
-	check(loaded and wl.map_id == CFMaps.CITADEL_ID and wl.world_w == 4096.0 and wl.world_h == 3072.0 and wl.battle_size == 32 and wl.objectives.size() == 4 and wl.buildings.size() == 25, "Citadel Quarter 32 vs 32 save loads with map, size, objectives and buildings")
+	check(loaded and wl.map_id == CFMaps.CITADEL_ID and wl.world_w == 4096.0 and wl.world_h == 3072.0 and wl.battle_size == 32 and wl.objectives.size() == 4 and wl.buildings.size() == 31, "Citadel Quarter 32 vs 32 save loads with map, size, objectives and buildings")
 	# Custom game menu starts 32 vs 32 directly on Citadel Quarter.
 	var m: Node = load("res://main.gd").new()
 	m.shot_mode = false

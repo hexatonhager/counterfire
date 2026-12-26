@@ -3153,6 +3153,9 @@ func _ai_defender_deploy() -> void:
 	var grand: bool = battle_size >= CF.SIZE_GRAND
 	var md: Dictionary = CFMaps.get_map(map_id)
 	var guard_posts: Array = md.get("guard_posts", []) as Array
+	var sector_load: Array[int] = []
+	for oi0 in range(objectives.size()):
+		sector_load.append(0)
 	var man_idx: int = 0
 	for uid in range(units.size()):
 		var unit: Dictionary = units[uid]
@@ -3164,6 +3167,14 @@ func _ai_defender_deploy() -> void:
 			if not s.is_effective():
 				continue
 			var pref: int = man_idx % maxi(1, objectives.size()) if grand else -1
+			if grand and not guard_posts.is_empty():
+				# Guard-post maps (Old District, Citadel compound): fill the quiet sectors
+				# first so wall/gate posts do not pull all 32 defenders into one sector.
+				var min_load: int = 1 << 30
+				for oi_l in range(objectives.size()):
+					if sector_load[oi_l] < min_load:
+						min_load = sector_load[oi_l]
+						pref = oi_l
 			var spot: Dictionary = {}
 			var gp_id: int = -1
 			var gp_pos: Vector2 = Vector2.ZERO
@@ -3207,6 +3218,9 @@ func _ai_defender_deploy() -> void:
 			s.path = PackedVector2Array()
 			s.path_index = 0
 			used[int(spot["id"])] = true
+			var placed_sec: int = _nearest_objective_index(s.pos)
+			if placed_sec >= 0 and placed_sec < sector_load.size():
+				sector_load[placed_sec] = sector_load[placed_sec] + 1
 			defender_deploy_count += 1
 			placed += 1
 			man_idx += 1

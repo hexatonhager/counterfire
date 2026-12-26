@@ -348,6 +348,35 @@ static func _district() -> Dictionary:
 ## school yard, old souq, depot yard, houses, fences, trees, containers and rubble.
 static func _citadel() -> Dictionary:
 	var covers: Array = [
+		# Step 3 Citadel compound: thick outer wall (36 px) with two 30 px breach gaps,
+		# inner wall ring (26 px), gatehouse towers and walled covered yard.
+		_cover("low_wall", 1620, 1600, 322, 36, true, false, true, false),
+		_cover("low_wall", 2158, 1600, 322, 36, true, false, true, false),
+		_cover("low_wall", 1620, 2444, 860, 36, true, false, true, false),
+		_cover("low_wall", 1620, 1636, 36, 364, true, false, true, false),
+		_cover("low_wall", 1620, 2030, 36, 414, true, false, true, false),
+		_cover("low_wall", 2444, 1636, 36, 364, true, false, true, false),
+		_cover("low_wall", 2444, 2030, 36, 414, true, false, true, false),
+		_cover("low_wall", 1850, 1830, 150, 26, true, false, true, false),
+		_cover("low_wall", 2100, 1830, 150, 26, true, false, true, false),
+		_cover("low_wall", 1850, 2224, 400, 26, true, false, true, false),
+		_cover("low_wall", 1850, 1856, 26, 144, true, false, true, false),
+		_cover("low_wall", 1850, 2030, 26, 194, true, false, true, false),
+		_cover("low_wall", 2224, 1856, 26, 144, true, false, true, false),
+		_cover("low_wall", 2224, 2030, 26, 194, true, false, true, false),
+		_cover("low_wall", 1942, 1600, 58, 60, true, false, true, false),
+		_cover("low_wall", 2100, 1600, 58, 60, true, false, true, false),
+		_cover("low_wall", 1920, 1660, 18, 72, true, false, true, false),
+		_cover("low_wall", 2162, 1660, 18, 72, true, false, true, false),
+		_cover("low_wall", 1920, 1732, 80, 18, true, false, true, false),
+		_cover("low_wall", 2100, 1732, 80, 18, true, false, true, false),
+		# Compound approach cover: west, east and gate front staging cover outside the wall.
+		_cover("sandbags", 1520, 1860, 90, 24, true, false),
+		_cover("crates", 1540, 2140, 48, 44, false, true, true, false),
+		_cover("barrier", 1470, 2260, 90, 20, true, false),
+		_cover("drums", 1380, 2060, 58, 34, true, false),
+		_cover("sandbags", 2500, 1870, 90, 24, true, false),
+		_cover("barrier", 2520, 2280, 90, 20, true, false),
 		# North-west: mosque courtyard walls and garden.
 		_cover("low_wall", 540, 820, 180, 20, true, false, true, false),
 		_cover("low_wall", 940, 820, 180, 20, true, false, true, false),
@@ -460,18 +489,17 @@ static func _citadel() -> Dictionary:
 		_cover("sandbags", 100, 2120, 100, 24, true, false),
 		_cover("barrier", 80, 1860, 20, 90, true, false, true, false),
 		# South-east: depot warehouse, containers, yards and south houses.
-		_cover("container", 2300, 1720, 180, 56, false, true, true, false),
-		_cover("container", 2360, 2140, 180, 56, false, true, true, false),
-		_cover("container", 3040, 1900, 56, 180, false, true, true, false),
-		_cover("container", 2540, 2260, 180, 56, false, true, true, false),
+		_cover("container", 2620, 2140, 180, 56, false, true, true, false),
+		_cover("container", 3110, 1900, 56, 180, false, true, true, false),
+		_cover("container", 2660, 2260, 180, 56, false, true, true, false),
 		_cover("crates", 3020, 2100, 48, 44, false, true, true, false),
-		_cover("crates", 2420, 2060, 48, 44, false, true, true, false),
+		_cover("crates", 2510, 2150, 48, 44, false, true, true, false),
 		_cover("crates", 2860, 2240, 48, 44, false, true, true, false),
-		_cover("barrier", 2400, 1880, 90, 20, true, false),
+		_cover("barrier", 3300, 1900, 90, 20, true, false),
 		_cover("sandbags", 2860, 1720, 100, 24, true, false),
-		_cover("drums", 3160, 1900, 58, 34, true, false),
+		_cover("drums", 3220, 1960, 58, 34, true, false),
 		_cover("dumpster", 3000, 2220, 64, 40, false, true, true, false),
-		_cover("planter", 2380, 1620, 54, 28, true, false),
+		_cover("planter", 2520, 1620, 54, 28, true, false),
 		_cover("rubble", 3000, 1680, 110, 55, true, false, true, true),
 		_cover("car", 3200, 1760, 86, 40, false, true, true, false),
 		_cover("dumpster", 3430, 1800, 64, 40, false, true, true, false),
@@ -480,7 +508,7 @@ static func _citadel() -> Dictionary:
 		_cover("crates", 3700, 2080, 48, 44, false, true, true, false),
 		_cover("low_wall", 3440, 2140, 140, 20, true, false, true, false),
 		_cover("low_wall", 3660, 2140, 140, 20, true, false, true, false),
-		_cover("tree", 2100, 2470, 72, 72, false, true, true, false),
+		_cover("tree", 2100, 2540, 72, 72, false, true, true, false),
 		_cover("tree", 2700, 2500, 72, 72, false, true, true, false),
 		_cover("tree", 3400, 2470, 72, 72, false, true, true, false),
 		_cover("tree", 3860, 2600, 72, 72, false, true, true, false),
@@ -502,14 +530,12 @@ static func _citadel() -> Dictionary:
 		_cover("sandbags", 2620, 1380, 100, 24, true, false),
 		_cover("barrier", 3020, 1380, 90, 20, true, false),
 		_cover("sandbags", 1400, 1600, 100, 24, true, false),
-		_cover("barrier", 1740, 1600, 90, 20, true, false),
-		_cover("barrier", 2380, 1600, 90, 20, true, false),
+		_cover("barrier", 1820, 1580, 90, 20, true, false),
+		_cover("barrier", 2190, 1580, 90, 20, true, false),
 		_cover("sandbags", 2900, 1600, 100, 24, true, false),
 		_cover("crates", 1200, 1600, 48, 44, false, true, true, false),
 		_cover("low_wall", 1880, 900, 20, 100, true, false, true, false),
-		_cover("low_wall", 1880, 2000, 20, 100, true, false, true, false),
-		_cover("low_wall", 2100, 1180, 20, 100, true, false, true, false),
-		_cover("low_wall", 2100, 2200, 20, 100, true, false, true, false)
+		_cover("low_wall", 2100, 1180, 20, 100, true, false, true, false)
 	]
 	var buildings_data: Array = [
 		# North-west: mosque square, west houses, date press, bakery, clockmaker.
@@ -530,23 +556,37 @@ static func _citadel() -> Dictionary:
 		# South-west: old souq, shops, clinic and south houses.
 		{"rect": Rect2(300, 1800, 320, 220), "house_id": "apartment_block", "name": "SOUTH BLOCK", "short": "BLOCK"},
 		{"rect": Rect2(880, 1780, 280, 180), "house_id": "corner_shop", "name": "SPICE SHOP", "short": "SPICE"},
-		{"rect": Rect2(1320, 1820, 280, 190), "house_id": "house_01", "name": "OLD HOUSE", "short": "HOUSE"},
+		{"rect": Rect2(1240, 1820, 280, 190), "house_id": "house_01", "name": "OLD HOUSE", "short": "HOUSE"},
 		{"rect": Rect2(260, 2560, 280, 190), "house_id": "house_03", "name": "POTTER'S HOUSE", "short": "POTTER"},
 		{"rect": Rect2(820, 2540, 300, 200), "house_id": "clinic", "name": "SOUTH CLINIC", "short": "CLINIC"},
 		{"rect": Rect2(1360, 2560, 260, 180), "house_id": "house_02", "name": "GARDEN HOUSE", "short": "GARDEN"},
 		# South-east: depot warehouse, depot row, gate shop and east clinic.
-		{"rect": Rect2(2500, 1760, 480, 310), "house_id": "warehouse", "name": "DEPOT WAREHOUSE", "short": "WAREHOUSE"},
+		{"rect": Rect2(2600, 1760, 480, 310), "house_id": "warehouse", "name": "DEPOT WAREHOUSE", "short": "WAREHOUSE"},
 		{"rect": Rect2(3500, 1800, 320, 220), "house_id": "apartment_block", "name": "DEPOT APARTMENTS", "short": "APARTMENTS"},
 		{"rect": Rect2(2180, 2520, 290, 190), "house_id": "house_01", "name": "SOUTH HOUSE", "short": "HOUSE"},
 		{"rect": Rect2(2820, 2580, 270, 180), "house_id": "corner_shop", "name": "GATE SHOP", "short": "SHOP"},
 		{"rect": Rect2(3480, 2540, 300, 200), "house_id": "clinic", "name": "EAST CLINIC", "short": "CLINIC"},
-		{"rect": Rect2(3120, 2540, 260, 180), "house_id": "house_03", "name": "DEPOT HOUSE", "short": "DEPOT HOUSE"}
+		{"rect": Rect2(3120, 2540, 260, 180), "house_id": "house_03", "name": "DEPOT HOUSE", "short": "DEPOT HOUSE"},
+		# Citadel compound: outer-ring buildings against the perimeter wall opening onto the yard,
+		# plus the two-storey flat-roof command block against the inner ring.
+		{"rect": Rect2(1680, 1636, 220, 100), "house_id": "house_01", "plan": "street_row_house", "name": "COMPOUND NORTH-WEST ROW", "short": "NW ROW"},
+		{"rect": Rect2(2200, 1636, 220, 100), "house_id": "apartment_block", "plan": "two_storey_block", "name": "COMPOUND NORTH-EAST BLOCK", "short": "NE BLOCK"},
+		{"rect": Rect2(1680, 2344, 160, 100), "house_id": "corner_shop", "plan": "corner_shop_yard", "name": "COMPOUND CORNER SHOP", "short": "COMPOUND SHOP"},
+		{"rect": Rect2(1890, 2344, 250, 100), "house_id": "house_02", "plan": "courtyard_house", "name": "COMPOUND COURTYARD HOUSE", "short": "COURT HOUSE"},
+		{"rect": Rect2(2180, 2344, 220, 100), "house_id": "house_03", "plan": "street_row_house", "name": "COMPOUND SOUTH-EAST ROW", "short": "SE ROW"},
+		{"rect": Rect2(1900, 2044, 300, 180), "house_id": "apartment_block", "plan": "command_block", "name": "CITADEL COMMAND BLOCK", "short": "COMMAND"}
 	]
 	return {
 		"id": CITADEL_ID, "name": "CITADEL QUARTER", "subtitle": "OLD SOUQ",
 		"desc": map_desc(CITADEL_ID), "width": 4096.0, "height": 3072.0, "capacity": 32, "big": true,
 		"road_rect": Rect2(0.0, 1420.0, 4096.0, 160.0),
-		"extra_roads": [Rect2(1920.0, 0.0, 160.0, 3072.0), Rect2(0.0, 720.0, 4096.0, 100.0), Rect2(0.0, 2350.0, 4096.0, 100.0)],
+		"extra_roads": [
+			Rect2(0.0, 720.0, 1580.0, 100.0), Rect2(2500.0, 720.0, 1596.0, 100.0),
+			Rect2(0.0, 2350.0, 1580.0, 100.0), Rect2(2500.0, 2350.0, 1596.0, 100.0),
+			Rect2(2000.0, 1580.0, 100.0, 170.0),
+			Rect2(1770.0, 1750.0, 560.0, 60.0), Rect2(1770.0, 2270.0, 560.0, 60.0),
+			Rect2(1770.0, 1810.0, 60.0, 460.0), Rect2(2270.0, 1810.0, 60.0, 460.0)
+		],
 		"us_spawn": Vector2(200.0, 1500.0), "ins_spawn": Vector2(3900.0, 1500.0),
 		"us_supply": Vector2(160.0, 2880.0), "ins_supply": Vector2(3930.0, 2880.0),
 		"us_supply_pool": 760, "ins_supply_pool": 640,
@@ -555,9 +595,53 @@ static func _citadel() -> Dictionary:
 		"objectives": [
 			{"name": "MOSQUE", "pos": Vector2(790.0, 620.0), "radius": 220.0},
 			{"name": "SCHOOL", "pos": Vector2(2490.0, 620.0), "radius": 230.0},
-			{"name": "OLD SOUQ", "pos": Vector2(910.0, 2130.0), "radius": 230.0},
+			{"name": "CITADEL COMPOUND", "pos": Vector2(2050.0, 1950.0), "radius": 230.0},
 			{"name": "DEPOT", "pos": Vector2(2740.0, 2220.0), "radius": 230.0}
 		],
+		"guard_posts": [
+			{"id": 0, "name": "GATEHOUSE", "objective": 2, "pos": Vector2(2050, 1645), "radius": 140.0},
+			{"id": 1, "name": "COMMAND STAIR WEST", "objective": 2, "pos": Vector2(1944, 2091), "radius": 140.0},
+			{"id": 2, "name": "COMMAND STAIR EAST", "objective": 2, "pos": Vector2(2156, 2091), "radius": 140.0},
+			{"id": 3, "name": "WALL WEST NORTH", "objective": 2, "pos": Vector2(1638, 1850), "radius": 140.0},
+			{"id": 4, "name": "WALL WEST SOUTH", "objective": 2, "pos": Vector2(1638, 2220), "radius": 140.0},
+			{"id": 5, "name": "WALL EAST NORTH", "objective": 2, "pos": Vector2(2462, 1850), "radius": 140.0},
+			{"id": 6, "name": "WALL EAST SOUTH", "objective": 2, "pos": Vector2(2462, 2220), "radius": 140.0},
+			{"id": 7, "name": "WALL NORTH", "objective": 2, "pos": Vector2(1780, 1618), "radius": 140.0},
+			{"id": 8, "name": "WALL SOUTH", "objective": 2, "pos": Vector2(2280, 2462), "radius": 140.0}
+		],
+		"compound": {
+			"name": "CITADEL COMPOUND",
+			"center": Vector2(2050.0, 1950.0),
+			"outer_bounds": Rect2(1620, 1600, 860, 880),
+			"outer_thickness": 36.0,
+			"outer_walls": [
+				Rect2(1620, 1600, 322, 36), Rect2(2158, 1600, 322, 36), Rect2(1620, 2444, 860, 36),
+				Rect2(1620, 1636, 36, 364), Rect2(1620, 2030, 36, 414),
+				Rect2(2444, 1636, 36, 364), Rect2(2444, 2030, 36, 414)
+			],
+			"inner_bounds": Rect2(1850, 1830, 400, 420),
+			"inner_thickness": 26.0,
+			"inner_walls": [
+				Rect2(1850, 1830, 150, 26), Rect2(2100, 1830, 150, 26), Rect2(1850, 2224, 400, 26),
+				Rect2(1850, 1856, 26, 144), Rect2(1850, 2030, 26, 194),
+				Rect2(2224, 1856, 26, 144), Rect2(2224, 2030, 26, 194)
+			],
+			"breaches": [
+				{"id": "west", "name": "WEST BREACH", "gap_width": 30.0, "outer_gap": Rect2(1620, 2000, 36, 30), "inner_gap": Rect2(1850, 2000, 26, 30), "approach": Vector2(1480, 2120), "yard_point": Vector2(1730, 2015)},
+				{"id": "east", "name": "EAST BREACH", "gap_width": 30.0, "outer_gap": Rect2(2444, 2000, 36, 30), "inner_gap": Rect2(2224, 2000, 26, 30), "approach": Vector2(2530, 2220), "yard_point": Vector2(2360, 2015)}
+			],
+			"gatehouse": {
+				"towers": [Rect2(1942, 1600, 58, 60), Rect2(2100, 1600, 58, 60)],
+				"gate_rect": Rect2(2000, 1600, 100, 60),
+				"yard_rect": Rect2(1938, 1660, 224, 72),
+				"yard_walls": [Rect2(1920, 1660, 18, 72), Rect2(2162, 1660, 18, 72), Rect2(1920, 1732, 80, 18), Rect2(2100, 1732, 80, 18)],
+				"approach": Vector2(2050, 1500),
+				"inner_gate": Rect2(2000, 1830, 100, 26)
+			},
+			"command_block": {"name": "CITADEL COMMAND BLOCK", "rect": Rect2(1900, 2044, 300, 180), "plan": "command_block", "roof": "flat", "stairs": [Vector2(1944, 2091), Vector2(2156, 2091)]},
+			"service_road": [Rect2(1770, 1750, 560, 60), Rect2(1770, 2270, 560, 60), Rect2(1770, 1810, 60, 460), Rect2(2270, 1810, 60, 460)],
+			"access_road": Rect2(2000, 1580, 100, 170)
+		},
 		"us_spawn_anchors": [Vector2(170.0, 420.0), Vector2(170.0, 1180.0), Vector2(170.0, 2060.0), Vector2(180.0, 2740.0)],
 		"ins_spawn_anchors": [Vector2(3920.0, 420.0), Vector2(3910.0, 1180.0), Vector2(3920.0, 2060.0), Vector2(3910.0, 2740.0)],
 		"us_spawn_points": _spawn_blocks([Vector2(170.0, 420.0), Vector2(170.0, 1180.0), Vector2(170.0, 2060.0), Vector2(180.0, 2740.0)]),
@@ -577,7 +661,7 @@ static func _citadel() -> Dictionary:
 		"us_mortar_pos": [Vector2(90.0, 2960.0), Vector2(112.0, 2972.0), Vector2(90.0, 2984.0)],
 		"ins_mortar_pos": [Vector2(3980.0, 2960.0), Vector2(3958.0, 2972.0), Vector2(3980.0, 2984.0)],
 		"hornet_pos": Vector2(3600.0, 1320.0), "fo_pos": Vector2(500.0, 2800.0),
-		"palms": _palms([Vector2(530, 560), Vector2(1090, 560), Vector2(620, 880), Vector2(1060, 880), Vector2(560, 1780), Vector2(1200, 1740), Vector2(1180, 2360), Vector2(2360, 1660), Vector2(3120, 1660), Vector2(2380, 2320), Vector2(3140, 2320), Vector2(3400, 2180), Vector2(3660, 2480), Vector2(200, 2440), Vector2(1650, 1700), Vector2(2100, 2500), Vector2(3800, 1300), Vector2(300, 1400), Vector2(1300, 1400), Vector2(2650, 1400), Vector2(3450, 1400)]),
+		"palms": _palms([Vector2(530, 560), Vector2(1090, 560), Vector2(620, 880), Vector2(1060, 880), Vector2(560, 1780), Vector2(1200, 1740), Vector2(1180, 2360), Vector2(3120, 1660), Vector2(2500, 2520), Vector2(3140, 2320), Vector2(3400, 2180), Vector2(3660, 2480), Vector2(200, 2440), Vector2(2100, 2500), Vector2(3800, 1300), Vector2(300, 1400), Vector2(1300, 1400), Vector2(2650, 1400), Vector2(3450, 1400)]),
 		"trees": [
 			{"pos": Vector2(130, 520), "scale": 1.0}, {"pos": Vector2(520, 110), "scale": 0.9}, {"pos": Vector2(980, 110), "scale": 1.05},
 			{"pos": Vector2(1420, 110), "scale": 0.95}, {"pos": Vector2(1780, 760), "scale": 1.0}, {"pos": Vector2(1820, 1080), "scale": 0.9},
@@ -588,25 +672,25 @@ static func _citadel() -> Dictionary:
 		],
 		"env_props": [
 			{"sheet": "checkpoint_booth", "key": "booth", "pos": Vector2(2140, 1340), "scale": 0.5, "rot": 0.0},
-			{"sheet": "traffic_controls", "key": "signpost", "pos": Vector2(2130, 1630), "scale": 0.5, "rot": 0.0},
+			{"sheet": "traffic_controls", "key": "signpost", "pos": Vector2(2250, 1390), "scale": 0.5, "rot": 0.0},
 			{"sheet": "street_furniture", "key": "bus_stop", "pos": Vector2(1080, 1630), "scale": 0.5, "rot": 0.0},
 			{"sheet": "traffic_controls", "key": "antenna_mast", "pos": Vector2(2240, 90), "scale": 0.45, "rot": 0.0},
 			{"sheet": "traffic_controls", "key": "sat_dish_pole", "pos": Vector2(3160, 110), "scale": 0.45, "rot": 0.0},
 			{"sheet": "traffic_controls", "key": "traffic_light_intact", "pos": Vector2(1760, 1390), "scale": 0.5, "rot": 0.0},
-			{"sheet": "traffic_controls", "key": "traffic_light_damaged", "pos": Vector2(2360, 1610), "scale": 0.5, "rot": 0.0},
+			{"sheet": "traffic_controls", "key": "traffic_light_damaged", "pos": Vector2(2560, 1380), "scale": 0.5, "rot": 0.0},
 			{"sheet": "traffic_controls", "key": "traffic_light_down", "pos": Vector2(3200, 1400), "scale": 0.5, "rot": 0.4},
 			{"sheet": "street_clutter", "key": "trash_bags", "pos": Vector2(1010, 1660), "scale": 0.5, "rot": 0.0},
 			{"sheet": "street_clutter", "key": "bench", "pos": Vector2(520, 1740), "scale": 0.5, "rot": 0.0},
 			{"sheet": "street_clutter", "key": "cart", "pos": Vector2(560, 1860), "scale": 0.5, "rot": 0.2},
 			{"sheet": "street_clutter", "key": "gas_cylinder", "pos": Vector2(3080, 2200), "scale": 0.5, "rot": 0.0},
-			{"sheet": "palms", "key": "palm_a", "pos": Vector2(1760, 1760), "scale": 0.5, "rot": 0.0}
+			{"sheet": "palms", "key": "palm_a", "pos": Vector2(1520, 1700), "scale": 0.5, "rot": 0.0}
 		],
 		"sector_labels": [
 			{"text": "MOSQUE SQUARE", "pos": Vector2(610, 900)},
 			{"text": "CITADEL SCHOOL", "pos": Vector2(2230, 1010)},
 			{"text": "OLD SOUQ", "pos": Vector2(560, 1680)},
-			{"text": "DEPOT YARD", "pos": Vector2(2410, 2300)},
-			{"text": "CITADEL GATE", "pos": Vector2(1850, 1375)}
+			{"text": "DEPOT YARD", "pos": Vector2(2760, 2500)},
+			{"text": "CITADEL COMPOUND", "pos": Vector2(2030, 2790)}
 		],
 		"ground_patches": [
 			{"kind": "cobblestone", "rect": Rect2(520, 560, 600, 300)},
@@ -619,7 +703,9 @@ static func _citadel() -> Dictionary:
 			{"kind": "concrete", "rect": Rect2(3360, 2180, 580, 520)},
 			{"kind": "dirt", "rect": Rect2(720, 1600, 440, 200)},
 			{"kind": "grass", "rect": Rect2(160, 90, 480, 320)},
-			{"kind": "cobblestone", "rect": Rect2(1740, 1280, 560, 520)}
+			{"kind": "cobblestone", "rect": Rect2(1740, 1280, 560, 520)},
+			{"kind": "cobblestone", "rect": Rect2(1656, 1636, 788, 808)},
+			{"kind": "concrete", "rect": Rect2(1876, 1856, 348, 368)}
 		]
 	}
 

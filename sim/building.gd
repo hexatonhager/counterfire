@@ -154,7 +154,7 @@ func _split_spans(a: float, b: float, openings: Array, max_len: float = 66.0) ->
 
 func _build_layout() -> void:
 	match plan_id:
-		"street_row_house", "corner_shop_yard", "two_storey_block", "courtyard_house":
+		"street_row_house", "corner_shop_yard", "two_storey_block", "courtyard_house", "command_block":
 			_build_layout_planned(plan_id)
 			return
 	_build_layout_standard()
@@ -355,6 +355,16 @@ func _plan_outer_openings(pid: String, w: float, h: float) -> Dictionary:
 			ops[WALL_S] = [[w * 0.5 - 15.0, w * 0.5 + 15.0, "door"], [w * 0.18 - 10.0, w * 0.18 + 10.0, "window"], [w * 0.82 - 10.0, w * 0.82 + 10.0, "window"]]
 			ops[WALL_E] = [[h * 0.5 - 15.0, h * 0.5 + 15.0, "door"], [h * 0.2 - 10.0, h * 0.2 + 10.0, "window"], [h * 0.8 - 10.0, h * 0.8 + 10.0, "window"]]
 			ops[WALL_W] = [[h * 0.2 - 10.0, h * 0.2 + 10.0, "window"], [h * 0.8 - 10.0, h * 0.8 + 10.0, "window"]]
+		"command_block":
+			var cx: float = w * 0.5
+			var cwin_a: float = cx - minf(55.0, w * 0.18)
+			var cwin_b: float = cx + minf(55.0, w * 0.18)
+			var swin_a: float = w * 0.14
+			var swin_b: float = w * 0.86
+			ops[WALL_N] = [[swin_a - 10.0, swin_a + 10.0, "window"], [cwin_a - 10.0, cwin_a + 10.0, "window"], [cx - 16.0, cx + 16.0, "door"], [cwin_b - 10.0, cwin_b + 10.0, "window"], [swin_b - 10.0, swin_b + 10.0, "window"]]
+			ops[WALL_S] = [[swin_a - 10.0, swin_a + 10.0, "window"], [cwin_a - 10.0, cwin_a + 10.0, "window"], [cx - 16.0, cx + 16.0, "door"], [cwin_b - 10.0, cwin_b + 10.0, "window"], [swin_b - 10.0, swin_b + 10.0, "window"]]
+			ops[WALL_E] = [[h * 0.25 - 10.0, h * 0.25 + 10.0, "window"], [h * 0.5 - 15.0, h * 0.5 + 15.0, "door"], [h * 0.75 - 10.0, h * 0.75 + 10.0, "window"]]
+			ops[WALL_W] = [[h * 0.25 - 10.0, h * 0.25 + 10.0, "window"], [h * 0.75 - 10.0, h * 0.75 + 10.0, "window"]]
 	return ops
 
 func _room_id_at(rooms_list: Array, p: Vector2, floor: int = 0) -> int:
@@ -425,6 +435,7 @@ func _build_layout_planned(pid: String) -> void:
 	var ih: float = h - 2.0 * t
 	var defs: Array = []
 	var stair_key: String = "stair_hall"
+	var stair_g_ids: Array = []
 	match pid:
 		"street_row_house":
 			var y1: float = t + ih * 0.35
@@ -466,7 +477,18 @@ func _build_layout_planned(pid: String) -> void:
 				["East Room", "east_room", Rect2(cx1b + ti * 0.5, cy0 + ti * 0.5, w - t - (cx1b + ti * 0.5), cy1 - cy0 - ti)]
 			]
 			stair_key = "west_room"
-
+		"command_block":
+			var sx: float = minf(64.0, w * 0.24)
+			var xw: float = t + sx
+			var xe: float = w - t - sx
+			var hall_b: float = t + ih * 0.55
+			defs = [
+				["West Stair Well", "west_stair", Rect2(t, t, xw - ti * 0.5 - t, ih)],
+				["Command Hall", "command_hall", Rect2(xw + ti * 0.5, t, xe - ti * 0.5 - (xw + ti * 0.5), hall_b - ti * 0.5 - t)],
+				["Operations Room", "operations", Rect2(xw + ti * 0.5, hall_b + ti * 0.5, xe - ti * 0.5 - (xw + ti * 0.5), h - t - (hall_b + ti * 0.5))],
+				["East Stair Well", "east_stair", Rect2(xe + ti * 0.5, t, w - t - (xe + ti * 0.5), ih)]
+			]
+			stair_key = "west_stair"
 	# Create both floors of rooms first so walls and doors can reference their ids.
 	var ng: int = defs.size()
 	var grounds: Array = []
@@ -479,7 +501,9 @@ func _build_layout_planned(pid: String) -> void:
 		var key: String = String(d[1])
 		if key == stair_key:
 			stair_g_id = i
-		var floor_mat: String = "concrete" if key == "courtyard" else "concrete"
+		if key == "west_stair" or key == "east_stair":
+			stair_g_ids.append(i)
+		var floor_mat: String = "concrete"
 		var g: Dictionary = {"id": i, "name": String(d[0]), "key": key, "rect": rw, "floor": 0, "building": -1, "objects": [], "occupants": [], "stair": false}
 		var u: Dictionary = {"id": ng + i, "name": "Upper " + String(d[0]), "key": key, "rect": rw, "floor": 1, "building": -1, "objects": [], "occupants": [], "stair": false}
 		rooms.append(g)
@@ -489,7 +513,9 @@ func _build_layout_planned(pid: String) -> void:
 		var pr: Dictionary = _next_part({"kind": "floor", "outer": false, "wall_side": -1, "material": floor_mat, "hp": 140.0 * (1.25 if key == "courtyard" else 1.0), "max_hp": 140.0 * (1.25 if key == "courtyard" else 1.0), "rect": rw, "room_a": i, "room_b": i, "floor": 0, "breached": false, "broken": false, "pos": rw.position + rw.size * 0.5})
 		if key == "courtyard":
 			pr["material"] = "concrete"
-		var pu: Dictionary = _next_part({"kind": "floor", "outer": false, "wall_side": -1, "material": "timber", "hp": 110.0, "max_hp": 110.0, "rect": rw, "room_a": ng + i, "room_b": ng + i, "floor": 1, "breached": false, "broken": false, "pos": rw.position + rw.size * 0.5})
+		var upper_mat: String = "concrete" if pid == "command_block" else "timber"
+		var upper_hp: float = 140.0 if pid == "command_block" else 110.0
+		var pu: Dictionary = _next_part({"kind": "floor", "outer": false, "wall_side": -1, "material": upper_mat, "hp": upper_hp, "max_hp": upper_hp, "rect": rw, "room_a": ng + i, "room_b": ng + i, "floor": 1, "breached": false, "broken": false, "pos": rw.position + rw.size * 0.5})
 		pu["floor"] = 1
 
 	# Outer walls, windows and outer doors.
@@ -589,13 +615,46 @@ func _build_layout_planned(pid: String) -> void:
 			var st_w2: float = minf(16.0, ww)
 			stair_r = Rect2(px + t + 2.0, py + cy0b + ti * 0.5 + 4.0, st_w2, minf(42.0, (cy1b - cy0b) - ti - 8.0))
 			core_r = Rect2(px + cx1c - 6.0, py + cy1b - 6.0, 12.0, 12.0)
+		"command_block":
+			var cb_sx: float = minf(64.0, w * 0.24)
+			var cb_xw: float = t + cb_sx
+			var cb_xe: float = w - t - cb_sx
+			var cb_hall_b: float = t + ih * 0.55
+			_add_planned_wall_v(px, py, rooms, cb_xw, t, h - t, ti, "concrete", [t + ih * 0.28, t + ih * 0.78])
+			_add_planned_wall_v(px, py, rooms, cb_xe, t, h - t, ti, "concrete", [t + ih * 0.28, t + ih * 0.78])
+			_add_planned_wall_h(px, py, rooms, cb_xw, cb_xe, cb_hall_b, ti, "concrete", [w * 0.5])
+			var wr0: Rect2 = (grounds[int(stair_g_ids[0])] as Dictionary)["rect"]
+			var er0: Rect2 = (grounds[int(stair_g_ids[1])] as Dictionary)["rect"]
+			var cb_st_h: float = minf(46.0, minf(wr0.size.y, er0.size.y) - 24.0)
+			stair_r = Rect2(wr0.position.x + (wr0.size.x - 16.0) * 0.5, wr0.position.y + 10.0, 16.0, cb_st_h)
+			core_r = Rect2(px + cb_xw + 4.0, py + cb_hall_b - 14.0, 12.0, 12.0)
 
-	stairs = _next_part({"kind": "stairs", "outer": false, "wall_side": -1, "material": "timber", "hp": 120.0, "max_hp": 120.0, "rect": stair_r, "room_a": stair_g_id, "room_b": ng + stair_g_id, "floor": 0, "breached": false, "broken": false, "pos": stair_r.position + stair_r.size * 0.5})
-	(grounds[stair_g_id] as Dictionary)["stair"] = true
-	(uppers[stair_g_id] as Dictionary)["stair"] = true
+	if pid == "command_block" and stair_g_ids.size() >= 2:
+		var wg_id: int = int(stair_g_ids[0])
+		var eg_id: int = int(stair_g_ids[1])
+		var wr: Rect2 = (grounds[wg_id] as Dictionary)["rect"]
+		var er: Rect2 = (grounds[eg_id] as Dictionary)["rect"]
+		var cb_h: float = minf(46.0, minf(wr.size.y, er.size.y) - 24.0)
+		var w_stair_r: Rect2 = Rect2(wr.position.x + (wr.size.x - 16.0) * 0.5, wr.position.y + 10.0, 16.0, cb_h)
+		var e_stair_r: Rect2 = Rect2(er.position.x + (er.size.x - 16.0) * 0.5, er.position.y + 10.0, 16.0, cb_h)
+		stairs = _next_part({"kind": "stairs", "outer": false, "wall_side": -1, "material": "concrete", "hp": 160.0, "max_hp": 160.0, "rect": w_stair_r, "room_a": wg_id, "room_b": ng + wg_id, "floor": 0, "breached": false, "broken": false, "pos": w_stair_r.position + w_stair_r.size * 0.5})
+		_next_part({"kind": "stairs", "outer": false, "wall_side": -1, "material": "concrete", "hp": 160.0, "max_hp": 160.0, "rect": e_stair_r, "room_a": eg_id, "room_b": ng + eg_id, "floor": 0, "breached": false, "broken": false, "pos": e_stair_r.position + e_stair_r.size * 0.5})
+		(grounds[wg_id] as Dictionary)["stair"] = true
+		(uppers[wg_id] as Dictionary)["stair"] = true
+		(grounds[eg_id] as Dictionary)["stair"] = true
+		(uppers[eg_id] as Dictionary)["stair"] = true
+	else:
+		stairs = _next_part({"kind": "stairs", "outer": false, "wall_side": -1, "material": "timber", "hp": 120.0, "max_hp": 120.0, "rect": stair_r, "room_a": stair_g_id, "room_b": ng + stair_g_id, "floor": 0, "breached": false, "broken": false, "pos": stair_r.position + stair_r.size * 0.5})
+		(grounds[stair_g_id] as Dictionary)["stair"] = true
+		(uppers[stair_g_id] as Dictionary)["stair"] = true
 	core = _wall_part("core", false, -1, "concrete", core_r, stair_g_id, stair_g_id, 0, 1.5)
-	# Roof.
-	_next_part({"kind": "roof", "outer": true, "wall_side": -1, "material": "corrugated", "hp": 180.0, "max_hp": 180.0, "rect": rect.grow(-2.0), "room_a": -1, "room_b": -1, "floor": 2, "breached": false, "broken": false, "pos": rect.position + rect.size * 0.5})
+	# Roof. The command block has a flat concrete roof; other plans keep corrugated roof.
+	var roof_mat: String = "concrete" if pid == "command_block" else "corrugated"
+	var roof_hp: float = 240.0 if pid == "command_block" else 180.0
+	var roof_part: Dictionary = {"kind": "roof", "outer": true, "wall_side": -1, "material": roof_mat, "hp": roof_hp, "max_hp": roof_hp, "rect": rect.grow(-2.0), "room_a": -1, "room_b": -1, "floor": 2, "breached": false, "broken": false, "pos": rect.position + rect.size * 0.5}
+	if pid == "command_block":
+		roof_part["flat"] = true
+	_next_part(roof_part)
 
 	# One solid furniture piece per room on both floors; courtyard gets a supply stack.
 	for r in rooms:
@@ -612,13 +671,15 @@ func _build_layout_planned(pid: String) -> void:
 			"front_room", "south_room": otype = "sofa"
 			"west_room", "east_room": otype = "bed"
 			"east_north", "east_south", "north_room": otype = "table_wood" if fl == 0 else "bed"
-			"stair_hall": otype = "crate_stack"
+			"stair_hall", "west_stair", "east_stair": otype = "crate_stack"
+			"command_hall": otype = "table_wood"
+			"operations": otype = "shelf_wood" if fl == 0 else "table_wood"
 			"courtyard": otype = "crate_stack"
 		if fl == 1 and key2 in ["front_room", "south_room", "north_room"]:
 			otype = "bed"
 		var sz: Vector2 = Vector2(minf(34.0, rr.size.x * 0.42), minf(24.0, rr.size.y * 0.42))
 		var off: Vector2 = Vector2(3.0, 3.0)
-		if key2 == "courtyard":
+		if key2 == "courtyard" or key2 == "west_stair" or key2 == "east_stair":
 			off = Vector2(rr.size.x - sz.x - 4.0, rr.size.y - sz.y - 4.0)
 		elif key2 == "stair_hall" or key2 == "west_room":
 			off = Vector2(3.0, rr.size.y - sz.y - 3.0)
