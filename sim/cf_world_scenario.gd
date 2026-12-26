@@ -730,6 +730,7 @@ static func _unit_dict(w: SimWorld, id: int, team: int, kind: String, name: Stri
 		"member_ids": [], "vehicle_id": -1,
 		"order_pos": Vector2.ZERO, "order_facing": 0.0, "order_frontage": 1.0, "has_order": false,
 		"hold_fire": false, "force_prone": false, "holding": false, "suppress_target": Vector2.INF,
+		"pinned": false, "pin_denied": false,
 		"suppress_timer": 0.0, "surrendered": false, "resupplying": false, "rally_cd": 0.0,
 		"ai_think": 0.0, "ai_mg_cd": 0.0, "ai_last_seen": Vector2.INF, "ai_last_seen_time": -99.0, "ai_order_time": -99.0,
 		"ai_probe_done": false, "ai_push_timer": 0.0, "ai_fallback": false, "ai_started": false,

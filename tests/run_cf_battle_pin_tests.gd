@@ -155,10 +155,27 @@ extends SceneTree
 ##   7711: us down 225 -> 226, ins down 277 -> 297, fingerprint 1834845876 -> 1951803144, re-pathed 43 -> 89, medics finish the job
 ##    992: us down 195 -> 162, ins down 279 -> 286, fingerprint 69092329 -> 26384548, re-pathed 37 -> 56, medics finish the job
 ##   4242: us down 136 -> 224, ins down 276 -> 255, fingerprint 963061547 -> 1072260980, re-pathed 19 -> 14, medics finish the job
+## Re-pinned on freebuff/cf-pinned off 9db5c89 (the PINNED state, buffy at room
+## 3223). buffy called the re-pin in that message, with the reason line per
+## seed: heavy fire now stops a squad. Until this step the word was only a HUD
+## string. Now a squad whose effective men average 55 suppress enters PINNED,
+## refuses a new advance order and holds the ground it has, and leaves at 45.
+## Every row below moved for that one reason: squads that used to walk on under
+## pinning fire now stop and shoot from cover, so the down counts, the positions
+## and the re-pathed counts all move. Contact stays 13.60 s on all three seeds,
+## so the spawns and the meeting line did not move. Squads that pinned, by the
+## pin event probe:
+##   7711: US 18 squads 4131 squad-ticks, INS 19 squads 1351 squad-ticks
+##    992: US 17 squads 3060 squad-ticks, INS 23 squads 1116 squad-ticks
+##   4242: US 27 squads 6348 squad-ticks, INS 21 squads 1835 squad-ticks
+## Rows (before -> after):
+##   7711: us down 226 -> 206, ins down 297 -> 289, fingerprint 1951803144 -> 1969645233, re-pathed 89 -> 54, pinned squads hold instead of advancing
+##    992: us down 162 -> 184, ins down 286 -> 295, fingerprint 26384548 -> 1552085005, re-pathed 56 -> 37, pinned squads hold instead of advancing
+##   4242: us down 224 -> 157, ins down 255 -> 276, fingerprint 1072260980 -> 2052647456, re-pathed 14 -> 36, pinned squads hold instead of advancing
 const PINNED: Dictionary = {
-	7711: {"us": 226, "ins": 297, "fp": 1951803144, "repathed": 89, "contact": 13.60},
-	992: {"us": 162, "ins": 286, "fp": 26384548, "repathed": 56, "contact": 13.60},
-	4242: {"us": 224, "ins": 255, "fp": 1072260980, "repathed": 14, "contact": 13.60},
+	7711: {"us": 206, "ins": 289, "fp": 1969645233, "repathed": 54, "contact": 13.60},
+	992: {"us": 184, "ins": 295, "fp": 1552085005, "repathed": 37, "contact": 13.60},
+	4242: {"us": 157, "ins": 276, "fp": 2052647456, "repathed": 36, "contact": 13.60},
 }
 
 var checks: int = 0
