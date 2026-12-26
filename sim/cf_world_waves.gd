@@ -1,0 +1,192 @@
+class_name CFWorldWaves
+extends RefCounted
+## Reinforcement waves (buffy, 3120). One area of sim_world.gd, taken out the way
+## the C3 split took out the other areas.
+##
+## A wave is men held back off the map at the start and sent in later as new
+## men. The reserve comes from the armour shelf, so a battle with no reserve
+## plays exactly as it does today. The Test map never holds a reserve, and a
+## shelf only applies at grand and field army.
+##
+## A held man is alive and on the roster but not on the field. His squad stands
+## at the entry point behind his own spawn, and is_effective() is false, so the
+## casualty, surrender, strength and end checks skip him until his wave lands.
+## If his side loses before the wave lands, he is simply not counted (buffy).
+##
+## The AI side sends its reserve when its field strength falls to the trigger
+## fraction of what it started with. A timed shelf sends both reserves at its
+## set second. The player sends his own reserve with the WAVE button.
+
+## The AI sends its wave when this share of its starting field strength is left.
+const TRIGGER_FRACTION: float = 0.62
+## How far behind the home spawn a reserve waits, in map units.
+const RESERVE_BACK: float = 150.0
+## Men of one wave are spread this far apart when they enter.
+const ENTRY_SPREAD: float = 22.0
+
+## The armour shelf this battle carries, from the player's loadout.
+static func shelf_option(w: SimWorld) -> String:
+	if w.player_loadout.size() > 4:
+		return String(w.player_loadout[4])
+	return ""
+
+## The point a reserve waits at and enters from: behind its own home spawn.
+static func entry_point(w: SimWorld, team: int) -> Vector2:
+	var md: Dictionary = CFMaps.get_map(w.map_id)
+	var home: Vector2 = md["us_spawn"] if team == CF.Team.US else md["ins_spawn"]
+	var centre: Vector2 = Vector2(float(md["width"]) * 0.5, float(md["height"]) * 0.5)
+	var away: Vector2 = home - centre
+	if away.length() < 1.0:
+		away = Vector2.LEFT if team == CF.Team.US else Vector2.RIGHT
+	return w.clamp_world(home + away.normalized() * RESERVE_BACK, 24.0)
+
+## Hold the shelf's reserve back at the start of a battle. Called once, after the
+## forces are spawned.
+static func setup(w: SimWorld) -> void:
+	w.wave_reserve.clear()
+	w.wave_initial.clear()
+	w.wave_timed = false
+	w.wave_timed_at = 0.0
+	w.wave_timed_done = false
+	w.wave_landed.clear()
+	if not CFLoadouts.wave_allowed(w.battle_size, w.map_id):
+		return
+	var shelf: String = shelf_option(w)
+	if shelf == "":
+		return
+	w.wave_timed = CFLoadouts.wave_timed_for(shelf)
+	w.wave_timed_at = CFLoadouts.wave_timed_at(shelf)
+	var counts: Dictionary = w.living_counts()
+	w.wave_initial[CF.Team.US] = int(counts["us_men"])
+	w.wave_initial[CF.Team.INS] = int(counts["ins_men"])
+	for team in [CF.Team.US, CF.Team.INS]:
+		var squads: int = CFLoadouts.wave_reserve_for(shelf, int(team))
+		if squads > 0:
+			_hold_team(w, int(team), squads)
+
+## Put the last squads of a side, never the commander's own squad, into the
+## reserve at the entry point.
+static func _hold_team(w: SimWorld, team: int, squads: int) -> void:
+	var ids: Array[int] = CFWorldScenario.team_squad_ids(w, team)
+	if ids.is_empty():
+		return
+	var keep: int = CFWorldScenario.player_unit_id(w) if w.player_side == team else -1
+	var picked: Array = []
+	for i in range(ids.size() - 1, -1, -1):
+		if picked.size() >= squads:
+			break
+		if int(ids[i]) == keep:
+			continue
+		picked.append(int(ids[i]))
+	if picked.is_empty():
+		return
+	var entry: Vector2 = entry_point(w, team)
+	var held: int = 0
+	for uid_v in picked:
+		var uid: int = int(uid_v)
+		var unit: Dictionary = w.units[uid]
+		var n: int = 0
+		for mid in unit["member_ids"]:
+			var s: CFSoldier = w.soldiers[int(mid)]
+			if not s.alive:
+				continue
+			s.wave_held = true
+			s.pos = entry
+			s.has_move_target = false
+			s.move_target = entry
+			s.path = PackedVector2Array()
+			s.path_index = 0
+			s.moving = false
+			s.stuck_time = 0.0
+			s.wave_entry = entry
+			n += 1
+		if n > 0:
+			unit["wave_held"] = true
+			unit["order_pos"] = entry
+			unit["has_order"] = false
+			unit["holding"] = true
+			held += n
+	w.wave_reserve[team] = held
+
+## One tick of the wave clock. Cheap: it returns at once while no reserve waits.
+static func update(w: SimWorld, _dt: float) -> void:
+	if w.wave_reserve.is_empty():
+		return
+	if w.wave_timed and not w.wave_timed_done and w.time >= w.wave_timed_at:
+		w.wave_timed_done = true
+		for team_v in w.wave_reserve.keys():
+			if int(w.wave_reserve.get(team_v, 0)) > 0:
+				send(w, int(team_v))
+	var ai: int = w.ai_team()
+	if int(w.wave_reserve.get(ai, 0)) <= 0:
+		return
+	var counts: Dictionary = w.living_counts()
+	var field: int = int(counts["us_men"]) if ai == CF.Team.US else int(counts["ins_men"])
+	var start: int = int(w.wave_initial.get(ai, 0))
+	if start > 0 and float(field) <= float(start) * TRIGGER_FRACTION:
+		send(w, ai)
+
+## Send one side's reserve in as new men. Returns how many men entered.
+static func send(w: SimWorld, team: int) -> int:
+	if int(w.wave_reserve.get(team, 0)) <= 0:
+		return 0
+	var md: Dictionary = CFMaps.get_map(w.map_id)
+	var entry: Vector2 = entry_point(w, team)
+	var target: Vector2 = md["us_spawn"] if team == CF.Team.US else md["ins_spawn"]
+	var facing: float = 0.0 if team == CF.Team.US else PI
+	var count: int = 0
+	var squads: Array = []
+	for uid in range(w.units.size()):
+		var unit: Dictionary = w.units[uid]
+		if not bool(unit.get("wave_held", false)):
+			continue
+		if int(unit["team"]) != team:
+			continue
+		var here: int = 0
+		for mid in unit["member_ids"]:
+			var s: CFSoldier = w.soldiers[int(mid)]
+			if not s.wave_held:
+				continue
+			s.wave_held = false
+			var side: Vector2 = Vector2(0.0, (float(here) - 1.5) * ENTRY_SPREAD)
+			s.pos = w.clamp_world(entry + side, 24.0)
+			s.move_target = target
+			s.has_move_target = true
+			s.path = w.nav_inf.find_path(s.pos, target) if w.nav_inf != null else PackedVector2Array()
+			s.path_index = 0
+			s.moving = true
+			s.stuck_time = 0.0
+			s.facing = facing
+			s.assigned_spot = -1
+			s.in_cover = false
+			here += 1
+		unit["wave_held"] = false
+		if here > 0:
+			count += here
+			squads.append(uid)
+	if count <= 0:
+		w.wave_reserve[team] = 0
+		return 0
+	for uid_v in squads:
+		w.issue_move_order(int(uid_v), target, facing, 0.88)
+	w.wave_reserve[team] = 0
+	w.wave_landed[team] = int(w.wave_landed.get(team, 0)) + count
+	w._emit_event({
+		"type": "wave_landed",
+		"team": "us" if team == CF.Team.US else "ins",
+		"count": count,
+		"pos": entry
+	})
+	return count
+
+## How many of a side's men are still held off the map.
+static func held(w: SimWorld, team: int) -> int:
+	return int(w.wave_reserve.get(team, 0))
+
+## The player's own reserve, for the WAVE button.
+static func player_held(w: SimWorld) -> int:
+	return held(w, w.player_side)
+
+## Send the player's reserve now. Returns how many men entered.
+static func player_send(w: SimWorld) -> int:
+	return send(w, w.player_side)

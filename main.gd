@@ -1571,6 +1571,8 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			_order_stairs()
 		"order_hold":
 			_order_hold()
+		"order_wave":
+			_order_wave()
 		"order_suppress":
 			_order_suppress()
 		"order_rally":
@@ -1777,6 +1779,17 @@ func _order_hold() -> void:
 	if not ok:
 		return
 	_cancel_support_mode()
+	play_ui_sound("ui_confirm")
+
+## The WAVE button (buffy, 3120): send the player's held men in as new men.
+## The button only shows while a reserve waits, so this is a no-op otherwise.
+func _order_wave() -> void:
+	if world == null:
+		return
+	var n: int = world.wave_player_send()
+	if n <= 0:
+		return
+	_show_banner("REINFORCEMENT WAVE: %d MEN IN" % n, CFTheme.COL_AMBER, 2.0)
 	play_ui_sound("ui_confirm")
 
 func _order_suppress() -> void:

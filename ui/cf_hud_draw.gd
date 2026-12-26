@@ -151,11 +151,17 @@ static func _primary_order_ids(v, world: RefCounted) -> Array[String]:
 	var kind: String = "infantry"
 	if uid >= 0 and uid < world.units.size():
 		kind = String(world.units[uid]["kind"])
+	var out: Array[String] = []
 	if kind == "tank":
-		return ["order_fire", "order_halt"]
-	if kind == "mortar":
-		return ["order_mortar_he", "order_mortar_smoke", "order_hold"]
-	return ["order_hold", "order_suppress", "order_rally", "order_stance", "order_smoke"]
+		out = ["order_fire", "order_halt"]
+	elif kind == "mortar":
+		out = ["order_mortar_he", "order_mortar_smoke", "order_hold"]
+	else:
+		out = ["order_hold", "order_suppress", "order_rally", "order_stance", "order_smoke"]
+	# The WAVE button sits on the bar while the player has a reserve to send.
+	if world.has_method("wave_player_held") and int(world.wave_player_held()) > 0:
+		out.push_front("order_wave")
+	return out
 
 static func _slim_primary_orders(v, world: RefCounted) -> Array:
 	var full: Array = CFBattleDraw._order_buttons(v, world)

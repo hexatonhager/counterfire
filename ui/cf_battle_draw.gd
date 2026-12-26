@@ -368,7 +368,24 @@ static func _draw_minimap(v, world: RefCounted, r: Rect2, interactive: bool) -> 
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(r.position.x + (12 if big_mm else 6), r.position.y + (8 if big_mm else 4)), "TACTICAL MAP", 19 if big_mm else 10, Color(0.9, 0.82, 0.66, 0.8))
 	v._hit(r, "minimap", null, interactive)
 
+## The WAVE button (buffy, 3120). It only shows when the shelf gives the player
+## a reserve, and it sends the player's held men in as new men.
+static func _wave_button(world: RefCounted) -> Dictionary:
+	if not world.has_method("wave_player_held"):
+		return {}
+	var held: int = int(world.wave_player_held())
+	if held <= 0:
+		return {}
+	return {"id": "order_wave", "label": "WAVE", "sub": "%d READY" % held, "active": false, "emph": true, "row": 0, "icon_sheet": "order_icons", "icon_key": "assault"}
+
 static func _order_buttons(v, world: RefCounted) -> Array:
+	var out: Array = CFBattleDraw._order_buttons_base(v, world)
+	var wave: Dictionary = CFBattleDraw._wave_button(world)
+	if not wave.is_empty():
+		out.append(wave)
+	return out
+
+static func _order_buttons_base(v, world: RefCounted) -> Array:
 	var out: Array = []
 	var uid: int = int(v.game.selected_unit)
 	if uid < 0 or bool(v.game.selected_building) or not world.unit_is_alive(uid):

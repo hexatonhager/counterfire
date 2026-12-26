@@ -193,9 +193,17 @@ func _arrive() -> void:
 func is_alive() -> bool:
 	return alive
 
-## A man who can still move and fight. Wounded, surrendered and dead men cannot.
+## A man held back off the map as a wave reserve (buffy, 3120). He is on the
+## roster and alive, but he is not on the field until his wave lands, so every
+## casualty, surrender, strength and end check skips him.
+var wave_held: bool = false
+## Where his wave enters the map, set when his squad goes into the reserve.
+var wave_entry: Vector2 = Vector2.ZERO
+
+## A man who can still move and fight. Wounded, surrendered, dead and held-back
+## men cannot.
 func is_effective() -> bool:
-	return alive and not downed and not surrendered
+	return alive and not downed and not surrendered and not wave_held
 
 ## A man who can move and fire right now (not stunned, trapped or blinded into inaction).
 func is_mobile() -> bool:

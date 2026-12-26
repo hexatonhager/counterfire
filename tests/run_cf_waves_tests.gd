@@ -1,0 +1,197 @@
+extends SceneTree
+## Reinforcement wave suite (buffy, 3120). A wave is men held back off the map at
+## the start and sent in later as new men. The reserve comes from the armour
+## shelf and is off on every shipped shelf, so nothing changes unless a shelf
+## asks for one. The Test map never holds a reserve, and a shelf only applies at
+## grand and field army.
+## Run: godot --headless --path . -s res://tests/run_cf_waves_tests.gd
+
+var passed: int = 0
+var failed: int = 0
+var failures: Array = []
+
+func check(cond: bool, name: String, detail: String = "") -> void:
+	if cond:
+		passed += 1
+		print("PASS  ", name)
+	else:
+		failed += 1
+		failures.append(name)
+		print("FAIL  ", name, ("  [" + detail + "]") if detail != "" else "")
+
+## A player loadout for this battle, with the armour slot set to one shelf.
+func _loadout(side: int, mode: String, size: int, shelf: String) -> Array:
+	var out: Array = CFLoadouts.default_choices(side, mode, size)
+	while out.size() < 5:
+		out.append("rifle")
+	out[4] = shelf
+	return out
+
+## A grand battle on Old District with the player attacking as US.
+func _grand(p_seed: int, shelf: String) -> SimWorld:
+	var lo: Array = _loadout(CF.Team.US, "attack", CF.SIZE_GRAND, shelf)
+	return SimWorld.new(p_seed, true, "us_army", "insurgents", true, false, 1, CFMaps.DISTRICT_ID, "attack", CF.Team.US, "", CF.SIZE_GRAND, lo)
+
+func _effective(w: SimWorld, team: int) -> int:
+	var n: int = 0
+	for s in w.soldiers:
+		if s.team == team and s.is_effective():
+			n += 1
+	return n
+
+func _held_men(w: SimWorld) -> int:
+	var n: int = 0
+	for s in w.soldiers:
+		if s.wave_held:
+			n += 1
+	return n
+
+func _init() -> void:
+	# 1. The shipped shelves carry no reserve, so a battle plays as it does today.
+	CFLoadouts.clear_wave_plan_override()
+	for shelf in ["armored", "tank_mrap", "tank_only"]:
+		var plan: Dictionary = CFLoadouts.wave_shelf_plan(shelf)
+		check(int(plan["us"]) == 0 and int(plan["ins"]) == 0, "shelf %s holds no reserve" % shelf)
+		check(not CFLoadouts.wave_timed_for(shelf), "shelf %s has no timed wave" % shelf)
+	check(CFLoadouts.wave_shelf_plan("").is_empty() == false and int(CFLoadouts.wave_shelf_plan("")["us"]) == 0, "an empty shelf holds no reserve")
+	check(CFLoadouts.wave_shelf_plan("no_such_shelf").get("us", 0) == 0, "an unknown shelf holds no reserve")
+
+	# 2. A shelf that asks for a reserve holds the player's last squad back.
+	CFLoadouts.set_wave_plan_override({"us": 1, "ins": 0, "timed": false, "timed_at": 0.0})
+	var w: SimWorld = _grand(7711, "armored")
+	check(w.wave_active(), "a shelf with a reserve makes the battle carry waves")
+	check(w.wave_player_held() == 8, "one grand squad waits off the map", "held %d" % w.wave_player_held())
+	check(_held_men(w) == 8, "eight held men, one grand squad", "men %d" % _held_men(w))
+	var counts: Dictionary = w.living_counts()
+	check(int(counts["us_men"]) == 32 - 8, "held men are not on the field", "us_men %d" % int(counts["us_men"]))
+	check(_effective(w, CF.Team.US) == 24, "24 US men are on the field, 8 wait", "effective %d" % _effective(w, CF.Team.US))
+	check(_effective(w, CF.Team.INS) == 32, "the other side keeps its whole force", "effective %d" % _effective(w, CF.Team.INS))
+
+	# 3. Held men wait behind their own spawn, not inside the fight.
+	var entry: Vector2 = CFWorldWaves.entry_point(w, CF.Team.US)
+	check(entry.distance_to(CFMaps.get_map(w.map_id)["us_spawn"]) > 100.0, "the reserve stands behind the US spawn", "d %.1f" % entry.distance_to(CFMaps.get_map(w.map_id)["us_spawn"]))
+	var near_entry: int = 0
+	for s in w.soldiers:
+		if s.wave_held and s.pos.distance_to(entry) <= 2.0:
+			near_entry += 1
+	check(near_entry == 8, "every held man stands at the entry point", "men %d" % near_entry)
+	var near_objective: int = 0
+	for s in w.soldiers:
+		if not s.wave_held:
+			continue
+		for o in w.objectives:
+			if s.pos.distance_to(o["pos"]) <= float(o["radius"]):
+				near_objective += 1
+				break
+	check(near_objective == 0, "no held man stands on an objective", "men %d" % near_objective)
+
+	# 4. Held men are no loss and no casualty while they wait.
+	check(int(w.stats[CF.Team.US]["casualties"]) == 0, "held men are not counted as casualties", "cas %d" % int(w.stats[CF.Team.US]["casualties"]))
+	check(int(w.stats[CF.Team.US]["surrendered"]) == 0, "held men are not counted as surrendered", "surr %d" % int(w.stats[CF.Team.US]["surrendered"]))
+
+	# 5. The player sends his own wave, and it enters as new men, from the WAVE
+	# button, which only shows while a reserve waits.
+	var wave_btn: Dictionary = CFBattleDraw._wave_button(w)
+	check(not wave_btn.is_empty(), "the WAVE button shows while a reserve waits")
+	check(String(wave_btn.get("id", "")) == "order_wave", "the WAVE button carries its order id")
+	check(String(wave_btn.get("sub", "")) == "8 READY", "the WAVE button counts the men ready", "sub %s" % String(wave_btn.get("sub", "")))
+	var held_units: Array = []
+	for uid in range(w.units.size()):
+		if bool((w.units[uid] as Dictionary).get("wave_held", false)):
+			held_units.append(uid)
+	check(held_units.size() == 1, "one squad waits in the reserve", "units %d" % held_units.size())
+	var landed: int = w.wave_player_send()
+	check(landed == 8, "the player's wave lands eight men", "landed %d" % landed)
+	check(w.wave_player_held() == 0, "no one waits after the wave lands")
+	check(w.wave_player_send() == 0, "a second wave button press sends nobody")
+	check(_effective(w, CF.Team.US) == 32, "the wave puts the whole force on the field", "effective %d" % _effective(w, CF.Team.US))
+	check(int(w.wave_landed.get(CF.Team.US, 0)) == 8, "eight men are noted as landed", "landed %d" % int(w.wave_landed.get(CF.Team.US, 0)))
+	var ordered: int = 0
+	for uid_v in held_units:
+		var unit: Dictionary = w.units[int(uid_v)]
+		if bool(unit.get("has_order", false)):
+			ordered += 1
+	check(ordered == held_units.size(), "the landed squad takes its order", "units %d of %d" % [ordered, held_units.size()])
+
+	# 6. The AI side holds its own reserve and sends it when its field force thins.
+	CFLoadouts.set_wave_plan_override({"us": 0, "ins": 1, "timed": false, "timed_at": 0.0})
+	var w2: SimWorld = _grand(992, "armored")
+	check(CFWorldWaves.held(w2, CF.Team.INS) == 8, "the AI side holds one squad back", "held %d" % CFWorldWaves.held(w2, CF.Team.INS))
+	check(CFWorldWaves.held(w2, CF.Team.US) == 0, "the US side holds nobody at this shelf")
+	for i in range(4):
+		w2.step()
+	check(CFWorldWaves.held(w2, CF.Team.INS) == 8, "the AI wave does not land at the start", "held %d" % CFWorldWaves.held(w2, CF.Team.INS))
+	# Thin the AI field force to below the trigger share.
+	var dropped: int = 0
+	for s in w2.soldiers:
+		if s.team == CF.Team.INS and not s.wave_held and dropped < 14:
+			s.downed = true
+			dropped += 1
+	for i in range(4):
+		w2.step()
+	check(CFWorldWaves.held(w2, CF.Team.INS) == 0, "the AI wave lands when its field force thins", "held %d" % CFWorldWaves.held(w2, CF.Team.INS))
+	check(int(w2.wave_landed.get(CF.Team.INS, 0)) == 8, "eight AI men are noted as landed", "landed %d" % int(w2.wave_landed.get(CF.Team.INS, 0)))
+
+	# 7. A timed shelf sends both reserves in on the clock.
+	CFLoadouts.set_wave_plan_override({"us": 1, "ins": 1, "timed": true, "timed_at": 4.0})
+	var w3: SimWorld = _grand(4242, "armored")
+	check(w3.wave_timed, "a timed shelf sets the timed wave")
+	check(is_equal_approx(w3.wave_timed_at, 4.0), "the timed wave keeps its second", "at %.1f" % w3.wave_timed_at)
+	check(CFWorldWaves.held(w3, CF.Team.US) == 8 and CFWorldWaves.held(w3, CF.Team.INS) == 8, "both sides hold a squad", "us %d ins %d" % [CFWorldWaves.held(w3, CF.Team.US), CFWorldWaves.held(w3, CF.Team.INS)])
+	check(not CFBattleDraw._wave_button(w3).is_empty(), "the WAVE button shows on a timed shelf too")
+	var before: int = 0
+	while w3.time < 3.5 and before < 400:
+		w3.step()
+		before += 1
+	check(CFWorldWaves.held(w3, CF.Team.US) == 8, "the timed wave waits before its second", "t %.1f" % w3.time)
+	while w3.time < 4.6 and before < 400:
+		w3.step()
+		before += 1
+	check(CFWorldWaves.held(w3, CF.Team.US) == 0 and CFWorldWaves.held(w3, CF.Team.INS) == 0, "the timed wave lands both squads", "us %d ins %d" % [CFWorldWaves.held(w3, CF.Team.US), CFWorldWaves.held(w3, CF.Team.INS)])
+
+	# 8. A shelf with no timed wave never lands one on its own.
+	CFLoadouts.set_wave_plan_override({"us": 1, "ins": 0, "timed": false, "timed_at": 4.0})
+	var w4: SimWorld = _grand(4243, "armored")
+	check(not w4.wave_timed, "a shelf with no timed wave stays untimed")
+	for i in range(200):
+		w4.step()
+	check(CFWorldWaves.held(w4, CF.Team.US) == 8, "the player's reserve still waits with no timed wave", "t %.1f held %d" % [w4.time, CFWorldWaves.held(w4, CF.Team.US)])
+
+	# 9. The Test map has no waves, and neither has a skirmish.
+	CFLoadouts.set_wave_plan_override({"us": 1, "ins": 1, "timed": true, "timed_at": 3.0})
+	var test_lo: Array = _loadout(CF.Team.US, "firefight", CF.SIZE_SKIRMISH, "armored")
+	var wt: SimWorld = SimWorld.new(11, true, "us_army", "insurgents", false, false, 1, CFMaps.TEST_ID, "firefight", CF.Team.US, "", CF.SIZE_SKIRMISH, test_lo)
+	check(not wt.wave_active(), "the Test map holds no reserve")
+	check(_held_men(wt) == 0, "no man is held on the Test map")
+	check(not CFLoadouts.wave_allowed(CF.SIZE_SKIRMISH, CFMaps.DISTRICT_ID), "a skirmish carries no reserve")
+	check(not CFLoadouts.wave_allowed(CF.SIZE_GRAND, CFMaps.TEST_ID), "the Test map carries no reserve at any size")
+	check(CFLoadouts.wave_allowed(CF.SIZE_GRAND, CFMaps.DISTRICT_ID), "a grand battle on Old District may carry a reserve")
+	check(CFLoadouts.wave_allowed(CF.SIZE_ARMY, CFMaps.DISTRICT_ID), "a field army on Old District may carry a reserve")
+	var w5: SimWorld = SimWorld.new(12, true, "us_army", "insurgents", true, false, 1, CFMaps.DISTRICT_ID, "attack", CF.Team.US, "", CF.SIZE_SKIRMISH, _loadout(CF.Team.US, "attack", CF.SIZE_SKIRMISH, "armored"))
+	check(not w5.wave_active() and _held_men(w5) == 0, "a skirmish on Old District holds no reserve")
+
+	# 10. A battle with no reserve plays with every man on the field.
+	CFLoadouts.clear_wave_plan_override()
+	var w6: SimWorld = _grand(7711, "armored")
+	check(not w6.wave_active(), "the shipped shelf carries no waves")
+	check(_held_men(w6) == 0, "nobody waits off the map")
+	check(CFBattleDraw._wave_button(w6).is_empty(), "no WAVE button without a reserve")
+	check(_effective(w6, CF.Team.US) == 32 and _effective(w6, CF.Team.INS) == 32, "both sides field 32 men", "us %d ins %d" % [_effective(w6, CF.Team.US), _effective(w6, CF.Team.INS)])
+
+	# 11. A held man is not counted at the end: if the field force dies first, the
+	# battle ends without him, which is the agreed rule.
+	CFLoadouts.set_wave_plan_override({"us": 1, "ins": 0, "timed": false, "timed_at": 0.0})
+	var w7: SimWorld = _grand(7712, "armored")
+	for s in w7.soldiers:
+		if s.team == CF.Team.US and not s.wave_held:
+			s.alive = false
+	for i in range(3):
+		w7.step()
+	check(w7.result != "", "the battle ends when the field force is gone", "result %s" % w7.result)
+	check(CFWorldWaves.held(w7, CF.Team.US) == 8, "the reserve is still off the map when the battle ends", "held %d" % CFWorldWaves.held(w7, CF.Team.US))
+	CFLoadouts.clear_wave_plan_override()
+
+	print("=== RESULT: %d passed, %d failed ===" % [passed, failed])
+	if failed > 0:
+		print("FAILED: ", failures)
+	quit(0 if failed == 0 else 1)

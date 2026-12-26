@@ -34,6 +34,7 @@ static func _setup(w: SimWorld) -> void:
 	w._setup_civilians()
 	if w.mode == "defense":
 		w._ai_defender_deploy()
+	w._waves_setup()
 
 static func _setup_test_map(w: SimWorld) -> void:
 	w.buildings.clear()

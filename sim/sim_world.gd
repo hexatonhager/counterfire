@@ -227,6 +227,14 @@ var defend_remaining: float = 120.0
 var mission_complete: bool = false
 var objectives: Array = []
 var defender_heat: Array[float] = []
+## Reinforcement waves (buffy, 3120): the reserve each side holds off the map,
+## its starting field strength, the men each side has landed and the timed wave.
+var wave_reserve: Dictionary = {}
+var wave_initial: Dictionary = {}
+var wave_landed: Dictionary = {}
+var wave_timed: bool = false
+var wave_timed_at: float = 0.0
+var wave_timed_done: bool = false
 var defender_reinforcements: int = 0
 var defender_last_reinforced: int = -1
 var defender_reinforce_cd: float = 0.0
@@ -296,6 +304,24 @@ func ai_side() -> int:
 
 func _ai_budget_choices() -> Array:
 	return CFWorldScenario._ai_budget_choices(self)
+
+func _waves_setup() -> void:
+	CFWorldWaves.setup(self)
+
+func _waves_update(dt: float) -> void:
+	CFWorldWaves.update(self, dt)
+
+## How many of the player's men wait off the map as a wave reserve.
+func wave_player_held() -> int:
+	return CFWorldWaves.player_held(self)
+
+## Send the player's wave reserve in now. Returns how many men entered.
+func wave_player_send() -> int:
+	return CFWorldWaves.player_send(self)
+
+## True when this battle carries a wave reserve on either side.
+func wave_active() -> bool:
+	return not wave_reserve.is_empty()
 
 func _setup() -> void:
 	CFWorldScenario._setup(self)
@@ -901,6 +927,8 @@ func step() -> void:
 			if _defender_ai_timer >= 0.5:
 				_update_defender_ai(_defender_ai_timer)
 				_defender_ai_timer = 0.0
+	if wave_timed or not wave_reserve.is_empty():
+		_waves_update(dt)
 	if step_prof_on:
 		sp_mark("projectiles_support")
 	# 8. Objectives, defend timer and cosmetic effects.

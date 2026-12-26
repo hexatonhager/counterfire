@@ -547,3 +547,53 @@ static func vehicle_cap_for(option_id: String, default_cap: int) -> int:
 		"armored":
 			return default_cap
 	return default_cap
+
+## Reinforcement waves (buffy, 3120). A wave is men held back off the map at the
+## start and sent in later as new men. The reserve is off on every shelf, so a
+## battle plays exactly as it does today unless a shelf asks for one. Shelves
+## apply at grand and field army only, and the Test map has no waves at all.
+## "us" and "ins" are squads held back per side, "timed" sends both reserves in
+## at "timed_at" seconds, and the player can send his own reserve earlier with
+## the WAVE button.
+const WAVE_SHELF_OFF: Dictionary = {"us": 0, "ins": 0, "timed": false, "timed_at": 0.0}
+const WAVE_SHELF_PLAN: Dictionary = {
+	"armored": {"us": 0, "ins": 0, "timed": false, "timed_at": 0.0},
+	"tank_mrap": {"us": 0, "ins": 0, "timed": false, "timed_at": 0.0},
+	"tank_only": {"us": 0, "ins": 0, "timed": false, "timed_at": 0.0}
+}
+## Set by a test to try a shelf plan without changing the shipped table.
+static var wave_plan_override: Dictionary = {}
+
+static func set_wave_plan_override(plan: Dictionary) -> void:
+	wave_plan_override = plan.duplicate(true)
+
+static func clear_wave_plan_override() -> void:
+	wave_plan_override = {}
+
+## The wave plan for one armour shelf. An unknown or empty shelf carries none.
+static func wave_shelf_plan(option_id: String) -> Dictionary:
+	if not wave_plan_override.is_empty():
+		return wave_plan_override.duplicate(true)
+	if WAVE_SHELF_PLAN.has(option_id):
+		return (WAVE_SHELF_PLAN[option_id] as Dictionary).duplicate(true)
+	return WAVE_SHELF_OFF.duplicate(true)
+
+## Squads a side holds back at this shelf. 0 means no reserve and no waves.
+static func wave_reserve_for(option_id: String, team: int) -> int:
+	var plan: Dictionary = wave_shelf_plan(option_id)
+	var key: String = "us" if team == CF.Team.US else "ins"
+	return maxi(0, int(plan.get(key, 0)))
+
+## True when this shelf sends both reserves in on the clock.
+static func wave_timed_for(option_id: String) -> bool:
+	return bool(wave_shelf_plan(option_id).get("timed", false))
+
+## The second a timed wave lands at. Ignored when the shelf is not timed.
+static func wave_timed_at(option_id: String) -> float:
+	return maxf(1.0, float(wave_shelf_plan(option_id).get("timed_at", 0.0)))
+
+## A reserve is allowed at grand and field army only, on every map but Test.
+static func wave_allowed(battle_size: int, map_id: String) -> bool:
+	if String(map_id) == CFMaps.TEST_ID:
+		return false
+	return battle_size >= CF.SIZE_GRAND
