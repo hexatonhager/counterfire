@@ -59,10 +59,66 @@ static func hold_pos(unit: Dictionary, centroid: Vector2) -> Vector2:
 		return p
 	return centroid
 
+## A squad reads PINNED while heavy fire has stopped its advance. The line to
+## enter is higher than the line to leave, so the word cannot flap, and an
+## advance order is refused inside that band. The player can push the squad
+## through with a second order, which marks the men as pressing on.
+const PIN_ENTER: float = 55.0
+const PIN_RELEASE: float = 45.0
+
+## At least one effective man is on a live move order from the player.
+static func unit_is_pressed_on(w: SimWorld, unit_id: int) -> bool:
+	var unit: Dictionary = w.units[unit_id]
+	for mid in unit["member_ids"]:
+		var s: CFSoldier = w.soldiers[mid]
+		if s.is_effective() and s.is_pressing_on():
+			return true
+	return false
+
+## Once a tick: a squad enters PINNED when its effective men average PIN_ENTER
+## or more suppress and no man is pressing on, and leaves it when the average
+## falls under PIN_RELEASE. Entering the state stops the advance where the
+## squad stands, and that hold is issued once, so a pinned squad costs nothing
+## to keep.
+static func update_pinned_units(w: SimWorld) -> void:
+	for unit_id in range(w.units.size()):
+		var unit: Dictionary = w.units[unit_id]
+		if String(unit["kind"]) != "infantry":
+			continue
+		if w.unit_effective_count(unit_id) <= 0 or unit_is_pressed_on(w, unit_id):
+			unit["pinned"] = false
+			unit["pin_denied"] = false
+			continue
+		var sup: float = w.unit_suppress_avg(unit_id)
+		if bool(unit.get("pinned", false)):
+			if sup < PIN_RELEASE:
+				unit["pinned"] = false
+				unit["pin_denied"] = false
+			continue
+		if sup < PIN_ENTER:
+			continue
+		# Stop the advance first: the hold order is an order, and a pinned squad
+		# refuses those.
+		if bool(unit.get("has_order", false)) and not bool(unit.get("holding", false)):
+			w.issue_hold_order(unit_id)
+		unit["pinned"] = true
+		unit["pin_denied"] = false
+
 static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, facing: float, frontage: float, from_player: bool = false) -> void:
 	if unit_id < 0 or unit_id >= w.units.size():
 		return
 	var unit: Dictionary = w.units[unit_id]
+	if String(unit["kind"]) == "infantry" and bool(unit.get("pinned", false)):
+		if not from_player:
+			# An AI advance stays refused until the fire lets up.
+			return
+		if not bool(unit.get("pin_denied", false)):
+			# First player order: refused. The squad holds where it stands.
+			unit["pin_denied"] = true
+			return
+		# Ordered again: the player pushes the squad through at crouch pace.
+		unit["pin_denied"] = false
+		unit["pinned"] = false
 	target_pos = w.clamp_world(target_pos, 26.0)
 	var f: float = clampf(frontage, 0.70, 1.40)
 	unit["order_pos"] = target_pos

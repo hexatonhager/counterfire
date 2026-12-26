@@ -780,7 +780,17 @@ func unit_status_text(unit_id: int, viewer_team: int = CF.Team.US) -> String:
 				blind_n += 1
 	if trapped_n > 0:
 		return "TRAPPED"
-	if unit_suppress_avg(unit_id) >= 55.0 or unit_morale_avg(unit_id) <= 22.0:
+	# Heavy fire tells the player two different things. A squad he has sent
+	# forward is PRESSING, and one the fire has stopped is PINNED. The flag
+	# holds between the two lines, so the word cannot flicker.
+	var pressing_n: int = 0
+	for mid in unit["member_ids"]:
+		var sp: CFSoldier = soldiers[mid]
+		if sp.is_effective() and sp.is_pressing_on():
+			pressing_n += 1
+	if pressing_n > 0 and unit_suppress_avg(unit_id) >= CFWorldOrders.PIN_RELEASE:
+		return "PRESSING"
+	if bool(unit.get("pinned", false)):
 		return "PINNED"
 	if blind_n >= maxi(1, effective / 2) and moving == 0:
 		return "BLINDED"
@@ -853,8 +863,9 @@ func step() -> void:
 			return
 	if step_prof_on:
 		sp_mark("status_4hz")
-	# 3. Unit order timers.
+	# 3. Unit order timers, and the pinned state heavy fire puts a squad in.
 	_update_unit_timers(dt)
+	_update_pinned_units()
 	# 4. Movement, stance and cover. Grand battles move half the men each tick
 	# with double dt, so 64-unit movement costs half as much per tick.
 	var _mov_dt: float = dt * 2.0 if battle_size >= CF.SIZE_GRAND else dt
@@ -1085,6 +1096,9 @@ func order_resupply(unit_id: int) -> bool:
 
 func _update_unit_timers(dt: float) -> void:
 	return CFWorldOrders._update_unit_timers(self, dt)
+
+func _update_pinned_units() -> void:
+	return CFWorldOrders.update_pinned_units(self)
 
 func issue_fire_order(unit_id: int, target_pos: Vector2) -> bool:
 	return CFWorldOrders.issue_fire_order(self, unit_id, target_pos)
