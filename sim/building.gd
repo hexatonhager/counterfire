@@ -907,6 +907,9 @@ func take_heavy_hit(hit_pos: Vector2, opts: Dictionary = {}) -> Dictionary:
 		if float(core["hp"]) <= 0.0:
 			core["breached"] = true
 			wall_serial += 1
+			# The core is a block rect like a wall, so this breach has to move the
+			# same revision and drop the same cached sight answers.
+			CFBuilding.sight_rev += 1
 
 	# 3. Structural integrity + state progression.
 	integrity = maxf(6.0, integrity - sdamage)
