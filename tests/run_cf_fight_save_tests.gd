@@ -6,6 +6,7 @@ extends SceneTree
 ## Run: godot --headless --path . -s tests/run_cf_fight_save_tests.gd
 
 var passed: int = 0
+var main: Node = null
 var failed: int = 0
 var failures: Array = []
 
@@ -24,6 +25,7 @@ func _initialize() -> void:
 	test_reserve_travels()
 	test_refuses_other_build()
 	test_refuses_damaged()
+	await test_save_and_resume_from_the_screen()
 	print("CHECKS: %d   FAILURES: %d" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
@@ -126,6 +128,70 @@ func test_reserve_travels() -> void:
 		if s.wave_held:
 			after += 1
 	check(after <= before, "the loaded fight sends the men it held, and holds no new ones", "%d then %d" % [before, after])
+
+## The screen path: SAVE FIGHT on the pause sheet writes the fight, the main
+## menu shows RESUME FIGHT, and that row puts the same fight back on screen.
+func test_save_and_resume_from_the_screen() -> void:
+	CFFightSave.clear()
+	main = load("res://main.gd").new()
+	get_root().add_child(main)
+	await process_frame
+	main._to_menu()
+	main.custom_map_id = CFMaps.TEST_ID
+	main.custom_mode = "firefight"
+	main.custom_side = CF.Team.US
+	main.custom_battle_size = CF.SIZE_SKIRMISH
+	main.custom_difficulty = 1
+	main.menu_page = "custom_loadout"
+	main.loadout_context = "custom"
+	main.loadout_side = CF.Team.US
+	main.loadout_mode = "firefight"
+	main.loadout_size = CF.SIZE_SKIRMISH
+	main.loadout_choices = _choices()
+	main._start_custom_game()
+	check(main.screen == "battle", "the test fight starts on the battle screen")
+	for i in range(150):
+		main.world.step()
+	var saved_tick: int = main.world.tick
+	var saved_men: int = main.world.soldiers.size()
+	var saved_hp: float = main.world.soldiers[0].health
+	# The pause sheet draws the button before it can be pressed.
+	main.screen = "paused"
+	main.ui.size = Vector2(1280, 960)
+	main.ui._draw()
+	var has_save: bool = false
+	for h in main.ui._hits:
+		if String(h["action"]) == "pause_save":
+			has_save = true
+	check(has_save, "the pause sheet shows SAVE FIGHT")
+	main._handle_ui({"action": "pause_save", "data": null, "rect": Rect2()}, Vector2.ZERO)
+	check(CFFightSave.has_fight(), "SAVE FIGHT writes the fight record")
+	check(main.fight_available, "the menu knows a fight waits")
+	main._to_menu()
+	check(main.fight_available, "the main menu still knows after leaving the fight")
+	check(main.fight_sub.contains("in"), "the row says how far in the fight is", main.fight_sub)
+	main.ui.size = Vector2(1280, 960)
+	main.ui._draw()
+	var has_resume: bool = false
+	for h2 in main.ui._hits:
+		if String(h2["action"]) == "fight_resume":
+			has_resume = true
+	check(has_resume, "the main menu shows RESUME FIGHT")
+	main._handle_ui({"action": "fight_resume", "data": null, "rect": Rect2()}, Vector2.ZERO)
+	check(main.screen == "battle", "RESUME FIGHT opens the battle screen", main.screen)
+	check(main.world.tick == saved_tick, "the resumed fight is at the saved tick", "%d vs %d" % [main.world.tick, saved_tick])
+	check(main.world.soldiers.size() == saved_men, "the resumed fight has the same men")
+	check(is_equal_approx(main.world.soldiers[0].health, saved_hp), "and the same health")
+	# A fight that ends has nothing left to resume.
+	CFFightSave.clear()
+	main._refresh_fight()
+	check(not main.fight_available, "no record, no RESUME FIGHT row")
+	main.free()
+	main = null
+
+func _choices() -> Array:
+	var out: Array = CFLoadouts.default_choices(CF.Team.US, "firefight", CF.SIZE_SKIRMISH)
+	return out
 
 func test_refuses_other_build() -> void:
 	var a: SimWorld = _world()

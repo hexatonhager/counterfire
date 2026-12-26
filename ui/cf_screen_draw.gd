@@ -13,7 +13,7 @@ extends RefCounted
 static func _draw_pause(v, w: float, h: float) -> void:
 	v.draw_rect(Rect2(0, 0, w, h), Color(0.02, 0.03, 0.045, 0.72))
 	var pw: float = minf(470.0, w - 60.0)
-	var ph: float = 468.0
+	var ph: float = 524.0
 	var r: Rect2 = Rect2(w * 0.5 - pw * 0.5, h * 0.5 - ph * 0.5, pw, ph)
 	v.draw_rect(Rect2(r.position + Vector2(6, 7), r.size), Color(0, 0, 0, 0.35))
 	CFTheme.panel(v, r, Color(0.05, 0.07, 0.09, 0.985), CFTheme.COL_BORDER_BRIGHT, CFTheme.COL_AMBER)
@@ -25,8 +25,9 @@ static func _draw_pause(v, w: float, h: float) -> void:
 	var by: float = r.position.y + 124.0
 	CFScreenDraw._draw_menu_button(v, Rect2(bx, by, bw, 56), "RESUME", true, "pause_resume")
 	CFScreenDraw._draw_menu_button(v, Rect2(bx, by + 70, bw, 52), "RESTART BATTLE", false, "pause_restart")
-	CFScreenDraw._draw_menu_button(v, Rect2(bx, by + 134, bw, 52), "SETTINGS", false, "settings_open")
-	CFScreenDraw._draw_menu_button(v, Rect2(bx, by + 198, bw, 52), "MAIN MENU", false, "pause_menu")
+	CFScreenDraw._draw_menu_button(v, Rect2(bx, by + 134, bw, 52), "SAVE FIGHT", false, "pause_save")
+	CFScreenDraw._draw_menu_button(v, Rect2(bx, by + 198, bw, 52), "SETTINGS", false, "settings_open")
+	CFScreenDraw._draw_menu_button(v, Rect2(bx, by + 262, bw, 52), "MAIN MENU", false, "pause_menu")
 	CFTheme.text(v, CFTheme.F_COND, Vector2(r.position.x, r.position.y + ph - 46), "The battle is frozen. Resume when both thumbs are ready.", 15, CFTheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, pw)
 	CFTheme.text(v, CFTheme.F_COND, Vector2(r.position.x, r.position.y + ph - 26), CFScreenDraw._desktop_hint(v), 12, CFTheme.COL_DIM, HORIZONTAL_ALIGNMENT_CENTER, pw)
 

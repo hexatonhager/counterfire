@@ -146,6 +146,11 @@ static func read(path: String = PATH) -> Dictionary:
 static func has_fight(path: String = PATH) -> bool:
 	return FileAccess.file_exists(path)
 
+## Drop the record, called when the saved fight is finished.
+static func clear(path: String = PATH) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
 ## The line the RESUME FIGHT button shows under its label.
 static func summary(state: Dictionary) -> String:
 	var wd: Dictionary = state.get("world", {})
@@ -167,6 +172,8 @@ static func restore(world: SimWorld, state: Dictionary) -> Dictionary:
 		return {"ok": false, "reason": "no world"}
 	if state.is_empty():
 		return {"ok": false, "reason": "no record"}
+	if state.has("seed") and int(state.get("seed", 0)) != world.seed_value:
+		return {"ok": false, "reason": "the record is for a fight with seed %d and this one has %d" % [int(state.get("seed", 0)), world.seed_value]}
 	var men: Array = state.get("soldiers", [])
 	var cars: Array = state.get("vehicles", [])
 	var squads: Array = state.get("squads", [])
