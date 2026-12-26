@@ -34,6 +34,7 @@ func _initialize() -> void:
 	test_hook_names()
 	test_chip_mark_hook()
 	test_squad_mark_hook()
+	test_faction_mark_report()
 	test_rocket_fx_hooks()
 	test_wounded_aid_hooks()
 	test_special_squads_hooks()
@@ -73,7 +74,7 @@ func test_hook_names() -> void:
 	check(CFArtHooks.SQUAD_MARK_ART["mrap"][0] == "res://art/cfsquadsheet/marks/mrap_48.png", "the mrap mark tries the 48 file at 1.0x")
 	check(CFArtHooks.SQUAD_MARK_ART["mrap"][1] == "res://art/cfsquadsheet/marks/mrap_72.png", "the mrap mark carries the 72 file for 1.5x")
 	var report: Array = CFArtHooks.hook_report()
-	check(report.size() == 148, "the report lists both plates, the chip mark, the eighteen squad marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons, the four fight effects, the fifteen budget strips, the three budget icons, the twenty seven attachment sheets, the nineteen briefing sheets and the nineteen debrief sheets", str(report.size()))
+	check(report.size() == 165, "the report lists both plates, the chip mark, the eighteen squad marks, the seventeen faction marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons, the four fight effects, the fifteen budget strips, the three budget icons, the twenty seven attachment sheets, the nineteen briefing sheets and the nineteen debrief sheets", str(report.size()))
 	for row in report:
 		check(String((row as Dictionary)["name"]).begins_with("res://"), "the report names the art each hook tries: " + String((row as Dictionary)["hook"]))
 
@@ -552,6 +553,28 @@ func test_squad_mark_hook() -> void:
 	ci.free()
 	check(_show_art("art/cfsquadsheet"), "the squad art set comes back after the probe")
 	check(CFArtHooks.load_squad_mark("special_forces") != null, "the squad mark loads again after the probe")
+
+# --- the seventeen faction marks in the report --------------------------------
+
+## The faction marks carry no drawn stand-in, so each one is a hook that must
+## load. hook_report names all seventeen and fails the gate if one is missing.
+func test_faction_mark_report() -> void:
+	var keys: Array = CFArtHooks.FACTION_MARK_ART.keys()
+	check(keys.size() == 17, "the faction table holds seventeen marks", str(keys.size()))
+	var report: Array = CFArtHooks.hook_report()
+	var seen: Dictionary = {}
+	for row in report:
+		var hook: String = String((row as Dictionary)["hook"])
+		if hook.begins_with("faction mark "):
+			seen[hook.substr(13)] = row
+	check(seen.size() == 17, "the report lists every faction mark as its own hook", str(seen.size()))
+	for k in keys:
+		var loaded: bool = CFArtHooks.load_faction_mark(String(k)) != null
+		check(loaded, "the faction mark %s loads" % String(k))
+		var row: Variant = seen.get(String(k))
+		check(row != null and bool((row as Dictionary)["loaded"]) == loaded, "the report reads the faction mark %s as loaded" % String(k))
+		check(String(CFArtHooks.faction_mark_paths(String(k))[0]) == "res://art/cfsquadmarks_factions/" + String(k) + "_48.png", "the faction mark %s names its 48 file first" % String(k), String(CFArtHooks.faction_mark_paths(String(k))[0]))
+		check(String(CFArtHooks.faction_mark_paths(String(k), 1.5)[0]).ends_with("_48.png"), "the faction mark %s stays on its 48 file at the phone stretch, never upscaled" % String(k))
 
 # --- hook 3: the fail plate layout ------------------------------------------
 
