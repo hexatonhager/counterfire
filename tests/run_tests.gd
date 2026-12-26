@@ -5960,7 +5960,7 @@ func test_phase8_force_selection() -> void:
 			us_n += 1
 		else:
 			ins_n += 1
-	check(us_n == 32 and ins_n == 32 and wl.vehicles.size() == 6, "custom US loadout keeps 32 vs 32 and tank+MRAP leaves 6 vehicles (2 US + 4 AI)")
+	check(us_n == 32 and ins_n == 32 and wl.vehicles.size() == 7, "custom US loadout keeps 32 vs 32 and tank+2MRAP leaves 7 vehicles (3 US + 4 AI)")
 	var a0: CFSoldier = wl.soldiers[int(wl.units[CF.UNIT_ALPHA]["member_ids"][0])]
 	check(a0.weapon_id == "mp5" and a0.role == "Assault Leader", "US assault squad leader uses MP5 with the assault role")
 	var bravo_mg: int = 0
@@ -6072,7 +6072,7 @@ func test_phase8_flow_all_modes() -> void:
 	_main_ui(m, "custom_start")
 	var w: SimWorld = m.world
 	check(m.screen == "battle" and w.map_id == CFMaps.GRAND_ID and w.mode == "attack" and w.player_side == CF.Team.US and w.battle_size == 32, "Attack custom match starts on Grand Citadel 32 vs 32 from the loadout screen")
-	check(w.player_loadout == ["assault", "rifle", "at", "rifle", "tank_mrap"] and w.soldiers.size() == 64 and w.vehicles.size() == 6, "match uses saved loadout, 64 soldiers and 6 vehicles (2 US + 4 AI)")
+	check(w.player_loadout == ["assault", "rifle", "at", "rifle", "tank_mrap"] and w.soldiers.size() == 64 and w.vehicles.size() == 7, "match uses saved loadout, 64 soldiers and 7 vehicles (3 US + 4 AI)")
 	var lead_w: CFSoldier = w.soldiers[int(w.units[CF.UNIT_ALPHA]["member_ids"][0])]
 	check(lead_w.weapon_id == "mp5" and w.units[CF.UNIT_ALPHA]["member_ids"].size() == 8 and w.units[11]["member_ids"].size() == 8, "loadout reaches the live match and both sides stay at 32 soldiers")
 	_main_ui(m, "pause_restart")

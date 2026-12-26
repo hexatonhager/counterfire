@@ -157,14 +157,14 @@ static func _duel_options(side: int) -> Array:
 static func _armor_options() -> Array:
 	return [
 		_opt("armored", "ARMORED FLEET",
-			"Full US armored column on the map: Warhorse MBT, MRAP, APC and support vehicle.",
-			"4 vehicles · Warhorse MBT · MRAP · APC · support vehicle"),
-		_opt("tank_mrap", "TANK + MRAP",
-			"Warhorse main battle tank and one MRAP. A smaller, faster column.",
-			"2 vehicles · Warhorse MBT · MRAP"),
-		_opt("tank_only", "TANK ONLY",
-			"Warhorse main battle tank and the MRAP every shelf keeps. Fewer vehicles to manage on a phone.",
-			"2 vehicles · Warhorse MBT · MRAP")
+			"Full US armored column on the map: Warhorse MBT, 2 MRAP and 1 scout car.",
+			"4 vehicles · Warhorse MBT · 2 MRAP · 1 scout car"),
+		_opt("tank_mrap", "TANK + 2 MRAP",
+			"Warhorse main battle tank and two MRAP. A lighter, faster column.",
+			"3 vehicles · Warhorse MBT · 2 MRAP"),
+		_opt("tank_only", "TANK + 1 MRAP",
+			"Warhorse main battle tank and one MRAP, the smallest column on the map.",
+			"2 vehicles · Warhorse MBT · 1 MRAP")
 	]
 
 ## One-line effect for each option, for the deploy picker row. Short on purpose:
@@ -179,9 +179,9 @@ const EFFECT_TEXT: Dictionary = {
 	"leader_assault": "Close range leader, MP5 and two smoke",
 	"leader_marksman": "Long range leader with a marksman rifle",
 	"leader_heavy": "Leader with a light machine gun",
-	"armored": "Full column: tank, MRAP, APC and support",
-	"tank_mrap": "Tank and one MRAP, a smaller column",
-	"tank_only": "Tank and its MRAP, fewer vehicles to manage",
+	"armored": "Full column: tank, 2 MRAP and 1 scout car",
+	"tank_mrap": "Tank and 2 MRAP, a lighter column",
+	"tank_only": "Tank and 1 MRAP, the smallest column",
 	"special_forces": "Elite, faster, hidden until they fire, no launcher",
 	"suicide_bomber": "Vest men who blow up within 40 px of an enemy",
 }
@@ -522,6 +522,20 @@ static func clamp_fleet_kinds(kinds: Array) -> Array:
 		counts[k] = int(counts.get(k, 0)) + 1
 		out.append(k)
 	return out
+
+## What each armour shelf carries beyond its tank, by kind (buffy, 3058). The
+## ladder is armour, not vehicles: 1 MRAP, then 2 MRAP, then 2 MRAP with the
+## scout car. The spawner takes each count from the map's own vehicle list and
+## the hard limits still cap the result.
+static func fleet_plan_for(option_id: String) -> Dictionary:
+	match option_id:
+		"armored":
+			return {"mrap": 2, "armored_car": 1}
+		"tank_mrap":
+			return {"mrap": 2}
+		"tank_only":
+			return {"mrap": 1}
+	return {}
 
 ## Vehicle cap for the player's armor slot choice. AI keeps its normal fleet.
 static func vehicle_cap_for(option_id: String, default_cap: int) -> int:

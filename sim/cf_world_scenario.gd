@@ -594,6 +594,22 @@ static func _with_min_mrap(entries: Array, map_entries: Array, already_kinds: Ar
 			break
 	return out
 
+## The map's own entries picked by kind for one shelf plan: the first MRAP and
+## scout car entries in map order, no more of each kind than the plan asks for.
+## The tank is not in this list, so a shelf never spawns a second one.
+static func _entries_for_plan(map_entries: Array, plan: Dictionary) -> Array:
+	var out: Array = []
+	var counts: Dictionary = {}
+	for i in range(1, map_entries.size()):
+		var e: Dictionary = map_entries[i]
+		var kind: String = String(e["kind"])
+		var want: int = int(plan.get(kind, 0))
+		if want <= 0 or int(counts.get(kind, 0)) >= want:
+			continue
+		counts[kind] = int(counts.get(kind, 0)) + 1
+		out.append(e)
+	return out
+
 static func spawn_map_vehicles(w: SimWorld, per_side: int = 0) -> void:
 	if w.vehicles.is_empty() or w.map_id == CFMaps.TEST_ID:
 		return
@@ -606,10 +622,18 @@ static func spawn_map_vehicles(w: SimWorld, per_side: int = 0) -> void:
 	# vehicles and against the hard per-side armour limits.
 	var us_vs: Array = md.get("us_vehicle_spawns", [])
 	var us_entries: Array = []
-	for i in range(1, mini(us_cap, us_vs.size())):
-		us_entries.append(us_vs[i])
-	if us_cap >= 4 and md.has("us_extra_vehicle"):
-		us_entries.append(md["us_extra_vehicle"])
+	var plan: Dictionary = {}
+	if per_side <= 0 and w.player_side == CF.Team.US and w.battle_size >= CF.SIZE_GRAND and w.player_loadout.size() > 4:
+		plan = CFLoadouts.fleet_plan_for(String(w.player_loadout[4]))
+	if not plan.is_empty():
+		# The shelf says what it carries by kind, so the ladder reads 1 MRAP,
+		# 2 MRAP, then 2 MRAP with the scout car.
+		us_entries = CFWorldScenario._entries_for_plan(us_vs, plan)
+	else:
+		for i in range(1, mini(us_cap, us_vs.size())):
+			us_entries.append(us_vs[i])
+		if us_cap >= 4 and md.has("us_extra_vehicle"):
+			us_entries.append(md["us_extra_vehicle"])
 	var us_have: Array = []
 	if us_vs.size() > 0:
 		us_have.append(String((us_vs[0] as Dictionary)["kind"]))

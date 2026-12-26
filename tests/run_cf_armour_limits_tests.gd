@@ -85,8 +85,8 @@ func _initialize() -> void:
 
 	# The smaller shelves on the district map cap the fleet harder.
 	var w2: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", "tank_mrap"])
-	check(_count_kind(w2, CF.Team.US, "mrap") == 1, "tank + MRAP shelf fields one US MRAP", str(_count_kind(w2, CF.Team.US, "mrap")))
-	check(_count_team(w2, CF.Team.US) == 2, "tank + MRAP shelf fields 2 US vehicles", str(_count_team(w2, CF.Team.US)))
+	check(_count_kind(w2, CF.Team.US, "mrap") == 2, "tank + MRAP shelf fields two US MRAP", str(_count_kind(w2, CF.Team.US, "mrap")))
+	check(_count_team(w2, CF.Team.US) == 3, "tank + MRAP shelf fields 3 US vehicles", str(_count_team(w2, CF.Team.US)))
 	check(_over_limit(w2) == "", "tank + MRAP shelf: no side is over a limit", _over_limit(w2))
 
 	var w3: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", "tank_only"])
