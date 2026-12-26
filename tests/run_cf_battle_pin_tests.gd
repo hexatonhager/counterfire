@@ -148,10 +148,17 @@ extends SceneTree
 ##   4242 fingerprint 1011317872 -> 963061547, one search ends a stub order at the man's spot
 ##   4242 re-pathed 60 -> 19, one search ends a stub order at the man's spot
 ## 7711 re-pathed stays 43.
+## Re-pinned on 3b91a64 for freebuff/cf-medic-revive (medic drag and revive).
+## buffy called the re-pin at room 3098: medics now reach and revive casualties,
+## so fewer men end down and the fingerprint moves. Contact 13.60 s on all three
+## seeds, unchanged, so the spawn and the meeting line did not move.
+##   7711: us down 225 -> 226, ins down 277 -> 297, fingerprint 1834845876 -> 1951803144, re-pathed 43 -> 89, medics finish the job
+##    992: us down 195 -> 162, ins down 279 -> 286, fingerprint 69092329 -> 26384548, re-pathed 37 -> 56, medics finish the job
+##   4242: us down 136 -> 224, ins down 276 -> 255, fingerprint 963061547 -> 1072260980, re-pathed 19 -> 14, medics finish the job
 const PINNED: Dictionary = {
-	7711: {"us": 225, "ins": 277, "fp": 1834845876, "repathed": 43, "contact": 13.60},
-	992: {"us": 195, "ins": 279, "fp": 69092329, "repathed": 37, "contact": 13.60},
-	4242: {"us": 136, "ins": 276, "fp": 963061547, "repathed": 19, "contact": 13.60},
+	7711: {"us": 226, "ins": 297, "fp": 1951803144, "repathed": 89, "contact": 13.60},
+	992: {"us": 162, "ins": 286, "fp": 26384548, "repathed": 56, "contact": 13.60},
+	4242: {"us": 224, "ins": 255, "fp": 1072260980, "repathed": 14, "contact": 13.60},
 }
 
 var checks: int = 0

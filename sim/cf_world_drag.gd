@@ -18,6 +18,8 @@ const DRAG_RANGE: float = 60.0
 const DRAG_GAP: float = 4.0
 const DRAG_SPEED: float = 40.0
 const DRAG_REACH: float = 6.0
+## The gap either side of a low wall a medic can reach across, in metres.
+const REACH_WALL_GAP: float = 1.5
 const DRAG_STUCK_LIMIT: float = 1.2
 
 static func _drag_reset(w: SimWorld, s: CFSoldier) -> void:
@@ -88,6 +90,27 @@ static func _man_has_cover(w: SimWorld, patient: CFSoldier) -> bool:
 		if not CFWorldWounds._spot_floor_ok(w, patient, sp2) or not CFWorldWounds._spot_usable(w, sp2):
 			continue
 		if patient.pos.distance_squared_to(sp2["pos"]) <= limit:
+			return true
+	return false
+
+## Buffy's low wall rule: a man down within 1.5 m of the far side of a wall
+## below chest height can be patched by a medic within 1.5 m of it on his side,
+## with the same 3 s ring. Anything taller, or further, still needs the medic
+## standing on him.
+static func _reach_over_low_wall(w: SimWorld, s: CFSoldier, patient: CFSoldier) -> bool:
+	if s.pos.distance_to(patient.pos) > REACH_WALL_GAP * 2.0 + 24.0:
+		return false
+	for c in w.covers:
+		if String(c["kind"]) != "low_wall" or bool(c["tall"]) or not bool(c["low"]):
+			continue
+		if bool(c.get("crushed", false)):
+			continue
+		var r: Rect2 = c["rect"]
+		if CFGeo.dist_to_rect(s.pos, r) > REACH_WALL_GAP or CFGeo.dist_to_rect(patient.pos, r) > REACH_WALL_GAP:
+			continue
+		# The two must be on opposite sides of the wall, so the line between them
+		# crosses it.
+		if CFGeo.seg_rect_intersects(s.pos, patient.pos, r):
 			return true
 	return false
 

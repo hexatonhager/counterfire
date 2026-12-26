@@ -1136,7 +1136,7 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 					if _drag_start(s, patient):
 						return
 					s.drag_tried_id = patient.id
-				if dist_p <= REVIVE_RANGE:
+				if dist_p <= REVIVE_RANGE or _reach_over_low_wall(s, patient):
 					s.medic_moving = false
 					s.moving = false
 					s.burst_left = 0
@@ -1170,6 +1170,19 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 							s.medic_waiting = false
 							s.medic_repath_timer = 0.0
 					return
+				# A man in sight inside aid range is walked to straight away. A route
+				# can end on a detour point that shuttles a medic back and forth, and
+				# he has to stand on this man now.
+				if dist_p <= AID_RANGE and has_los(s.pos, patient.pos, 0, 0):
+					var dir_d: Vector2 = (patient.pos - s.pos) / maxf(dist_p, 0.001)
+					var nd: Vector2 = _resolve_soldier_position(s.pos + dir_d * 76.0 * dt, s)
+					if nd.distance_to(s.pos) >= 0.15:
+						s.pos = nd
+						s.medic_moving = true
+						s.walk_phase += dt * 8.5
+						s.medic_repath_timer = 0.0
+						s.stuck_time = 0.0
+						return
 				s.medic_repath_timer -= dt
 				if s.medic_path.is_empty() or s.medic_path_index >= s.medic_path.size() or s.medic_repath_timer <= 0.0 or s.medic_path_target.distance_to(patient.pos) > 12.0:
 					s.medic_path = nav_inf.find_path(s.pos, patient.pos)
@@ -1878,6 +1891,9 @@ func _drag_stop(s: CFSoldier) -> void:
 
 func _drag_update(s: CFSoldier, dt: float) -> void:
 	CFWorldDrag._drag_update(self, s, dt)
+
+func _reach_over_low_wall(s: CFSoldier, patient: CFSoldier) -> bool:
+	return CFWorldDrag._reach_over_low_wall(self, s, patient)
 
 func _medic_blacklist(s: CFSoldier, patient: CFSoldier) -> void:
 	CFWorldWounds._medic_blacklist(self, s, patient)

@@ -163,6 +163,41 @@ func _initialize() -> void:
 	check(not man4.alive, "the man bleeds out on the way", str(man4.alive))
 	check(medic4.dragging_id == -1 and man4.being_dragged_by == -1, "the medic drops a man who dies in his hands", "%d / %d" % [medic4.dragging_id, man4.being_dragged_by])
 
+	# 5. A man down just past a low wall is patched across it, same 3 s ring.
+	var w5: SimWorld = _world()
+	var pair5: Array = _pair(w5, 22.0)
+	var medic5: CFSoldier = pair5[0]
+	var man5: CFSoldier = pair5[1]
+	var wall: Rect2 = Rect2()
+	var have_wall: bool = false
+	for c in w5.covers:
+		if String(c["kind"]) == "low_wall" and bool(c["low"]):
+			wall = c["rect"]
+			have_wall = true
+			break
+	check(have_wall, "the map has a low wall to reach over")
+	if have_wall:
+		var mid: Vector2 = wall.get_center()
+		man5.pos = Vector2(mid.x, wall.position.y - 1.2)
+		medic5.pos = Vector2(mid.x, wall.end.y + 1.2)
+		medic5.medic_patient_id = man5.id
+		man5.being_aided_by = -1
+		man5.bleed_timer = w5.BLEED_TIME
+		man5.bleed_total = w5.BLEED_TIME
+		check(w5._reach_over_low_wall(medic5, man5), "a medic reaches a man across a low wall", "d %.1f" % medic5.pos.distance_to(man5.pos))
+		var far_man: Vector2 = man5.pos
+		man5.pos = far_man + Vector2(0.0, -6.0)
+		check(not w5._reach_over_low_wall(medic5, man5), "a man 6 m past the wall is out of reach over it", "d %.1f" % medic5.pos.distance_to(man5.pos))
+		man5.pos = far_man
+		var patched_across: bool = false
+		for i in range(400):
+			w5.step()
+			if man5.patched:
+				patched_across = true
+				break
+		check(patched_across, "the man past the low wall is patched over it", "downed=%s" % str(man5.downed))
+		check(medic5.pos.distance_to(man5.pos) > w5.REVIVE_RANGE, "the patch over the wall is not arm's length", "d %.1f" % medic5.pos.distance_to(man5.pos))
+
 	print("=== RESULT: %d passed, %d failed ===" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
