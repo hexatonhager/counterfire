@@ -140,6 +140,24 @@ func _draw_large_map(w: RefCounted) -> void:
 		else:
 			draw_rect(pr, Color(0.38, 0.33, 0.25, 0.8))
 		draw_rect(pr, Color(0.04, 0.04, 0.035, 0.20), false, 2.0)
+	# Terrain hills: two ridges, the off-centre saddle and the high spawn shelf.
+	for hp in (md.get("hills", []) as Array):
+		var hd: Dictionary = hp as Dictionary
+		var hr: Rect2 = hd["rect"]
+		var hk: String = String(hd.get("kind", "ridge"))
+		match hk:
+			"ridge":
+				draw_rect(hr, Color(0.33, 0.31, 0.20, 0.72), true)
+				for ci in range(1, 5):
+					var hy: float = hr.position.y + hr.size.y * float(ci) / 5.0
+					draw_line(Vector2(hr.position.x, hy), Vector2(hr.end.x, hy), Color(0.15, 0.14, 0.09, 0.30), 2.0)
+			"shelf":
+				draw_rect(hr, Color(0.46, 0.36, 0.23, 0.66), true)
+			"saddle":
+				draw_rect(hr, Color(0.56, 0.47, 0.30, 0.55), true)
+		draw_rect(hr, Color(0.10, 0.09, 0.07, 0.55), false, 3.0)
+	for rb in (md.get("ridge_barriers", []) as Array):
+		draw_rect(rb as Rect2, Color(0.20, 0.17, 0.13, 0.85), true)
 	# Secondary roads: vertical main street and side lanes under the main road.
 	for er in (md.get("extra_roads", []) as Array):
 		_draw_extra_road(er as Rect2)

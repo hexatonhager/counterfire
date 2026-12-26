@@ -126,6 +126,10 @@ func build(world: RefCounted, p_for_tank: bool) -> void:
 		if for_tank and bool(c["tank_crush"]):
 			continue
 		obstacles.append((c["rect"] as Rect2).grow(16.0 if for_tank else 7.0))
+	var ridge_b: Variant = world.get("ridge_barriers")
+	if ridge_b is Array:
+		for rb in (ridge_b as Array):
+			obstacles.append((rb as Rect2).grow(16.0 if for_tank else 7.0))
 	if not for_tank:
 		var blds_v: Variant = world.get("buildings")
 		var buildings: Array = blds_v if blds_v is Array else [world.get("building")]

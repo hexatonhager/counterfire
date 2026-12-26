@@ -329,6 +329,70 @@ static func _block_candidates_into(w: SimWorld, a: Vector2, b: Vector2) -> void:
 			break
 	w._cand_n = out.size()
 
+static func _hill_height_at(w: SimWorld, p: Vector2) -> float:
+	var h: float = 0.0
+	for hv in w.hills:
+		var hd: Dictionary = hv as Dictionary
+		if not bool(hd.get("blocks_sight", true)):
+			continue
+		if (hd["rect"] as Rect2).has_point(p):
+			h = maxf(h, float(hd.get("height", 0.0)))
+	return h
+
+static func _seg_rect_interval(a: Vector2, b: Vector2, r: Rect2) -> Array:
+	var t0: float = 0.0
+	var t1: float = 1.0
+	var d: Vector2 = b - a
+	for axis in range(2):
+		var o: float = a.x if axis == 0 else a.y
+		var dd: float = d.x if axis == 0 else d.y
+		var lo: float = r.position.x if axis == 0 else r.position.y
+		var hi: float = r.end.x if axis == 0 else r.end.y
+		if absf(dd) < 1.0e-6:
+			if o < lo or o > hi:
+				return []
+		else:
+			var ta: float = (lo - o) / dd
+			var tb: float = (hi - o) / dd
+			if ta > tb:
+				var tmp: float = ta
+				ta = tb
+				tb = tmp
+			t0 = maxf(t0, ta)
+			t1 = minf(t1, tb)
+			if t0 > t1:
+				return []
+	return [t0, t1]
+
+## Terrain hills block sight: a ridge man looks out from the high ground and
+## sees the valley, while a valley man looking up at a far ridge line is under
+## the crest height and cannot see it. Maps without hills pay one empty test.
+static func _terrain_blocks_los(w: SimWorld, a: Vector2, b: Vector2) -> bool:
+	var ha: float = CFWorldSight._hill_height_at(w, a)
+	var hb: float = CFWorldSight._hill_height_at(w, b)
+	for hv in w.hills:
+		var hd: Dictionary = hv as Dictionary
+		if not bool(hd.get("blocks_sight", true)):
+			continue
+		var H: float = float(hd.get("height", 0.0))
+		if H <= 0.0:
+			continue
+		var r: Rect2 = hd["rect"] as Rect2
+		if r.has_point(a) and ha >= H - 0.01:
+			continue
+		var iv: Array = CFWorldSight._seg_rect_interval(a, b, r)
+		if iv.is_empty():
+			continue
+		var t0: float = float(iv[0])
+		var t1: float = float(iv[1])
+		if t1 - t0 < 0.001:
+			continue
+		var lh0: float = lerpf(ha, hb, t0)
+		var lh1: float = lerpf(ha, hb, t1)
+		if H > minf(lh0, lh1) + 0.12:
+			return true
+	return false
+
 static func _has_los_uncached(w: SimWorld, a: Vector2, b: Vector2, floor_a: int = 0, floor_b: int = 0) -> bool:
 	# Smoke clouds block sight both ways. They grow quickly and thin at the end.
 	for c in w.smoke_clouds:
@@ -356,6 +420,8 @@ static func _has_los_uncached(w: SimWorld, a: Vector2, b: Vector2, floor_a: int 
 	for fp in w._fire_pts:
 		if CFGeo.seg_point_dist(a, b, fp) <= 50.0:
 			return false
+	if not w.hills.is_empty() and CFWorldSight._terrain_blocks_los(w, a, b):
+		return false
 	CFWorldSight._ensure_block_index(w)
 	CFWorldSight._block_candidates_into(w, a, b)
 	var cands: Array[int] = w._cand_buf

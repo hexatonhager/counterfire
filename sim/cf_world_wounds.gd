@@ -1091,6 +1091,11 @@ static func _tank_terrain_slow(w: SimWorld, v: CFVehicle) -> float:
 			f = minf(f, CFMines.MINE_SLOW_FACTOR)
 	if not w.road_rects.is_empty() and w._on_road(v.pos):
 		f *= CFMapKit.ROAD_VEHICLE_MULT
+	if not w.hills.is_empty():
+		for hv in w.hills:
+			var hd: Dictionary = hv as Dictionary
+			if (hd["rect"] as Rect2).has_point(v.pos):
+				f = minf(f, float(hd.get("vehicle_slow", 1.0)))
 	return f
 
 ## The tank pushes through a wall: slow, then breaches the wall part at its nose.

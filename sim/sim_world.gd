@@ -78,6 +78,8 @@ var buildings: Array = []
 var destruction_test: bool = false
 var covers: Array = []
 var cover_spots: Array = []
+var hills: Array = []
+var ridge_barriers: Array = []
 ## Stored last legs per standing point, so a rebuilt spot keeps its leg.
 var _spot_leg_cache: Dictionary = {}
 var _spots_prepared: bool = false
@@ -278,6 +280,8 @@ func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: Strin
 	player_attachments = CFSquadAttachments.validate_all(CFLoadouts.slots(player_side, mode, battle_size), player_loadout, p_attachments)
 	ai_attachments = CFSquadAttachments.validate_all(CFLoadouts.slots(ai_side(), mode, battle_size), ai_loadout, [])
 	var md: Dictionary = CFMaps.get_map(map_id)
+	hills = (md.get("hills", []) as Array).duplicate(true)
+	ridge_barriers = (md.get("ridge_barriers", []) as Array).duplicate(true)
 	map_name = String(md["name"])
 	map_subtitle = String(md["subtitle"])
 	world_w = float(md["width"])
