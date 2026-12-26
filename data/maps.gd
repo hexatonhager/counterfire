@@ -170,99 +170,149 @@ static func _test() -> Dictionary:
 		"ground_patches": []
 	}
 
+static func _low_wall(x: float, y: float, w: float, h: float) -> Dictionary:
+	return CFMapKit.prop("low_wall", x, y, w, h, true, false, true, false)
+
+## Step 2 Old District redesign. Four tight urban blocks around the main road,
+## a north-south market lane with a three-stall choke, a clinic forecourt in the
+## middle, and a south bypass through the lower blocks. Every building uses one
+## of four named floor plans. Guard posts mark the sectors the defenders hold.
 static func _district() -> Dictionary:
 	var props: Array = [
-		# West approach and road edges.
-		CFMapKit.prop("barrier", 340, 460, 90, 20, true, false),
-		CFMapKit.prop("sandbags", 280, 620, 110, 24, true, false),
-		CFMapKit.prop("drums", 420, 640, 34, 58, true, false),
-		CFMapKit.prop("crates", 500, 430, 46, 42, false, true, true, false),
-		CFMapKit.prop("planter", 220, 520, 54, 28, true, false),
-		CFMapKit.prop("low_wall", 520, 620, 100, 18, true, false, true, false),
+		# Market lane stalls: staggered choke, each leaves a 64-68 px passage.
+		CFMapKit.prop("stall", 1048, 620, 64, 40, false, true, true, false),
+		CFMapKit.prop("stall", 1048, 670, 64, 80, false, true, true, false),
+		CFMapKit.prop("stall", 1112, 760, 68, 80, false, true, true, false),
+		# Clinic walled forecourt (south gate at x900..960).
+		_low_wall(820, 280, 200, 18),
+		_low_wall(820, 298, 18, 154),
+		_low_wall(1002, 298, 18, 154),
+		_low_wall(820, 452, 80, 18),
+		_low_wall(960, 452, 60, 18),
+		# South-west corner shop walled yard (south gate at x386..436).
+		_low_wall(350, 630, 110, 18),
+		_low_wall(442, 648, 18, 154),
+		_low_wall(350, 802, 36, 18),
+		_low_wall(436, 802, 24, 18),
+		# West blocks outer walls along the west edge.
+		_low_wall(202, 80, 18, 160),
+		_low_wall(202, 290, 18, 160),
+		_low_wall(202, 630, 18, 190),
+		_low_wall(202, 950, 18, 100),
+		# West blocks lane-side walls.
+		_low_wall(1030, 80, 18, 160),
+		_low_wall(1030, 290, 18, 160),
+		_low_wall(1030, 630, 18, 190),
+		_low_wall(980, 950, 18, 100),
+		# East blocks outer walls (clear of spawn points).
+		_low_wall(1664, 290, 18, 150),
+		_low_wall(1650, 630, 18, 114),
+		_low_wall(1640, 950, 18, 100),
+		# North outer wall with gates at x600..680, market lane x1040..1180, x1500..1580.
+		_low_wall(0, 0, 600, 18),
+		_low_wall(680, 0, 360, 18),
+		_low_wall(1180, 0, 320, 18),
+		_low_wall(1580, 0, 340, 18),
+		# South outer wall corners.
+		_low_wall(0, 1062, 480, 18),
+		_low_wall(1640, 1062, 280, 18),
+		# Middle alley wall faces on the south rows, with a 50 px gap at each door.
+		_low_wall(220, 272, 50, 18),
+		_low_wall(320, 272, 50, 18),
+		_low_wall(370, 272, 50, 18),
+		_low_wall(470, 272, 50, 18),
+		_low_wall(564, 272, 40, 18),
+		_low_wall(654, 272, 40, 18),
+		_low_wall(694, 272, 28, 18),
+		_low_wall(772, 272, 28, 18),
+		_low_wall(1190, 272, 45, 18),
+		_low_wall(1285, 272, 45, 18),
+		_low_wall(1330, 272, 35, 18),
+		_low_wall(1415, 272, 35, 18),
+		_low_wall(1494, 272, 60, 18),
+		_low_wall(1604, 272, 60, 18),
+		# Street cover, kept to road edges and open shoulders.
+		CFMapKit.prop("barrier", 340, 462, 90, 20, true, false),
+		CFMapKit.prop("sandbags", 540, 462, 90, 20, true, false),
 		CFMapKit.prop("car", 600, 470, 86, 40, false, true, true, false),
-		CFMapKit.prop("barrier", 680, 640, 90, 20, true, false),
-		CFMapKit.prop("sandbags", 760, 450, 100, 24, true, false),
-		CFMapKit.prop("crates", 840, 640, 48, 44, false, true, true, false),
-		CFMapKit.prop("drums", 900, 430, 58, 34, true, false),
-		CFMapKit.prop("dumpster", 980, 620, 64, 40, false, true, true, false),
-		CFMapKit.prop("barrier", 1040, 460, 90, 20, true, false),
-		CFMapKit.prop("car", 1120, 640, 86, 40, false, true, true, false),
-		CFMapKit.prop("planter", 1180, 430, 54, 28, true, false),
-		CFMapKit.prop("sandbags", 1260, 620, 100, 24, true, false),
-		CFMapKit.prop("crates", 1340, 460, 48, 44, false, true, true, false),
-		CFMapKit.prop("low_wall", 1420, 640, 100, 18, true, false, true, false),
-		CFMapKit.prop("barrier", 1500, 460, 90, 20, true, false),
-		CFMapKit.prop("drums", 1560, 620, 58, 34, true, false),
-		CFMapKit.prop("car", 1640, 460, 86, 40, false, true, true, false),
-		CFMapKit.prop("sandbags", 1720, 620, 100, 24, true, false),
-		CFMapKit.prop("crates", 1800, 460, 48, 44, false, true, true, false),
-		CFMapKit.prop("planter", 1860, 620, 54, 28, true, false),
-		# Around the clinic objective.
-		CFMapKit.prop("dumpster", 700, 420, 64, 40, false, true, true, false),
-		CFMapKit.prop("barrier", 820, 420, 90, 20, true, false),
-		CFMapKit.prop("sandbags", 980, 420, 100, 24, true, false),
-		CFMapKit.prop("crates", 1080, 240, 46, 42, false, true, true, false),
-		CFMapKit.prop("low_wall", 740, 180, 100, 18, true, false, true, false),
-		CFMapKit.prop("planter", 1060, 420, 54, 28, true, false),
-		# Around the apartments.
-		CFMapKit.prop("crates", 1200, 380, 48, 44, false, true, true, false),
-		CFMapKit.prop("barrier", 1360, 380, 90, 20, true, false),
-		CFMapKit.prop("dumpster", 1560, 380, 64, 40, false, true, true, false),
-		CFMapKit.prop("sandbags", 1300, 120, 100, 24, true, false),
-		# West block.
-		CFMapKit.prop("crates", 220, 380, 46, 42, false, true, true, false),
-		CFMapKit.prop("barrier", 380, 380, 90, 20, true, false),
-		CFMapKit.prop("low_wall", 520, 200, 100, 18, true, false, true, false),
-		# East clinic.
-		CFMapKit.prop("crates", 1500, 400, 48, 44, false, true, true, false),
-		CFMapKit.prop("sandbags", 1680, 400, 100, 24, true, false),
-		CFMapKit.prop("barrier", 1820, 300, 90, 20, true, false),
-		# South shop and market.
-		CFMapKit.prop("dumpster", 380, 880, 64, 40, false, true, true, false),
-		CFMapKit.prop("barrier", 520, 880, 90, 20, true, false),
-		CFMapKit.prop("crates", 680, 720, 48, 44, false, true, true, false),
-		CFMapKit.prop("sandbags", 300, 760, 100, 24, true, false),
-		CFMapKit.prop("planter", 660, 920, 54, 28, true, false),
-		CFMapKit.prop("low_wall", 820, 920, 100, 18, true, false, true, false),
-		CFMapKit.prop("drums", 960, 760, 58, 34, true, false),
-		# South house.
-		CFMapKit.prop("crates", 1000, 960, 48, 44, false, true, true, false),
-		CFMapKit.prop("barrier", 1160, 960, 90, 20, true, false),
-		CFMapKit.prop("sandbags", 1300, 700, 100, 24, true, false),
-		CFMapKit.prop("crates", 1280, 940, 48, 44, false, true, true, false),
-		CFMapKit.prop("barrier", 1420, 940, 90, 20, true, false),
-		CFMapKit.prop("dumpster", 1640, 880, 64, 40, false, true, true, false),
-		CFMapKit.prop("sandbags", 1500, 680, 100, 24, true, false),
-		# Road chokepoints.
-		CFMapKit.prop("drums", 600, 610, 58, 34, true, false),
+		CFMapKit.prop("barrier", 700, 606, 90, 20, true, false),
+		CFMapKit.prop("crates", 900, 610, 44, 16, false, true, true, false),
+		CFMapKit.prop("sandbags", 960, 606, 80, 20, true, false),
 		CFMapKit.prop("car", 1180, 470, 86, 40, false, true, true, false),
-		CFMapKit.prop("barrier", 1480, 610, 90, 20, true, false),
-		CFMapKit.prop("sandbags", 300, 470, 100, 24, true, false),
-		CFMapKit.prop("crates", 1700, 610, 48, 44, false, true, true, false)
+		CFMapKit.prop("sandbags", 1260, 462, 90, 20, true, false),
+		CFMapKit.prop("barrier", 1280, 606, 90, 20, true, false),
+		CFMapKit.prop("barrier", 1400, 462, 90, 20, true, false),
+		CFMapKit.prop("car", 1500, 470, 86, 40, false, true, true, false),
+		CFMapKit.prop("barrier", 1710, 462, 90, 20, true, false),
+		# South bypass shoulder cover.
+		CFMapKit.prop("barrier", 900, 836, 90, 20, true, false),
+		CFMapKit.prop("barrier", 1120, 936, 90, 20, true, false),
+		CFMapKit.prop("barrier", 1420, 838, 90, 20, true, false)
 	]
 	return {
 		"id": DISTRICT_ID, "name": "OLD DISTRICT", "subtitle": "AL-NOOR CLINIC",
 		"desc": map_desc(DISTRICT_ID), "width": 1920.0, "height": 1080.0, "capacity": 32, "big": true,
 		"road_rect": Rect2(0.0, 480.0, 1920.0, 120.0),
-		"us_spawn": Vector2(180.0, 540.0), "ins_spawn": Vector2(1740.0, 540.0),
+		"extra_roads": [
+			Rect2(1040.0, 600.0, 140.0, 260.0),
+			Rect2(200.0, 860.0, 1520.0, 72.0)
+		],
+		"us_spawn": Vector2(180.0, 500.0), "ins_spawn": Vector2(1740.0, 540.0),
 		"us_supply": Vector2(120.0, 980.0), "ins_supply": Vector2(1800.0, 980.0),
 		"us_supply_pool": 600, "ins_supply_pool": 480,
 		"buildings": [
-			{"rect": Rect2(760, 220, 300, 180), "house_id": "clinic", "name": "AL-NOOR CLINIC", "short": "CLINIC"},
-			{"rect": Rect2(1240, 160, 300, 190), "house_id": "apartment_block", "name": "APARTMENT 2B", "short": "APARTMENT"},
-			{"rect": Rect2(420, 700, 240, 150), "house_id": "corner_shop", "name": "CORNER SHOP", "short": "SHOP"},
-			{"rect": Rect2(1320, 720, 300, 200), "house_id": "house_01", "name": "OLD BAKERY", "short": "BAKERY"},
-			{"rect": Rect2(260, 180, 280, 180), "house_id": "apartment_block", "name": "WEST BLOCK", "short": "WEST BLOCK"},
-			{"rect": Rect2(1540, 220, 260, 160), "house_id": "clinic", "name": "EAST CLINIC", "short": "CLINIC"},
-			{"rect": Rect2(700, 760, 220, 140), "house_id": "corner_shop", "name": "MARKET SHOP", "short": "SHOP"},
-			{"rect": Rect2(1040, 760, 280, 180), "house_id": "house_01", "name": "SOUTH HOUSE", "short": "HOUSE"}
+			# North-west block: six attached row houses on the north row, four on the south row.
+			{"rect": Rect2(220, 80, 140, 160), "house_id": "house_01", "plan": "street_row_house", "name": "ROW HOUSE A1", "short": "ROW A1"},
+			{"rect": Rect2(360, 80, 140, 160), "house_id": "house_02", "plan": "street_row_house", "name": "ROW HOUSE A2", "short": "ROW A2"},
+			{"rect": Rect2(500, 80, 130, 160), "house_id": "house_03", "plan": "street_row_house", "name": "ROW HOUSE A3", "short": "ROW A3"},
+			{"rect": Rect2(674, 80, 136, 160), "house_id": "house_01", "plan": "street_row_house", "name": "ROW HOUSE A4", "short": "ROW A4"},
+			{"rect": Rect2(810, 80, 120, 160), "house_id": "house_02", "plan": "street_row_house", "name": "ROW HOUSE A5", "short": "ROW A5"},
+			{"rect": Rect2(930, 80, 100, 160), "house_id": "apartment_block", "plan": "two_storey_block", "name": "NORTH BLOCK", "short": "N BLOCK"},
+			{"rect": Rect2(220, 290, 150, 160), "house_id": "house_03", "plan": "street_row_house", "name": "ROW HOUSE B1", "short": "ROW B1"},
+			{"rect": Rect2(370, 290, 150, 160), "house_id": "house_01", "plan": "street_row_house", "name": "ROW HOUSE B2", "short": "ROW B2"},
+			{"rect": Rect2(564, 290, 130, 160), "house_id": "apartment_block", "plan": "two_storey_block", "name": "WEST BLOCK", "short": "W BLOCK"},
+			{"rect": Rect2(694, 290, 106, 160), "house_id": "house_02", "plan": "street_row_house", "name": "ROW HOUSE B4", "short": "ROW B4"},
+			{"rect": Rect2(860, 320, 120, 120), "house_id": "clinic", "plan": "two_storey_block", "name": "AL-NOOR CLINIC", "short": "CLINIC"},
+			# North-east block: three buildings on the north row, three on the south row.
+			{"rect": Rect2(1190, 80, 130, 160), "house_id": "house_02", "plan": "street_row_house", "name": "ROW HOUSE C1", "short": "ROW C1"},
+			{"rect": Rect2(1320, 80, 130, 160), "house_id": "house_03", "plan": "street_row_house", "name": "ROW HOUSE C2", "short": "ROW C2"},
+			{"rect": Rect2(1494, 80, 176, 160), "house_id": "apartment_block", "plan": "two_storey_block", "name": "EAST ROW BLOCK", "short": "E BLOCK"},
+			{"rect": Rect2(1190, 290, 140, 160), "house_id": "house_01", "plan": "street_row_house", "name": "ROW HOUSE D1", "short": "ROW D1"},
+			{"rect": Rect2(1330, 290, 120, 160), "house_id": "house_02", "plan": "courtyard_house", "name": "COURTYARD EAST", "short": "COURT EAST"},
+			{"rect": Rect2(1494, 290, 170, 150), "house_id": "clinic", "plan": "two_storey_block", "name": "EAST CLINIC", "short": "CLINIC"},
+			# South-west block: corner shop, row houses, courtyard house, and a yard block.
+			{"rect": Rect2(220, 630, 130, 190), "house_id": "corner_shop", "plan": "corner_shop_yard", "name": "SOUTH CORNER SHOP", "short": "SHOP"},
+			{"rect": Rect2(460, 630, 140, 190), "house_id": "house_01", "plan": "street_row_house", "name": "ROW HOUSE E1", "short": "ROW E1"},
+			{"rect": Rect2(644, 630, 116, 190), "house_id": "house_02", "plan": "street_row_house", "name": "ROW HOUSE E2", "short": "ROW E2"},
+			{"rect": Rect2(760, 630, 120, 190), "house_id": "house_03", "plan": "courtyard_house", "name": "COURTYARD SOUTH", "short": "COURT SOUTH"},
+			{"rect": Rect2(924, 630, 106, 190), "house_id": "house_01", "plan": "street_row_house", "name": "ROW HOUSE E3", "short": "ROW E3"},
+			{"rect": Rect2(500, 950, 170, 100), "house_id": "house_02", "plan": "street_row_house", "name": "SOUTH ROW W1", "short": "ROW W1"},
+			{"rect": Rect2(670, 950, 160, 100), "house_id": "house_03", "plan": "street_row_house", "name": "SOUTH ROW W2", "short": "ROW W2"},
+			{"rect": Rect2(830, 950, 150, 100), "house_id": "apartment_block", "plan": "two_storey_block", "name": "SOUTH YARD BLOCK", "short": "YARD BLOCK"},
+			# South-east block: three buildings above the bypass, three below it.
+			{"rect": Rect2(1190, 630, 140, 190), "house_id": "house_01", "plan": "street_row_house", "name": "ROW HOUSE F1", "short": "ROW F1"},
+			{"rect": Rect2(1374, 630, 136, 190), "house_id": "apartment_block", "plan": "two_storey_block", "name": "SOUTH EAST BLOCK", "short": "SE BLOCK"},
+			{"rect": Rect2(1510, 630, 140, 190), "house_id": "house_02", "plan": "street_row_house", "name": "ROW HOUSE F2", "short": "ROW F2"},
+			{"rect": Rect2(1220, 950, 170, 100), "house_id": "house_03", "plan": "street_row_house", "name": "SOUTH ROW E1", "short": "ROW E1"},
+			{"rect": Rect2(1390, 950, 160, 100), "house_id": "house_02", "plan": "street_row_house", "name": "SOUTH ROW E2", "short": "ROW E2"},
+			{"rect": Rect2(1550, 950, 90, 100), "house_id": "house_01", "plan": "street_row_house", "name": "SOUTH ROW E3", "short": "ROW E3"}
 		],
 		"props": props,
 		"covers": CFMapKit.covers_from_props(props),
 		"objectives": [
-			{"name": "CLINIC", "pos": Vector2(910.0, 310.0), "radius": 190.0},
-			{"name": "MARKET", "pos": Vector2(810.0, 830.0), "radius": 170.0},
-			{"name": "EAST CLINIC", "pos": Vector2(1670.0, 300.0), "radius": 170.0}
+			{"name": "CLINIC", "pos": Vector2(900.0, 380.0), "radius": 150.0},
+			{"name": "MARKET LANE", "pos": Vector2(1110.0, 690.0), "radius": 150.0},
+			{"name": "SOUTH BYPASS", "pos": Vector2(760.0, 896.0), "radius": 170.0}
+		],
+		"guard_posts": [
+			{"id": 0, "name": "FORECOURT NORTH", "objective": 0, "pos": Vector2(830, 330), "radius": 120.0},
+			{"id": 1, "name": "FORECOURT SOUTH", "objective": 0, "pos": Vector2(912, 476), "radius": 120.0},
+			{"id": 2, "name": "LANE NORTH", "objective": 1, "pos": Vector2(1124, 632), "radius": 110.0},
+			{"id": 3, "name": "LANE STALLS", "objective": 1, "pos": Vector2(1174, 755), "radius": 110.0},
+			{"id": 4, "name": "LANE SOUTH", "objective": 1, "pos": Vector2(1136, 884), "radius": 120.0},
+			{"id": 5, "name": "BYPASS WEST", "objective": 2, "pos": Vector2(700, 896), "radius": 150.0},
+			{"id": 6, "name": "BYPASS CENTRE", "objective": 2, "pos": Vector2(840, 896), "radius": 150.0},
+			{"id": 7, "name": "BYPASS EAST", "objective": 2, "pos": Vector2(980, 896), "radius": 150.0}
 		],
 		"us_spawn_anchors": [Vector2(110.0, 120.0), Vector2(110.0, 300.0), Vector2(100.0, 500.0), Vector2(110.0, 820.0)],
 		"ins_spawn_anchors": [Vector2(1700.0, 105.0), Vector2(1630.0, 480.0), Vector2(1690.0, 780.0), Vector2(1860.0, 820.0)],
@@ -272,24 +322,24 @@ static func _district() -> Dictionary:
 			{"kind": "mbt", "pos": Vector2(160.0, 540.0), "facing": 0.0, "name": "Warhorse"},
 			{"kind": "mrap", "pos": Vector2(140.0, 620.0), "facing": -0.05, "name": "Cougar"},
 			{"kind": "armored_car", "pos": Vector2(120.0, 700.0), "facing": -0.1, "name": "Puma"},
-			{"kind": "mrap", "pos": Vector2(350.0, 1030.0), "facing": -0.2, "name": "Nomad"}
+			{"kind": "mrap", "pos": Vector2(300.0, 896.0), "facing": 0.0, "name": "Nomad"}
 		],
 		"ins_vehicle_spawns": [
 			{"kind": "mrap", "pos": Vector2(1760.0, 540.0), "facing": PI, "name": ""},
 			{"kind": "mrap", "pos": Vector2(1800.0, 620.0), "facing": PI, "name": ""},
 			{"kind": "armored_car", "pos": Vector2(1820.0, 700.0), "facing": -2.95, "name": ""}
 		],
-		"ins_extra_vehicle": {"kind": "technical_rocket", "pos": Vector2(1600.0, 650.0), "facing": PI, "name": ""},
+		"ins_extra_vehicle": {"kind": "technical_rocket", "pos": Vector2(1750.0, 1010.0), "facing": PI, "name": ""},
 		"us_mortar_pos": [Vector2(70.0, 920.0), Vector2(92.0, 932.0), Vector2(70.0, 944.0)],
 		"ins_mortar_pos": [Vector2(1850.0, 920.0), Vector2(1828.0, 932.0), Vector2(1850.0, 944.0)],
-		"hornet_pos": Vector2(1600.0, 420.0), "fo_pos": Vector2(200.0, 900.0),
-		"palms": _palms([Vector2(60, 80), Vector2(600, 120), Vector2(1120, 100), Vector2(1880, 120), Vector2(60, 1040), Vector2(560, 1040), Vector2(1180, 1040), Vector2(1880, 1040), Vector2(1120, 640), Vector2(560, 640)]),
+		"hornet_pos": Vector2(1740.0, 400.0), "fo_pos": Vector2(180.0, 760.0),
+		"palms": _palms([Vector2(60, 80), Vector2(1058, 50), Vector2(1166, 50), Vector2(1880, 120), Vector2(50, 1040), Vector2(1885, 1040), Vector2(1100, 1010), Vector2(1170, 625)]),
 		"ground_patches": [
-			{"kind": "concrete", "rect": Rect2(720, 180, 380, 260)},
-			{"kind": "concrete", "rect": Rect2(1500, 180, 340, 240)},
-			{"kind": "dirt", "rect": Rect2(40, 700, 360, 340)},
-			{"kind": "sand", "rect": Rect2(1520, 700, 360, 340)},
-			{"kind": "dirt", "rect": Rect2(680, 720, 260, 220)}
+			{"kind": "concrete", "rect": Rect2(800, 260, 240, 230)},
+			{"kind": "concrete", "rect": Rect2(1470, 270, 220, 190)},
+			{"kind": "concrete", "rect": Rect2(1035, 600, 150, 330)},
+			{"kind": "dirt", "rect": Rect2(220, 840, 1360, 110)},
+			{"kind": "sand", "rect": Rect2(340, 620, 130, 210)}
 		]
 	}
 

@@ -9,8 +9,8 @@ extends RefCounted
 ##
 ## Save and load state are not here and stay in sim_world.gd, untouched.
 
-static func _add_building(w: SimWorld, b_rect: Rect2, house_id: String, name: String, short: String) -> CFBuilding:
-	var b: CFBuilding = CFBuilding.new(b_rect, house_id, name, short)
+static func _add_building(w: SimWorld, b_rect: Rect2, house_id: String, name: String, short: String, plan: String = "standard") -> CFBuilding:
+	var b: CFBuilding = CFBuilding.new(b_rect, house_id, name, short, plan)
 	w.buildings.append(b)
 	return b
 
@@ -130,7 +130,7 @@ static func _setup_large_map(w: SimWorld) -> void:
 	var blds: Array = md.get("buildings", [])
 	for i in range(blds.size()):
 		var be: Dictionary = blds[i]
-		var b: CFBuilding = CFWorldScenario._add_building(w, be["rect"], String(be["house_id"]), String(be["name"]), String(be["short"]))
+		var b: CFBuilding = CFWorldScenario._add_building(w, be["rect"], String(be["house_id"]), String(be["name"]), String(be["short"]), String(be.get("plan", "standard")))
 		if i == 0:
 			w.building = b
 	if w.building == null and w.buildings.size() > 0:

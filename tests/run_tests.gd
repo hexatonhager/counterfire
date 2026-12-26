@@ -4737,7 +4737,7 @@ func test_phase4_menus_and_maps() -> void:
 	var wd: SimWorld = SimWorld.new(901, false, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "")
 	wd.ai_enabled = false
 	check(wd.world_w == 1920.0 and wd.world_h == 1080.0 and wd.map_name == "OLD DISTRICT", "Old District world loads at 1920 x 1080")
-	check(wd.buildings.size() == 8 and wd.covers.size() >= 32 and wd.objectives.size() == 3, "Old District builds 8 buildings, 32+ covers and 3 objectives", str(wd.covers.size()))
+	check(wd.buildings.size() == 31 and wd.covers.size() >= 32 and wd.objectives.size() == 3, "Old District builds 31 buildings, 32+ covers and 3 objectives", str(wd.covers.size()))
 	check(wd.nav_inf.cols == 192 and wd.nav_inf.rows == 108 and wd.nav_tank.cols == 192 and wd.nav_tank.rows == 108, "Old District nav grid is 192 x 108 for infantry and tanks")
 	check(wd.clamp_world(Vector2(-50, -50), 20.0) == Vector2(20, 20) and wd.clamp_world(Vector2(9999, 9999), 20.0) == Vector2(1900, 1060), "world clamp uses Old District bounds")
 	# Twin Valley world and pathfinding across the big map.
