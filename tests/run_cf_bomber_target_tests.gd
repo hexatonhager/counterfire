@@ -36,6 +36,7 @@ func _initialize() -> void:
 	test_pick_opens_with_bomber()
 	test_pick_cancel_no_order()
 	test_pick_tap_sends_order()
+	test_stale_menu_box_not_hit()
 	print("CHECKS: %d   FAILURES: %d" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
@@ -207,3 +208,20 @@ func test_pick_tap_sends_order() -> void:
 	check(b.bomber_has_order, "the tap sends the target")
 	check(b.bomber_order.distance_to(CFBomberTarget.cell_center(aim, Vector2(main.world.world_w, main.world.world_h))) < 0.01, "the target is the centre of the tapped cell", str(b.bomber_order))
 	check(main.bomber_pick_cell.size == Vector2.ZERO, "no cell is drawn after the pick lands")
+
+func test_stale_menu_box_not_hit() -> void:
+	# The battle screen is entered from code, so its boxes are built on the next
+	# draw. Until then the menu's boxes are still in the list, and one of them
+	# sits over the map where a tap must send a bomber, so they must not answer.
+	_battle()
+	main.screen = "menu"
+	main.ui.size = WS
+	main.ui._draw()
+	var used: Array = main.ui._hits
+	check(used.size() > 0, "the menu draws boxes")
+	if used.is_empty():
+		return
+	var centre: Vector2 = (used[used.size() - 1]["rect"] as Rect2).get_center()
+	check(not main.ui.hit_test(centre).is_empty(), "a menu box answers on the menu")
+	main.screen = "battle"
+	check(main.ui.hit_test(centre).is_empty(), "no menu box answers on the battle screen")

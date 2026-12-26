@@ -8,6 +8,11 @@ signal action(id: String, data: Variant)
 var game: Node = null
 var _hits: Array = []
 var _hits_start: int = 0
+## The screen the current hit boxes were built for. A tap that lands before the
+## first draw of a new screen must not use the old screen's boxes, and the main
+## menu holds a box near the bottom left where the battle map takes taps, so a
+## stale box there would eat a real order.
+var _hits_screen: String = ""
 ## Civilian count chip: the count comes from the sim every frame, and the lost
 ## hold is the chip's own 4 s timer.
 var civ_hud: CFCivHud = CFCivHud.new()
@@ -31,6 +36,8 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func hit_test(pos: Vector2) -> Dictionary:
+	if game != null and _hits_screen != String(game.screen):
+		return {}
 	var start: int = 0
 	if game != null and bool(game.settings_open):
 		start = _hits_start
@@ -138,6 +145,7 @@ func _draw() -> void:
 		CFBattleDraw._draw_civ_fail(self, w, h)
 	elif screen == "debrief":
 		CFScreenDraw._draw_debrief(self, w, h)
+	_hits_screen = screen
 	_hits_start = _hits.size()
 	if bool(game.settings_open):
 		CFScreenDraw._draw_settings(self, w, h)
