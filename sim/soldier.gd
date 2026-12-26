@@ -130,6 +130,9 @@ var facing: float = 0.0
 var moving: bool = false
 var move_target: Vector2 = Vector2.ZERO
 var has_move_target: bool = false
+## True when the live move order came from the player. A player order is fought
+## through: the man keeps his feet and his pace while he has ground to make.
+var order_from_player: bool = false
 var assigned_spot: int = -1
 var path: PackedVector2Array = PackedVector2Array()
 var path_index: int = 0
@@ -189,6 +192,10 @@ func _arrive() -> void:
 	moving = false
 	has_move_target = false
 	stuck_time = 0.0
+
+## A man under a live player move order with ground still to make.
+func is_pressing_on() -> bool:
+	return order_from_player and has_move_target
 
 func is_alive() -> bool:
 	return alive
