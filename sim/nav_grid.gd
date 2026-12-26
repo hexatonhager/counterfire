@@ -99,6 +99,10 @@ var last_found: bool = false
 ## Paths found here, kept by start cell and end cell. Dropped whole on any grid change.
 var path_cache: Dictionary = {}
 var path_cache_hits: int = 0
+## Crossings open to this class on a river map. The 100 px coarse guide grid
+## cannot see a 30 px gap by its cell centres, so long routes between the two
+## banks are joined through these portal points on the fine grid.
+var river_portals: Array = []
 const PATH_CACHE_MAX: int = 512
 var last_expanded: int = 0
 var last_reset_us: int = 0
@@ -108,6 +112,7 @@ var last_tail_us: int = 0
 func build(world: RefCounted, p_for_tank: bool) -> void:
 	path_cache.clear()
 	path_cache_hits = 0
+	river_portals.clear()
 	for_tank = p_for_tank
 	var ww_v: Variant = world.get("world_w")
 	var wh_v: Variant = world.get("world_h")
@@ -130,6 +135,10 @@ func build(world: RefCounted, p_for_tank: bool) -> void:
 	if ridge_b is Array:
 		for rb in (ridge_b as Array):
 			obstacles.append((rb as Rect2).grow(16.0 if for_tank else 7.0))
+	var river_b: Variant = world.get("river_nav_tank" if for_tank else "river_nav_inf")
+	if river_b is Array:
+		for wb in (river_b as Array):
+			obstacles.append((wb as Rect2).grow(16.0 if for_tank else 7.0))
 	if not for_tank:
 		var blds_v: Variant = world.get("buildings")
 		var buildings: Array = blds_v if blds_v is Array else [world.get("building")]
@@ -142,6 +151,14 @@ func build(world: RefCounted, p_for_tank: bool) -> void:
 			# adding floor-1 furniture would wrongly block ground-floor rooms.
 	for r in obstacles:
 		_mark_rect(r)
+	var cross_v: Variant = world.get("crossings")
+	if cross_v is Array:
+		for cv in (cross_v as Array):
+			var cd: Dictionary = cv as Dictionary
+			var ckind: String = String(cd.get("kind", ""))
+			if for_tank and ckind != "road_bridge" and ckind != "ford":
+				continue
+			river_portals.append({"name": String(cd.get("name", "")), "gap": cd.get("gap", Rect2()), "west": cd.get("start", Vector2.ZERO), "east": cd.get("target", Vector2.ZERO)})
 	if cols >= 600:
 		_build_coarse()
 		# Allocate the search arrays once at load, not during the first path.
@@ -376,6 +393,24 @@ func _coarse_center(c: Vector2i) -> Vector2:
 ## component connected to the central road; it leaves out isolated building
 ## interiors, so coarse endpoints always snap to a street the fine grid can
 ## reach. Edge validity is checked with the fine line test during A*.
+func _coarse_flood_from(p_seed: Vector2i) -> void:
+	var stack: Array[Vector2i] = [p_seed]
+	coarse_main[p_seed.y * coarse_cols + p_seed.x] = 1
+	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	while not stack.is_empty():
+		var c: Vector2i = stack.pop_back()
+		var cc: Vector2 = _coarse_center(c)
+		for dd in dirs:
+			var n: Vector2i = c + dd
+			if n.x < 0 or n.y < 0 or n.x >= coarse_cols or n.y >= coarse_rows:
+				continue
+			var ni: int = n.y * coarse_cols + n.x
+			if coarse_blocked[ni] != 0 or coarse_main[ni] != 0:
+				continue
+			if _line_clear(cc, _coarse_center(n)):
+				coarse_main[ni] = 1
+				stack.append(n)
+
 func _build_coarse() -> void:
 	coarse_cols = maxi(1, int(ceil(world_w / HUGE_CELL)))
 	coarse_rows = maxi(1, int(ceil(world_h / HUGE_CELL)))
@@ -392,24 +427,19 @@ func _build_coarse() -> void:
 		seed = _coarse_nearest_free(seed, 4)
 	if seed.x < 0:
 		return
-	var stack: Array[Vector2i] = [seed]
-	coarse_main[seed.y * coarse_cols + seed.x] = 1
-	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	var prev_fast: bool = fast_mode
 	fast_mode = true
-	while not stack.is_empty():
-		var c: Vector2i = stack.pop_back()
-		var cc: Vector2 = _coarse_center(c)
-		for dd in dirs:
-			var n: Vector2i = c + dd
-			if n.x < 0 or n.y < 0 or n.x >= coarse_cols or n.y >= coarse_rows:
-				continue
-			var ni: int = n.y * coarse_cols + n.x
-			if coarse_blocked[ni] != 0 or coarse_main[ni] != 0:
-				continue
-			if _line_clear(cc, _coarse_center(n)):
-				coarse_main[ni] = 1
-				stack.append(n)
+	_coarse_flood_from(seed)
+	# On a river map the coarse flood from the map centre cannot cross the water
+	# at a 30 px gap, so every other open coarse component (the far bank and
+	# every street on it) is marked as a main component too. Cross-bank trips
+	# are joined through river_portals above.
+	if not river_portals.is_empty():
+		for cy in range(coarse_rows):
+			for cx in range(coarse_cols):
+				var ci0: int = cy * coarse_cols + cx
+				if coarse_blocked[ci0] == 0 and coarse_main[ci0] == 0:
+					_coarse_flood_from(Vector2i(cx, cy))
 	coarse_edge_mask.resize(count)
 	coarse_edge_mask.fill(0)
 	for cy in range(coarse_rows):
@@ -556,7 +586,67 @@ func _coarse_nearest_main(c: Vector2i, max_ring: int = 14) -> Vector2i:
 			return best
 	return Vector2i(-1, -1)
 
+func _huge_leg(from_p: Vector2, to_p: Vector2) -> PackedVector2Array:
+	var out: PackedVector2Array = PackedVector2Array()
+	if from_p.distance_to(to_p) <= 1.0:
+		out.append(to_p)
+		return out
+	var leg: PackedVector2Array = _find_path_huge_direct(from_p, to_p)
+	if not last_found or leg.size() == 0 or leg[leg.size() - 1].distance_to(to_p) > 28.0:
+		return PackedVector2Array()
+	return leg
+
 func _find_path_huge(start: Vector2, end: Vector2) -> PackedVector2Array:
+	var direct: PackedVector2Array = _find_path_huge_direct(start, end)
+	if last_found and direct.size() > 0 and direct[direct.size() - 1].distance_to(end) <= 28.0:
+		return direct
+	if river_portals.is_empty():
+		return direct
+	var best: PackedVector2Array = PackedVector2Array()
+	var best_cost: float = 1.0e20
+	for pv in river_portals:
+		var pw: Vector2 = pv["west"]
+		var pe: Vector2 = pv["east"]
+		for orient in range(2):
+			var a: Vector2 = pw if orient == 0 else pe
+			var b: Vector2 = pe if orient == 0 else pw
+			if not _line_clear(a, b):
+				continue
+			var leg1: PackedVector2Array = _huge_leg(start, a)
+			if leg1.size() == 0:
+				continue
+			var leg2: PackedVector2Array = _huge_leg(b, end)
+			if leg2.size() == 0:
+				continue
+			var cand: PackedVector2Array = PackedVector2Array()
+			var prev: Vector2 = start
+			var cost: float = 0.0
+			for q in leg1:
+				cand.append(q)
+				cost += prev.distance_to(q)
+				prev = q
+			if prev.distance_to(b) > 1.0:
+				cand.append(b)
+				cost += prev.distance_to(b)
+				prev = b
+			for q in leg2:
+				if prev.distance_to(q) > 0.5:
+					cand.append(q)
+					cost += prev.distance_to(q)
+					prev = q
+			if prev.distance_to(end) > 1.0:
+				cand.append(end)
+				cost += prev.distance_to(end)
+			if cost < best_cost:
+				best_cost = cost
+				best = cand
+	if best.size() > 0:
+		last_found = true
+		return best
+	last_found = false
+	return PackedVector2Array()
+
+func _find_path_huge_direct(start: Vector2, end: Vector2) -> PackedVector2Array:
 	if start.distance_to(end) <= 450.0:
 		return _astar_fine_large(start, end, 4.0 if fast_mode else fast_weight, 2400)
 	if coarse_cols <= 0:
@@ -662,6 +752,7 @@ func _find_path_huge(start: Vector2, end: Vector2) -> PackedVector2Array:
 			for lp in leg2:
 				if out[out.size() - 1].distance_to(lp) > 0.5:
 					out.append(lp)
+	last_found = true
 	return out
 
 ## Returns waypoints after start, ending at end (or the nearest free point to the goal).

@@ -202,6 +202,57 @@ func _draw_large_map(w: RefCounted) -> void:
 				_decal_rect("decals_debris", "brick_rubble", rp, Vector2(62, 62), -0.4, Color(1, 1, 1, 0.82))
 			_:
 				_decal_rect("decals_debris", "glass_shards", rp, Vector2(46, 46), 0.0, Color(1, 1, 1, 0.78))
+	# Step 5 river, banks, crossing approaches and crossing decks.
+	var rv: Dictionary = md.get("river", {}) as Dictionary
+	if not rv.is_empty():
+		for bk in (rv.get("banks", []) as Array):
+			draw_rect(bk as Rect2, Color(0.40, 0.34, 0.22, 0.95))
+		var wr: Rect2 = rv["water"] as Rect2
+		draw_rect(wr, Color(0.09, 0.23, 0.31, 0.97))
+		var wy: float = wr.position.y + 46.0
+		while wy < wr.end.y:
+			draw_line(Vector2(wr.position.x + 14.0, wy), Vector2(wr.position.x + wr.size.x * 0.36, wy + 8.0), Color(0.42, 0.66, 0.74, 0.24), 2.0)
+			draw_line(Vector2(wr.position.x + wr.size.x * 0.58, wy + 18.0), Vector2(wr.end.x - 14.0, wy + 18.0), Color(0.42, 0.66, 0.74, 0.20), 2.0)
+			wy += 104.0
+		for cr in (md.get("crossings", []) as Array):
+			var cd: Dictionary = cr as Dictionary
+			var ckind: String = String(cd["kind"])
+			# Wide approach aprons on both banks.
+			for ak in ["west_approach", "east_approach"]:
+				var apr: Rect2 = cd[ak] as Rect2
+				if ckind == "collapsed_bank":
+					draw_rect(apr, Color(0.37, 0.31, 0.23, 0.85))
+					draw_rect(apr, Color(0.08, 0.07, 0.05, 0.45), false, 3.0)
+				elif ckind == "footbridge":
+					draw_rect(apr, Color(0.27, 0.28, 0.29, 0.85))
+					draw_rect(apr, Color(0.07, 0.07, 0.06, 0.45), false, 3.0)
+				else:
+					draw_rect(apr, Color(0.23, 0.24, 0.26, 0.90))
+					draw_rect(apr, Color(0.06, 0.07, 0.08, 0.50), false, 4.0)
+			var deck: Rect2 = cd["deck"] as Rect2
+			if ckind == "road_bridge":
+				draw_rect(deck, Color(0.25, 0.27, 0.30, 0.98))
+				draw_line(Vector2(deck.position.x, deck.position.y), Vector2(deck.end.x, deck.position.y), Color(0.72, 0.72, 0.68, 0.8), 5.0)
+				draw_line(Vector2(deck.position.x, deck.end.y), Vector2(deck.end.x, deck.end.y), Color(0.72, 0.72, 0.68, 0.8), 5.0)
+				var rdx: float = deck.position.x + 16.0
+				while rdx < deck.end.x - 20.0:
+					draw_line(Vector2(rdx, deck.position.y + deck.size.y * 0.5), Vector2(rdx + 38.0, deck.position.y + deck.size.y * 0.5), Color(0.72, 0.64, 0.40, 0.65), 3.0)
+					rdx += 90.0
+			elif ckind == "footbridge":
+				draw_rect(deck, Color(0.43, 0.34, 0.23, 0.98))
+				draw_line(Vector2(deck.position.x, deck.position.y), Vector2(deck.end.x, deck.position.y), Color(0.70, 0.64, 0.50, 0.85), 3.0)
+				draw_line(Vector2(deck.position.x, deck.end.y), Vector2(deck.end.x, deck.end.y), Color(0.70, 0.64, 0.50, 0.85), 3.0)
+			elif ckind == "ford":
+				draw_rect(deck, Color(0.16, 0.33, 0.37, 0.96))
+				draw_rect(deck.grow(-24.0), Color(0.42, 0.39, 0.28, 0.45), false, 6.0)
+				for fy in range(2):
+					var ty: float = deck.position.y + 38.0 + float(fy) * 82.0
+					draw_line(Vector2(deck.position.x + 14.0, ty), Vector2(deck.end.x - 14.0, ty), Color(0.75, 0.72, 0.56, 0.42), 3.0)
+			elif ckind == "collapsed_bank":
+				draw_rect(deck, Color(0.39, 0.33, 0.24, 0.98))
+				for bx in range(5):
+					var px: float = deck.position.x + 30.0 + float(bx) * 88.0
+					draw_line(Vector2(px, deck.position.y + 3.0), Vector2(px + 12.0, deck.end.y - 3.0), Color(0.20, 0.17, 0.12, 0.8), 3.0)
 	# Palms from the map table.
 	var palms: Array = md.get("palms", [])
 	for i in range(palms.size()):
