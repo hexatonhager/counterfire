@@ -529,7 +529,10 @@ func test_squad_mark_hook() -> void:
 	check(String(CFArtHooks.squad_mark_paths("mrap", CF.Team.US, 1.5)[0]) == "res://art/cfsquadsheet/marks/mrap_72.png", "the mrap mark takes the 72 file at the phone 1.5x stretch")
 	check(String(CFArtHooks.squad_mark_paths("mrap", CF.Team.US, Vector2(1600, 720))[0]) == "res://art/cfsquadsheet/marks/mrap_72.png", "the mrap mark takes the 72 file on the phone canvas")
 	check(String(CFArtHooks.squad_mark_paths("mrap", CF.Team.US, Vector2(1280, 720))[0]) == "res://art/cfsquadsheet/marks/mrap_48.png", "the mrap mark takes the 48 file on the desktop canvas")
-	check(String(CFArtHooks.squad_mark_paths("light_armour", CF.Team.US, 1.5)[0]) == "res://art/cfsquadsheet/marks/light_armour_48.png", "the light armour mark names its 48 file")
+	check(String(CFArtHooks.squad_mark_paths("light_armour", CF.Team.US, 1.0)[0]) == "res://art/cfsquadsheet/marks/light_armour_48.png", "the light armour mark takes the 48 file at 1.0x")
+	check(String(CFArtHooks.squad_mark_paths("light_armour", CF.Team.US, 1.5)[0]) == "res://art/cfsquadsheet/marks/light_armour_72.png", "the light armour mark takes the 72 file at the phone 1.5x stretch")
+	check(String(CFArtHooks.squad_mark_paths("light_armour", CF.Team.US, Vector2(1600, 720))[0]) == "res://art/cfsquadsheet/marks/light_armour_72.png", "the light armour mark takes the 72 file on the phone canvas")
+	check(CFArtHooks.load_squad_mark("light_armour", CF.Team.US, 1.5) != null, "the light armour 72 file loads")
 	var all_mark_paths: Array = []
 	for k in CFArtHooks.SQUAD_MARK_ART.keys():
 		all_mark_paths.append_array(CFArtHooks.SQUAD_MARK_ART[k])

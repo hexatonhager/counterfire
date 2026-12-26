@@ -133,7 +133,10 @@ const SQUAD_MARK_ART: Dictionary = {
 		"res://art/cfsquadsheet/marks/mrap_48.png",
 		"res://art/cfsquadsheet/marks/mrap_72.png",
 	],
-	"light_armour": ["res://art/cfsquadsheet/marks/light_armour_48.png"],
+	"light_armour": [
+		"res://art/cfsquadsheet/marks/light_armour_48.png",
+		"res://art/cfsquadsheet/marks/light_armour_72.png",
+	],
 }
 
 ## Rocket FX sheets by hook name. gameplay-dev matched launcher speeds to the
@@ -399,7 +402,8 @@ static func _stretch_value(stretch: Variant) -> float:
 	return 1.0
 
 ## The 72 px file comes first at the phone stretch when the table carries one.
-## Never upscale: mrap uses mrap_72 at 1.5x and mrap_48 at 1.0x.
+## Never upscale: mrap and light_armour use their 72 px file at 1.5x and their
+## 48 px file at 1.0x.
 static func _mark_paths_for_stretch(paths: Array, stretch: float) -> Array:
 	if stretch < 1.5:
 		return paths
