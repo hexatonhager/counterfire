@@ -6362,7 +6362,10 @@ func test_phase8_slim_hud_and_tactical_map() -> void:
 	var tids: Array = []
 	for b in tprim:
 		tids.append(String((b as Dictionary)["id"]))
-	check(tids == ["order_fire", "order_halt"] or (tids.has("order_fire") and tids.has("order_halt") and not tids.has("orders_more")), "tank shows only CANNON FIRE and HALT in the slim order bar", str(tids))
+	# With a reserve waiting the tank bar keeps its two orders and puts WAVE in
+	# the MORE row, so MORE shows only while a wave waits (waves, buffy 3132).
+	var reserve_waits: bool = m.world != null and int(m.world.wave_player_held()) > 0
+	check(tids.has("order_fire") and tids.has("order_halt") and (tids.size() == 2 or (reserve_waits and tids.size() == 3 and tids.has("orders_more"))), "tank shows CANNON FIRE and HALT, with MORE only while a wave waits", str(tids))
 	_main_ui(m, "order_fire")
 	check(bool(m.fire_mode), "CANNON FIRE button arms the tank fire mode")
 	m.fire_mode = false

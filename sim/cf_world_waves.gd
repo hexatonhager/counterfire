@@ -183,6 +183,19 @@ static func send(w: SimWorld, team: int) -> int:
 static func held(w: SimWorld, team: int) -> int:
 	return int(w.wave_reserve.get(team, 0))
 
+## How many men of one unit are still held off the map. A held squad is alive
+## and on the roster, so the squad cards and the jump bar keep showing it.
+static func unit_held(w: SimWorld, uid: int) -> int:
+	if uid < 0 or uid >= w.units.size():
+		return 0
+	var unit: Dictionary = w.units[uid]
+	var n: int = 0
+	for mid in unit["member_ids"]:
+		var s: CFSoldier = w.soldiers[int(mid)]
+		if s.alive and s.wave_held:
+			n += 1
+	return n
+
 ## The player's own reserve, for the WAVE button.
 static func player_held(w: SimWorld) -> int:
 	return held(w, w.player_side)

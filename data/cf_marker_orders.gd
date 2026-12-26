@@ -55,7 +55,9 @@ static func _player_jump_squads(main) -> Array[int]:
 	if main.world == null:
 		return out
 	for uid in main.world.player_squad_ids():
-		if main.world.unit_total_count(uid) > 0 and main.world.unit_is_alive(uid):
+		# A squad held back as a wave keeps its card and its jump button. It is
+		# alive and on the roster, it just is not on the field yet.
+		if main.world.unit_total_count(uid) > 0 and (main.world.unit_is_alive(uid) or CFWorldWaves.unit_held(main.world, uid) > 0):
 			out.append(uid)
 	if out.is_empty():
 		var pu: int = main.world.player_unit_id()
@@ -85,7 +87,9 @@ static func player_jump_squads_cached(main) -> Array[int]:
 static func _jump_squad(main, uid: int) -> void:
 	if main.screen != "battle" or main.world == null or uid < 0 or uid >= main.world.units.size():
 		return
-	if not main.world.unit_is_alive(uid):
+	# A squad held back as a wave keeps its jump button. It is on the roster and
+	# its card shows, so the camera goes to the reserve.
+	if not main.world.unit_is_alive(uid) and CFWorldWaves.unit_held(main.world, uid) <= 0:
 		return
 	main._cancel_support_mode()
 	CFSupportOrders._cancel_engineer_mode(main)
@@ -147,7 +151,13 @@ static func _issue_group_move_order(main, target_pos: Vector2, facing: float, fr
 		var anchor_now: Vector2 = main.world.unit_marker_pos(anchor_uid)
 		var delta: Vector2 = target_pos - anchor_now
 		for uid in main.group_units:
-			if uid < 0 or uid >= main.world.units.size() or not main.world.unit_is_alive(uid):
+			if uid < 0 or uid >= main.world.units.size():
+				continue
+			if not main.world.unit_is_alive(uid):
+				# A squad held as a wave takes the same offset as the rest of the
+				# group, without leaving its waiting point.
+				if CFWorldWaves.unit_held(main.world, uid) > 0:
+					main.world.units[uid]["order_pos"] = main.world.clamp_world(main.world.unit_marker_pos(uid) + delta, 26.0)
 				continue
 			if uid == CF.UNIT_WARHORSE and main.world.vehicles.is_empty():
 				continue

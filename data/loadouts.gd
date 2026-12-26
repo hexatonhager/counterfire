@@ -549,18 +549,22 @@ static func vehicle_cap_for(option_id: String, default_cap: int) -> int:
 	return default_cap
 
 ## Reinforcement waves (buffy, 3120). A wave is men held back off the map at the
-## start and sent in later as new men. The reserve is off on every shelf, so a
-## battle plays exactly as it does today unless a shelf asks for one. Shelves
-## apply at grand and field army only, and the Test map has no waves at all.
+## start and sent in later as new men. A shelf that holds no reserve plays
+## exactly as the battle does today. A reserve applies at grand only, as buffy
+## called at 3132: 2 squads a side, attacker and defender, no timed wave. Field
+## army holds 0 and the Test map has no waves at all.
 ## "us" and "ins" are squads held back per side, "timed" sends both reserves in
 ## at "timed_at" seconds, and the player can send his own reserve earlier with
 ## the WAVE button.
 const WAVE_SHELF_OFF: Dictionary = {"us": 0, "ins": 0, "timed": false, "timed_at": 0.0}
 const WAVE_SHELF_PLAN: Dictionary = {
-	"armored": {"us": 0, "ins": 0, "timed": false, "timed_at": 0.0},
-	"tank_mrap": {"us": 0, "ins": 0, "timed": false, "timed_at": 0.0},
-	"tank_only": {"us": 0, "ins": 0, "timed": false, "timed_at": 0.0}
+	"armored": {"us": 2, "ins": 2, "timed": false, "timed_at": 0.0},
+	"tank_mrap": {"us": 2, "ins": 2, "timed": false, "timed_at": 0.0},
+	"tank_only": {"us": 2, "ins": 2, "timed": false, "timed_at": 0.0}
 }
+## The one battle size a reserve applies at (buffy, 3132). Field army holds 0.
+static func wave_size() -> int:
+	return CF.SIZE_GRAND
 ## Set by a test to try a shelf plan without changing the shipped table.
 static var wave_plan_override: Dictionary = {}
 
@@ -592,8 +596,8 @@ static func wave_timed_for(option_id: String) -> bool:
 static func wave_timed_at(option_id: String) -> float:
 	return maxf(1.0, float(wave_shelf_plan(option_id).get("timed_at", 0.0)))
 
-## A reserve is allowed at grand and field army only, on every map but Test.
+## A reserve is allowed at grand only, on every map but Test.
 static func wave_allowed(battle_size: int, map_id: String) -> bool:
 	if String(map_id) == CFMaps.TEST_ID:
 		return false
-	return battle_size >= CF.SIZE_GRAND
+	return battle_size == wave_size()

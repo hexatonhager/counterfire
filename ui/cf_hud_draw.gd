@@ -158,9 +158,8 @@ static func _primary_order_ids(v, world: RefCounted) -> Array[String]:
 		out = ["order_mortar_he", "order_mortar_smoke", "order_hold"]
 	else:
 		out = ["order_hold", "order_suppress", "order_rally", "order_stance", "order_smoke"]
-	# The WAVE button sits on the bar while the player has a reserve to send.
-	if world.has_method("wave_player_held") and int(world.wave_player_held()) > 0:
-		out.push_front("order_wave")
+	# The WAVE button stays in the MORE row, so the core squad orders keep their
+	# six buttons on the bar while a reserve waits (buffy, 3132 gate).
 	return out
 
 static func _slim_primary_orders(v, world: RefCounted) -> Array:

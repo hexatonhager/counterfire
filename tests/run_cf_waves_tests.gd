@@ -47,11 +47,12 @@ func _held_men(w: SimWorld) -> int:
 	return n
 
 func _init() -> void:
-	# 1. The shipped shelves carry no reserve, so a battle plays as it does today.
+	# 1. The shipped shelves hold 2 squads a side at grand (buffy, 3132), so a
+	# grand battle carries a reserve and any other size carries none.
 	CFLoadouts.clear_wave_plan_override()
 	for shelf in ["armored", "tank_mrap", "tank_only"]:
 		var plan: Dictionary = CFLoadouts.wave_shelf_plan(shelf)
-		check(int(plan["us"]) == 0 and int(plan["ins"]) == 0, "shelf %s holds no reserve" % shelf)
+		check(int(plan["us"]) == 2 and int(plan["ins"]) == 2, "shelf %s holds 2 squads a side" % shelf, "us %d ins %d" % [int(plan["us"]), int(plan["ins"])])
 		check(not CFLoadouts.wave_timed_for(shelf), "shelf %s has no timed wave" % shelf)
 	check(CFLoadouts.wave_shelf_plan("").is_empty() == false and int(CFLoadouts.wave_shelf_plan("")["us"]) == 0, "an empty shelf holds no reserve")
 	check(CFLoadouts.wave_shelf_plan("no_such_shelf").get("us", 0) == 0, "an unknown shelf holds no reserve")
@@ -166,17 +167,21 @@ func _init() -> void:
 	check(not CFLoadouts.wave_allowed(CF.SIZE_SKIRMISH, CFMaps.DISTRICT_ID), "a skirmish carries no reserve")
 	check(not CFLoadouts.wave_allowed(CF.SIZE_GRAND, CFMaps.TEST_ID), "the Test map carries no reserve at any size")
 	check(CFLoadouts.wave_allowed(CF.SIZE_GRAND, CFMaps.DISTRICT_ID), "a grand battle on Old District may carry a reserve")
-	check(CFLoadouts.wave_allowed(CF.SIZE_ARMY, CFMaps.DISTRICT_ID), "a field army on Old District may carry a reserve")
+	check(not CFLoadouts.wave_allowed(CF.SIZE_ARMY, CFMaps.DISTRICT_ID), "a field army carries no reserve")
 	var w5: SimWorld = SimWorld.new(12, true, "us_army", "insurgents", true, false, 1, CFMaps.DISTRICT_ID, "attack", CF.Team.US, "", CF.SIZE_SKIRMISH, _loadout(CF.Team.US, "attack", CF.SIZE_SKIRMISH, "armored"))
 	check(not w5.wave_active() and _held_men(w5) == 0, "a skirmish on Old District holds no reserve")
 
-	# 10. A battle with no reserve plays with every man on the field.
+	# 10. The shipped shelf at grand holds its 2 squads a side and nothing else.
 	CFLoadouts.clear_wave_plan_override()
 	var w6: SimWorld = _grand(7711, "armored")
-	check(not w6.wave_active(), "the shipped shelf carries no waves")
-	check(_held_men(w6) == 0, "nobody waits off the map")
-	check(CFBattleDraw._wave_button(w6).is_empty(), "no WAVE button without a reserve")
-	check(_effective(w6, CF.Team.US) == 32 and _effective(w6, CF.Team.INS) == 32, "both sides field 32 men", "us %d ins %d" % [_effective(w6, CF.Team.US), _effective(w6, CF.Team.INS)])
+	check(w6.wave_active(), "the shipped grand shelf carries waves")
+	check(_held_men(w6) == 32, "two squads a side wait off the map", "men %d" % _held_men(w6))
+	check(CFWorldWaves.held(w6, CF.Team.US) == 16 and CFWorldWaves.held(w6, CF.Team.INS) == 16, "both sides hold 16 men", "us %d ins %d" % [CFWorldWaves.held(w6, CF.Team.US), CFWorldWaves.held(w6, CF.Team.INS)])
+	check(not w6.wave_timed, "the shipped shelf has no timed wave")
+	check(not CFBattleDraw._wave_button(w6).is_empty(), "the WAVE button shows while a reserve waits")
+	check(_effective(w6, CF.Team.US) == 16 and _effective(w6, CF.Team.INS) == 16, "16 men a side start on the field", "us %d ins %d" % [_effective(w6, CF.Team.US), _effective(w6, CF.Team.INS)])
+	var w6b: SimWorld = SimWorld.new(7711, true, "us_army", "insurgents", true, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "", CF.SIZE_ARMY, _loadout(CF.Team.US, "firefight", CF.SIZE_ARMY, "armored"))
+	check(not w6b.wave_active() and _held_men(w6b) == 0, "a field army holds no reserve")
 
 	# 11. A held man is not counted at the end: if the field force dies first, the
 	# battle ends without him, which is the agreed rule.
