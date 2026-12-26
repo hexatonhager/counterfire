@@ -56,7 +56,8 @@ const PATCHED_HEALTH: float = 55.0
 const SUPPLY_RADIUS: float = 46.0
 const RESUPPLY_INTERVAL: float = 0.45
 const RESUPPLY_MAG_FRACTION: float = 0.5
-## A battle with no damage from either side for this many ticks is over.
+## A battle with no damage from either side for this many ticks is over, but
+## only while no man on either side is able to fight.
 const NO_DAMAGE_END_TICKS: int = 1200
 ## AI drops a move target that gives no damage and no cell change for this long.
 const AI_STUCK_WAIT_TICKS: int = 300
@@ -79,6 +80,9 @@ var wounded_count: int = 0
 ## Last tick any side dealt or took damage. Used by the no-damage end rule.
 ## -1 means no side has hit anything yet.
 var last_damage_tick: int = -1
+## First tick since the last fighter was able to fight. -1 means at least one
+## man on either side can still fight, so the quiet clock is paused.
+var no_fighters_since_tick: int = -1
 
 var building: CFBuilding
 var buildings: Array = []
@@ -3767,19 +3771,24 @@ func _team_surrendered_out(team: int) -> bool:
 			any_out = true
 	return any_out
 
-## End a battle that has had no damage from either side for the whole wait.
-## The wait starts at the last hit, or at first contact before any hit.
+## End a battle that has had no damage from either side for the whole wait,
+## but only while every man on both sides is down, surrendered or otherwise
+## unable to fight. Any live man able to fight pauses the wait.
 func _check_no_damage_end() -> bool:
-	# A downed man is still an open event: wait for him to bleed out or be patched.
 	for s in soldiers:
-		if s.alive and s.downed:
+		if s.is_effective():
+			no_fighters_since_tick = -1
 			return false
-	var start_tick: int = -1
-	if last_damage_tick >= 0:
+	if no_fighters_since_tick < 0:
+		no_fighters_since_tick = tick
+	var start_tick: int = no_fighters_since_tick
+	if last_damage_tick > start_tick:
 		start_tick = last_damage_tick
-	elif first_contact_time >= 0.0:
-		start_tick = int(round(first_contact_time / step_dt))
-	if start_tick < 0 or tick - start_tick < NO_DAMAGE_END_TICKS:
+	if first_contact_time >= 0.0:
+		var contact_tick: int = int(round(first_contact_time / step_dt))
+		if contact_tick > start_tick:
+			start_tick = contact_tick
+	if tick - start_tick < NO_DAMAGE_END_TICKS:
 		return false
 	var us_eff: int = 0
 	var ins_eff: int = 0
@@ -5730,6 +5739,7 @@ func save_state() -> Dictionary:
 		"defender_last_reinforced": defender_last_reinforced, "defender_deploy_count": defender_deploy_count,
 		"result": result, "result_reason": result_reason, "result_time": result_time,
 		"last_damage_tick": last_damage_tick,
+		"no_fighters_since_tick": no_fighters_since_tick,
 		"mines": mines.duplicate(true), "next_mine_id": _next_mine_id,
 		"ai_mines_placed": ai_mines_placed.duplicate(),
 		"engineers": engs, "stats": stats.duplicate(true),
@@ -5802,6 +5812,7 @@ func load_state(state: Dictionary) -> bool:
 	result_reason = String(state.get("result_reason", result_reason))
 	result_time = float(state.get("result_time", result_time))
 	last_damage_tick = int(state.get("last_damage_tick", tick))
+	no_fighters_since_tick = int(state.get("no_fighters_since_tick", -1))
 	# Restore placed mines. Missing or malformed "mines" in old saves becomes an empty mine list.
 	mines.clear()
 	for s in soldiers:
