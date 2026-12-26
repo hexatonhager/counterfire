@@ -60,6 +60,13 @@ var battle_destruction: bool = false
 var continue_available: bool = false
 var continue_sub: String = ""
 
+# Mid-fight save: one record of a running battle, written from the pause sheet
+# and read back by the RESUME FIGHT row on the main menu. Its own file and its
+# own format, so the end of mission record above stays as it is.
+var fight_available: bool = false
+var fight_sub: String = ""
+var fight_note: String = ""
+
 # Phase 8: pre-match force selection, saved loadouts and slim HUD overlays.
 var loadout_context: String = "custom"
 var loadout_side: int = CF.Team.US
@@ -320,6 +327,7 @@ func _to_menu() -> void:
 	zoom = _fit_zoom()
 	cam_center = Vector2(world.world_w * 0.5, world.world_h * 0.5) if world != null else Vector2(640, 360)
 	_refresh_continue()
+	_refresh_fight()
 	play_ui_sound()
 
 func _start_mission(mission_id: String) -> void:
@@ -515,8 +523,6 @@ func _start_existing_from_loadout() -> void:
 	_start_battle()
 
 func _start_battle() -> void:
-	screen = "battle"
-	settings_open = false
 	_new_world()
 	if combined_arms and not shot_mode:
 		_add_phase3_forces()
@@ -526,6 +532,28 @@ func _start_battle() -> void:
 		world.us_ai_enabled = true
 	else:
 		world.us_ai_enabled = (world.ai_team() == CF.Team.US) or _benchmark_mode
+	_reset_battle_screen()
+	if battle_mission_id != "":
+		_show_banner("%s  ·  %s" % [world.mission_name, CFMaps.mode_name(battle_mode)], CFTheme.COL_AMBER, 3.0)
+	elif world.battle_size >= CF.SIZE_GRAND:
+		_show_banner("32 VS 32  ·  %s  ·  %s  ·  %s" % [CFMaps.mode_name(battle_mode), world.map_name, CFMaps.side_name(battle_side)], CFTheme.COL_AMBER, 3.2)
+	elif battle_mode != "firefight":
+		_show_banner("%s  ·  %s  ·  %s" % [CFMaps.mode_name(battle_mode), world.map_name, CFMaps.side_name(battle_side)], CFTheme.COL_AMBER, 3.0)
+	elif settings.support_battle and battle_map_id == CFMaps.TEST_ID:
+		_show_banner("FIRE SUPPORT BATTLE  ·  MORTARS + ARTILLERY + DRONE", CFTheme.COL_AMBER, 3.0)
+	elif settings.destruction_test and battle_map_id == CFMaps.TEST_ID:
+		_show_banner("DESTRUCTION TEST  ·  TANK ON  ·  BREACH THE BLOCK", CFTheme.COL_AMBER, 3.0)
+	elif battle_map_id == CFMaps.TEST_ID:
+		_show_banner("CLEAR THE AL-SALAM BLOCK", CFTheme.COL_AMBER, 2.8)
+	else:
+		_show_banner("CLEAR THE %s" % world.map_name, CFTheme.COL_AMBER, 2.8)
+	play_ui_sound("ui_confirm")
+
+## Put the battle screen in its starting state, with the world already built.
+## Shared by a new battle and a resumed fight, so both open the same way.
+func _reset_battle_screen() -> void:
+	screen = "battle"
+	settings_open = false
 	group_units.clear()
 	selected_unit = world.player_unit_id()
 	selected_man = -1
@@ -553,21 +581,6 @@ func _start_battle() -> void:
 	pointers.clear()
 	zoom = _fit_zoom()
 	cam_center = Vector2(world.world_w * 0.5, world.world_h * 0.5)
-	if battle_mission_id != "":
-		_show_banner("%s  ·  %s" % [world.mission_name, CFMaps.mode_name(battle_mode)], CFTheme.COL_AMBER, 3.0)
-	elif world.battle_size >= CF.SIZE_GRAND:
-		_show_banner("32 VS 32  ·  %s  ·  %s  ·  %s" % [CFMaps.mode_name(battle_mode), world.map_name, CFMaps.side_name(battle_side)], CFTheme.COL_AMBER, 3.2)
-	elif battle_mode != "firefight":
-		_show_banner("%s  ·  %s  ·  %s" % [CFMaps.mode_name(battle_mode), world.map_name, CFMaps.side_name(battle_side)], CFTheme.COL_AMBER, 3.0)
-	elif settings.support_battle and battle_map_id == CFMaps.TEST_ID:
-		_show_banner("FIRE SUPPORT BATTLE  ·  MORTARS + ARTILLERY + DRONE", CFTheme.COL_AMBER, 3.0)
-	elif settings.destruction_test and battle_map_id == CFMaps.TEST_ID:
-		_show_banner("DESTRUCTION TEST  ·  TANK ON  ·  BREACH THE BLOCK", CFTheme.COL_AMBER, 3.0)
-	elif battle_map_id == CFMaps.TEST_ID:
-		_show_banner("CLEAR THE AL-SALAM BLOCK", CFTheme.COL_AMBER, 2.8)
-	else:
-		_show_banner("CLEAR THE %s" % world.map_name, CFTheme.COL_AMBER, 2.8)
-	play_ui_sound("ui_confirm")
 
 func _add_phase3_forces() -> void:
 	if world == null or world.vehicles.is_empty():
@@ -654,6 +667,9 @@ func _finish_battle() -> void:
 	if world != null and world.mission_id != "" and not shot_mode:
 		CFSave.save_continue(world)
 		_refresh_continue()
+	# A saved fight that is now finished has nothing left to resume.
+	CFFightSave.clear()
+	_refresh_fight()
 	# A campaign mission and a custom game end on the short debrief. The other
 	# battles keep the after-action report.
 	if world != null and (world.mission_id != "" or battle_custom):
@@ -671,6 +687,8 @@ func _finish_civ_fail() -> void:
 		return
 	civ_fail_ended = true
 	civ_fail_end_count += 1
+	CFFightSave.clear()
+	_refresh_fight()
 	screen = "civ_fail"
 	settings_open = false
 	CFPointerOrders._cancel_drag(self)
@@ -712,6 +730,74 @@ func _refresh_continue() -> void:
 	# A refused record keeps its plain line on the menu, so the player learns why
 	# CONTINUE is not there. A missing record says nothing extra.
 	continue_sub = String(rec.get("message", "")) if status != "missing" else ""
+
+## Read the fight record once, and say on the main menu what RESUME FIGHT will
+## do. Called when the menu opens and after a fight is saved or finished.
+func _refresh_fight() -> void:
+	var rec: Dictionary = CFFightSave.read()
+	var status: String = String(rec.get("status", "missing"))
+	if status == "ok":
+		fight_available = true
+		fight_sub = CFFightSave.summary(rec["state"])
+		return
+	fight_available = false
+	fight_sub = String(rec.get("message", "")) if status != "missing" else ""
+
+## SAVE FIGHT on the pause sheet: write the running battle to the fight record.
+func _save_fight() -> void:
+	if world == null:
+		return
+	if CFFightSave.write(world):
+		refresh_fight_note("FIGHT SAVED", CFTheme.COL_GOOD)
+		_refresh_fight()
+		play_ui_sound("ui_confirm")
+	else:
+		refresh_fight_note("THE FIGHT COULD NOT BE SAVED", CFTheme.COL_BAD)
+		play_ui_sound("alert")
+
+func refresh_fight_note(text: String, color: Color) -> void:
+	fight_note = text
+	_show_banner(text, color, 2.2)
+
+## RESUME FIGHT on the main menu: build the fight again the same way it was
+## built, then put the record back into it.
+func _resume_fight() -> void:
+	var rec: Dictionary = CFFightSave.read()
+	if String(rec.get("status", "broken")) != "ok":
+		_refresh_fight()
+		play_ui_sound("alert")
+		return
+	var st: Dictionary = rec["state"]
+	var wd: Dictionary = st.get("world", {})
+	battle_mission_id = String(wd.get("mission_id", ""))
+	battle_custom = battle_mission_id == ""
+	battle_map_id = String(wd.get("map_id", CFMaps.TEST_ID))
+	battle_mode = String(wd.get("mode", "firefight"))
+	battle_side = int(wd.get("player_side", CF.Team.US))
+	battle_difficulty = int(wd.get("difficulty", 1))
+	battle_size = CF.normalize_battle_size(int(wd.get("battle_size", CF.SIZE_SKIRMISH)))
+	battle_combined_arms = bool(wd.get("support_enabled", false)) or battle_size >= CF.SIZE_GRAND
+	battle_support = false
+	battle_destruction = bool(wd.get("with_tank", false)) and false
+	var raw_loadout: Variant = wd.get("player_loadout", [])
+	battle_loadout = []
+	if raw_loadout is Array:
+		for lv in (raw_loadout as Array):
+			battle_loadout.append(String(lv))
+	var raw_att: Variant = wd.get("player_attachments", [])
+	battle_attachments = []
+	if raw_att is Array:
+		battle_attachments = (raw_att as Array).duplicate(true)
+	_new_world()
+	var res: Dictionary = CFFightSave.restore(world, st)
+	if not bool(res.get("ok", false)):
+		_refresh_fight()
+		_show_banner("THAT FIGHT COULD NOT BE RESUMED", CFTheme.COL_BAD, 2.6)
+		play_ui_sound("alert")
+		return
+	_reset_battle_screen()
+	_show_banner("FIGHT RESUMED  ·  %s" % world.map_name, CFTheme.COL_AMBER, 2.6)
+	play_ui_sound("ui_confirm")
 
 ## CONTINUE on the main menu: read the record back and open the end card it was
 ## written on. A record from another version or a damaged one is refused whole
@@ -1661,6 +1747,10 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			_to_menu()
 		"continue_save":
 			_continue_save()
+		"fight_resume":
+			_resume_fight()
+		"pause_save":
+			_save_fight()
 		"debrief_continue":
 			_debrief_continue()
 		"debrief_back":

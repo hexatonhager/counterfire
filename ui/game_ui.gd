@@ -163,17 +163,18 @@ static func menu_button_layout(viewport: Vector2, count: int, top: float = 190.0
 ## The main menu rows. With a save record, a phone gets five rows in two
 ## columns, because five full width rows do not fit above the footer. A tall
 ## screen keeps one column, and no record keeps the four rows as they were.
-static func main_menu_layout(viewport: Vector2, top: float, has_continue: bool) -> Array:
-	if not has_continue:
+static func main_menu_layout(viewport: Vector2, top: float, has_continue: bool, extra_rows: int = 0) -> Array:
+	var rows: int = 4 + (1 if has_continue else 0) + maxi(0, extra_rows)
+	if rows <= 4:
 		return menu_button_layout(viewport, 4, top + 6.0, 62.0, 470.0)
 	var rs: Array = []
 	if viewport.y < 640.0:
 		var gw: float = maxf(140.0, (viewport.x - 92.0 - 10.0) * 0.5)
 		var gh: float = 54.0
-		for j in range(5):
+		for j in range(rows):
 			rs.append(Rect2(46.0 + float(j % 2) * (gw + 10.0), top + 6.0 + float(int(j / 2)) * (gh + 8.0), gw, gh))
 		return rs
-	return menu_button_layout(viewport, 5, top + 6.0, 62.0, 470.0)
+	return menu_button_layout(viewport, rows, top + 6.0, 62.0, 470.0)
 
 static func map_picker_layout(viewport: Vector2, count: int) -> Array:
 	var top: float = 146.0 if viewport.y < 640.0 else 180.0

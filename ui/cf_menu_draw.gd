@@ -132,8 +132,16 @@ static func _draw_menu_main(v, w: float, h: float, top: float) -> void:
 	# CONTINUE sits on top only when a beta save record exists or one was refused,
 	# so the four menu entries stay as they are on a fresh install.
 	var cont: bool = bool(v.game.get("continue_available")) or String(v.game.get("continue_sub")) != ""
-	var rs: Array = v.main_menu_layout(Vector2(w, h), top, cont)
+	# RESUME FIGHT sits above CONTINUE only while a saved fight waits, so a
+	# fresh install keeps the four rows it always had.
+	var fight: bool = bool(v.game.get("fight_available")) or String(v.game.get("fight_sub")) != ""
+	var rs: Array = v.main_menu_layout(Vector2(w, h), top, cont, 1 if fight else 0)
 	var entries: Array = []
+	if fight:
+		var fsub: String = String(v.game.get("fight_sub"))
+		if fsub == "":
+			fsub = "Pick up where the battle stopped."
+		entries.append(["RESUME FIGHT", fsub, "fight_resume", null, true])
 	if cont:
 		var csub: String = String(v.game.get("continue_sub"))
 		if csub == "":
