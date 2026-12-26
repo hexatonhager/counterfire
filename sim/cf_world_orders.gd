@@ -21,6 +21,9 @@ const ORDER_SEARCH_CAP: int = 6
 const ORDER_CELL_BUDGET: int = 8000
 ## How many men may wait for a route at once. A squad order fills far less.
 const PENDING_MAN_CAP: int = 256
+## A man whose search found no route at all waits this many ticks before he is
+## searched again. A search refused by the cap or budget still retries next tick.
+const PENDING_RETRY_TICKS: int = 60
 
 static func set_unit_hold_fire(w: SimWorld, unit_id: int, hold: bool) -> void:
 	w.units[unit_id]["hold_fire"] = hold
@@ -334,17 +337,22 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 		s.order_from_player = from_player
 		s.stuck_time = 0.0
 		w.nav_inf.serve_always = not first_served
+		var gate_before_man: int = w.nav_inf.gate_refused
+		var cells_before_man: int = w.nav_inf.cells_refused
 		var routed: bool = _route_man(w, s, dest, man_spot.get(i, {}), shared_path, shared_ok, shared_start, cen)
 		w.nav_inf.serve_always = false
 		if routed:
 			first_served = true
 		if not routed:
-			# A search this man needed was over the tick cap. He asks again on a
-			# later tick, worst first, and keeps no half route until then.
+			# A search this man needed was refused, over the tick cap, or found no
+			# route at all. He keeps no half route and asks again later, worst first.
 			s.path = PackedVector2Array()
 			s.path_index = 0
 			s.moving = false
-			_pend_man(w, unit_id, s, dest, man_spot.get(i, {}), shared_path, shared_ok, shared_start, cen)
+			var retry_at: int = w.tick
+			if gate_before_man == w.nav_inf.gate_refused and cells_before_man == w.nav_inf.cells_refused:
+				retry_at = w.tick + PENDING_RETRY_TICKS
+			_pend_man(w, unit_id, s, dest, man_spot.get(i, {}), shared_path, shared_ok, shared_start, cen, retry_at)
 			continue
 		if s.path.size() > 1:
 			routed_men += 1
@@ -459,14 +467,19 @@ static func _route_man(w: SimWorld, s: CFSoldier, dest: Vector2, sp: Dictionary,
 			fp.append_array(shared_path)
 			start_ok = true
 		elif s.pos.distance_to(cen) < 120.0:
-			for p in w.nav_inf.find_path(s.pos, cen, true):
-				fp.append(p)
-			fp.append_array(shared_path)
-			start_ok = true
+			var to_cen: PackedVector2Array = w.nav_inf.find_path(s.pos, cen, true)
+			if not to_cen.is_empty():
+				for p in to_cen:
+					fp.append(p)
+				fp.append_array(shared_path)
+				start_ok = true
+			elif w.nav_inf.gate_refused > refused_before or w.nav_inf.cells_refused > cells_refused_before:
+				return false
 		if start_ok:
 			_take_route_to(fp, dest, w.nav_inf)
 			if not sp.is_empty():
-				_join_spot_route(w, fp, sp, dest, w.nav_inf, _man_label(s))
+				if not _join_spot_route(w, fp, sp, dest, w.nav_inf, _man_label(s)):
+					return false
 			else:
 				_join_route_to(fp, dest, w.nav_inf)
 			# A route that still has one segment the nav grid refuses is not
@@ -495,9 +508,23 @@ static func _route_man(w: SimWorld, s: CFSoldier, dest: Vector2, sp: Dictionary,
 			if shared_ok:
 				fallback_fp = shared_path.duplicate()
 			if not sp.is_empty():
-				_join_spot_route(w, fallback_fp, sp, dest, w.nav_inf, _man_label(s))
+				if not _join_spot_route(w, fallback_fp, sp, dest, w.nav_inf, _man_label(s)):
+					return false
 			else:
 				_join_route_to(fallback_fp, dest, w.nav_inf)
+			# The shared path starts at the squad centroid, not at his feet, so
+			# the first leg is checked with the rest of the route.
+			if not _route_is_legal(w.nav_inf, s.pos, fallback_fp):
+				var cut_fp: PackedVector2Array = _trim_to_legal(w.nav_inf, s.pos, fallback_fp)
+				var joined_fp: bool = false
+				if not sp.is_empty():
+					joined_fp = _join_spot_route_cheap(w, cut_fp, sp, dest, w.nav_inf)
+				else:
+					joined_fp = _join_route_to(cut_fp, dest, w.nav_inf)
+				if joined_fp and cut_fp.size() > 0 and cut_fp[cut_fp.size() - 1].distance_to(dest) <= 1.0 and _route_is_legal(w.nav_inf, s.pos, cut_fp):
+					fallback_fp = cut_fp
+				else:
+					fallback_fp = w.nav_inf.find_path(s.pos, dest)
 			s.path = fallback_fp
 			s.path_origin = s.pos
 		else:
@@ -510,6 +537,8 @@ static func _route_man(w: SimWorld, s: CFSoldier, dest: Vector2, sp: Dictionary,
 	# costs nothing extra.
 	if s.path.size() == 1 and s.path[0].distance_to(dest) > 1.0 and s.pos.distance_to(dest) > 1.0:
 		var fixed_fp: PackedVector2Array = w.nav_inf.find_path(s.pos, dest)
+		if fixed_fp.is_empty():
+			return false
 		if fixed_fp.size() > 1 and fixed_fp[fixed_fp.size() - 1].distance_to(dest) < s.path[0].distance_to(dest):
 			s.path = fixed_fp
 			w.nav_inf.order_men_stub_fixed += 1
@@ -517,6 +546,8 @@ static func _route_man(w: SimWorld, s: CFSoldier, dest: Vector2, sp: Dictionary,
 	# is not counted as routed and gets no counters at all: he is counted when he
 	# is served, and he keeps no half route until then.
 	if w.nav_inf.gate_refused > refused_before or w.nav_inf.cells_refused > cells_refused_before:
+		return false
+	if s.path.is_empty():
 		return false
 	s.path_index = 0
 	s.moving = s.path.size() > 0 and s.pos.distance_to(dest) > 3.0
@@ -635,10 +666,10 @@ static func prepare_spot_legs(w: SimWorld) -> void:
 ## from the point of the route nearest its start. A man whose spot the route
 ## cannot see either way gets one search, and only one, logged with his name and
 ## the reason. The gate holds the count to one per man and the end to 1.0 m.
-static func _join_spot_route(w: SimWorld, fp: PackedVector2Array, sp: Dictionary, dest: Vector2, nav: CFNavGrid, who: String = "") -> void:
+static func _join_spot_route(w: SimWorld, fp: PackedVector2Array, sp: Dictionary, dest: Vector2, nav: CFNavGrid, who: String = "") -> bool:
 	var before: int = fp.size()
 	if _join_route_to(fp, dest, nav):
-		return
+		return true
 	if not sp.has("leg") and not bool(sp.get("leg_none", false)):
 		_prepare_spot_leg(w, sp, dest, nav)
 	var why: String = "route end cannot see the spot"
@@ -652,7 +683,7 @@ static func _join_spot_route(w: SimWorld, fp: PackedVector2Array, sp: Dictionary
 			for p in sp["leg"]:
 				fp.append(p)
 			if fp.size() > 0 and fp[fp.size() - 1].distance_to(dest) <= 1.0:
-				return
+				return true
 		else:
 			why = "route end cannot see the spot or the start of its stored last leg"
 	elif bool(sp.get("leg_none", false)):
@@ -665,7 +696,7 @@ static func _join_spot_route(w: SimWorld, fp: PackedVector2Array, sp: Dictionary
 	var from_pt: Vector2 = fp[fp.size() - 1] if fp.size() > 0 else dest
 	if fp.size() > 0 and nav._line_clear(from_pt, dest):
 		fp.append(dest)
-		return
+		return true
 	var aim: Vector2 = dest
 	if sp.has("leg"):
 		aim = sp["gate"]
@@ -675,10 +706,10 @@ static func _join_spot_route(w: SimWorld, fp: PackedVector2Array, sp: Dictionary
 	# later tick under the same counters, so nothing is counted twice.
 	var refused_before: int = nav.cells_refused
 	var found: PackedVector2Array = nav.find_path(from_pt, aim)
-	if nav.cells_refused > refused_before:
+	if nav.cells_refused > refused_before or found.is_empty():
 		nav.last_leg_searches -= 1
 		nav.last_leg_log.pop_back()
-		return
+		return false
 	for p in found:
 		fp.append(p)
 	if sp.has("leg") and fp.size() > 0 and fp[fp.size() - 1].distance_to(aim) <= 1.0:
@@ -687,6 +718,7 @@ static func _join_spot_route(w: SimWorld, fp: PackedVector2Array, sp: Dictionary
 				fp.append(p)
 	if fp.size() == 0 or fp[fp.size() - 1].distance_to(dest) > 1.0:
 		nav.last_leg_fails += 1
+	return true
 
 
 ## The last leg for one spot, worked out once and kept on the spot: from a free
@@ -989,13 +1021,13 @@ static func _open_gate(w: SimWorld) -> void:
 
 ## Hold one man back for a later tick. He keeps his target and his spot, and no
 ## route at all until he is served, so he never walks a half route.
-static func _pend_man(w: SimWorld, unit_id: int, s: CFSoldier, dest: Vector2, sp: Dictionary, shared_path: PackedVector2Array, shared_ok: bool, shared_start: Vector2, cen: Vector2) -> void:
+static func _pend_man(w: SimWorld, unit_id: int, s: CFSoldier, dest: Vector2, sp: Dictionary, shared_path: PackedVector2Array, shared_ok: bool, shared_start: Vector2, cen: Vector2, retry_tick: int = 0) -> void:
 	if w._pending_man_orders.size() >= PENDING_MAN_CAP:
 		return
 	w._pending_man_orders.append({
 		"unit": unit_id, "man": s.id, "dest": dest, "spot": sp,
 		"shared": shared_path, "shared_ok": shared_ok, "shared_start": shared_start,
-		"cen": cen,
+		"cen": cen, "retry_tick": retry_tick,
 	})
 
 ## A new order for this squad makes every waiting man of it out of date.
@@ -1026,6 +1058,9 @@ static func serve_pending_man_orders(w: SimWorld) -> void:
 	# another order cannot leave every waiting man of a squad waiting again.
 	var first_served: bool = false
 	for e in w._pending_man_orders:
+		if int(e.get("retry_tick", 0)) > w.tick:
+			still.append(e)
+			continue
 		if w.nav_inf.gate_on and w.nav_inf.tick_search_left <= 0:
 			still.append(e)
 			continue
@@ -1042,11 +1077,20 @@ static func serve_pending_man_orders(w: SimWorld) -> void:
 		if not s.has_move_target or s.move_target.distance_to(e["dest"]) > 0.5:
 			continue
 		w.nav_inf.serve_always = not first_served
+		var gate_before_e: int = w.nav_inf.gate_refused
+		var cells_before_e: int = w.nav_inf.cells_refused
 		var ok: bool = _route_man(w, s, e["dest"], e["spot"], e["shared"], bool(e["shared_ok"]), e["shared_start"], e["cen"])
 		w.nav_inf.serve_always = false
 		if ok:
 			first_served = true
 		if not ok:
+			s.path = PackedVector2Array()
+			s.path_index = 0
+			s.moving = false
+			if gate_before_e == w.nav_inf.gate_refused and cells_before_e == w.nav_inf.cells_refused:
+				e["retry_tick"] = w.tick + PENDING_RETRY_TICKS
+			else:
+				e["retry_tick"] = w.tick
 			still.append(e)
 	w.nav_inf.gate_on = false
 	w.nav_inf.budget_on = false

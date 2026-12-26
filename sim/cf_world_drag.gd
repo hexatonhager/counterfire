@@ -178,10 +178,11 @@ static func _drag_update(w: SimWorld, s: CFSoldier, dt: float) -> void:
 	s.drag_repath_timer -= dt
 	if s.drag_path.is_empty() or s.drag_path_index >= s.drag_path.size() or s.drag_repath_timer <= 0.0:
 		s.drag_path = w.nav_inf.find_path(s.pos, s.drag_target)
-		if s.drag_path.is_empty():
-			s.drag_path = PackedVector2Array([s.drag_target])
 		s.drag_path_index = 0
 		s.drag_repath_timer = 0.9
+		if s.drag_path.is_empty():
+			s.medic_moving = false
+			return
 	while s.drag_path_index < s.drag_path.size() and s.pos.distance_to(s.drag_path[s.drag_path_index]) < DRAG_REACH:
 		s.drag_path_index += 1
 	if s.drag_path_index >= s.drag_path.size():

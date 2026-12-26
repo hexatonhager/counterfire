@@ -1315,8 +1315,6 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 				s.medic_repath_timer -= dt
 				if s.medic_path.is_empty() or s.medic_path_index >= s.medic_path.size() or s.medic_repath_timer <= 0.0 or s.medic_path_target.distance_to(patient.pos) > 12.0:
 					s.medic_path = nav_inf.find_path(s.pos, patient.pos)
-					if s.medic_path.is_empty():
-						s.medic_path = PackedVector2Array([patient.pos])
 					s.medic_path_index = 0
 					s.medic_path_target = patient.pos
 					s.medic_repath_timer = 0.9
@@ -1562,11 +1560,9 @@ func order_stairs(unit_id: int) -> bool:
 		var off: Vector2 = Vector2(float(i % 2) * 6.0 - 3.0, float(i / 2) * 5.0 - 5.0)
 		s2.move_target = stairs_pos + off
 		s2.path = nav_inf.find_path(s2.pos, s2.move_target)
-		if s2.path.size() == 0:
-			s2.path = PackedVector2Array([stairs_pos])
 		s2.path_index = 0
 		s2.has_move_target = true
-		s2.moving = true
+		s2.moving = s2.path.size() > 0 and s2.pos.distance_to(s2.move_target) > 4.0
 		s2.stuck_time = 0.0
 	if any:
 		unit["has_order"] = false
@@ -1907,14 +1903,14 @@ func _update_fire_occupants(b: CFBuilding, bi: int, dt: float) -> void:
 				dest = best_e
 		s.move_target = dest
 		s.path = nav_inf.find_path(s.pos, dest)
-		if s.path.size() == 0:
-			s.path = PackedVector2Array([dest])
+		var has_flee_path: bool = s.path.size() > 0
 		s.path_index = 0
-		s.has_move_target = true
-		s.moving = true
-		s.fleeing_fire = true
+		s.has_move_target = has_flee_path
+		s.moving = has_flee_path
+		s.fleeing_fire = has_flee_path
 		s.stuck_time = 0.0
-		_emit_event({"type": "fire_flee", "pos": s.pos, "team": s.team, "soldier": s.id, "building": bi})
+		if has_flee_path:
+			_emit_event({"type": "fire_flee", "pos": s.pos, "team": s.team, "soldier": s.id, "building": bi})
 
 func _on_state_changed(b: CFBuilding, old_state: int, hit_pos: Vector2) -> void:
 	var bi: int = _building_index(b)

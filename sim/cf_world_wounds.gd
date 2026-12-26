@@ -113,7 +113,7 @@ static func _medic_route_danger(w: SimWorld, team: int, path: PackedVector2Array
 static func _medic_eval_casualty(w: SimWorld, s: CFSoldier, o: CFSoldier) -> Dictionary:
 	var path: PackedVector2Array = w.nav_inf.find_path(s.pos, o.pos)
 	if path.is_empty():
-		path = PackedVector2Array([o.pos])
+		return {}
 	var plen: float = 0.0
 	var prev: Vector2 = s.pos
 	for wp in path:

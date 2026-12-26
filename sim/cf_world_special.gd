@@ -39,10 +39,8 @@ static func _update_bombers(w: SimWorld, dt: float) -> void:
 			s.move_target = target
 			s.has_move_target = true
 			s.path = w.nav_inf.find_path(s.pos, target)
-			if s.path.is_empty():
-				s.path = PackedVector2Array([target])
 			s.path_index = 0
-		s.moving = true
+		s.moving = not s.path.is_empty()
 
 ## The player picked spot wins over the AI pick.
 static func _bomber_target(w: SimWorld, s: CFSoldier) -> Vector2:
