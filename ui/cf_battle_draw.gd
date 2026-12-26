@@ -376,7 +376,7 @@ static func _wave_button(world: RefCounted) -> Dictionary:
 	var held: int = int(world.wave_player_held())
 	if held <= 0:
 		return {}
-	return {"id": "order_wave", "label": "WAVE", "sub": "%d READY" % held, "active": false, "emph": true, "row": 0, "icon_sheet": "order_icons", "icon_key": "assault"}
+	return {"id": "order_wave", "label": "WAVE", "sub": "%d READY" % held, "active": false, "emph": true, "row": 0, "icon_sheet": "order_icons", "icon_key": "wave"}
 
 static func _order_buttons(v, world: RefCounted) -> Array:
 	var out: Array = CFBattleDraw._order_buttons_base(v, world)
