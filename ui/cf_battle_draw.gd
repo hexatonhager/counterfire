@@ -165,8 +165,10 @@ static func _draw_unit_card_phone(v, world: RefCounted, uid: int, r: Rect2, inte
 		CFRosterDraw._draw_bar(v, Rect2(r.position.x + 12.0, r.end.y - 12.0, r.size.x - 24.0, 6.0), veh.hp / maxf(1.0, veh.max_hp))
 	elif alive:
 		var n: int = world.unit_total_count(uid)
-		var pip_w: float = 9.0
-		var px0: float = r.end.x - 12.0 - float(n) * pip_w
+		# 8 canvas px pips with a 1.5 canvas gap: 12 device px at the 1.50 phone scale.
+		var pip_s: float = 8.0
+		var pip_w: float = pip_s + 1.5
+		var px0: float = r.end.x - 12.0 - (float(n) * pip_w - 1.5)
 		for i in range(n):
 			var s: CFSoldier = world.soldiers[world.units[uid]["member_ids"][i]]
 			var pip_col: Color = Color(0.22, 0.25, 0.27, 0.9)
@@ -174,7 +176,7 @@ static func _draw_unit_card_phone(v, world: RefCounted, uid: int, r: Rect2, inte
 				pip_col = accent
 			elif s.alive:
 				pip_col = CFTheme.COL_WARN
-			v.draw_rect(Rect2(px0 + float(i) * pip_w, r.end.y - 12.0, 6.5, 7.0), pip_col)
+			v.draw_rect(Rect2(px0 + float(i) * pip_w, r.end.y - 13.0, pip_s, pip_s), pip_col)
 	v._hit(r, "select_unit", uid, interactive)
 
 ## Scaled card used by 32 vs 32 battles when the left column has 5 or 6 cards.
