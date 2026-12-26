@@ -312,10 +312,10 @@ ACTOR_SRC = {
 }
 STANCES = ("stand", "crouch", "prone")
 PALETTES = {
-    "soviet": {"prefix": "sov", "black": (26, 23, 20), "mid": (96, 88, 58), "white": (164, 152, 102), "midpoint": 96},
+    "soviet": {"prefix": "sov", "black": (28, 22, 18), "mid": (104, 84, 52), "white": (174, 150, 96), "midpoint": 96},
     "halberd": {"prefix": "hlb", "black": (22, 22, 24), "mid": (66, 68, 74), "white": (150, 146, 132), "midpoint": 100},
-    "china": {"prefix": "pla", "black": (22, 26, 22), "mid": (66, 86, 68), "white": (138, 158, 128), "midpoint": 96},
-    "nato": {"prefix": "nato", "black": (26, 24, 18), "mid": (94, 90, 60), "white": (158, 140, 96), "midpoint": 96},
+    "china": {"prefix": "pla", "black": (22, 28, 24), "mid": (58, 92, 74), "white": (126, 164, 136), "midpoint": 96},
+    "nato": {"prefix": "nato", "black": (18, 20, 18), "mid": (56, 66, 50), "white": (112, 122, 92), "midpoint": 96},
 }
 
 
