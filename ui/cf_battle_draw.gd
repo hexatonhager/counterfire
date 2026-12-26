@@ -286,7 +286,7 @@ static func _draw_minimap(v, world: RefCounted, r: Rect2, interactive: bool) -> 
 	# Primary building objective marker on the Test map.
 	if String(world.map_id) == CFMaps.TEST_ID:
 		var b0: CFBuilding = world.building
-		v._icon("minimap_markers", "objective", off + (b0.rect.position + b0.rect.size * 0.5) * sc, 14.0, Color(1, 1, 1, 0.9))
+		v._icon("minimap_markers", "objective", off + (b0.rect.position + b0.rect.size * 0.5) * sc, 18.0, Color(1, 1, 1, 0.9))
 	# Phase 4 objectives with owner colour and capture progress.
 	for oi in range(world.objectives.size()):
 		var o: Dictionary = world.objectives[oi]
@@ -323,10 +323,10 @@ static func _draw_minimap(v, world: RefCounted, r: Rect2, interactive: bool) -> 
 			continue
 		var p: Vector2 = off + world.unit_center_pos(uid) * sc
 		if uid == CF.UNIT_WARHORSE:
-			if not v._icon("minimap_markers", "friendly_unit", p, 14.0, Color(1, 1, 1, 0.95)):
+			if not v._icon("minimap_markers", "friendly_unit", p, 18.0, Color(1, 1, 1, 0.95)):
 				CFTheme.draw_diamond(v, p, 4.0, fcol, Color(0.05, 0.07, 0.09), 1.0)
 		else:
-			if not v._icon("minimap_markers", "friendly_squad", p, 14.0, Color(1, 1, 1, 0.95) if world.player_side == CF.Team.US else Color(fcol.r, fcol.g, fcol.b, 0.95)):
+			if not v._icon("minimap_markers", "friendly_squad", p, 18.0, Color(1, 1, 1, 0.95) if world.player_side == CF.Team.US else Color(fcol.r, fcol.g, fcol.b, 0.95)):
 				v.draw_circle(p, 3.8, fcol)
 				v.draw_arc(p, 3.8, 0.0, TAU, 10, Color(0.05, 0.07, 0.09), 1.0, true)
 	# Recon drones.
@@ -352,11 +352,11 @@ static func _draw_minimap(v, world: RefCounted, r: Rect2, interactive: bool) -> 
 		if world.unit_is_spotted_by(world.player_side, uid):
 			var ep: Vector2 = off + world.unit_centroid(uid) * sc
 			var ecol: Color = CFTheme.COL_INS if world.player_side == CF.Team.US else CFTheme.COL_US
-			if not v._icon("minimap_markers", "enemy_infantry", ep, 14.0):
+			if not v._icon("minimap_markers", "enemy_infantry", ep, 18.0):
 				v.draw_circle(ep, 3.6, ecol)
 		elif bool(unit.get("ever_" + p_suffix, false)) and float(unit.get("lost_" + p_suffix, 99.0)) < 3.2 and world.unit_is_alive(uid):
 			var lp: Vector2 = off + (unit["last_" + p_suffix] as Vector2) * sc
-			if not v._icon("minimap_markers", "unknown_contact", lp, 14.0, Color(1, 1, 1, 0.8)):
+			if not v._icon("minimap_markers", "unknown_contact", lp, 18.0, Color(1, 1, 1, 0.8)):
 				v.draw_arc(lp, 4.0, 0.0, TAU, 10, Color(0.98, 0.5, 0.4, 0.75), 1.3, true)
 	# Camera viewport rectangle.
 	var vp: Vector2 = v.get_viewport_rect().size
