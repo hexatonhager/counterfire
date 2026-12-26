@@ -125,10 +125,14 @@ static func snap_pocket_spots(w: SimWorld) -> Array:
 			taken["%d,%d" % [c0x, c0y]] = true
 			kept.append(sp)
 			continue
+		# An interior spot's cover_id names a building object, not a cover, so its
+		# distance to a cover means nothing: its room holds it, and its cap is the move.
+		var is_interior: bool = bool(sp.get("interior", false))
 		var cid_sp: int = int(sp.get("cover_id", -1))
+		var has_cover: bool = cid_sp >= 0 and not is_interior
 		var cov: Rect2 = CFWorldSpots.cover_rect_of(w, cid_sp)
 		var box: Rect2
-		if cid_sp >= 0:
+		if has_cover:
 			box = cov.grow(POCKET_COVER_CAP)
 		else:
 			box = Rect2(stand0 - Vector2(POCKET_SHIFT_CAP, POCKET_SHIFT_CAP), Vector2(POCKET_SHIFT_CAP, POCKET_SHIFT_CAP) * 2.0)
@@ -145,11 +149,11 @@ static func snap_pocket_spots(w: SimWorld) -> Array:
 				if comp[i2] != big_i or taken.has("%d,%d" % [cx2, cy2]):
 					continue
 				var p3: Vector2 = Vector2((float(cx2) + 0.5) * cell, (float(cy2) + 0.5) * cell)
-				if cid_sp >= 0 and CFGeo.dist_to_rect(p3, cov) > POCKET_COVER_CAP:
+				if has_cover and CFGeo.dist_to_rect(p3, cov) > POCKET_COVER_CAP:
 					continue
-				if cid_sp < 0 and p3.distance_to(stand0) > POCKET_SHIFT_CAP:
+				if not has_cover and p3.distance_to(stand0) > POCKET_SHIFT_CAP:
 					continue
-				if bool(sp.get("interior", false)):
+				if is_interior:
 					# An interior spot belongs to its own room. A room no man can walk
 					# into keeps no spots, so a spot that cannot stay in its room goes.
 					var bi0: int = int(sp.get("building_id", -1))
