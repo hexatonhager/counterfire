@@ -7,6 +7,10 @@ phone scales a 64 file down to 21.3 canvas = 32 device. No native art existed at
 or 32. This makes it: four ranks, each as a real 21x21 file and a real 32x32 file,
 each drawn on its own grid, never scaled from the other.
 
+RULE, pick by device scale: the 32 file is exact at 1.5x (21.33 canvas = 32
+device) and the 21 file is exact at 1.0x (21 canvas). Never upscale a 21 file to
+32 device. The hook picks one; both files stay on the branch.
+
 What is in a file: ink #e8f0f6 on the transparent ground, and outline #14181a only
 where it separates two ink shapes (the gap between stacked chevrons). Those are the
 two colours of the mark set, so no new colour enters the art.
