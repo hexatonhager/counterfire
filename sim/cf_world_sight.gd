@@ -134,6 +134,11 @@ static func _ensure_block_index(w: SimWorld) -> void:
 		# Breaches, crushed covers and wrecked states are filtered per query, so
 		# combat never pays for a full 4,600-rect rebuild.
 		if w._block_sig >= 0:
+			# One byte a rect, so this pass is empty when the index has just grown
+			# a wreck cover and 221 bytes when a wall or cover changes state. No
+			# allocation and no walk of the rects again.
+			if w._block_flags.size() != w._block_rects.size() or w._block_flags_sight_rev != CFBuilding.sight_rev or w._block_flags_cover_serial != w.cover_serial:
+				CFWorldSight._refresh_block_flags(w)
 			return
 	else:
 		var sig: int = 7
@@ -173,6 +178,30 @@ static func _ensure_block_index(w: SimWorld) -> void:
 		w._block_seen.resize(w._block_rects.size())
 		w._block_seen.fill(0)
 		w._block_stamp = 0
+		CFWorldSight._refresh_block_flags(w)
+
+## Fill the one byte a rect flag array the grand block path reads, so a line of
+## sight never asks a Dictionary for "breached", "crushed" or "tall".
+static func _refresh_block_flags(w: SimWorld) -> void:
+	var n: int = w._block_rects.size()
+	var flags: PackedByteArray = w._block_flags
+	if flags.size() != n:
+		flags.resize(n)
+	for i in range(n):
+		var p: Dictionary = w._block_parts[i]
+		var f: int = 0
+		if w._block_blds[i] != null:
+			if bool(p.get("breached", false)):
+				f = 1
+		else:
+			if bool(p.get("crushed", false)):
+				f |= 2
+			if bool(p.get("tall", false)):
+				f |= 4
+		flags[i] = f
+	w._block_flags = flags
+	w._block_flags_sight_rev = CFBuilding.sight_rev
+	w._block_flags_cover_serial = w.cover_serial
 
 static func _add_block_rect(w: SimWorld, r: Rect2, bld: Variant, part: Dictionary) -> void:
 	var idx: int = w._block_rects.size()
@@ -339,12 +368,15 @@ static func _has_los_uncached(w: SimWorld, a: Vector2, b: Vector2, floor_a: int 
 	var smaxy: float = maxf(a.y, b.y)
 	var grand: bool = w.battle_size >= CF.SIZE_GRAND
 	var grown: Array[Rect2] = w._block_grown
+	var bf: PackedByteArray = PackedByteArray()
+	if grand:
+		bf = w._block_flags
 	for ci in range(n_cand):
 		var bi: int = cands[ci]
 		if w._block_blds[bi] != null:
 			if grand:
 				var gb_l: CFBuilding = w._block_blds[bi]
-				if gb_l.state >= CF.BuildingState.RUINED or bool((w._block_parts[bi] as Dictionary).get("breached", false)):
+				if gb_l.state >= CF.BuildingState.RUINED or (bf[bi] & 1) != 0:
 					continue
 			var wg: Rect2 = grown[bi]
 			if wg.end.x < sminx or wg.position.x > smaxx or wg.end.y < sminy or wg.position.y > smaxy:
@@ -353,8 +385,8 @@ static func _has_los_uncached(w: SimWorld, a: Vector2, b: Vector2, floor_a: int 
 				return false
 		else:
 			if grand:
-				var gc_l: Dictionary = w._block_parts[bi]
-				if bool(gc_l.get("crushed", false)) or not bool(gc_l.get("tall", false)):
+				var fb: int = bf[bi]
+				if (fb & 2) != 0 or (fb & 4) == 0:
 					continue
 			var cg: Rect2 = grown[bi]
 			if cg.end.x < sminx or cg.position.x > smaxx or cg.end.y < sminy or cg.position.y > smaxy:
