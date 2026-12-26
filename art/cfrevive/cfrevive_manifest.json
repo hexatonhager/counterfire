@@ -1,0 +1,42 @@
+{
+  "set": "cfrevive",
+  "job": "artist job 23, revive ring over a downed man",
+  "grid": 32,
+  "sizes": [
+    32,
+    64
+  ],
+  "rule": "the 32 master is drawn at 32 canvas px; the 64 file is that master stepped 2x2, never a resample",
+  "device_px": "a 1280x720 canvas on a 1080 wide landscape phone is scale 0.84375, so 32 canvas = 27 device px",
+  "ring": {
+    "centre": "the man, y - 34 canvas px",
+    "radius_canvas": 12.0,
+    "outer_diameter_canvas": 28.0,
+    "fill_width_canvas": 4.0,
+    "track_width_canvas": 2.0,
+    "keyline_canvas": 1.0,
+    "keyline_colour": "#101314",
+    "outer_diameter_with_keyline_canvas": 32.0,
+    "fill_colour": "#dbe6d6",
+    "track_colour": "#737a73",
+    "fill_arc_start": "top, clockwise, the same order the medic works in",
+    "cap": "flat ends, no round cap, the arc stays crisp on the small grid",
+    "outer_diameter_device_px": 23.6,
+    "outer_diameter_with_keyline_device_px": 27.0,
+    "fill_width_device_px": 3.4,
+    "track_width_device_px": 1.7
+  },
+  "medic_mark": {
+    "drawn_at_canvas_px": 14,
+    "file": "revive_medic_32.png, the cross is 13 of the 32 grid so it lands 5 device px",
+    "place": "top of the ring, centre x, its bottom on the ring outer edge at the 12 o'clock point",
+    "tile": "dark #14181a, so the mark holds on pale concrete as well as on asphalt"
+  },
+  "contrast": {
+    "fill_on_asphalt_#34342f": 9.71,
+    "fill_on_concrete_#968f7c": 2.5,
+    "keyline_on_concrete_#968f7c": 5.79,
+    "track_on_asphalt_#34342f": 2.84,
+    "track_on_concrete_#968f7c": 1.37
+  }
+}

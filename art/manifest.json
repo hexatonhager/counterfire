@@ -167,7 +167,7 @@
     "seconds": 2.4
   },
   "summary": {
-    "sheet_entries": 483,
+    "sheet_entries": 489,
     "by_category": {
       "building": 13,
       "building_env": 14,
@@ -181,14 +181,14 @@
       "ui_emblem_sheet": 1,
       "ui_icon_sheet": 12,
       "ui_keyart_raw": 2,
-      "ui_runtime": 87,
+      "ui_runtime": 93,
       "ui_screen": 3,
       "vehicle": 17,
       "vehicle_crew_overlay": 2,
       "weapon_sprite": 1
     },
-    "art_png_files": 471,
-    "all_png_files_incl_previews": 541,
+    "art_png_files": 477,
+    "all_png_files_incl_previews": 547,
     "tracked_files_in_assets_excl_venv": 444,
     "soldier_actors": 59,
     "soldier_sheets": 177,
@@ -24779,16 +24779,16 @@
       "file": "ui/icons/order_icons.png",
       "category": "ui_icon_sheet",
       "id": "order_icons",
-      "label": "Order buttons (8)",
+      "label": "Order buttons (9)",
       "size_px": [
-        512,
+        576,
         64
       ],
       "cell_px": [
         64,
         64
       ],
-      "columns": 8,
+      "columns": 9,
       "rows": 1,
       "anchor_px": [
         32,
@@ -24802,7 +24802,8 @@
         "assault",
         "fall_back",
         "grenade",
-        "reload"
+        "reload",
+        "wave"
       ]
     },
     {
@@ -29391,6 +29392,144 @@
       "category": "ui_runtime",
       "id": "civwarn_mark_limit_64",
       "label": "Stamped civilian limit mark, 64x64, band size, 64x64",
+      "size_px": [
+        64,
+        64
+      ],
+      "cell_px": [
+        64,
+        64
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfrevive/revive_ring_fill_32.png",
+      "category": "ui_runtime",
+      "id": "cfrevive_ring_fill_32",
+      "label": "Revive ring fill, 32 grid: cream band 4 px wide at radius 12, a 1 px dark keyline on both sides, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfrevive/revive_ring_fill_64.png",
+      "category": "ui_runtime",
+      "id": "cfrevive_ring_fill_64",
+      "label": "Revive ring fill, 64 grid: the 32 master stepped 2x2, never a resample, 64x64",
+      "size_px": [
+        64,
+        64
+      ],
+      "cell_px": [
+        64,
+        64
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfrevive/revive_ring_track_32.png",
+      "category": "ui_runtime",
+      "id": "cfrevive_ring_track_32",
+      "label": "Revive ring track, 32 grid: dim band 2 px wide at radius 12, the faint circle under the fill, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfrevive/revive_ring_track_64.png",
+      "category": "ui_runtime",
+      "id": "cfrevive_ring_track_64",
+      "label": "Revive ring track, 64 grid: the 32 master stepped 2x2, 64x64",
+      "size_px": [
+        64,
+        64
+      ],
+      "cell_px": [
+        64,
+        64
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfrevive/revive_medic_32.png",
+      "category": "ui_runtime",
+      "id": "cfrevive_medic_32",
+      "label": "Revive medic mark, 32 grid: a cream cross on a dark tile, 14 canvas px at the top of the ring, 32x32",
+      "size_px": [
+        32,
+        32
+      ],
+      "cell_px": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "rows": 1,
+      "anchor_px": [
+        0,
+        0
+      ],
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    {
+      "file": "cfrevive/revive_medic_64.png",
+      "category": "ui_runtime",
+      "id": "cfrevive_medic_64",
+      "label": "Revive medic mark, 64 grid: the 32 master stepped 2x2, 64x64",
       "size_px": [
         64,
         64
