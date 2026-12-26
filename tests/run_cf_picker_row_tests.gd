@@ -176,6 +176,6 @@ func test_ui_wiring() -> void:
 	check(src.contains("CFLoadouts.effect_for(chosen"), "the picker rows take the one-line effect from the loadout data")
 	check(src.contains("loadout_row_min_width(CFCivHud.font_scale(viewport)"), "the picker row width never goes under the fitted width")
 	check(src.contains("to_upper()"), "the men count is drawn on the row")
-	check(src.contains("CFArtHooks.draw_squad_mark(self, card, chosen)") or src.contains("CFArtHooks.draw_squad_mark(v, card, chosen)") or src.contains("CFArtHooks.draw_squad_mark(ui, card, chosen)"), "the 48 mark well still draws on the row")
+	check(src.contains("CFArtHooks.draw_squad_mark(self, card, chosen, side") or src.contains("CFArtHooks.draw_squad_mark(v, card, chosen, side") or src.contains("CFArtHooks.draw_squad_mark(ui, card, chosen, side"), "the 48 mark well still draws on the row")
 	check(src.contains("draw_rect(Rect2(card.position.x, card.position.y, 4.0, card.size.y), CFTheme.COL_AMBER)"), "the amber bar stays on the selected row")
 	check(src.contains("card, CFTheme.COL_AMBER if selected else CFTheme.COL_BORDER, false, 2.0 if selected else 1.0"), "the lit border stays on the selected row")

@@ -67,9 +67,13 @@ func test_hook_names() -> void:
 	check(CFArtHooks.SQUAD_MARK_ART.has("suicide_bomber"), "the suicide bomber mark is a named hook")
 	check(CFArtHooks.SQUAD_MARK_ART["special_forces"][0] == "res://art/cfsquadsheet/marks/special_forces_48.png", "the special forces mark tries the squad sheet mark at 48")
 	check(CFArtHooks.SQUAD_MARK_ART["suicide_bomber"][0] == "res://art/cfsquadsheet/marks/suicide_bomber_48.png", "the suicide bomber mark tries the squad sheet mark at 48")
-	check(CFArtHooks.is_squad_mark("special_forces") and not CFArtHooks.is_squad_mark("rifle_squad"), "only the two special squads carry a mark")
+	check(CFArtHooks.is_squad_mark("special_forces") and not CFArtHooks.is_squad_mark("rifle_squad"), "the two special squads carry a mark and a plain squad does not")
+	check(CFArtHooks.is_squad_mark("rifle", CF.Team.US) and CFArtHooks.is_squad_mark("rifle", CF.Team.INS), "both sides carry a rifle mark key")
+	check(CFArtHooks.SQUAD_MARK_ART.has("us_at") and CFArtHooks.SQUAD_MARK_ART.has("ins_heavy") and CFArtHooks.SQUAD_MARK_ART.has("mrap"), "the at, heavy and mrap marks are in the same table")
+	check(CFArtHooks.SQUAD_MARK_ART["mrap"][0] == "res://art/cfsquadsheet/marks/mrap_48.png", "the mrap mark tries the 48 file at 1.0x")
+	check(CFArtHooks.SQUAD_MARK_ART["mrap"][1] == "res://art/cfsquadsheet/marks/mrap_72.png", "the mrap mark carries the 72 file for 1.5x")
 	var report: Array = CFArtHooks.hook_report()
-	check(report.size() == 132, "the report lists both plates, the chip mark, both squad marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons, the four fight effects, the fifteen budget strips, the three budget icons, the twenty seven attachment sheets, the nineteen briefing sheets and the nineteen debrief sheets", str(report.size()))
+	check(report.size() == 148, "the report lists both plates, the chip mark, the eighteen squad marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons, the four fight effects, the fifteen budget strips, the three budget icons, the twenty seven attachment sheets, the nineteen briefing sheets and the nineteen debrief sheets", str(report.size()))
 	for row in report:
 		check(String((row as Dictionary)["name"]).begins_with("res://"), "the report names the art each hook tries: " + String((row as Dictionary)["hook"]))
 
@@ -509,9 +513,39 @@ func test_squad_mark_hook() -> void:
 	check(CFArtHooks.draw_squad_mark(ci, row, "rifle_squad") == 0.0, "a plain squad row is not inset")
 	check(CFArtHooks.draw_squad_mark(ci, Rect2(46, 100, 589, 40), "special_forces") == 0.0, "a row too short for the 56 well gets no mark")
 	check(CFArtHooks.draw_squad_mark(ci, Rect2(46, 100, 120, 82), "special_forces") == 0.0, "a row too narrow for the mark and its text gets no mark")
+	# Every new slot mark resolves by side plus option id and loads at 48.
+	for side in [CF.Team.US, CF.Team.INS]:
+		var pre: String = "us" if side == CF.Team.US else "ins"
+		for opt in ["rifle", "assault", "heavy", "recon", "at"]:
+			var id: String = pre + "_" + opt
+			check(CFArtHooks.squad_mark_key(opt, side) == id, "the %s mark resolves by side plus option id" % id, CFArtHooks.squad_mark_key(opt, side))
+			check(String(CFArtHooks.squad_mark_paths(opt, side)[0]) == "res://art/cfsquadsheet/slots/" + id + "_48.png", "the %s mark names its 48 file" % id, String(CFArtHooks.squad_mark_paths(opt, side)[0]))
+			check(CFArtHooks.load_squad_mark(opt, side) != null, "the %s mark loads" % id)
+	for opt in ["leader_rifle", "leader_assault", "leader_heavy", "leader_marksman"]:
+		check(String(CFArtHooks.squad_mark_paths(opt, CF.Team.US)[0]) == "res://art/cfsquadsheet/slots/" + opt + "_48.png", "the %s leader mark names its 48 file" % opt)
+		check(CFArtHooks.load_squad_mark(opt, CF.Team.INS) != null, "the %s leader mark loads on both sides" % opt)
+	# Armour: 48 at 1.0x, 72 at the phone 1.5x, never upscale and never the 32 file.
+	check(String(CFArtHooks.squad_mark_paths("mrap", CF.Team.US, 1.0)[0]) == "res://art/cfsquadsheet/marks/mrap_48.png", "the mrap mark takes the 48 file at 1.0x")
+	check(String(CFArtHooks.squad_mark_paths("mrap", CF.Team.US, 1.5)[0]) == "res://art/cfsquadsheet/marks/mrap_72.png", "the mrap mark takes the 72 file at the phone 1.5x stretch")
+	check(String(CFArtHooks.squad_mark_paths("mrap", CF.Team.US, Vector2(1600, 720))[0]) == "res://art/cfsquadsheet/marks/mrap_72.png", "the mrap mark takes the 72 file on the phone canvas")
+	check(String(CFArtHooks.squad_mark_paths("mrap", CF.Team.US, Vector2(1280, 720))[0]) == "res://art/cfsquadsheet/marks/mrap_48.png", "the mrap mark takes the 48 file on the desktop canvas")
+	check(String(CFArtHooks.squad_mark_paths("light_armour", CF.Team.US, 1.5)[0]) == "res://art/cfsquadsheet/marks/light_armour_48.png", "the light armour mark names its 48 file")
+	var all_mark_paths: Array = []
+	for k in CFArtHooks.SQUAD_MARK_ART.keys():
+		all_mark_paths.append_array(CFArtHooks.SQUAD_MARK_ART[k])
+	var names_32: bool = false
+	for p in all_mark_paths:
+		if String(p).contains("_32.png"):
+			names_32 = true
+	check(not names_32, "no squad mark hook names a 32 px file")
+	check(CFArtHooks.draw_squad_mark(ci, row, "rifle", CF.Team.US) == 76.0, "a US rifle row carries the mark inset")
+	check(CFArtHooks.draw_squad_mark(ci, row, "mrap", CF.Team.US, Vector2(1600, 720)) == 76.0, "an MRAP row carries the mark inset on the phone")
+	check(CFArtHooks.draw_squad_mark(ci, row, "heavy", CF.Team.INS) == 76.0, "an INS heavy row carries the mark inset")
 	check(_hide_art("art/cfsquadsheet"), "the squad art set moves aside for the fallback probe")
 	check(CFArtHooks.load_squad_mark("special_forces") == null, "the squad mark is null on a branch without the art set")
+	check(CFArtHooks.load_squad_mark("rifle", CF.Team.US) == null, "a slot mark is null on a branch without the art set")
 	check(CFArtHooks.draw_squad_mark(ci, row, "special_forces") == 76.0, "a special squad row keeps its inset with the art gone")
+	check(CFArtHooks.draw_squad_mark(ci, row, "rifle", CF.Team.US) == 76.0, "a slot squad row keeps its inset with the art gone")
 	ci.free()
 	check(_show_art("art/cfsquadsheet"), "the squad art set comes back after the probe")
 	check(CFArtHooks.load_squad_mark("special_forces") != null, "the squad mark loads again after the probe")
