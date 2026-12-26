@@ -30,6 +30,7 @@ const TARGET_CELL: float = 500.0
 static var _grid_world: int = 0
 static var _grid_tick: int = -1
 static var _grid: Array = [{}, {}]
+static var _grid_n: int = -1
 
 ## How many of a man's own side stand within 70 px of him and are spotted by
 ## one side. It does not change inside a tick and many observers ask for the
@@ -37,6 +38,9 @@ static var _grid: Array = [{}, {}]
 static var _cluster_world: int = 0
 static var _cluster_tick: int = -1
 static var _cluster_cache: Dictionary = {}
+
+## The reach of the cluster count, the same 70 px the count has always used.
+const CLUSTER_REACH: float = 70.0
 
 static func _cluster_count(wd: SimWorld, e: CFSoldier, team: int) -> int:
 	var key: int = e.id * 2 + team
@@ -49,9 +53,36 @@ static func _cluster_count(wd: SimWorld, e: CFSoldier, team: int) -> int:
 		_cluster_tick = wd.tick
 		_cluster_cache = {}
 	var n: int = 0
-	for o in wd.soldiers:
-		if o.is_effective() and o.team == e.team and o.spot_timer(team) > 0.001 and o.pos.distance_to(e.pos) <= 70.0:
-			n += 1
+	if e.team >= 0 and e.team <= 1:
+		# Any man within CLUSTER_REACH of e sits in a grid cell that the box of
+		# that reach touches, so the buckets hold every man the count can add.
+		# The same test runs on each man, and a count does not read order, so the
+		# number is the one the full walk gave.
+		if _grid_world != wd.get_instance_id() or _grid_tick != wd.tick or _grid_n != wd.soldiers.size():
+			_grid_tick = -1
+			_build_target_grid(wd)
+		# Walk the buckets the reach box touches, in bucket order. No list is built
+		# and no sort is run, because a count does not read order.
+		var buckets: Dictionary = _grid[e.team]
+		var c0x: int = int(floor((e.pos.x - CLUSTER_REACH) / TARGET_CELL))
+		var c1x: int = int(floor((e.pos.x + CLUSTER_REACH) / TARGET_CELL))
+		var c0y: int = int(floor((e.pos.y - CLUSTER_REACH) / TARGET_CELL))
+		var c1y: int = int(floor((e.pos.y + CLUSTER_REACH) / TARGET_CELL))
+		for cx in range(c0x, c1x + 1):
+			for cy in range(c0y, c1y + 1):
+				var bucket: Variant = buckets.get(Vector2i(cx, cy))
+				if not (bucket is Array):
+					continue
+				for i in (bucket as Array):
+					var o: CFSoldier = wd.soldiers[int(i)]
+					if o.is_effective() and o.team == e.team and o.spot_timer(team) > 0.001 and o.pos.distance_to(e.pos) <= CLUSTER_REACH:
+						n += 1
+	else:
+		# A side outside the two grid buckets has no cell to search, so it keeps
+		# the full walk and its answer cannot change.
+		for o2 in wd.soldiers:
+			if o2.is_effective() and o2.team == e.team and o2.spot_timer(team) > 0.001 and o2.pos.distance_to(e.pos) <= CLUSTER_REACH:
+				n += 1
 	_cluster_cache[key] = n
 	return n
 
@@ -61,6 +92,7 @@ static func _build_target_grid(wd: SimWorld) -> void:
 	_grid_world = wd.get_instance_id()
 	_grid_tick = wd.tick
 	_grid = [{}, {}]
+	_grid_n = wd.soldiers.size()
 	for i in range(wd.soldiers.size()):
 		var e: CFSoldier = wd.soldiers[i]
 		if e == null:
