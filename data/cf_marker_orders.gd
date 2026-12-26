@@ -162,9 +162,9 @@ static func _issue_group_move_order(main, target_pos: Vector2, facing: float, fr
 			if uid == CF.UNIT_WARHORSE and main.world.vehicles.is_empty():
 				continue
 			var p: Vector2 = main.world.clamp_world(main.world.unit_marker_pos(uid) + delta, 26.0)
-			main.world.issue_move_order(uid, p, facing, frontage)
+			main.world.issue_move_order(uid, p, facing, frontage, true)
 	else:
-		main.world.issue_move_order(anchor_uid, target_pos, facing, frontage)
+		main.world.issue_move_order(anchor_uid, target_pos, facing, frontage, true)
 
 static func _pick_candidate(main, wp: Vector2, spos: Vector2) -> Dictionary:
 	# Friendly soldiers first.

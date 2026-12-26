@@ -1059,8 +1059,8 @@ func set_unit_prone(unit_id: int, prone: bool) -> void:
 func release_cover_for_unit(unit_id: int) -> void:
 	return CFWorldOrders.release_cover_for_unit(self, unit_id)
 
-func issue_move_order(unit_id: int, target_pos: Vector2, facing: float, frontage: float) -> void:
-	return CFWorldOrders.issue_move_order(self, unit_id, target_pos, facing, frontage)
+func issue_move_order(unit_id: int, target_pos: Vector2, facing: float, frontage: float, from_player: bool = false) -> void:
+	return CFWorldOrders.issue_move_order(self, unit_id, target_pos, facing, frontage, from_player)
 
 func _clear_area_fire(unit_id: int) -> void:
 	return CFWorldOrders._clear_area_fire(self, unit_id)
