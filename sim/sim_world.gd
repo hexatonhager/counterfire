@@ -3109,6 +3109,50 @@ func all_objectives_owned_by(team: int) -> bool:
 		return false
 	return objectives_owned_by(team) == objectives.size()
 
+## Who holds one point right now, by presence alone. Only an able man inside
+## the radius counts, so a point with men of both sides inside it, or with
+## nobody inside, reads unowned. owner_team keeps the last side that took it,
+## which is what the HUD marks; the end rules and the debrief read this.
+func objective_held_by(o: Dictionary) -> int:
+	var op: Vector2 = o["pos"]
+	var rr: float = float(o["radius"])
+	var rr2: float = rr * rr
+	var us_n: int = 0
+	var ins_n: int = 0
+	var us_t: int = player_side
+	var ins_t: int = ai_team()
+	for s in soldiers:
+		if not s.is_effective():
+			continue
+		var dx: float = s.pos.x - op.x
+		var dy: float = s.pos.y - op.y
+		if dx * dx + dy * dy > rr2:
+			continue
+		if s.team == us_t:
+			us_n += 1
+		elif s.team == ins_t:
+			ins_n += 1
+	if us_n > 0 and ins_n == 0:
+		return us_t
+	if ins_n > 0 and us_n == 0:
+		return ins_t
+	return -1
+
+## How many points this side holds by presence alone.
+func objectives_held_by(team: int) -> int:
+	var n: int = 0
+	for o in objectives:
+		if objective_held_by(o) == team:
+			n += 1
+	return n
+
+## True only when this side holds every point by presence alone. A point that
+## is empty or contested counts against it.
+func all_objectives_held_by(team: int) -> bool:
+	if objectives.is_empty():
+		return false
+	return objectives_held_by(team) == objectives.size()
+
 func _defender_pick_spot(from_pos: Vector2, approach: Vector2, used: Dictionary, objective_idx: int = -1) -> Dictionary:
 	var best: Dictionary = {}
 	var best_score: float = 1.0e20
@@ -3727,11 +3771,11 @@ func _check_end() -> void:
 		if defend_remaining <= 0.0 and unit_is_alive(player_unit_id()):
 			_set_result(player_result(), "Defense held - attackers could not break the position")
 			return
-		if not objectives.is_empty() and all_objectives_owned_by(ai_team()):
+		if not objectives.is_empty() and all_objectives_held_by(ai_team()):
 			_set_result(ai_result(), "Defenders lost all objectives")
 			return
 	elif mode == "defense":
-		if not objectives.is_empty() and all_objectives_owned_by(player_side):
+		if not objectives.is_empty() and all_objectives_held_by(player_side):
 			_set_result(player_result(), "All objectives captured - defenders broken")
 			return
 	var counts: Dictionary = living_counts()
@@ -3818,11 +3862,11 @@ func _check_end_grand() -> void:
 		if defend_remaining <= 0.0 and _team_has_effective_infantry(player_side):
 			_set_result(player_result(), "Defense held - attackers could not break the position")
 			return
-		if not objectives.is_empty() and all_objectives_owned_by(ai_team()):
+		if not objectives.is_empty() and all_objectives_held_by(ai_team()):
 			_set_result(ai_result(), "Defenders lost all objectives")
 			return
 	elif mode == "defense":
-		if not objectives.is_empty() and all_objectives_owned_by(player_side):
+		if not objectives.is_empty() and all_objectives_held_by(player_side):
 			_set_result(player_result(), "All objectives captured - defenders broken")
 			return
 	if _team_surrendered_out(CF.Team.US):

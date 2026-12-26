@@ -4710,6 +4710,33 @@ func test_phase3c_counterplay_ai_ui_saves() -> void:
 func _main_ui(m: Node, action: String, data: Variant = null) -> void:
 	m._handle_ui({"action": action, "data": data, "rect": Rect2()}, Vector2.ZERO)
 
+## The end rules and the debrief read presence, not the flag: a point nobody
+## stands on is unowned. A test that wants a side to hold ground therefore puts
+## one able man of that side inside each radius before it steps. The assertions
+## it then makes are the ones they always were.
+func _hold_objectives(w: SimWorld, team: int) -> void:
+	# A point with men of both sides inside it is contested and reads unowned,
+	# so the other side is first driven off the ground, the way it is when a
+	# point really is taken, and only then does our side stand on it.
+	for o in w.objectives:
+		var op: Vector2 = o["pos"]
+		var rr: float = float(o["radius"])
+		for s in w.soldiers:
+			if not s.is_effective() or s.team == team:
+				continue
+			if s.pos.distance_to(op) <= rr:
+				s.pos = w.clamp_world(op + Vector2(0.0, -(rr + 80.0)), 26.0)
+	var men: Array = []
+	for s in w.soldiers:
+		if s.is_effective() and s.team == team:
+			men.append(s)
+	var i: int = 0
+	for o in w.objectives:
+		if i >= men.size():
+			break
+		(men[i] as CFSoldier).pos = o["pos"]
+		i += 1
+
 func test_phase4_menus_and_maps() -> void:
 	var ids: Array = CFMaps.all_ids()
 	check(ids.size() >= 3 and ids.has(CFMaps.TEST_ID) and ids.has(CFMaps.DISTRICT_ID) and ids.has(CFMaps.VALLEY_ID), "map table has Test, Old District and Twin Valley")
@@ -4796,6 +4823,8 @@ func test_phase4_modes_and_objectives() -> void:
 	wl.ai_enabled = false
 	for o in wl.objectives:
 		o["owner_team"] = CF.Team.INS
+	# A held point now needs a man on it, so INS stands on the ground it took.
+	_hold_objectives(wl, CF.Team.INS)
 	wl.step()
 	check(wl.result == "ins" and not wl.player_won() and not wl.mission_complete, "Attack mode: attackers win if they take every objective")
 	# Attack mode as INS on Twin Valley.
@@ -4815,6 +4844,8 @@ func test_phase4_modes_and_objectives() -> void:
 	check(wd.defender_deploy_count >= 4, "Defense mode deploys AI defenders at the start", str(wd.defender_deploy_count))
 	for o in wd.objectives:
 		o["owner_team"] = CF.Team.US
+	# A held point now needs a man on it, so US stands on the ground it took.
+	_hold_objectives(wd, CF.Team.US)
 	wd.step()
 	check(wd.result == "us" and wd.player_won() and wd.mission_complete, "Defense mode: player wins by taking every objective")
 	# Defense mode as INS attacking US AI on Old District.
@@ -4823,6 +4854,8 @@ func test_phase4_modes_and_objectives() -> void:
 	check(wdi.player_unit_id() == CF.UNIT_RED_CELL and wdi.ai_team() == CF.Team.US and wdi.defender_deploy_count >= 4, "Defense mode as INS: US AI deploys defenders")
 	for o in wdi.objectives:
 		o["owner_team"] = CF.Team.INS
+	# A held point now needs a man on it, so INS stands on the ground it took.
+	_hold_objectives(wdi, CF.Team.INS)
 	wdi.step()
 	check(wdi.result == "ins" and wdi.player_won(), "Defense mode as INS: player wins by taking every objective")
 	# Firefight mode stays the same: no timer or objective win, kill/capture to win.
@@ -4923,6 +4956,8 @@ func test_phase4_missions_and_completion() -> void:
 	m.world.ai_enabled = false
 	for o in m.world.objectives:
 		o["owner_team"] = CF.Team.US
+	# A held point now needs a man on it, so US stands on the ground it took.
+	_hold_objectives(m.world, CF.Team.US)
 	m.world.step()
 	check(m.world.result == "us" and m.world.mission_complete, "mission sets mission_complete when the player wins")
 	m._finish_battle()

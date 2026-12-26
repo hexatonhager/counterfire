@@ -83,7 +83,7 @@ static func loss_cause(world: RefCounted) -> String:
 	var other: int = int(world.ai_team())
 	if fighting_squads(world, side) == 0 and fighting_squads(world, other) > 0:
 		return "All your squads are down or captured"
-	if not world.objectives.is_empty() and bool(world.all_objectives_owned_by(other)):
+	if not world.objectives.is_empty() and bool(world.all_objectives_held_by(other)):
 		return "The enemy holds every objective"
 	if String(world.mode) == "attack" and float(world.defend_remaining) <= 0.0:
 		return "Time ran out before the objective was taken"
@@ -115,7 +115,7 @@ static func objective_rows(world: RefCounted) -> Array:
 		rows.append({
 			"id": "obj_%d" % int(od.get("id", rows.size())),
 			"name": String(od.get("name", "")),
-			"done": int(od.get("owner_team", -1)) == int(world.player_side),
+			"done": int(world.objective_held_by(od)) == int(world.player_side),
 		})
 	return rows
 
