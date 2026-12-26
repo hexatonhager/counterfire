@@ -56,6 +56,10 @@ const PATCHED_HEALTH: float = 55.0
 const SUPPLY_RADIUS: float = 46.0
 const RESUPPLY_INTERVAL: float = 0.45
 const RESUPPLY_MAG_FRACTION: float = 0.5
+## A battle with no damage from either side for this many ticks is over.
+const NO_DAMAGE_END_TICKS: int = 1200
+## AI drops a move target that gives no damage and no cell change for this long.
+const AI_STUCK_WAIT_TICKS: int = 300
 
 var seed_value: int = 20261216
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -72,6 +76,9 @@ var surrender_count: int = 0
 var resupply_count: int = 0
 var radio_count: int = 0
 var wounded_count: int = 0
+## Last tick any side dealt or took damage. Used by the no-damage end rule.
+## -1 means no side has hit anything yet.
+var last_damage_tick: int = -1
 
 var building: CFBuilding
 var buildings: Array = []
@@ -2142,6 +2149,11 @@ func _soldier_target_pos(s: CFSoldier) -> Vector2:
 func _soldier_fire_one_shot(s: CFSoldier, w: Dictionary) -> void:
 	CFWorldSoldierCombat._soldier_fire_one_shot(self, s, w)
 
+func note_damage(unit_id: int = -1) -> void:
+	last_damage_tick = tick
+	if unit_id >= 0 and unit_id < units.size():
+		units[unit_id]["ai_damage_tick"] = tick
+
 func apply_damage_to_soldier(s: CFSoldier, amount: float, attacker_soldier_id: int, attacker_team: int, attacker_unit_id: int, cause: String, attacker_vehicle_id: int = -1) -> bool:
 	return CFWorldSoldierCombat.apply_damage_to_soldier(self, s, amount, attacker_soldier_id, attacker_team, attacker_unit_id, cause, attacker_vehicle_id)
 
@@ -2365,7 +2377,53 @@ func _run_pending_ai_order() -> void:
 	CFWorldOrders.issue_move_order(self, uid, o["pos"], float(o["facing"]), float(o["frontage"]))
 	units[uid]["ai_order_time"] = time
 
+## Track each AI squad's last cell signature and drop a target that gives no
+## damage and no cell change for AI_STUCK_WAIT_TICKS ticks.
+func _ai_unit_deadlocked(unit_id: int) -> bool:
+	var unit: Dictionary = units[unit_id]
+	if String(unit["kind"]) != "infantry":
+		return false
+	var sig: int = 0
+	var eff: int = 0
+	for mid in unit["member_ids"]:
+		var s: CFSoldier = soldiers[mid]
+		if not s.is_effective():
+			continue
+		eff += 1
+		var c: Vector2i = nav_inf._cell_of(s.pos)
+		sig = (sig * 131 + c.x * 1024 + c.y) & 0x7fffffff
+	if eff == 0:
+		return false
+	if not unit.has("ai_cell_sig") or int(unit["ai_cell_sig"]) == -1:
+		unit["ai_cell_sig"] = sig
+		unit["ai_progress_tick"] = tick
+		return false
+	if sig != int(unit["ai_cell_sig"]):
+		unit["ai_cell_sig"] = sig
+		unit["ai_progress_tick"] = tick
+		return false
+	var last_progress: int = maxi(int(unit.get("ai_progress_tick", tick)), int(unit.get("ai_damage_tick", 0)))
+	return tick - last_progress >= AI_STUCK_WAIT_TICKS
+
+func _ai_hold_dead_target(unit_id: int) -> void:
+	var unit: Dictionary = units[unit_id]
+	unit["holding"] = true
+	unit["has_order"] = true
+	unit["order_pos"] = unit_effective_centroid(unit_id)
+	unit["ai_order_time"] = time
+	for mid in unit["member_ids"]:
+		var s: CFSoldier = soldiers[mid]
+		if s.is_effective():
+			s.has_move_target = false
+			s.moving = false
+			s.path = PackedVector2Array()
+			s.path_index = 0
+			s.stuck_time = 0.0
+
 func _ai_move(unit_id: int, pos: Vector2, facing: float, frontage: float) -> void:
+	if _ai_unit_deadlocked(unit_id):
+		_ai_hold_dead_target(unit_id)
+		return
 	if battle_size >= CF.SIZE_ARMY:
 		_pending_ai_order(unit_id, "move", pos, facing, frontage)
 		return
@@ -3687,6 +3745,8 @@ func _check_end() -> void:
 			_set_result("ins", "Alpha Squad eliminated - the block could not be cleared")
 	elif us_total == 0:
 		_set_result("ins", "US force wiped out")
+	if result == "":
+		_check_no_damage_end()
 
 func _team_has_effective_infantry(team: int) -> bool:
 	for uid in team_squad_ids(team):
@@ -3695,13 +3755,48 @@ func _team_has_effective_infantry(team: int) -> bool:
 	return false
 
 func _team_surrendered_out(team: int) -> bool:
-	var any_surrendered: bool = false
-	for uid in team_squad_ids(team):
-		if bool(units[uid].get("surrendered", false)):
-			any_surrendered = true
-		elif unit_effective_count(uid) > 0:
+	# A side is out when no man can still fight: its only living men are
+	# surrendered or downed.
+	var any_out: bool = false
+	for s in soldiers:
+		if s.team != team:
+			continue
+		if s.is_effective():
 			return false
-	return any_surrendered
+		if s.alive and (s.surrendered or s.downed):
+			any_out = true
+	return any_out
+
+## End a battle that has had no damage from either side for the whole wait.
+## The wait starts at the last hit, or at first contact before any hit.
+func _check_no_damage_end() -> bool:
+	# A downed man is still an open event: wait for him to bleed out or be patched.
+	for s in soldiers:
+		if s.alive and s.downed:
+			return false
+	var start_tick: int = -1
+	if last_damage_tick >= 0:
+		start_tick = last_damage_tick
+	elif first_contact_time >= 0.0:
+		start_tick = int(round(first_contact_time / step_dt))
+	if start_tick < 0 or tick - start_tick < NO_DAMAGE_END_TICKS:
+		return false
+	var us_eff: int = 0
+	var ins_eff: int = 0
+	for s in soldiers:
+		if not s.is_effective():
+			continue
+		if s.team == CF.Team.US:
+			us_eff += 1
+		else:
+			ins_eff += 1
+	var winner: String = player_result()
+	if us_eff > ins_eff:
+		winner = "us"
+	elif ins_eff > us_eff:
+		winner = "ins"
+	_set_result(winner, "No damage for %d ticks - the stronger side holds the field" % NO_DAMAGE_END_TICKS)
+	return true
 
 ## Grand-battle victory check. One squad can break while the other squads keep
 ## fighting; the battle ends when a whole side is out, surrenders or runs out.
@@ -3727,13 +3822,15 @@ func _check_end_grand() -> void:
 		_set_result("ins", "US force wiped out")
 		return
 	var counts: Dictionary = living_counts()
-	if not _team_has_effective_infantry(CF.Team.INS) and int(counts.get("ins_vehicles", 0)) == 0:
+	if not _team_has_effective_infantry(CF.Team.INS):
 		var ins_captured: int = int(stats[CF.Team.INS]["surrendered"])
 		var ins_lost: int = int(stats[CF.Team.INS]["casualties"])
 		if ins_captured > 0 and ins_captured >= ins_lost:
 			_set_result("us", "Insurgent cells surrendered - the block is clear")
 		else:
 			_set_result("us", "Insurgent cells killed or captured - the block is clear")
+		return
+	_check_no_damage_end()
 
 func _emit_event(e: Dictionary) -> void:
 	if events.size() >= 300:
@@ -5632,6 +5729,7 @@ func save_state() -> Dictionary:
 		"defender_heat": defender_heat.duplicate(), "defender_reinforcements": defender_reinforcements,
 		"defender_last_reinforced": defender_last_reinforced, "defender_deploy_count": defender_deploy_count,
 		"result": result, "result_reason": result_reason, "result_time": result_time,
+		"last_damage_tick": last_damage_tick,
 		"mines": mines.duplicate(true), "next_mine_id": _next_mine_id,
 		"ai_mines_placed": ai_mines_placed.duplicate(),
 		"engineers": engs, "stats": stats.duplicate(true),
@@ -5703,6 +5801,7 @@ func load_state(state: Dictionary) -> bool:
 	result = String(state.get("result", result))
 	result_reason = String(state.get("result_reason", result_reason))
 	result_time = float(state.get("result_time", result_time))
+	last_damage_tick = int(state.get("last_damage_tick", tick))
 	# Restore placed mines. Missing or malformed "mines" in old saves becomes an empty mine list.
 	mines.clear()
 	for s in soldiers:

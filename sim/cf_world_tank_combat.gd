@@ -428,6 +428,8 @@ static func damage_vehicle_module(w: SimWorld, v: CFVehicle, mod: String, amount
 		return false
 	var after: float = maxf(0.0, before - maxf(0.0, amount))
 	v.mod_hp[mod] = after
+	if after < before:
+		w.note_damage(v.unit_id)
 	v.module_flash = mod
 	v.module_flash_timer = 1.6
 	var was_dead: bool = before <= 0.0
@@ -495,6 +497,7 @@ static func _hit_tank_with_rocket(w: SimWorld, v: CFVehicle, proj: CFProjectile,
 			break
 	v.last_hit_side = side
 	v.hp = maxf(0.0, v.hp - dmg)
+	w.note_damage(v.unit_id)
 	v.hit_flash = 0.16
 	w.stats[proj.team]["hits"] += 1
 	v.fires_hit += 1
@@ -530,6 +533,7 @@ static func _hit_vehicle_with_throwable(w: SimWorld, v: CFVehicle, p: CFProjecti
 		dmg = w.rng.randf_range(p.damage_min, p.damage_max) * CFDamageTable.vehicle_damage(1.0, p.kind, v.kind) * (1.2 if v.open_top else 1.0)
 	v.last_hit_side = "top"
 	v.hp = maxf(0.0, v.hp - dmg)
+	w.note_damage(v.unit_id)
 	v.hit_flash = 0.16
 	w.stats[p.team]["hits"] += 1
 	v.fires_hit += 1
@@ -605,6 +609,7 @@ static func _damage_tank(w: SimWorld, amount: float, attacker_team: int, cause: 
 	if not v.alive:
 		return
 	v.hp = maxf(0.0, v.hp - amount)
+	w.note_damage(v.unit_id)
 	v.hit_flash = 0.14
 	w.stats[attacker_team]["hits"] += 1
 	if v.hp <= 0.0:

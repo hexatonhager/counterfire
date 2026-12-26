@@ -581,6 +581,9 @@ static func apply_damage_to_soldier(w: SimWorld, s: CFSoldier, amount: float, at
 	# Every cell is 1.0 today, so the numbers stay as they are, and a policy
 	# change is a table edit. The 1.0 floor below still holds.
 	var dmg: float = maxf(1.0, CFDamageTable.soldier_damage(amount, cause, s))
+	w.note_damage(s.unit_id)
+	if attacker_unit_id >= 0 and attacker_unit_id < w.units.size():
+		w.note_damage(attacker_unit_id)
 	if s.downed:
 		# A second hit on a wounded man finishes him.
 		if attacker_team >= 0 and attacker_team < 2:

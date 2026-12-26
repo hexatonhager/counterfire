@@ -735,6 +735,7 @@ static func _unit_dict(w: SimWorld, id: int, team: int, kind: String, name: Stri
 		"pinned": false, "pin_denied": false,
 		"suppress_timer": 0.0, "surrendered": false, "resupplying": false, "rally_cd": 0.0,
 		"ai_think": 0.0, "ai_mg_cd": 0.0, "ai_last_seen": Vector2.INF, "ai_last_seen_time": -99.0, "ai_order_time": -99.0,
+		"ai_progress_tick": 0, "ai_damage_tick": 0, "ai_cell_sig": -1,
 		"ai_probe_done": false, "ai_push_timer": 0.0, "ai_fallback": false, "ai_started": false,
 		"spotted_us": false, "spotted_ins": false,
 		"ever_us": false, "ever_ins": false,
