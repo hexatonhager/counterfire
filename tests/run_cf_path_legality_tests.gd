@@ -21,8 +21,12 @@ extends SceneTree
 ## gate row:
 ##   godot --headless --path . -s res://tests/run_cf_path_legality_tests.gd
 ## Any map and size can be asked for by name, which is how the grand battle is
-## read before its order is fixed:
+## read. The grand row is opt-in, buffy at room 3387, so the gate time does not
+## grow by three 384 a side battles. The exact line, copy it as it is:
 ##   godot --headless --path . -s res://tests/run_cf_path_legality_tests.gd -- --map=grand --size=grand --seeds=7711
+## The red proof, a battle where no man of the order lands his leg, so the row
+## can be seen to fail (buffy 3387):
+##   godot --headless --path . -s res://tests/run_cf_path_legality_tests.gd -- --map=citadel --size=skirmish --seeds=992
 
 const ORDER_TICK: int = 768
 const REACH_TICKS: int = 900
