@@ -87,7 +87,7 @@ func test_numbers() -> void:
 # --- the sim ----------------------------------------------------------------
 
 func test_world_order_api() -> void:
-	var w: SimWorld = _world(_choices(CF.Team.US))
+	var w: SimWorld = _world(_choices(CF.Team.INS), CF.Team.INS)
 	var uid: int = w.player_unit_id()
 	check(w.unit_bomber_ready(uid), "the picked squad is a bomber squad")
 	check(w.unit_bomber_waiting(uid), "a fresh bomber waits for a target")
@@ -96,8 +96,8 @@ func test_world_order_api() -> void:
 	check(not w.unit_bomber_waiting(uid), "once the target lands he is no longer waiting")
 
 func test_player_bomber_waits() -> void:
-	var w: SimWorld = _world(_choices(CF.Team.US))
-	var b: CFSoldier = _bomber_of(w, CF.Team.US)
+	var w: SimWorld = _world(_choices(CF.Team.INS), CF.Team.INS)
+	var b: CFSoldier = _bomber_of(w, CF.Team.INS)
 	check(b != null, "the player bomber is on the field")
 	if b == null:
 		return
@@ -126,8 +126,8 @@ func test_enemy_bomber_still_walks() -> void:
 	check(b.pos.distance_to(start) > 5.0 or not b.alive, "the enemy bomber still advances with no player pick", str(b.pos - start))
 
 func test_order_sends_bomber() -> void:
-	var w: SimWorld = _world(_choices(CF.Team.US))
-	var b: CFSoldier = _bomber_of(w, CF.Team.US)
+	var w: SimWorld = _world(_choices(CF.Team.INS), CF.Team.INS)
+	var b: CFSoldier = _bomber_of(w, CF.Team.INS)
 	if b == null:
 		check(false, "the bomber exists for the send test")
 		return
@@ -157,15 +157,15 @@ func _battle() -> void:
 	main._to_menu()
 	main.custom_map_id = CFMaps.TEST_ID
 	main.custom_mode = "firefight"
-	main.custom_side = CF.Team.US
+	main.custom_side = CF.Team.INS
 	main.custom_battle_size = CF.SIZE_SKIRMISH
 	main.custom_difficulty = 1
 	main.menu_page = "custom_loadout"
 	main.loadout_context = "custom"
-	main.loadout_side = CF.Team.US
+	main.loadout_side = CF.Team.INS
 	main.loadout_mode = "firefight"
 	main.loadout_size = CF.SIZE_SKIRMISH
-	main.loadout_choices = _choices(CF.Team.US)
+	main.loadout_choices = _choices(CF.Team.INS)
 	main._start_custom_game()
 	main.world.ai_enabled = false
 
@@ -183,7 +183,7 @@ func test_pick_cancel_no_order() -> void:
 	_battle()
 	var uid: int = main.world.player_unit_id()
 	main._select_unit(uid)
-	var b: CFSoldier = _bomber_of(main.world, CF.Team.US)
+	var b: CFSoldier = _bomber_of(main.world, CF.Team.INS)
 	main._unhandled_key_input(_key(KEY_ESCAPE))
 	check(not main.bomber_pick_open, "Escape closes the pick")
 	check(main.bomber_pick_unit == -1, "the pick forgets the squad")
@@ -199,7 +199,7 @@ func test_pick_tap_sends_order() -> void:
 	_battle()
 	var uid: int = main.world.player_unit_id()
 	main._select_unit(uid)
-	var b: CFSoldier = _bomber_of(main.world, CF.Team.US)
+	var b: CFSoldier = _bomber_of(main.world, CF.Team.INS)
 	check(main.bomber_pick_open, "the pick is open before the tap")
 	# Tap a point 140 px to the right of the bomber through the real pointer path.
 	var aim: Vector2 = b.pos + Vector2(140.0, 0.0)

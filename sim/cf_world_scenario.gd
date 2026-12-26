@@ -627,8 +627,8 @@ static func spawn_map_vehicles(w: SimWorld, per_side: int = 0) -> void:
 	if per_side <= 0 and w.player_side == CF.Team.US and w.battle_size >= CF.SIZE_GRAND and w.player_loadout.size() > 4:
 		plan = CFLoadouts.fleet_plan_for(String(w.player_loadout[4]))
 	if not plan.is_empty():
-		# The shelf says what it carries by kind, so the ladder reads 1 MRAP,
-		# 2 MRAP, then 2 MRAP with the scout car.
+		# The slot names one vehicle kind and one only, so the plan spawns one
+		# vehicle and never a group.
 		us_entries = CFWorldScenario._entries_for_plan(us_vs, plan)
 	else:
 		for i in range(1, mini(us_cap, us_vs.size())):
@@ -638,9 +638,11 @@ static func spawn_map_vehicles(w: SimWorld, per_side: int = 0) -> void:
 	var us_have: Array = []
 	if us_vs.size() > 0:
 		us_have.append(String((us_vs[0] as Dictionary)["kind"]))
-	# The shelf cap counts vehicles, so a small shelf can leave the US list with
-	# no MRAP. The agreed shape keeps one, whatever the shelf says.
-	us_entries = CFWorldScenario._with_min_mrap(us_entries, us_vs, us_have)
+	# A player's armour slot now spawns exactly the one vehicle it names, so a
+	# slot that picked the scout car is not padded with an MRAP. A map/AI fleet
+	# with no plan keeps the agreed one-MRAP minimum.
+	if plan.is_empty():
+		us_entries = CFWorldScenario._with_min_mrap(us_entries, us_vs, us_have)
 	for e0 in CFWorldScenario._allowed_armour(us_entries, us_have):
 		var ue: Dictionary = e0
 		CFWorldScenario.spawn_vehicle(w, String(ue["kind"]), CF.Team.US, CF.UNIT_WARHORSE, ue["pos"], float(ue["facing"]), String(ue.get("name", "")))

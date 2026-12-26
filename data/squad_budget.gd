@@ -26,10 +26,9 @@ const COST: Dictionary = {
 	"leader_assault": 1,
 	"leader_marksman": 1,
 	"leader_heavy": 1,
-	# Armour shelf: light armour (tank only) 7, MRAP pair 9, full column 14.
-	"tank_only": 7,
-	"tank_mrap": 9,
-	"armored": 14,
+	# Armour slot: one vehicle per pick. One MRAP 7, one scout armoured car 8.
+	"mrap": 7,
+	"light_armour": 8,
 }
 
 ## A kind with no price in the table still costs something: a rifle squad.
@@ -39,13 +38,14 @@ const DEFAULT_BUDGET: int = 24
 
 ## Points one squad of this kind costs.
 static func cost_for(option_id: String) -> int:
-	if COST.has(option_id):
-		return int(COST[option_id])
+	var canon: String = CFLoadouts.canonical_armour(option_id)
+	if COST.has(canon):
+		return int(COST[canon])
 	return FALLBACK_COST
 
 ## True when the table names a price for this kind.
 static func has_cost(option_id: String) -> bool:
-	return COST.has(option_id)
+	return COST.has(CFLoadouts.canonical_armour(option_id))
 
 ## Point budget of a map, read from the map table.
 static func budget_for_map(map_id: String) -> int:
@@ -151,7 +151,12 @@ static func step_choice(budget: int, slot_list: Array, choices: Array, slot_inde
 			break
 	for step in range(1, opts.size() + 1):
 		var ni: int = posmod(ci + delta * step, opts.size())
-		var nid: String = String((opts[ni] as Dictionary).get("id", ""))
+		var nop: Dictionary = opts[ni]
+		# A kind this side cannot have is skipped: it stays in the list so the
+		# slot shows it, but no step can land on it.
+		if not bool(nop.get("allowed", true)):
+			continue
+		var nid: String = String(nop.get("id", ""))
 		if can_pay(budget, slot_list, choices, slot_index, nid):
 			return nid
 	# Nothing in that direction fits: the pick stays where it was.
@@ -215,12 +220,22 @@ static func ai_choices(slot_list: Array, budget: int, defaults: Array = []) -> A
 			continue
 		var pick: String = ""
 		var pref: String = String(defaults[i]) if i < defaults.size() else String((opts2[0] as Dictionary).get("id", ""))
-		if cost_for(pref) <= left:
+		var pref_ok: bool = false
+		for op0 in opts2:
+			var od0: Dictionary = op0
+			if String(od0.get("id", "")) == pref and bool(od0.get("allowed", true)):
+				pref_ok = true
+				break
+		if pref_ok and cost_for(pref) <= left:
 			pick = pref
 		else:
-			# Dearest kind on this slot the budget still pays for.
+			# Dearest kind on this slot the budget still pays for, of the kinds
+			# this side may field.
 			for op in opts2:
-				var oid: String = String((op as Dictionary).get("id", ""))
+				var od: Dictionary = op
+				if not bool(od.get("allowed", true)):
+					continue
+				var oid: String = String(od.get("id", ""))
 				if cost_for(oid) <= left:
 					if pick == "" or cost_for(oid) > cost_for(pick):
 						pick = oid

@@ -74,32 +74,36 @@ func _initialize() -> void:
 	for id in CFMaps.all_ids():
 		if String(id) != CFMaps.TEST_ID:
 			big_maps.append(id)
+	# v0.25.3: the armour slot spawns one vehicle, so the US fleet is the tank
+	# plus that one vehicle. The INS map fleet still holds 2 MRAP and 1 light.
 	for mid in big_maps:
-		var wg: SimWorld = _world(String(mid), CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", "armored"])
-		check(_over_limit(wg) == "", "grand %s armored: no side is over a limit" % String(mid), _over_limit(wg))
-		check(_count_kind(wg, CF.Team.US, "mrap") == CFLoadouts.ARMOUR_LIMIT_MRAP, "grand %s armored: US fields the MRAP limit, 2" % String(mid), str(_count_kind(wg, CF.Team.US, "mrap")))
-		check(_count_kind(wg, CF.Team.INS, "mrap") <= CFLoadouts.ARMOUR_LIMIT_MRAP, "grand %s armored: INS stays at or under the MRAP limit" % String(mid), str(_count_kind(wg, CF.Team.INS, "mrap")))
-		check(_count_kind(wg, CF.Team.INS, "armored_car") <= CFLoadouts.ARMOUR_LIMIT_LIGHT, "grand %s armored: INS stays at or under the light armour limit" % String(mid), str(_count_kind(wg, CF.Team.INS, "armored_car")))
-		check(_count_team(wg, CF.Team.US) <= 4, "grand %s armored: US fleet stays at 4 vehicles" % String(mid), str(_count_team(wg, CF.Team.US)))
-		check(_count_team(wg, CF.Team.INS) <= 4, "grand %s armored: INS fleet stays at 4 vehicles" % String(mid), str(_count_team(wg, CF.Team.INS)))
+		var wg: SimWorld = _world(String(mid), CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", "mrap"])
+		check(_over_limit(wg) == "", "grand %s mrap: no side is over a limit" % String(mid), _over_limit(wg))
+		check(_count_kind(wg, CF.Team.US, "mrap") == 1 and _count_kind(wg, CF.Team.US, "armored_car") == 0, "grand %s mrap: US fields exactly one MRAP" % String(mid), str(_count_kind(wg, CF.Team.US, "mrap")))
+		check(_count_kind(wg, CF.Team.INS, "mrap") == CFLoadouts.ARMOUR_LIMIT_MRAP, "grand %s: INS still fields 2 MRAP" % String(mid), str(_count_kind(wg, CF.Team.INS, "mrap")))
+		check(_count_kind(wg, CF.Team.INS, "armored_car") == CFLoadouts.ARMOUR_LIMIT_LIGHT, "grand %s: INS still fields 1 light armour" % String(mid), str(_count_kind(wg, CF.Team.INS, "armored_car")))
+		check(_count_team(wg, CF.Team.US) == 2, "grand %s mrap: US fields the tank and one slot vehicle" % String(mid), str(_count_team(wg, CF.Team.US)))
+		check(_count_team(wg, CF.Team.INS) <= 4, "grand %s: INS fleet stays at 4 vehicles" % String(mid), str(_count_team(wg, CF.Team.INS)))
 
-	# The smaller shelves on the district map cap the fleet harder.
-	var w2: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", "tank_mrap"])
-	check(_count_kind(w2, CF.Team.US, "mrap") == 2, "tank + MRAP shelf fields two US MRAP", str(_count_kind(w2, CF.Team.US, "mrap")))
-	check(_count_team(w2, CF.Team.US) == 3, "tank + MRAP shelf fields 3 US vehicles", str(_count_team(w2, CF.Team.US)))
-	check(_over_limit(w2) == "", "tank + MRAP shelf: no side is over a limit", _over_limit(w2))
+	# The light armour pick is one scout car, with no MRAP added to the slot.
+	var w2: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", "light_armour"])
+	check(_count_kind(w2, CF.Team.US, "mrap") == 0, "light armour pick fields no US MRAP", str(_count_kind(w2, CF.Team.US, "mrap")))
+	check(_count_kind(w2, CF.Team.US, "armored_car") == 1, "light armour pick fields one US scout car", str(_count_kind(w2, CF.Team.US, "armored_car")))
+	check(_count_team(w2, CF.Team.US) == 2, "light armour pick fields 2 US vehicles (tank + car)", str(_count_team(w2, CF.Team.US)))
+	check(_over_limit(w2) == "", "light armour pick: no side is over a limit", _over_limit(w2))
 
-	var w3: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", "tank_only"])
-	check(_count_kind(w3, CF.Team.US, "mrap") == CFLoadouts.ARMOUR_MIN_MRAP, "the tank only shelf keeps its MRAP", str(_count_kind(w3, CF.Team.US, "mrap")))
-	check(_count_team(w3, CF.Team.US) == 2, "the tank only shelf fields 2 US vehicles", str(_count_team(w3, CF.Team.US)))
-	check(_over_limit(w3) == "", "light armour shelf: no side is over a limit", _over_limit(w3))
+	# Old saved group shelves each load as one MRAP.
+	for old_id in ["armored", "tank_mrap", "tank_only"]:
+		var w3: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", String(old_id)])
+		check(_count_kind(w3, CF.Team.US, "mrap") == 1 and _count_team(w3, CF.Team.US) == 2, "old %s shelf loads as one MRAP" % String(old_id), "%d mrap / %d total" % [_count_kind(w3, CF.Team.US, "mrap"), _count_team(w3, CF.Team.US)])
+		check(_over_limit(w3) == "", "old %s shelf: no side is over a limit" % String(old_id), _over_limit(w3))
 
-	# The limit is per side. The AI side's own fleet does not spend the US
-	# allowance, and the US fleet does not spend the AI side's.
-	var w4: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", "armored"])
+	# The limit is per side. The map fleet of one side does not spend the other
+	# side's allowance.
+	var w4: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_GRAND)
 	var us_mrap: int = _count_kind(w4, CF.Team.US, "mrap")
 	var ins_light: int = _count_kind(w4, CF.Team.INS, "armored_car")
-	check(us_mrap == CFLoadouts.ARMOUR_LIMIT_MRAP and ins_light == CFLoadouts.ARMOUR_LIMIT_LIGHT, "both sides hold their own limit at once", "%d and %d" % [us_mrap, ins_light])
+	check(us_mrap == CFLoadouts.ARMOUR_LIMIT_MRAP and ins_light == CFLoadouts.ARMOUR_LIMIT_LIGHT, "both map fleets hold their own limit at once", "%d and %d" % [us_mrap, ins_light])
 
 	# A skirmish carries the same armour as a grand battle (buffy, m2329).
 	var w5: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_SKIRMISH)

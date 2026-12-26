@@ -87,11 +87,12 @@ func test_world_places_special_forces() -> void:
 	check(w.units[CF.UNIT_ALPHA]["member_ids"].size() == CFSpecialSquads.men_in_slot(CFSpecialSquads.SPECIAL_FORCES_ID, 6), "the squad slot holds every elite man", str(w.units[CF.UNIT_ALPHA]["member_ids"].size()))
 
 func test_world_places_bomber() -> void:
-	var w: SimWorld = _world(_choices(CF.Team.US, CFSpecialSquads.SUICIDE_BOMBER_ID))
+	# v0.25.3: the suicide bomber is an insurgent-side kind only.
+	var w: SimWorld = _world(_choices(CF.Team.INS, CFSpecialSquads.SUICIDE_BOMBER_ID), CF.Team.INS)
 	var bomber: CFSoldier = null
 	var n: int = 0
 	for s in w.soldiers:
-		if s.team == CF.Team.US:
+		if s.team == CF.Team.INS:
 			n += 1
 			if s.is_bomber:
 				bomber = s
@@ -100,12 +101,16 @@ func test_world_places_bomber() -> void:
 	if bomber != null:
 		check(bomber.bomber_armed, "the placed bomber is armed")
 		check(absf(bomber.health - CFSpecialSquads.BOMBER_HEALTH) < 0.001, "the placed bomber has the bomber health", str(bomber.health))
-	var bomber_ins: SimWorld = _world(_choices(CF.Team.INS, CFSpecialSquads.SUICIDE_BOMBER_ID), CF.Team.INS)
-	var found_ins: bool = false
-	for s in bomber_ins.soldiers:
-		if s.team == CF.Team.INS and s.is_bomber:
-			found_ins = true
-	check(found_ins, "the insurgent side can place a bomber too")
+	# A US force that asks for a bomber gets a plain rifle squad: no bomber.
+	var us_try: SimWorld = _world(_choices(CF.Team.US, CFSpecialSquads.SUICIDE_BOMBER_ID))
+	var us_bomber: bool = false
+	var us_n: int = 0
+	for s in us_try.soldiers:
+		if s.team == CF.Team.US:
+			us_n += 1
+			if s.is_bomber:
+				us_bomber = true
+	check(not us_bomber and us_n == 6, "US cannot place a suicide bomber: the slot stays a 6-man squad", "%d men, bomber=%s" % [us_n, str(us_bomber)])
 
 func test_cap_with_special_squads() -> void:
 	var ch: Array = CFLoadouts.default_choices(CF.Team.INS, "firefight", CF.SIZE_GRAND)

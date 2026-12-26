@@ -11,12 +11,22 @@ extends RefCounted
 ## dead never explodes. One who reaches the enemy does not blow up beside his own
 ## squad or a civilian: only an enemy man, an enemy vehicle or a building sets
 ## him off.
-## Both kinds are pickable for a squad slot in skirmish and custom games and both
-## count against the 32-man squad cap per side.
+## Side rule (v0.25.3): suicide bombers may only be put in an insurgent-side
+## force, and special forces may only be put in a US-side force. The picker still
+## lists both kinds for both sides so a player sees what the other side can
+## have; an option the side cannot have is marked allowed = false, is skipped by
+## the picker and is never saved or deployed. Old saves that hold a forbidden
+## kind load as the side's default squad.
+## Both kinds count against the 32-man squad cap per side.
 
 const SQUAD_CAP: int = 32
 const SPECIAL_FORCES_ID: String = "special_forces"
 const SUICIDE_BOMBER_ID: String = "suicide_bomber"
+## The one side each special kind may be fielded by.
+const ALLOWED_SIDE: Dictionary = {
+	SPECIAL_FORCES_ID: CF.Team.US,
+	SUICIDE_BOMBER_ID: CF.Team.INS,
+}
 const SPECIAL_FORCES_SIZE: int = 8
 const BOMBER_SIZE: int = 3
 
@@ -58,9 +68,8 @@ const COST: Dictionary = {
 	"leader_heavy": 1,
 	"special_forces": 11,
 	"suicide_bomber": 4,
-	"armored": 14,
-	"tank_mrap": 9,
-	"tank_only": 7,
+	"mrap": 7,
+	"light_armour": 8,
 }
 
 static func ids() -> Array:
@@ -96,21 +105,44 @@ static func men_in_slot(option_id: String, slot_men: int) -> int:
 		return slot_men
 	return mini(want, slot_men)
 
-## Loadout screen entries for both squad kinds of one side.
+## True when this side may field this special kind. Every other option is
+## allowed on both sides.
+static func allowed_for_side(option_id: String, side: int) -> bool:
+	if not ALLOWED_SIDE.has(option_id):
+		return true
+	return int(ALLOWED_SIDE[option_id]) == side
+
+## The line the picker shows for a kind this side cannot have, or "".
+static func unavailable_text(option_id: String, side: int) -> String:
+	if allowed_for_side(option_id, side):
+		return ""
+	var who: String = "US FORCES" if side == CF.Team.US else "INSURGENT FORCES"
+	var what: String = "SUICIDE BOMBERS" if option_id == SUICIDE_BOMBER_ID else "SPECIAL FORCES"
+	return "%s CANNOT FIELD %s" % [who, what]
+
+## Loadout screen entries for both squad kinds of one side. A kind the side
+## cannot have stays in the list, marked allowed = false with the reason, so the
+## slot shows what the side cannot have; the picker skips it.
 static func options(side: int, count: int) -> Array:
 	var men: int = men_in_slot(SPECIAL_FORCES_ID, count)
+	var sf_side: int = side if allowed_for_side(SPECIAL_FORCES_ID, side) else CF.Team.US
 	var out: Array = [{
 		"id": SPECIAL_FORCES_ID,
 		"name": "SPECIAL FORCES",
 		"desc": "Elite squad with light kit: one machine gun, one marksman and one grenade role, no launcher. Moves faster, shoots straighter and stays hidden until it fires or comes close. Costs more than a rifle squad. Counts %d men against the 32-man cap." % men,
-		"roles": CFLoadouts.squad_roles_text(side, SPECIAL_FORCES_ID, men),
+		"roles": CFLoadouts.squad_roles_text(sf_side, SPECIAL_FORCES_ID, men),
+		"allowed": allowed_for_side(SPECIAL_FORCES_ID, side),
+		"unavailable": unavailable_text(SPECIAL_FORCES_ID, side),
 	}]
 	var bmen: int = men_in_slot(SUICIDE_BOMBER_ID, count)
+	var bm_side: int = side if allowed_for_side(SUICIDE_BOMBER_ID, side) else CF.Team.INS
 	out.append({
 		"id": SUICIDE_BOMBER_ID,
 		"name": "SUICIDE BOMBER",
 		"desc": "Each man has a vest and a pistol, no other weapon. He walks fast at the nearest enemy and blows up within 40 px of a man or a vehicle. Shot before he gets there, he does not explode. Counts %d men against the 32-man cap." % bmen,
-		"roles": CFLoadouts.squad_roles_text(side, SUICIDE_BOMBER_ID, bmen),
+		"roles": CFLoadouts.squad_roles_text(bm_side, SUICIDE_BOMBER_ID, bmen),
+		"allowed": allowed_for_side(SUICIDE_BOMBER_ID, side),
+		"unavailable": unavailable_text(SUICIDE_BOMBER_ID, side),
 	})
 	return out
 
@@ -120,6 +152,10 @@ static func options(side: int, count: int) -> Array:
 static func apply_to_roster(roster: Array, option_id: String, side: int) -> bool:
 	if not is_special(option_id):
 		return false
+	# A kind this side cannot have never changes the roster: the slot stays a
+	# plain squad, so no AI setup or old save can put it on the wrong side.
+	if not allowed_for_side(option_id, side):
+		return true
 	if roster.is_empty():
 		return true
 	var base_name: String = String((roster[0] as Dictionary).get("name", "SQUAD"))

@@ -116,9 +116,7 @@ func test_force_picker() -> void:
 	_main_ui(main, "custom_pick_difficulty", 1)
 	_main_ui(main, "custom_pick_size", CF.SIZE_ARMY)
 	_main_ui(main, "custom_pick_force", null)
-	check(String(main.menu_page) == "custom_briefing", "NEXT opens the briefing, as it does for every size", String(main.menu_page))
-	_main_ui(main, "briefing_start", null)
-	check(String(main.menu_page) == "custom_loadout", "START opens the force picker", String(main.menu_page))
+	check(String(main.menu_page) == "custom_loadout", "NEXT opens the force picker straight away", String(main.menu_page))
 	check(int(main.loadout_size) == CF.SIZE_ARMY, "the picker is opened for the field army size", str(main.loadout_size))
 	check(main.loadout_slots.size() == 33, "the US field army picker holds 32 squad slots and the armour slot", str(main.loadout_slots.size()))
 	var twelve: bool = true

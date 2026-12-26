@@ -67,6 +67,7 @@ func test_us_has_no_rpg() -> void:
 	var where: String = ""
 	for sz in [CF.SIZE_SKIRMISH, CF.SIZE_GRAND]:
 		for oid in ["rifle", "assault", "heavy", "recon", "at", "special_forces"]:
+			# special forces is a US-side kind; the rebel side never carries it.
 			for e0 in CFSquadCard.roster_for(CF.Team.US, oid, sz):
 				if String((e0 as Dictionary).get("weapon", "")) == "rpg":
 					bad += 1
@@ -84,10 +85,10 @@ func test_rebels_keep_an_rpg() -> void:
 	# A special squad stays light: the older special-squad rule gives it one gun,
 	# one marksman and one grenade role, and no launcher.
 	var kept: int = 0
-	for e1 in CFSquadCard.roster_for(CF.Team.INS, "special_forces", COUNT):
+	for e1 in CFSquadCard.roster_for(CF.Team.US, "special_forces", COUNT):
 		if CFSquadCard.role_of(e1 as Dictionary) in ["RPG", "LAUNCHER"]:
 			kept += 1
-	check(kept == 0, "rebel special forces carry no launcher", str(kept))
+	check(kept == 0, "US special forces carry no launcher", str(kept))
 
 ## Men counts, the picker option list and the saved deploy choices do not move.
 func test_no_change_to_counts_or_deploy() -> void:

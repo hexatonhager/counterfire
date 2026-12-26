@@ -99,10 +99,12 @@ func test_us_types() -> void:
 	card_matches_roster(CF.Team.US, "recon", 6, "US recon squad", ["LEADER", "MARKSMAN"])
 	card_matches_roster(CF.Team.US, "at", 6, "US anti-armor squad", ["LEADER", "LAUNCHER"])
 	card_matches_roster(CF.Team.US, "special_forces", 6, "US special forces", ["LEADER", "MARKSMAN", "GRENADE"])
-	card_matches_roster(CF.Team.US, "suicide_bomber", 6, "US bomber card", ["BOMBER"])
+	# Suicide bombers are an insurgent-side kind; US gets a plain squad instead.
+	card_matches_roster(CF.Team.INS, "suicide_bomber", 6, "INS bomber card", ["BOMBER"])
+	card_matches_roster(CF.Team.US, "suicide_bomber", 6, "US forbidden bomber slot falls back to a rifle squad", ["LEADER", "LMG", "MEDIC", "ENGINEER"])
 	var at: Dictionary = CFSquadCard.readout(CFSquadCard.roster_for(CF.Team.US, "at", 6))
 	check(String(at["launcher"]) == "JAVELIN", "US anti-armor card names the Javelin ATGM", String(at["launcher"]))
-	var bomber: Dictionary = CFSquadCard.readout(CFSquadCard.roster_for(CF.Team.US, "suicide_bomber", 6))
+	var bomber: Dictionary = CFSquadCard.readout(CFSquadCard.roster_for(CF.Team.INS, "suicide_bomber", 6))
 	check(int(bomber["men"]) == 3 and String(bomber["text"]) == "3 MEN · BOMBER · blows up within 40 px of an enemy", "bomber card reads 3 MEN · BOMBER and what he does", String(bomber["text"]))
 
 func test_ins_types() -> void:
@@ -113,7 +115,7 @@ func test_ins_types() -> void:
 	card_matches_roster(CF.Team.INS, "heavy", 8, "INS MG cell at 8 men", ["LEADER", "LMG", "RPG"])
 	card_matches_roster(CF.Team.INS, "recon", 6, "INS recon cell", ["LEADER", "MARKSMAN"])
 	card_matches_roster(CF.Team.INS, "at", 6, "INS anti-armor cell", ["LEADER", "LAUNCHER"])
-	card_matches_roster(CF.Team.INS, "special_forces", 6, "INS special forces", ["LEADER", "MARKSMAN", "GRENADE"])
+	card_matches_roster(CF.Team.INS, "special_forces", 6, "INS special forces slot falls back to a rebel cell", ["LEADER", "LMG", "MEDIC", "GRENADE"])
 	card_matches_roster(CF.Team.INS, "suicide_bomber", 6, "INS bomber card", ["BOMBER"])
 	var rifle: Dictionary = CFSquadCard.readout(CFSquadCard.roster_for(CF.Team.INS, "rifle", 8))
 	check(String(rifle["launcher"]) == "RPG-7", "INS rifle cell card names the RPG", String(rifle["launcher"]))
@@ -130,12 +132,15 @@ func test_duel_leaders() -> void:
 			check(String(card["text"]).begins_with("1 MAN · LEADER"), "%s %s card names the leader" % [who, String(oid)], String(card["text"]))
 
 func test_armour_slot() -> void:
-	var txt: String = CFSquadCard.card_line(CF.Team.US, "armored", 0)
+	var txt: String = CFSquadCard.card_line(CF.Team.US, "mrap", 0)
 	check(txt.begins_with("ARMOUR"), "armour card names the armour class", txt)
-	check(txt.contains("COMPOSITE") and txt.contains("MRAP"), "armour card lists the fleet armour classes", txt)
-	var ro: Dictionary = CFSquadCard.readout_for(CF.Team.US, "armored", 0)
+	check(txt.contains("MRAP") and txt.contains("1 VEHICLE"), "MRAP card names its single vehicle", txt)
+	var light: String = CFSquadCard.card_line(CF.Team.US, "light_armour", 0)
+	check(light.contains("STEEL") and light.contains("1 VEHICLE"), "light armour card names one scout car", light)
+	check(CFSquadCard.card_line(CF.Team.US, "armored", 0) == txt, "an old saved armour group reads as one MRAP")
+	var ro: Dictionary = CFSquadCard.readout_for(CF.Team.US, "mrap", 0)
 	check(String(ro["armour"]) != "" and int(ro["men"]) == 0, "armour card has an armour class and no men count")
-	check(CFSquadCard.card_line(CF.Team.US, "suicide_bomber", 6).find("ARMOUR") < 0, "a squad card carries no armour class", CFSquadCard.card_line(CF.Team.US, "suicide_bomber", 6))
+	check(CFSquadCard.card_line(CF.Team.INS, "suicide_bomber", 6).find("ARMOUR") < 0, "a squad card carries no armour class", CFSquadCard.card_line(CF.Team.INS, "suicide_bomber", 6))
 
 func test_card_text_shape() -> void:
 	var line: String = CFSquadCard.card_line(CF.Team.US, "rifle", 6)
