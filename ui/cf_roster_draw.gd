@@ -148,13 +148,59 @@ static func _draw_roster(v, world: RefCounted, r: Rect2, interactive: bool) -> v
 
 ## Scaled-down roster row for 32 vs 32 squads (8 men) on small phone screens.
 
+## Where the name, role and health bar sit in a compact roster row. The bar keeps
+## its own line at the bottom, with clear space above it, so no text crosses it.
+## A row only takes the big type when it is tall enough to hold all three lines.
+static func roster_row_lines(rr: Rect2, wide: bool) -> Dictionary:
+	var big: bool = wide and rr.size.y >= BIG_ROW_MIN_H
+	var name_sz: int = 13
+	var role_sz: int = 10
+	var bar_h: float = 2.2
+	var bar_top: float = rr.size.y - 2.8
+	var name_top: float = -1.0
+	var role_top: float = rr.size.y * 0.5 + 1.0
+	var own_line: bool = rr.size.y >= 31.0
+	if big:
+		name_sz = 20
+		role_sz = 14
+		bar_h = 3.2
+		bar_top = rr.size.y - 4.4
+	elif rr.size.y >= 40.0:
+		name_sz = 16
+		role_sz = 12
+		bar_h = 2.4
+		bar_top = rr.size.y - 3.0
+	elif own_line:
+		role_sz = 9
+		bar_h = 2.0
+		bar_top = rr.size.y - 3.0
+	var role_h: float = CFTheme.F_COND.get_height(role_sz)
+	if own_line or big:
+		# The bar keeps its own line at the bottom and the role sits above it.
+		name_top = 0.0 if not big else 1.0
+		role_top = bar_top - role_h - 1.5
+	return {
+		"big": big,
+		"name_size": name_sz,
+		"name_y": rr.position.y + name_top,
+		"name_h": CFTheme.F_COND_SEMI.get_height(name_sz),
+		"role_size": role_sz,
+		"role_y": rr.position.y + role_top,
+		"role_h": role_h,
+		"bar": Rect2(rr.position.x + 4.0, rr.position.y + bar_top, rr.size.x - 8.0, bar_h),
+	}
+
+## A row this tall holds the big 20/14 type above its own bar line.
+const BIG_ROW_MIN_H: float = 53.0
+
 static func _draw_roster_row_compact(v, world: RefCounted, s: CFSoldier, rr: Rect2, sel: bool, idx: int, interactive: bool = true) -> void:
 	# A 12 man squad on a phone goes two columns, and a narrow column carries only
 	# the name and the one state that matters, so no text runs into its neighbour.
 	if rr.size.x < 170.0:
 		CFRosterDraw._draw_roster_row_narrow(v, world, s, rr, sel, idx, interactive)
 		return
-	var big: bool = rr.size.x >= 280.0
+	var lines: Dictionary = CFRosterDraw.roster_row_lines(rr, rr.size.x >= 280.0)
+	var big: bool = bool(lines["big"])
 	if not s.alive:
 		v.draw_rect(rr, Color(0.05, 0.06, 0.07, 0.62))
 	elif sel:
@@ -187,24 +233,24 @@ static func _draw_roster_row_compact(v, world: RefCounted, s: CFSoldier, rr: Rec
 	var rank_x: float = rr.position.x + (42.0 if big else 26.0)
 	if rank_key != "" and rank_s >= 14.0 and v._icon("rank_medals", rank_key, Vector2(rank_x + rank_s * 0.5, rr.position.y + rr.size.y * 0.5), rank_s, Color(1, 1, 1, 0.9 if active_man else 0.35)):
 		tx = rank_x + rank_s + 4.0
-	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(tx, rr.position.y + (1.0 if big else -1.0)), s.short_name().to_upper(), 20 if big else 13, name_col)
+	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(tx, float(lines["name_y"])), s.short_name().to_upper(), int(lines["name_size"]), name_col)
 	var role_txt: String = s.role
 	if s.is_medic:
 		role_txt = "MEDIC · %d KITS" % s.medkits_left
 	elif s.is_engineer:
 		role_txt = "ENG · AV%d IED%d" % [s.engineer_av_mines_left, s.engineer_ieds_left]
-	CFTheme.text(v, CFTheme.F_COND, Vector2(tx, rr.position.y + rr.size.y * 0.5 + (2.0 if big else 1.0)), role_txt, 14 if big else 10, CFTheme.COL_MUTED if active_man else CFTheme.COL_DIM)
+	CFTheme.text(v, CFTheme.F_COND, Vector2(tx, float(lines["role_y"])), role_txt, int(lines["role_size"]), CFTheme.COL_MUTED if active_man else CFTheme.COL_DIM)
 	var rx: float = rr.end.x - 6.0
 	if s.downed:
-		CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(rx - (76 if big else 50), rr.position.y + (1.0 if big else 0.0)), "DOWN %.0fs" % s.bleed_timer, 17 if big else 12, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_RIGHT, 76 if big else 50)
+		CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(rx - (76 if big else 50), float(lines["name_y"])), "DOWN %.0fs" % s.bleed_timer, 17 if big else 12, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_RIGHT, 76 if big else 50)
 	elif s.surrendered:
-		CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(rx - (60 if big else 50), rr.position.y + (1.0 if big else 0.0)), "POW", 17 if big else 12, CFTheme.COL_WARN, HORIZONTAL_ALIGNMENT_RIGHT, 60 if big else 50)
+		CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(rx - (60 if big else 50), float(lines["name_y"])), "POW", 17 if big else 12, CFTheme.COL_WARN, HORIZONTAL_ALIGNMENT_RIGHT, 60 if big else 50)
 	elif s.alive:
 		var ammo_txt: String = ("%d RKT" % s.ammo_in_mag) if s.weapon_id in ["rpg", "atgm", "recoilless"] else ("%d/%d" % [s.ammo_in_mag, s.ammo_reserve])
 		var ammo_col: Color = CFTheme.COL_WARN if s.reload_timer > 0.0 else (CFTheme.COL_BAD if s.total_ammo() == 0 else Color(0.92, 0.88, 0.79))
 		if s.reload_timer > 0.0:
 			ammo_txt = "RELOAD"
-		CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(rx - (96 if big else 66), rr.position.y + (1.0 if big else 0.0)), ammo_txt, 17 if big else 12, ammo_col, HORIZONTAL_ALIGNMENT_RIGHT, 96 if big else 66)
+		CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(rx - (96 if big else 66), float(lines["name_y"])), ammo_txt, 17 if big else 12, ammo_col, HORIZONTAL_ALIGNMENT_RIGHT, 96 if big else 66)
 		var posture: String = CF.stance_name(s.stance)
 		if s.in_cover and s.stance != CF.Stance.STAND:
 			posture = "COVER"
@@ -221,10 +267,10 @@ static func _draw_roster_row_compact(v, world: RefCounted, s: CFSoldier, rr: Rec
 		elif s.floor_level > 0:
 			posture = "UPPER"
 		var pcol: Color = CFTheme.COL_AMBER if s.stance == CF.Stance.PRONE else (CFTheme.COL_US if s.in_cover else CFTheme.COL_MUTED)
-		CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(rx - (96 if big else 66), rr.position.y + rr.size.y * 0.5 + (2.0 if big else 1.0)), posture, 14 if big else 10, pcol, HORIZONTAL_ALIGNMENT_RIGHT, 96 if big else 66)
-		CFRosterDraw._draw_bar(v, Rect2(rr.position.x + 4, rr.end.y - (4.5 if big else 2.8), rr.size.x - 8, 3.2 if big else 2.2), s.health / s.max_health, CFTheme.COL_GOOD if s.health > s.max_health * 0.55 else (CFTheme.COL_WARN if s.health > s.max_health * 0.28 else CFTheme.COL_BAD))
+		CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(rx - (96 if big else 66), float(lines["role_y"])), posture, int(lines["role_size"]), pcol, HORIZONTAL_ALIGNMENT_RIGHT, 96 if big else 66)
+		CFRosterDraw._draw_bar(v, lines["bar"], s.health / s.max_health, CFTheme.COL_GOOD if s.health > s.max_health * 0.55 else (CFTheme.COL_WARN if s.health > s.max_health * 0.28 else CFTheme.COL_BAD))
 	else:
-		CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(rx - (56 if big else 44), rr.position.y + (1.0 if big else 0.0)), "KIA", 17 if big else 12, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_RIGHT, 56 if big else 44)
+		CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(rx - (56 if big else 44), float(lines["name_y"])), "KIA", 17 if big else 12, CFTheme.COL_BAD, HORIZONTAL_ALIGNMENT_RIGHT, 56 if big else 44)
 
 ## One man in a narrow roster column: stance badge, name, and his state.
 

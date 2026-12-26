@@ -119,7 +119,11 @@ static func _draw_hud(v, w: float, h: float, interactive: bool) -> void:
 	if card_uids.is_empty():
 		card_uids = [world.player_unit_id()]
 	var pick_rects: Array = v.slim_picker_layout(vp, card_uids.size())
-	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(10.0, 88.0 if phone else 54.0), "YOUR FORCE  ·  TAP TO PICK", 17 if phone else 12, CFTheme.COL_AMBER)
+	var lab_sz: int = 17 if phone else 12
+	var lab_y: float = 88.0 if phone else 54.0
+	if not pick_rects.is_empty():
+		lab_y = CFHudDraw.force_label_top(phone, (pick_rects[0] as Rect2).position.y)
+	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(10.0, lab_y), "YOUR FORCE  ·  TAP TO PICK", lab_sz, CFTheme.COL_AMBER)
 	for ci in range(mini(card_uids.size(), pick_rects.size())):
 		CFBattleDraw._draw_unit_card(v, world, int(card_uids[ci]), pick_rects[ci], interactive)
 	# Selected unit panel on the right: roster with ammo/health, tank card or building card.
@@ -145,6 +149,12 @@ static func _draw_hud(v, w: float, h: float, interactive: bool) -> void:
 		CFHudDraw._draw_tactical_overlay(v, world, w, h, interactive)
 	if bool(v.game.get("command_menu_open")):
 		CFHudDraw._draw_command_menu(v, world, w, h, interactive)
+
+## Top of the "YOUR FORCE  ·  TAP TO PICK" label. It sits above the first squad
+## card with a clear gap, at every screen size and card height.
+static func force_label_top(phone: bool, first_card_y: float) -> float:
+	var lab_sz: int = 17 if phone else 12
+	return maxf(2.0, first_card_y - CFTheme.F_COND_SEMI.get_height(lab_sz) - 4.0)
 
 static func _primary_order_ids(v, world: RefCounted) -> Array[String]:
 	var uid: int = int(v.game.selected_unit)
