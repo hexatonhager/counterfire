@@ -276,29 +276,39 @@ static func _update_soldier_status(w: SimWorld, s: CFSoldier, dt: float) -> void
 				w._finish_aid(s, p)
 			return
 	s.suppress = maxf(0.0, s.suppress - w.SUPPRESS_DECAY * dt)
-	var fac: Dictionary = CFFactions.get_faction(s.faction)
-	var leader_eff: bool = w.unit_leader_effective(s.unit_id)
+	var leader_eff: bool = w.unit_phase_leader(s.unit_id)
 	if s.suppress >= 55.0:
+		var fac: Dictionary = CFFactions.get_faction(s.faction)
 		var drain: float = float(fac["morale_drain"]) * (1.0 if leader_eff else 1.3)
 		s.morale -= drain * dt
 	elif s.suppress < 22.0 and s.morale < s.base_morale:
 		var gain: float = 0.45
 		if leader_eff:
-			gain = 1.1 * float(fac["leader_aura"])
+			var fac2: Dictionary = CFFactions.get_faction(s.faction)
+			gain = 1.1 * float(fac2["leader_aura"])
 		if s.patched:
 			gain *= 0.8
 		s.morale = minf(s.base_morale, s.morale + gain * dt)
-	var unit: Dictionary = w.units[s.unit_id]
-	if s.suppress > 18.0 and w.unit_effective_count(s.unit_id) <= 2:
+	if s.suppress > 18.0:
+		var low_eff: bool = false
 		var enemy_count: int = 0
-		for e in w.soldiers:
-			if e.is_effective() and e.team != s.team and e.spot_timer(s.team) > 0.001:
-				enemy_count += 1
-		if enemy_count >= 3:
+		if w.phase_status_tick == w.tick and s.unit_id >= 0 and s.unit_id < w.phase_unit_eff.size():
+			low_eff = w.phase_unit_eff[s.unit_id] <= 2
+			if low_eff:
+				enemy_count = w.phase_enemy_spotted[s.team]
+		else:
+			low_eff = w.unit_effective_count(s.unit_id) <= 2
+			if low_eff:
+				for e in w.soldiers:
+					if e.is_effective() and e.team != s.team and e.spot_timer(s.team) > 0.001:
+						enemy_count += 1
+		if low_eff and enemy_count >= 3:
 			s.morale -= 0.8 * dt
 	s.morale = clampf(s.morale, 0.0, 100.0)
 
 static func _finish_aid(w: SimWorld, medic: CFSoldier, p: CFSoldier) -> void:
+	# The patient is effective again; the status loop's shared counts must refresh.
+	w.phase_status_tick = -1
 	p.downed = false
 	p.patched = true
 	p.health = w.PATCHED_HEALTH
@@ -332,16 +342,20 @@ static func _finish_aid(w: SimWorld, medic: CFSoldier, p: CFSoldier) -> void:
 	w._emit_event({"type": "radio_ack", "pos": p.pos, "team": p.team})
 
 static func _update_supply_points(wd: SimWorld, _dt: float) -> void:
+	var rad2: float = wd.SUPPLY_RADIUS * wd.SUPPLY_RADIUS
 	for sp in wd.supply_points:
 		if int(sp["pool"]) <= 0:
 			continue
 		var spos: Vector2 = sp["pos"]
+		var steam: int = int(sp["team"])
 		for s in wd.soldiers:
-			if not s.is_effective() or s.team != int(sp["team"]):
+			if not s.is_effective() or s.team != steam:
 				continue
 			if s.resupply_timer > 0.0:
 				continue
-			if s.pos.distance_to(spos) > wd.SUPPLY_RADIUS:
+			var sdx: float = s.pos.x - spos.x
+			var sdy: float = s.pos.y - spos.y
+			if sdx * sdx + sdy * sdy > rad2:
 				continue
 			if not CFWeapons.has_weapon(s.weapon_id):
 				continue
@@ -544,9 +558,12 @@ static func _ensure_move_cache(w: SimWorld) -> void:
 static func _resolve_soldier_position(w: SimWorld, pos: Vector2, s: CFSoldier) -> Vector2:
 	pos = w.clamp_world(pos, 14.0)
 	if w.battle_size >= CF.SIZE_GRAND:
-		CFWorldWounds._ensure_move_cache(w)
+		if w._move_cache_count != w.covers.size() or w._move_cover_grid.is_empty():
+			CFWorldWounds._ensure_move_cache(w)
+		var mcg: Dictionary = w._move_cover_grid
+		var cell_f: float = CFWorldSpots.SPOT_GRID_CELL
 		for _mi in range(2):
-			var bucket: Variant = w._move_cover_grid.get(w._spot_cell(pos))
+			var bucket: Variant = mcg.get(Vector2i(int(floor(pos.x / cell_f)), int(floor(pos.y / cell_f))))
 			if not (bucket is Array):
 				break
 			var moved_c: bool = false
@@ -567,21 +584,26 @@ static func _resolve_soldier_position(w: SimWorld, pos: Vector2, s: CFSoldier) -
 	# Intact walls, windows, the core and large objects block movement. Doors and
 	# breaches are open gaps, so men enter there and never cross an intact wall.
 	if w.battle_size >= CF.SIZE_GRAND and not w._occ_grid.is_empty():
+		var occ_cell: float = w.OCC_CELL
+		var occ_grid: Dictionary = w._occ_grid
+		var blds: Array = w.buildings
+		var fl: int = clampi(s.floor_level, 0, 1)
 		for _iter in range(2):
-			var bc: Vector2i = Vector2i(int(floor(pos.x / w.OCC_CELL)), int(floor(pos.y / w.OCC_CELL)))
-			var bkt: Variant = w._occ_grid.get(bc)
+			var bc: Vector2i = Vector2i(int(floor(pos.x / occ_cell)), int(floor(pos.y / occ_cell)))
+			var bkt: Variant = occ_grid.get(bc)
 			if bkt is Array:
 				for bi in (bkt as Array):
-					var gb: CFBuilding = w.buildings[int(bi)]
+					var gb: CFBuilding = blds[int(bi)]
 					if (gb.rect as Rect2).grow(14.0).has_point(pos):
-						for r in gb.movement_blockers(clampi(s.floor_level, 0, 1)):
+						for r in gb.movement_blockers(fl):
 							if CFGeo.rect_circle_overlap(r, pos, 7.5):
 								pos = CFGeo.resolve_circle_rect(pos, 7.0, r)
 	else:
+		var fl2: int = clampi(s.floor_level, 0, 1)
 		for _iter in range(2):
 			for b in w.buildings:
 				if (b.rect as Rect2).grow(14.0).has_point(pos):
-					for r in b.movement_blockers(clampi(s.floor_level, 0, 1)):
+					for r in b.movement_blockers(fl2):
 						if CFGeo.rect_circle_overlap(r, pos, 7.5):
 							pos = CFGeo.resolve_circle_rect(pos, 7.0, r)
 	# Do not walk through the tank.
@@ -606,7 +628,7 @@ static func _refresh_all_cover_and_stance(w: SimWorld, dt: float) -> void:
 			s.auto_prone_timer = maxf(0.0, s.auto_prone_timer - dt)
 		if not s.is_effective():
 			continue
-		w._refresh_soldier_cover(s)
+		CFWorldWounds._refresh_soldier_cover(w, s)
 		var desired: int = CF.Stance.STAND
 		if s.force_prone or s.auto_prone_timer > 0.0:
 			desired = CF.Stance.PRONE
@@ -630,9 +652,10 @@ static func _refresh_soldier_cover(w: SimWorld, s: CFSoldier) -> void:
 	# occupant of his spot and the spot layout. When none of those moved since
 	# the last pass the answer is the same, so skip the scan and keep it.
 	var own: int = s.assigned_spot
+	var spots: Array = w.cover_spots
 	var own_occ: int = -2
-	if own >= 0 and own < w.cover_spots.size():
-		own_occ = int(w.cover_spots[own]["occupant"])
+	if own >= 0 and own < spots.size():
+		own_occ = int(spots[own]["occupant"])
 	if s.cover_cache_ok and s.cover_cache_spot == own and s.cover_cache_occ == own_occ \
 			and s.cover_cache_floor == s.floor_level and s.cover_cache_rev == w._cover_rev \
 			and s.cover_cache_pos == s.pos:
@@ -641,28 +664,40 @@ static func _refresh_soldier_cover(w: SimWorld, s: CFSoldier) -> void:
 		s.in_cover = s.cover_cache_found
 		return
 	var found: bool = false
-	if s.assigned_spot >= 0 and s.assigned_spot < w.cover_spots.size():
-		var sp: Dictionary = w.cover_spots[s.assigned_spot]
-		if int(sp["occupant"]) == s.id and CFWorldWounds._spot_usable(w, sp) and CFWorldWounds._spot_floor_ok(w, s, sp):
-			if s.pos.distance_to(sp["pos"]) <= 20.0:
+	var floor_now: int = s.floor_level
+	if own >= 0 and own < spots.size():
+		var sp0: Dictionary = spots[own]
+		if int(sp0["occupant"]) == s.id and int(sp0.get("floor", 0)) == floor_now:
+			var ok0: bool = bool(sp0.get("interior", false))
+			if not ok0:
+				var cid0: int = int(sp0["cover_id"])
+				ok0 = cid0 < 0 or not bool(w.covers[cid0]["crushed"])
+			if ok0 and s.pos.distance_to(sp0["pos"]) <= 20.0:
 				found = true
 	if not found and not w._spot_grid.is_empty():
 		# Only check cover spots in the 3x3 cells around the soldier (big-map speed).
-		var cc: Vector2i = w._spot_cell(s.pos)
+		var sgrid: Dictionary = w._spot_grid
+		var ccx: int = int(floor(s.pos.x / CFWorldSpots.SPOT_GRID_CELL))
+		var ccy: int = int(floor(s.pos.y / CFWorldSpots.SPOT_GRID_CELL))
 		var limit: float = 18.0 * 18.0
+		var covers: Array = w.covers
 		for dy in range(-1, 2):
 			if found:
 				break
 			for dx in range(-1, 2):
 				if found:
 					break
-				var bucket: Variant = w._spot_grid.get(Vector2i(cc.x + dx, cc.y + dy))
+				var bucket: Variant = sgrid.get(Vector2i(ccx + dx, ccy + dy))
 				if not (bucket is Array):
 					continue
 				for si in (bucket as Array):
-					var sp: Dictionary = w.cover_spots[int(si)]
-					if not CFWorldWounds._spot_floor_ok(w, s, sp) or not CFWorldWounds._spot_usable(w, sp):
+					var sp: Dictionary = spots[int(si)]
+					if int(sp.get("floor", 0)) != floor_now:
 						continue
+					if not bool(sp.get("interior", false)):
+						var cid: int = int(sp["cover_id"])
+						if cid >= 0 and bool(covers[cid]["crushed"]):
+							continue
 					if s.pos.distance_squared_to(sp["pos"]) <= limit:
 						found = true
 						break

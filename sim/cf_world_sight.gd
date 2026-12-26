@@ -879,24 +879,63 @@ static func _tank_can_spot_soldier_reuse(w: SimWorld, v: CFVehicle, t: CFSoldier
 
 static func _update_spot_timers(w: SimWorld, dt: float) -> void:
 	for s in w.soldiers:
-		s.spot_us = maxf(0.0, s.spot_us - dt)
-		s.spot_ins = maxf(0.0, s.spot_ins - dt)
+		if s.spot_us > 0.0:
+			s.spot_us = maxf(0.0, s.spot_us - dt)
+		if s.spot_ins > 0.0:
+			s.spot_ins = maxf(0.0, s.spot_ins - dt)
 	for v in w.vehicles:
-		v.spot_us = maxf(0.0, v.spot_us - dt)
-		v.spot_ins = maxf(0.0, v.spot_ins - dt)
+		if v.spot_us > 0.0:
+			v.spot_us = maxf(0.0, v.spot_us - dt)
+		if v.spot_ins > 0.0:
+			v.spot_ins = maxf(0.0, v.spot_ins - dt)
 
 static func _refresh_unit_spot_state(w: SimWorld, dt: float) -> void:
-	for unit_id in range(w.units.size()):
+	# One pass over the men marks every unit seen by each side. A unit is seen
+	# when any effective man in it is spotted, and a tank is seen by its vehicle.
+	var n: int = w.units.size()
+	var seen_us: PackedByteArray = PackedByteArray()
+	var seen_ins: PackedByteArray = PackedByteArray()
+	seen_us.resize(n)
+	seen_ins.resize(n)
+	seen_us.fill(0)
+	seen_ins.fill(0)
+	for s in w.soldiers:
+		if not s.is_effective():
+			continue
+		var uid: int = s.unit_id
+		if uid < 0 or uid >= n or String(w.units[uid]["kind"]) == "tank":
+			continue
+		if s.spot_us > 0.001:
+			seen_us[uid] = 1
+		if s.spot_ins > 0.001:
+			seen_ins[uid] = 1
+	for v in w.vehicles:
+		if not v.alive:
+			continue
+		var vid_u: int = v.unit_id
+		if vid_u < 0 or vid_u >= n or String(w.units[vid_u]["kind"]) != "tank":
+			continue
+		if v.spot_us > 0.001:
+			seen_us[vid_u] = 1
+		if v.spot_ins > 0.001:
+			seen_ins[vid_u] = 1
+	for unit_id in range(n):
 		var unit: Dictionary = w.units[unit_id]
-		for team in [CF.Team.US, CF.Team.INS]:
-			var vis: bool = w.unit_is_spotted_by(team, unit_id)
-			var suffix: String = "us" if team == CF.Team.US else "ins"
-			if vis:
-				unit["spotted_" + suffix] = true
-				if not bool(unit["ever_" + suffix]):
-					unit["ever_" + suffix] = true
-				unit["last_" + suffix] = w.unit_center_pos(unit_id)
-				unit["lost_" + suffix] = 0.0
-			else:
-				unit["spotted_" + suffix] = false
-				unit["lost_" + suffix] = float(unit["lost_" + suffix]) + dt
+		if seen_us[unit_id] != 0:
+			unit["spotted_us"] = true
+			if not bool(unit["ever_us"]):
+				unit["ever_us"] = true
+			unit["last_us"] = w.unit_center_pos(unit_id)
+			unit["lost_us"] = 0.0
+		else:
+			unit["spotted_us"] = false
+			unit["lost_us"] = float(unit["lost_us"]) + dt
+		if seen_ins[unit_id] != 0:
+			unit["spotted_ins"] = true
+			if not bool(unit["ever_ins"]):
+				unit["ever_ins"] = true
+			unit["last_ins"] = w.unit_center_pos(unit_id)
+			unit["lost_ins"] = 0.0
+		else:
+			unit["spotted_ins"] = false
+			unit["lost_ins"] = float(unit["lost_ins"]) + dt

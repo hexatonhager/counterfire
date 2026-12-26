@@ -239,10 +239,16 @@ func _line_clear(a: Vector2, b: Vector2) -> bool:
 	var d: Vector2 = b - a
 	if absf(d.x) < 0.001 and absf(d.y) < 0.001:
 		return true
-	var cx: int = clampi(int(floor(a.x / cell_size)), 0, cols - 1)
-	var cy: int = clampi(int(floor(a.y / cell_size)), 0, rows - 1)
-	var ex: int = clampi(int(floor(b.x / cell_size)), 0, cols - 1)
-	var ey: int = clampi(int(floor(b.y / cell_size)), 0, rows - 1)
+	# Locals for the inner loop: this runs for every line check the order and
+	# sight code makes, so keep member reads out of it.
+	var cs: float = cell_size
+	var cn: int = cols
+	var rn: int = rows
+	var blk: PackedByteArray = blocked
+	var cx: int = clampi(int(floor(a.x / cs)), 0, cn - 1)
+	var cy: int = clampi(int(floor(a.y / cs)), 0, rn - 1)
+	var ex: int = clampi(int(floor(b.x / cs)), 0, cn - 1)
+	var ey: int = clampi(int(floor(b.y / cs)), 0, rn - 1)
 	var sx: int = 0
 	var sy: int = 0
 	var tmaxx: float = INF
@@ -251,50 +257,50 @@ func _line_clear(a: Vector2, b: Vector2) -> bool:
 	var tdely: float = INF
 	if d.x > 0.0:
 		sx = 1
-		tmaxx = (float(cx + 1) * cell_size - a.x) / d.x
-		tdelx = cell_size / d.x
+		tmaxx = (float(cx + 1) * cs - a.x) / d.x
+		tdelx = cs / d.x
 	elif d.x < 0.0:
 		sx = -1
-		tmaxx = (float(cx) * cell_size - a.x) / d.x
-		tdelx = -cell_size / d.x
+		tmaxx = (float(cx) * cs - a.x) / d.x
+		tdelx = -cs / d.x
 	if d.y > 0.0:
 		sy = 1
-		tmaxy = (float(cy + 1) * cell_size - a.y) / d.y
-		tdely = cell_size / d.y
+		tmaxy = (float(cy + 1) * cs - a.y) / d.y
+		tdely = cs / d.y
 	elif d.y < 0.0:
 		sy = -1
-		tmaxy = (float(cy) * cell_size - a.y) / d.y
-		tdely = -cell_size / d.y
+		tmaxy = (float(cy) * cs - a.y) / d.y
+		tdely = -cs / d.y
 	var guard: int = 0
-	var max_guard: int = cols + rows + 8
+	var max_guard: int = cn + rn + 8
 	while (cx != ex or cy != ey) and guard < max_guard:
 		guard += 1
 		if tmaxx < tmaxy:
 			cx += sx
 			tmaxx += tdelx
-			if cx < 0 or cx >= cols:
+			if cx < 0 or cx >= cn:
 				return false
-			if (cx != ex or cy != ey) and blocked[cy * cols + cx] != 0:
+			if (cx != ex or cy != ey) and blk[cy * cn + cx] != 0:
 				return false
 		elif tmaxy < tmaxx:
 			cy += sy
 			tmaxy += tdely
-			if cy < 0 or cy >= rows:
+			if cy < 0 or cy >= rn:
 				return false
-			if (cx != ex or cy != ey) and blocked[cy * cols + cx] != 0:
+			if (cx != ex or cy != ey) and blk[cy * cn + cx] != 0:
 				return false
 		else:
 			var nx: int = cx + sx
 			var ny: int = cy + sy
-			if nx < 0 or nx >= cols or ny < 0 or ny >= rows:
+			if nx < 0 or nx >= cn or ny < 0 or ny >= rn:
 				return false
-			if blocked[cy * cols + nx] != 0 or blocked[ny * cols + cx] != 0:
+			if blk[cy * cn + nx] != 0 or blk[ny * cn + cx] != 0:
 				return false
 			cx = nx
 			cy = ny
 			tmaxx += tdelx
 			tmaxy += tdely
-			if (cx != ex or cy != ey) and blocked[cy * cols + cx] != 0:
+			if (cx != ex or cy != ey) and blk[cy * cn + cx] != 0:
 				return false
 	return cx == ex and cy == ey
 
@@ -782,7 +788,31 @@ func _astar_fine(start: Vector2, end: Vector2, hweight: float, max_guard: int) -
 	var blk: PackedByteArray = blocked
 	while _heap_i.size() > 0 and guard < max_guard:
 		guard += 1
-		var cur: int = _heap_pop()
+		var cur: int = _heap_i[0]
+		var _hl: int = _heap_i.size() - 1
+		_heap_i[0] = _heap_i[_hl]
+		_heap_f[0] = _heap_f[_hl]
+		_heap_i.pop_back()
+		_heap_f.pop_back()
+		var _hn: int = _heap_i.size()
+		var _pi: int = 0
+		while true:
+			var _l: int = _pi * 2 + 1
+			var _r: int = _l + 1
+			var _sm: int = _pi
+			if _l < _hn and _heap_f[_l] < _heap_f[_sm]:
+				_sm = _l
+			if _r < _hn and _heap_f[_r] < _heap_f[_sm]:
+				_sm = _r
+			if _sm == _pi:
+				break
+			var _ti: int = _heap_i[_pi]
+			var _tf: float = _heap_f[_pi]
+			_heap_i[_pi] = _heap_i[_sm]
+			_heap_f[_pi] = _heap_f[_sm]
+			_heap_i[_sm] = _ti
+			_heap_f[_sm] = _tf
+			_pi = _sm
 		last_expanded += 1
 		if _closed[cur] != 0:
 			continue
@@ -820,7 +850,20 @@ func _astar_fine(start: Vector2, end: Vector2, hweight: float, max_guard: int) -
 			_f[ni] = tentative + (float(maxi(hx, hy)) + 0.41421356 * float(mini(hx, hy))) * hweight
 			if _open_flag[ni] == 0:
 				_open_flag[ni] = 1
-			_heap_push(ni, _f[ni])
+			_heap_i.append(ni)
+			_heap_f.append(_f[ni])
+			var _ci: int = _heap_i.size() - 1
+			while _ci > 0:
+				var _pj: int = (_ci - 1) / 2
+				if _heap_f[_pj] <= _heap_f[_ci]:
+					break
+				var _qi: int = _heap_i[_pj]
+				var _qf: float = _heap_f[_pj]
+				_heap_i[_pj] = _heap_i[_ci]
+				_heap_f[_pj] = _heap_f[_ci]
+				_heap_i[_ci] = _qi
+				_heap_f[_ci] = _qf
+				_ci = _pj
 	var _t2: int = Time.get_ticks_usec()
 	last_astar_us = _t2 - _t1
 	last_found = found
