@@ -139,6 +139,32 @@ def light_armour(size: int) -> Image.Image:
     return im
 
 
+def light_armour72() -> Image.Image:
+    """Light armour car at 72 native, the phone draw of the 48 canvas well.
+
+    Same rule as mrap_72: the 48 canvas well is 72 device on the 2400 x 1080
+    phone at 1.5x stretch, so a 48 file drawn there is a 1.5x upscale with half
+    pixel edges. This file is cut at 72 native, 1.5x every edge of the 48 design
+    and snapped to whole pixels, with the cuts given 3 px so they read at 1:1.
+    """
+    im = Image.new("RGBA", (72, 72), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    # small low wheels, 14 x 16 each, centres whole at 18 and 55
+    for cx in (18, 55):
+        d.ellipse([cx - 7, 46, cx + 7, 62], fill=INK)
+    # low long wedge hull with a raised nose plate
+    d.polygon([(6, 36), (59, 36), (64, 30), (67, 30), (67, 45), (6, 45)], fill=INK)
+    # turret and the long barrel, up and forward
+    d.rectangle([26, 24, 42, 36], fill=INK)
+    d.polygon([(40, 29), (67, 18), (67, 24), (40, 33)], fill=INK)
+    # cuts: hull line, turret window, hubs
+    d.rectangle([6, 42, 66, 44], fill=OUT)
+    d.rectangle([29, 31, 38, 34], fill=OUT)
+    for cx in (18, 55):
+        d.ellipse([cx - 3, 51, cx + 3, 57], fill=OUT)
+    return im
+
+
 def write_art() -> dict:
     os.makedirs(OUT_ART, exist_ok=True)
     out = {}
@@ -152,6 +178,10 @@ def write_art() -> dict:
     path = os.path.join(OUT_ART, "mrap_72.png")
     im.save(path)
     out[("mrap", 72)] = im
+    im = light_armour72()
+    path = os.path.join(OUT_ART, "light_armour_72.png")
+    im.save(path)
+    out[("light_armour", 72)] = im
     return out
 
 
@@ -298,12 +328,11 @@ def main():
         d.text((bx + 300, y + 110),
                "ink box %d,%d\nto %d,%d\n48 x 48 px" % (bb[0], bb[1], bb[2] - 1, bb[3] - 1),
                font=f_(FR, 22), fill=COL_MUTED, spacing=6)
-        if name == "mrap":
-            b72 = art[(name, 72)].getbbox()
-            d.text((bx + 300, y + 200),
-                   "mrap_72.png\nink box %d,%d to %d,%d\n72 x 72 px, the phone draw"
-                   % (b72[0], b72[1], b72[2] - 1, b72[3] - 1),
-                   font=f_(FR, 21), fill=COL_AMBER, spacing=6)
+        b72 = art[(name, 72)].getbbox()
+        d.text((bx + 300, y + 200),
+               "%s_72.png\nink box %d,%d to %d,%d\n72 x 72 px, the phone draw"
+               % (name, b72[0], b72[1], b72[2] - 1, b72[3] - 1),
+               font=f_(FR, 21), fill=COL_AMBER, spacing=6)
     y += 322
 
     # 02 - small reads
@@ -316,7 +345,7 @@ def main():
         gy = y + 8 + i * 118
         d.text((80, gy + 40), lab, font=f_(FB, 22), fill=COL_TEXT)
         # 48 canvas, 72 device: the phone draw, from the 72 file at 1:1 where
-        # there is one. light_armour_72 is not cut yet, so that row is marked.
+        # there is one. Both armour marks have one now.
         if (name, 72) in art:
             well_and_mark(sheet, d, 320, gy + 50, art[(name, 72)], 72)
             d.text((250, gy + 100), "48 canvas  72 device  native 72, 1:1",
@@ -375,7 +404,8 @@ def main():
         d.text((1000, y + i * 30), b, font=f_(FB, 22), fill=COL_AMBER)
     y += len(lines) * 28 + 10
     for name, native in (("mrap_72", 72), ("mrap_48", 48), ("mrap_32", 32),
-                         ("light_armour_48", 48), ("light_armour_32", 32)):
+                         ("light_armour_72", 72), ("light_armour_48", 48),
+                         ("light_armour_32", 32)):
         im = art[(name.rsplit("_", 1)[0], int(name.rsplit("_", 1)[1]))]
         bb = im.getbbox()
         ink_px = sum(1 for p in im.getdata() if p[3] > 0)
@@ -405,7 +435,8 @@ def main():
     sheet.save(OUT_SHEET)
     print("sheet", sheet.size, os.path.getsize(OUT_SHEET), "B, bottom text at", y + 30)
     for name, native in (("mrap_72", 72), ("mrap_48", 48), ("mrap_32", 32),
-                         ("light_armour_48", 48), ("light_armour_32", 32)):
+                         ("light_armour_72", 72), ("light_armour_48", 48),
+                         ("light_armour_32", 32)):
         im = art[(name.rsplit("_", 1)[0], int(name.rsplit("_", 1)[1]))]
         bb = im.getbbox()
         cols = {}
