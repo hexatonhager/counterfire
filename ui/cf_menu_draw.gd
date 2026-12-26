@@ -464,7 +464,7 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 			v.draw_rect(card, CFTheme.COL_BORDER, false, 1.0)
 		# Special squad mark from the art set, at 48 in its well, and the row text
 		# moves right by the mark inset. Rows without a special squad keep 0.
-		var mark_inset: float = CFArtHooks.draw_squad_mark(v, card, chosen)
+		var mark_inset: float = CFArtHooks.draw_squad_mark(v, card, chosen, side, Vector2(w, h))
 		# The scope and gear fitted to this squad, in short words after the squad.
 		var row_picks: Variant = attaches[i] if i < attaches.size() else {}
 		var att_txt: String = CFSquadAttachments.row_text(chosen, row_picks)

@@ -100,7 +100,12 @@ const SAFE_WELL: Color = Color(14.0 / 255.0, 16.0 / 255.0, 12.0 / 255.0)
 const SAFE_TITLE_ALL: String = "NO CIVILIANS LOST"
 const SAFE_TITLE_SOME: String = "CIVILIANS KEPT"
 
-## The deploy picker squad marks at 48, by option id.
+## The deploy picker squad marks, keyed by side plus option id for the squad
+## and leader slots, and by option id for the two special squads and the armour
+## slot. special_forces and suicide_bomber keep their original paths. Each card
+## mark is a 48 canvas px box in a 56 well. The mrap list carries its 72 px file
+## for the phone 1.5x stretch after the 48 px file; the 32 px files stay on the
+## branch but no hook names them.
 const SQUAD_MARK_ART: Dictionary = {
 	"special_forces": [
 		"res://art/cfsquadsheet/marks/special_forces_48.png",
@@ -110,6 +115,25 @@ const SQUAD_MARK_ART: Dictionary = {
 		"res://art/cfsquadsheet/marks/suicide_bomber_48.png",
 		"res://art/cfsquadsheet/suicide_bomber_48.png",
 	],
+	"us_rifle": ["res://art/cfsquadsheet/slots/us_rifle_48.png"],
+	"us_assault": ["res://art/cfsquadsheet/slots/us_assault_48.png"],
+	"us_heavy": ["res://art/cfsquadsheet/slots/us_heavy_48.png"],
+	"us_recon": ["res://art/cfsquadsheet/slots/us_recon_48.png"],
+	"us_at": ["res://art/cfsquadsheet/slots/us_at_48.png"],
+	"ins_rifle": ["res://art/cfsquadsheet/slots/ins_rifle_48.png"],
+	"ins_assault": ["res://art/cfsquadsheet/slots/ins_assault_48.png"],
+	"ins_heavy": ["res://art/cfsquadsheet/slots/ins_heavy_48.png"],
+	"ins_recon": ["res://art/cfsquadsheet/slots/ins_recon_48.png"],
+	"ins_at": ["res://art/cfsquadsheet/slots/ins_at_48.png"],
+	"leader_rifle": ["res://art/cfsquadsheet/slots/leader_rifle_48.png"],
+	"leader_assault": ["res://art/cfsquadsheet/slots/leader_assault_48.png"],
+	"leader_heavy": ["res://art/cfsquadsheet/slots/leader_heavy_48.png"],
+	"leader_marksman": ["res://art/cfsquadsheet/slots/leader_marksman_48.png"],
+	"mrap": [
+		"res://art/cfsquadsheet/marks/mrap_48.png",
+		"res://art/cfsquadsheet/marks/mrap_72.png",
+	],
+	"light_armour": ["res://art/cfsquadsheet/marks/light_armour_48.png"],
 }
 
 ## Rocket FX sheets by hook name. gameplay-dev matched launcher speeds to the
@@ -321,32 +345,104 @@ static func safe_plate_paths(scale: float, all_kept: bool) -> Array:
 # Deploy picker squad marks
 # ---------------------------------------------------------------------------
 
-static func squad_mark_paths(option_id: String) -> Array:
-	return SQUAD_MARK_ART.get(option_id, [])
+## The side token for a mark key: "us" or "ins". -1 or an unknown side gives
+## the empty string.
+static func _mark_side_token(side: Variant) -> String:
+	if side is int or side is float:
+		var n: int = int(side)
+		if n == CF.Team.US:
+			return "us"
+		if n == CF.Team.INS:
+			return "ins"
+		return ""
+	if side is String:
+		var s: String = String(side).to_lower()
+		if s == "us" or s == "usa":
+			return "us"
+		if s == "ins" or s == "insurgent" or s == "insurgents":
+			return "ins"
+	return ""
 
-static func is_squad_mark(option_id: String) -> bool:
-	return SQUAD_MARK_ART.has(option_id)
+## The table key for a side and an option id. special_forces, suicide_bomber,
+## mrap, light_armour and an already side-keyed id resolve by option id alone.
+## The five squad kinds take the side prefix, and the four leader ids keep their
+## leader_* key for both sides.
+static func squad_mark_key(option_id: String, side: Variant = -1) -> String:
+	if SQUAD_MARK_ART.has(option_id):
+		return option_id
+	var sk: String = _mark_side_token(side)
+	if sk != "":
+		var keyed: String = sk + "_" + option_id
+		if SQUAD_MARK_ART.has(keyed):
+			return keyed
+	return ""
 
-static func load_squad_mark(option_id: String) -> Texture2D:
-	return load_texture(squad_mark_paths(option_id))
+## The screen stretch the picker canvas runs at: 1.5 on the 2400 x 1080 phone
+## landscape canvas, 1.0 on the desktop canvas.
+static func squad_mark_stretch(vp: Vector2) -> float:
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return 1.0
+	if vp.x >= 1400.0 and vp.x / maxf(vp.y, 1.0) >= 1.95:
+		return 1.5
+	return 1.0
+
+static func mark_stretch(vp: Vector2) -> float:
+	return squad_mark_stretch(vp)
+
+static func _stretch_value(stretch: Variant) -> float:
+	if stretch is Vector2:
+		return squad_mark_stretch(stretch)
+	if stretch is bool:
+		return 1.5 if bool(stretch) else 1.0
+	if stretch is int or stretch is float:
+		return float(stretch)
+	return 1.0
+
+## The 72 px file comes first at the phone stretch when the table carries one.
+## Never upscale: mrap uses mrap_72 at 1.5x and mrap_48 at 1.0x.
+static func _mark_paths_for_stretch(paths: Array, stretch: float) -> Array:
+	if stretch < 1.5:
+		return paths
+	for p in paths:
+		if String(p).contains("_72.png"):
+			var out: Array = [p]
+			for q in paths:
+				if q != p:
+					out.append(q)
+			return out
+	return paths
+
+static func squad_mark_paths(option_id: String, side: Variant = -1, stretch: Variant = 1.0) -> Array:
+	var key: String = squad_mark_key(option_id, side)
+	if key == "":
+		return []
+	return _mark_paths_for_stretch(SQUAD_MARK_ART[key], _stretch_value(stretch))
+
+static func is_squad_mark(option_id: String, side: Variant = -1) -> bool:
+	return squad_mark_key(option_id, side) != ""
+
+static func load_squad_mark(option_id: String, side: Variant = -1, stretch: Variant = 1.0) -> Texture2D:
+	return load_texture(squad_mark_paths(option_id, side, stretch))
 
 ## Draw the mark and its well at the left of a picker row. Returns the x inset
 ## that the row text moves right by: the well plus a gap, or 0 when this option
-## has no mark.
-static func draw_squad_mark(ci: CanvasItem, row: Rect2, option_id: String) -> float:
-	if not is_squad_mark(option_id):
+## has no mark. vp is the canvas size, so the mrap mark takes its 72 px file on
+## the 1.5x phone stretch.
+static func draw_squad_mark(ci: CanvasItem, row: Rect2, option_id: String, side: Variant = -1, vp: Variant = 1.0) -> float:
+	var key: String = squad_mark_key(option_id, side)
+	if key == "":
 		return 0.0
 	var well: float = MARK_PX + 2.0 * MARK_WELL_PAD
 	if row.size.y < well + 6.0 or row.size.x < well + 90.0:
 		return 0.0
 	var well_r: Rect2 = Rect2(row.position.x + 10.0, row.position.y + (row.size.y - well) * 0.5, well, well)
 	ci.draw_rect(well_r, MARK_WELL)
-	var tex: Texture2D = load_squad_mark(option_id)
+	var tex: Texture2D = load_squad_mark(option_id, side, vp)
 	var mark_r: Rect2 = Rect2(well_r.position + Vector2(MARK_WELL_PAD, MARK_WELL_PAD), Vector2(MARK_PX, MARK_PX))
 	if tex != null:
 		ci.draw_texture_rect(tex, mark_r, false)
 	else:
-		_draw_squad_stand_in(ci, mark_r, option_id)
+		_draw_squad_stand_in(ci, mark_r, key)
 	return MARK_TEXT_INSET
 
 ## Drawn stand-in for a missing squad mark: two chevrons for the special forces
