@@ -163,8 +163,8 @@ static func _armor_options() -> Array:
 			"Warhorse main battle tank and one MRAP. A smaller, faster column.",
 			"2 vehicles · Warhorse MBT · MRAP"),
 		_opt("tank_only", "TANK ONLY",
-			"Warhorse main battle tank only. Fewer vehicles to manage on a phone.",
-			"1 vehicle · Warhorse MBT")
+			"Warhorse main battle tank and the MRAP every shelf keeps. Fewer vehicles to manage on a phone.",
+			"2 vehicles · Warhorse MBT · MRAP")
 	]
 
 ## One-line effect for each option, for the deploy picker row. Short on purpose:
@@ -181,7 +181,7 @@ const EFFECT_TEXT: Dictionary = {
 	"leader_heavy": "Leader with a light machine gun",
 	"armored": "Full column: tank, MRAP, APC and support",
 	"tank_mrap": "Tank and one MRAP, a smaller column",
-	"tank_only": "One tank, fewer vehicles to manage",
+	"tank_only": "Tank and its MRAP, fewer vehicles to manage",
 	"special_forces": "Elite, faster, hidden until they fire, no launcher",
 	"suicide_bomber": "Vest men who blow up within 40 px of an enemy",
 }
@@ -489,6 +489,11 @@ static func apply_duel_option(roster: Array, option_id: String, side: int) -> vo
 ## The spawner reads these numbers for both sides.
 const ARMOUR_LIMIT_MRAP: int = 2
 const ARMOUR_LIMIT_LIGHT: int = 1
+
+## The least MRAP a side may field at any armour shelf and battle size. The
+## shape we agree is 2 MRAP and 1 light armour a side, so a small column still
+## carries its MRAP and no shelf sends a side out with none (buffy, 3053).
+const ARMOUR_MIN_MRAP: int = 1
 
 ## Light armour is the scout armoured car. Technicals are marked light in the
 ## vehicle table, but they carry no armour, so they are not counted here.

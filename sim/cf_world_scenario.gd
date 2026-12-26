@@ -559,6 +559,41 @@ static func _allowed_armour(entries: Array, already_kinds: Array) -> Array:
 		out.append(e)
 	return out
 
+## The entries a side keeps, with the MRAP minimum put back when the shelf or
+## the cap left the list without one. The map's own list is the source of the
+## entry, so an MRAP still stands where the map put it. The armour limit runs
+## afterwards and still caps the count at ARMOUR_LIMIT_MRAP.
+static func _with_min_mrap(entries: Array, map_entries: Array, already_kinds: Array) -> Array:
+	var want: int = CFLoadouts.ARMOUR_MIN_MRAP
+	if want <= 0:
+		return entries
+	var have: int = 0
+	for k0 in already_kinds:
+		if String(k0) == "mrap":
+			have += 1
+	for e0 in entries:
+		if String((e0 as Dictionary)["kind"]) == "mrap":
+			have += 1
+	if have >= want:
+		return entries
+	var out: Array = entries.duplicate()
+	for m0 in map_entries:
+		var me: Dictionary = m0
+		if String(me["kind"]) != "mrap":
+			continue
+		var dup: bool = false
+		for e1 in out:
+			if (e1 as Dictionary) == me:
+				dup = true
+				break
+		if dup:
+			continue
+		out.insert(0, me)
+		have += 1
+		if have >= want:
+			break
+	return out
+
 static func spawn_map_vehicles(w: SimWorld, per_side: int = 0) -> void:
 	if w.vehicles.is_empty() or w.map_id == CFMaps.TEST_ID:
 		return
@@ -578,6 +613,9 @@ static func spawn_map_vehicles(w: SimWorld, per_side: int = 0) -> void:
 	var us_have: Array = []
 	if us_vs.size() > 0:
 		us_have.append(String((us_vs[0] as Dictionary)["kind"]))
+	# The shelf cap counts vehicles, so a small shelf can leave the US list with
+	# no MRAP. The agreed shape keeps one, whatever the shelf says.
+	us_entries = CFWorldScenario._with_min_mrap(us_entries, us_vs, us_have)
 	for e0 in CFWorldScenario._allowed_armour(us_entries, us_have):
 		var ue: Dictionary = e0
 		CFWorldScenario.spawn_vehicle(w, String(ue["kind"]), CF.Team.US, CF.UNIT_WARHORSE, ue["pos"], float(ue["facing"]), String(ue.get("name", "")))
@@ -587,6 +625,7 @@ static func spawn_map_vehicles(w: SimWorld, per_side: int = 0) -> void:
 		ins_entries.append(ins_vs[i])
 	if cap >= 4 and md.has("ins_extra_vehicle"):
 		ins_entries.append(md["ins_extra_vehicle"])
+	ins_entries = CFWorldScenario._with_min_mrap(ins_entries, ins_vs, [])
 	for e1 in CFWorldScenario._allowed_armour(ins_entries, []):
 		var ie: Dictionary = e1
 		CFWorldScenario.spawn_vehicle(w, String(ie["kind"]), CF.Team.INS, CF.UNIT_RED_CELL, ie["pos"], float(ie["facing"]), String(ie.get("name", "")))

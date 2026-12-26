@@ -90,8 +90,8 @@ func _initialize() -> void:
 	check(_over_limit(w2) == "", "tank + MRAP shelf: no side is over a limit", _over_limit(w2))
 
 	var w3: SimWorld = _world(CFMaps.DISTRICT_ID, CF.SIZE_GRAND, ["rifle", "rifle", "rifle", "rifle", "tank_only"])
-	check(_count_kind(w3, CF.Team.US, "mrap") == 0, "the light armour shelf fields no US MRAP", str(_count_kind(w3, CF.Team.US, "mrap")))
-	check(_count_team(w3, CF.Team.US) == 1, "the light armour shelf fields 1 US vehicle", str(_count_team(w3, CF.Team.US)))
+	check(_count_kind(w3, CF.Team.US, "mrap") == CFLoadouts.ARMOUR_MIN_MRAP, "the tank only shelf keeps its MRAP", str(_count_kind(w3, CF.Team.US, "mrap")))
+	check(_count_team(w3, CF.Team.US) == 2, "the tank only shelf fields 2 US vehicles", str(_count_team(w3, CF.Team.US)))
 	check(_over_limit(w3) == "", "light armour shelf: no side is over a limit", _over_limit(w3))
 
 	# The limit is per side. The AI side's own fleet does not spend the US
