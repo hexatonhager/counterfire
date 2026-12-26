@@ -35,6 +35,50 @@
       "atgm": "mil_at_gunner",
       "recoilless": "ins_rpg_leader",
       "rpg_leader": "ins_rpg_leader"
+    },
+    "soviet": {
+      "leader": "sov_leader",
+      "mg": "sov_mg",
+      "dmr": "sov_dmr",
+      "medic": "sov_rifleman",
+      "rifleman": "sov_rifleman",
+      "rifleman2": "sov_rifleman_2",
+      "atgm": "sov_at",
+      "recoilless": "sov_at",
+      "rpg": "sov_at"
+    },
+    "halberd": {
+      "leader": "hlb_leader",
+      "mg": "hlb_mg",
+      "dmr": "hlb_dmr",
+      "medic": "hlb_rifleman",
+      "rifleman": "hlb_rifleman",
+      "rifleman2": "hlb_rifleman_2",
+      "atgm": "hlb_at",
+      "recoilless": "hlb_at",
+      "rpg": "hlb_at"
+    },
+    "china": {
+      "leader": "pla_leader",
+      "mg": "pla_mg",
+      "dmr": "pla_dmr",
+      "medic": "pla_rifleman",
+      "rifleman": "pla_rifleman",
+      "rifleman2": "pla_rifleman_2",
+      "atgm": "pla_at",
+      "recoilless": "pla_at",
+      "rpg": "pla_at"
+    },
+    "nato": {
+      "leader": "nato_leader",
+      "mg": "nato_mg",
+      "dmr": "nato_dmr",
+      "medic": "nato_rifleman",
+      "rifleman": "nato_rifleman",
+      "rifleman2": "nato_rifleman_2",
+      "atgm": "nato_at",
+      "recoilless": "nato_at",
+      "rpg": "nato_at"
     }
   },
   "generated_sheets": {
@@ -164,6 +208,34 @@
     "rocket_pod": [
       "weapon_icons_av",
       "rocket_pod"
+    ],
+    "g36": [
+      "weapon_icons_factions",
+      "g36"
+    ],
+    "minimi": [
+      "weapon_icons_factions",
+      "minimi"
+    ],
+    "nlaw": [
+      "weapon_icons_factions",
+      "nlaw"
+    ],
+    "carl_gustaf": [
+      "weapon_icons_factions",
+      "carl_gustaf"
+    ],
+    "pkt": [
+      "weapon_icons_factions",
+      "pkt"
+    ],
+    "qjc88": [
+      "weapon_icons_factions",
+      "qjc88"
+    ],
+    "fnmag": [
+      "weapon_icons_factions",
+      "fnmag"
     ]
   },
   "cover_props": {

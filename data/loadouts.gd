@@ -27,8 +27,11 @@ static func mode_key(mode: String) -> String:
 static func side_key(side: int) -> String:
 	return "us" if side == CF.Team.US else "ins"
 
-static func loadout_key(side: int, mode: String, size: int) -> String:
-	return "%s_%s_%s" % [side_key(side), mode_key(mode), size_key(size)]
+static func loadout_key(side: int, mode: String, size: int, faction_id: String = "") -> String:
+	var base: String = "%s_%s_%s" % [side_key(side), mode_key(mode), size_key(size)]
+	if side == CF.Team.US and CFFactions.is_modern(faction_id):
+		return base + "_" + faction_id
+	return base
 
 static func _opt(id: String, name: String, desc: String, roles: String) -> Dictionary:
 	return {"id": id, "name": name, "desc": desc, "roles": roles}
@@ -39,11 +42,11 @@ static func _opt(id: String, name: String, desc: String, roles: String) -> Dicti
 ## small squad never carries. This line names only the men who deploy.
 static var _roles_text_cache: Dictionary = {}
 
-static func squad_roles_text(side: int, option_id: String, count: int) -> String:
-	var key: String = "%d|%s|%d" % [side, option_id, count]
+static func squad_roles_text(side: int, option_id: String, count: int, faction_id: String = "") -> String:
+	var key: String = "%d|%s|%d|%s" % [side, option_id, count, faction_id]
 	if _roles_text_cache.has(key):
 		return String(_roles_text_cache[key])
-	var roster: Array = CFSquadCard.roster_for(side, option_id, count)
+	var roster: Array = CFSquadCard.roster_for(side, option_id, count, 0, false, faction_id)
 	var heads: String = "1 SOLDIER" if roster.size() == 1 else "%d SOLDIERS" % roster.size()
 	var text: String = heads + " · " + _men_summary(roster)
 	_roles_text_cache[key] = text
@@ -139,6 +142,70 @@ static func _ins_squad_options(count: int, include_at: bool = true) -> Array:
 	out.append_array(CFSpecialSquads.options(CF.Team.INS, count))
 	return out
 
+static func _armor_options_for(fac_id: String) -> Array:
+	if not CFFactions.is_modern(fac_id):
+		return _armor_options()
+	var mrap_k: String = CFFactions.vehicle_kind(fac_id, "mrap")
+	var light_k: String = CFFactions.vehicle_kind(fac_id, "light_armour")
+	var mrap_label: String = String(CFVehicles.get_vehicle(mrap_k).get("armor_label", "MRAP"))
+	var light_label: String = String(CFVehicles.get_vehicle(light_k).get("armor_label", "Light Steel"))
+	return [
+		_opt(ARMOR_OPTION_MRAP, CFVehicles.name_for(mrap_k).to_upper(),
+			"One %s from the map. One vehicle only for this slot." % CFVehicles.name_for(mrap_k),
+			"1 vehicle · " + mrap_label),
+		_opt(ARMOR_OPTION_LIGHT, CFVehicles.name_for(light_k).to_upper(),
+			"One %s from the map. One vehicle only for this slot." % CFVehicles.name_for(light_k),
+			"1 vehicle · " + light_label)
+	]
+
+## Squad options of a modern faction: same five kinds as the US side, read from
+## the faction's own kit and roster. The Soviet force also hires PMC Halberd
+## teams, listed as their own squad kinds inside the same force.
+static func _faction_squad_options(fac_id: String, count: int, include_at: bool = true) -> Array:
+	var fac: Dictionary = CFFactions.get_faction(fac_id)
+	var names: Dictionary = fac.get("squad_names", {})
+	var who: String = String(fac["name"])
+	var out: Array = [
+		_opt("rifle", String(names.get("rifle", "RIFLE SQUAD")),
+			"Regular %s squad. One machine gun, a medic, an engineer and riflemen." % who,
+			squad_roles_text(CF.Team.US, "rifle", count, fac_id)),
+		_opt("assault", String(names.get("assault", "ASSAULT SQUAD")),
+			"Close-range assault squad with extra smoke. Best for buildings, alleys and short streets.",
+			squad_roles_text(CF.Team.US, "assault", count, fac_id)),
+		_opt("heavy", String(names.get("heavy", "HEAVY WEAPONS SQUAD")),
+			"Extra machine guns and ammo. Pins enemies at range and covers open streets.",
+			squad_roles_text(CF.Team.US, "heavy", count, fac_id)),
+		_opt("recon", String(names.get("recon", "RECON SQUAD")),
+			"Marksmen and scouts with extra smoke. Good for spotting, flanking and long sight lines.",
+			squad_roles_text(CF.Team.US, "recon", count, fac_id)),
+	]
+	if include_at:
+		out.append(_opt("at", String(names.get("at", "ANTI-TANK SQUAD")),
+			"Anti-tank gunners with launchers to stop tanks and vehicles.",
+			squad_roles_text(CF.Team.US, "at", count, fac_id)))
+	if fac_id == "soviet":
+		out.append(_opt("halberd_team", String(names.get("halberd_team", "HALBERD CONTRACT TEAM")),
+			"Hired PMC Halberd contract team. Own kit and look, hired as part of the same Soviet force.",
+			squad_roles_text(CF.Team.US, "halberd_team", count, fac_id)))
+		if include_at:
+			out.append(_opt("halberd_assault", String(names.get("halberd_assault", "HALBERD ASSAULT TEAM")),
+				"Hired PMC Halberd assault team. Close-range breachers with extra smoke.",
+				squad_roles_text(CF.Team.US, "halberd_assault", count, fac_id)))
+	return out
+
+static func _faction_duel_options(fac_id: String) -> Array:
+	var fac: Dictionary = CFFactions.get_faction(fac_id)
+	var rifle: String = String(CFWeapons.get_weapon(CFFactions.kit_weapon(fac_id, "rifle")).get("short", "RIFLE")).to_upper()
+	var smg: String = String(CFWeapons.get_weapon(CFFactions.kit_weapon(fac_id, "smg")).get("short", "SMG")).to_upper()
+	var dmr: String = String(CFWeapons.get_weapon(CFFactions.kit_weapon(fac_id, "dmr")).get("short", "DMR")).to_upper()
+	var lmg: String = String(CFWeapons.get_weapon(CFFactions.kit_weapon(fac_id, "lmg")).get("short", "LMG")).to_upper()
+	return [
+		_opt("leader_rifle", "TEAM LEADER", "Balanced 1 vs 1 leader with a %s." % rifle, "1 soldier · Leader · %s · 1 smoke" % rifle),
+		_opt("leader_assault", "ASSAULT LEADER", "Close-range leader with a %s and two smoke grenades." % smg, "1 soldier · Leader · %s · 2 smoke" % smg),
+		_opt("leader_marksman", "MARKSMAN LEADER", "Long-range leader with a %s marksman rifle." % dmr, "1 soldier · Leader · %s · 1 smoke" % dmr),
+		_opt("leader_heavy", "MG LEADER", "Leader with a %s machine gun for heavy fire." % lmg, "1 soldier · Leader · %s · 1 smoke" % lmg)
+	]
+
 static func _duel_options(side: int) -> Array:
 	if side == CF.Team.US:
 		return [
@@ -209,6 +276,8 @@ const EFFECT_TEXT: Dictionary = {
 	"light_armour": "One scout armoured car for this slot",
 	"special_forces": "Elite, faster, hidden until they fire, no launcher",
 	"suicide_bomber": "Vest men who blow up within 40 px of an enemy",
+	"halberd_team": "Hired PMC Halberd team with its own look and kit",
+	"halberd_assault": "Hired PMC Halberd assault team, close range and smoke",
 }
 
 ## The one-line effect for an option id, or the first sentence of its own text
@@ -236,9 +305,11 @@ static func army_squad_name(team: int, i: int) -> String:
 		return ins[i]
 	return "CELL %d" % [i + 1]
 
-static func slots(side: int, mode: String, size: int) -> Array:
+static func slots(side: int, mode: String, size: int, faction_id: String = "") -> Array:
 	var n: int = CF.normalize_battle_size(size)
 	var team: int = CF.Team.US if side == CF.Team.US else CF.Team.INS
+	if team == CF.Team.US and CFFactions.is_modern(faction_id):
+		return _modern_slots(faction_id, mode, size, n)
 	var out: Array = []
 	if n >= CF.SIZE_ARMY:
 		var per_squad: int = CF.SQUAD_MEN_ARMY
@@ -264,6 +335,26 @@ static func slots(side: int, mode: String, size: int) -> Array:
 		var title_s: String = "SLOT 1 · ALPHA SQUAD" if team == CF.Team.US else "SLOT 1 · RED CELL"
 		var opts_s: Array = _us_squad_options(6) if team == CF.Team.US else _ins_squad_options(6)
 		out.append({"id": "squad_0", "title": title_s, "subtitle": "6 soldiers", "options": opts_s})
+	return out
+
+## Fixed slots for one modern faction. Same slot counts and men per slot as the
+## US side; only the squad kinds and the vehicle names come from the faction.
+static func _modern_slots(fac_id: String, _mode: String, _size: int, n: int) -> Array:
+	var out: Array = []
+	if n >= CF.SIZE_ARMY:
+		var per_squad: int = CF.SQUAD_MEN_ARMY
+		for i in range(CF.SQUADS_ARMY):
+			out.append({"id": "squad_%d" % i, "title": "SLOT %d · %s" % [i + 1, army_squad_name(CF.Team.US, i)], "subtitle": "%d soldiers" % per_squad, "options": _faction_squad_options(fac_id, per_squad)})
+		out.append({"id": "armor", "title": "SLOT %d · ARMOR" % [CF.SQUADS_ARMY + 1], "subtitle": String(CFFactions.get_faction(fac_id)["short"]) + " vehicle fleet", "options": _armor_options_for(fac_id)})
+	elif n >= CF.SIZE_GRAND:
+		var names: Array[String] = ["ALPHA SQUAD", "BRAVO SQUAD", "CHARLIE SQUAD", "DELTA SQUAD"]
+		for i in range(4):
+			out.append({"id": "squad_%d" % i, "title": "SLOT %d · %s" % [i + 1, names[i]], "subtitle": "8 soldiers", "options": _faction_squad_options(fac_id, 8)})
+		out.append({"id": "armor", "title": "SLOT 5 · ARMOR", "subtitle": String(CFFactions.get_faction(fac_id)["short"]) + " vehicle fleet", "options": _armor_options_for(fac_id)})
+	elif n == CF.SIZE_DUEL:
+		out.append({"id": "leader", "title": "SLOT 1 · LEADER", "subtitle": "1 soldier", "options": _faction_duel_options(fac_id)})
+	else:
+		out.append({"id": "squad_0", "title": "SLOT 1 · ALPHA SQUAD", "subtitle": "6 soldiers", "options": _faction_squad_options(fac_id, 6)})
 	return out
 
 ## The first option of a slot that this side may have, or "".
@@ -306,36 +397,36 @@ static func validate_choices(slot_list: Array, raw: Variant, fallback: Array) ->
 		out.append(want)
 	return out
 
-static func saved_choices(settings: CFGameSettings, side: int, mode: String, size: int) -> Array:
-	var slot_list: Array = slots(side, mode, size)
+static func saved_choices(settings: CFGameSettings, side: int, mode: String, size: int, faction_id: String = "") -> Array:
+	var slot_list: Array = slots(side, mode, size, faction_id)
 	var defaults: Array = default_choices(side, mode, size)
 	if settings == null:
 		return defaults
-	var key: String = loadout_key(side, mode, size)
+	var key: String = loadout_key(side, mode, size, faction_id)
 	if not settings.saved_loadouts.has(key):
 		return defaults
 	return validate_choices(slot_list, settings.saved_loadouts[key], defaults)
 
-static func is_saved(settings: CFGameSettings, side: int, mode: String, size: int, choices: Array) -> bool:
+static func is_saved(settings: CFGameSettings, side: int, mode: String, size: int, choices: Array, faction_id: String = "") -> bool:
 	if settings == null:
 		return false
-	var key: String = loadout_key(side, mode, size)
+	var key: String = loadout_key(side, mode, size, faction_id)
 	if not settings.saved_loadouts.has(key):
 		return false
-	var cur: Array = validate_choices(slots(side, mode, size), choices, default_choices(side, mode, size))
-	var old: Array = validate_choices(slots(side, mode, size), settings.saved_loadouts[key], default_choices(side, mode, size))
+	var cur: Array = validate_choices(slots(side, mode, size, faction_id), choices, default_choices(side, mode, size))
+	var old: Array = validate_choices(slots(side, mode, size, faction_id), settings.saved_loadouts[key], default_choices(side, mode, size))
 	return cur == old
 
-static func save(settings: CFGameSettings, side: int, mode: String, size: int, choices: Array) -> bool:
+static func save(settings: CFGameSettings, side: int, mode: String, size: int, choices: Array, faction_id: String = "") -> bool:
 	if settings == null:
 		return false
-	var key: String = loadout_key(side, mode, size)
-	settings.saved_loadouts[key] = validate_choices(slots(side, mode, size), choices, default_choices(side, mode, size))
+	var key: String = loadout_key(side, mode, size, faction_id)
+	settings.saved_loadouts[key] = validate_choices(slots(side, mode, size, faction_id), choices, default_choices(side, mode, size))
 	return settings.save_to()
 
-static func reset_saved(settings: CFGameSettings, side: int, mode: String, size: int) -> void:
+static func reset_saved(settings: CFGameSettings, side: int, mode: String, size: int, faction_id: String = "") -> void:
 	if settings != null:
-		settings.saved_loadouts.erase(loadout_key(side, mode, size))
+		settings.saved_loadouts.erase(loadout_key(side, mode, size, faction_id))
 
 static func slot_summary(side: int, mode: String, size: int) -> String:
 	var n: int = CF.normalize_battle_size(size)
@@ -370,10 +461,10 @@ static func _is_engineer(e: Dictionary) -> bool:
 
 static func _is_mg(e: Dictionary) -> bool:
 	var w: String = String(e.get("weapon", ""))
-	return w in ["saw", "rpk", "pkm"] or String(e.get("role", "")).to_lower().contains("machine gun")
+	return w in ["saw", "rpk", "pkm", "minimi"] or String(e.get("role", "")).to_lower().contains("machine gun")
 
 static func _is_launcher(e: Dictionary) -> bool:
-	return String(e.get("weapon", "")) in ["rpg", "atgm", "recoilless"]
+	return String(e.get("weapon", "")) in ["rpg", "atgm", "recoilless", "nlaw", "carl_gustaf"]
 
 static func _is_ordinary(e: Dictionary) -> bool:
 	return not _is_leader(e) and not _is_medic(e) and not _is_engineer(e) and not _is_mg(e)
@@ -385,8 +476,139 @@ static func apply_squad_option(roster: Array, option_id: String, side: int, squa
 	# falls back to a plain rifle squad whatever the caller passed.
 	if not option_allowed(option_id, side):
 		option_id = "rifle"
+	var fac_id: String = String((roster[0] as Dictionary).get("faction", "")) if roster.size() > 0 else ""
+	if CFFactions.is_pmc_option(option_id):
+		_switch_to_pmc(roster)
+		fac_id = "halberd"
+	if CFFactions.is_modern(fac_id):
+		_apply_modern_option(roster, option_id, fac_id)
+		return
 	_apply_base_option(roster, option_id, side, squad_index)
 	CFSquadMix.apply_to_roster(roster, option_id, side)
+
+## Turn a Soviet roster into a PMC Halberd roster: Halberd faction id, Halberd
+## look (actor prefix hlb) and Halberd role names. Weapons stay the contract kit.
+static func _switch_to_pmc(roster: Array) -> void:
+	for e0 in roster:
+		var e: Dictionary = e0
+		e["faction"] = "halberd"
+		var role_key: String = "rifleman"
+		if bool(e.get("leader", false)):
+			role_key = "leader"
+		elif bool(e.get("medic", false)):
+			role_key = "rifleman"
+		elif String(e.get("weapon", "")) in ["pkm", "rpk", "saw", "minimi"]:
+			role_key = "mg"
+		elif String(e.get("weapon", "")) in ["sks", "g3", "m14"]:
+			role_key = "dmr"
+		elif String(e.get("weapon", "")) in ["rpg", "atgm", "recoilless", "nlaw", "carl_gustaf"]:
+			role_key = "at"
+		var actor: String = CFFactions.actor_id("halberd", role_key)
+		if actor != "":
+			e["actor"] = actor
+
+## Option effect for the modern factions: same squad kinds and rules as the US
+## side, with each faction's own weapons and actors.
+static func _apply_modern_option(roster: Array, option_id: String, fac_id: String) -> void:
+	if option_id == "" or option_id == "rifle":
+		return
+	var kit_r: String = CFFactions.kit_weapon(fac_id, "rifle")
+	var kit_s: String = CFFactions.kit_weapon(fac_id, "smg")
+	var kit_lmg: String = CFFactions.kit_weapon(fac_id, "lmg")
+	var kit_lmg2: String = CFFactions.kit_weapon(fac_id, "lmg2")
+	var kit_dmr: String = CFFactions.kit_weapon(fac_id, "dmr")
+	var kit_l1: String = CFFactions.kit_weapon(fac_id, "launcher")
+	var kit_l2: String = CFFactions.kit_weapon(fac_id, "launcher2")
+	var at_actor: String = CFFactions.actor_id(fac_id, "at")
+	var is_pmc: bool = fac_id == "halberd"
+	if option_id == "assault":
+		var breacher_done: bool = false
+		for e0 in roster:
+			var e: Dictionary = e0
+			if _is_leader(e):
+				e["weapon"] = kit_s
+				e["role"] = "Halberd Assault Leader" if is_pmc else "Assault Leader"
+				e["smokes"] = 2
+			elif _is_medic(e):
+				e["weapon"] = kit_s
+			elif _is_engineer(e):
+				e["weapon"] = kit_s
+				if not breacher_done:
+					e["role"] = "Breacher"
+					e["grenades"] = 1
+					breacher_done = true
+			elif _is_mg(e) or _is_launcher(e):
+				continue
+			else:
+				e["weapon"] = kit_s
+				if not breacher_done:
+					e["role"] = "Breacher"
+					e["grenades"] = 1
+					breacher_done = true
+				else:
+					e["role"] = "Assault Rifleman"
+					e["smokes"] = 1
+		return
+	if option_id == "heavy":
+		var extra: int = 0
+		for e0 in roster:
+			var e: Dictionary = e0
+			if _is_mg(e):
+				continue
+			if _is_leader(e):
+				e["smokes"] = 1
+				continue
+			if _is_medic(e) or _is_engineer(e) or _is_launcher(e):
+				continue
+			if _is_ordinary(e):
+				e["weapon"] = kit_lmg if extra % 2 == 0 else kit_lmg2
+				e["role"] = "Machine Gunner" if extra == 0 else "Ammo Bearer"
+				if extra % 2 == 1:
+					e["actor"] = CFFactions.actor_id(fac_id, "mg")
+				extra += 1
+		return
+	if option_id == "recon":
+		var marks: int = 0
+		for e0 in roster:
+			var e: Dictionary = e0
+			if _is_leader(e):
+				e["smokes"] = 2
+				continue
+			if _is_medic(e) or _is_engineer(e) or _is_launcher(e):
+				continue
+			if _is_mg(e):
+				continue
+			if _is_ordinary(e):
+				if marks % 2 == 0:
+					e["weapon"] = kit_dmr
+					e["role"] = "Marksman"
+					e["actor"] = CFFactions.actor_id(fac_id, "dmr")
+				else:
+					e["weapon"] = kit_r
+					e["role"] = "Scout"
+				marks += 1
+		return
+	if option_id == "at":
+		var picks: int = 0
+		for e0 in roster:
+			var e: Dictionary = e0
+			if not _is_ordinary(e):
+				continue
+			if picks == 0:
+				e["weapon"] = kit_l1
+				e["role"] = "Anti-Tank Gunner"
+			else:
+				e["weapon"] = kit_l2
+				e["role"] = "Recoilless Gunner"
+			if at_actor != "":
+				e["actor"] = at_actor
+			e["leader"] = false
+			e["medic"] = false
+			e["engineer"] = false
+			picks += 1
+			if picks >= 2:
+				break
+		return
 
 ## The option on its own, before the squad mix fills missing roles.
 static func _apply_base_option(roster: Array, option_id: String, side: int, squad_index: int = 0) -> void:
@@ -507,6 +729,31 @@ static func apply_duel_option(roster: Array, option_id: String, side: int) -> vo
 		return
 	var e: Dictionary = roster[0]
 	var us: bool = side == CF.Team.US
+	var dfac: String = String(e.get("faction", ""))
+	if CFFactions.is_modern(dfac):
+		match option_id:
+			"leader_assault":
+				e["weapon"] = CFFactions.kit_weapon(dfac, "smg")
+				e["role"] = "Assault Leader"
+				e["smokes"] = 2
+				e["grenades"] = 1
+			"leader_marksman":
+				e["weapon"] = CFFactions.kit_weapon(dfac, "dmr")
+				e["role"] = "Marksman Leader"
+				e["smokes"] = 1
+				var dmr_actor: String = CFFactions.actor_id(dfac, "dmr")
+				if dmr_actor != "":
+					e["actor"] = dmr_actor
+			"leader_heavy":
+				e["weapon"] = CFFactions.kit_weapon(dfac, "lmg")
+				e["role"] = "MG Leader"
+				e["smokes"] = 1
+				var mg_actor: String = CFFactions.actor_id(dfac, "mg")
+				if mg_actor != "":
+					e["actor"] = mg_actor
+			_:
+				pass
+		return
 	match option_id:
 		"leader_assault":
 			e["weapon"] = "mp5" if us else "ak"

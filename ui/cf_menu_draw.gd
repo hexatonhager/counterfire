@@ -116,6 +116,8 @@ static func _draw_menu(v, w: float, h: float) -> void:
 			CFMenuDraw._draw_menu_custom_mode(v, w, h, top)
 		"custom_side":
 			CFMenuDraw._draw_menu_custom_side(v, w, h, top)
+		"custom_faction":
+			CFMenuDraw._draw_menu_custom_faction(v, w, h, top)
 		"custom_difficulty":
 			CFMenuDraw._draw_menu_custom_difficulty(v, w, h, top)
 		"custom_loadout":
@@ -281,13 +283,45 @@ static func _draw_menu_custom_mode(v, w: float, h: float, top: float) -> void:
 static func _draw_menu_custom_side(v, w: float, h: float, top: float) -> void:
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "CUSTOM GAME  /  STEP 3 OF 5: SIDE", 18, CFTheme.COL_AMBER)
 	CFMenuDraw._draw_menu_back(v, w, h)
-	var rs: Array = v.menu_button_layout(Vector2(w, h), 2, top + 10.0, 80.0, 600.0)
-	CFMenuDraw._draw_big_menu_button(v, rs[0], "US ARMY", "Alpha Squad, mortars and vehicles on combined-arms maps.", "custom_pick_side", CF.Team.US, int(v.game.custom_side) == CF.Team.US)
+	var cur_fac: String = String(v.game.get("custom_faction")) if v.game.get("custom_faction") != null else "us_army"
+	var fac_name: String = CFFactions.display_name(cur_fac).to_upper()
+	var rs: Array = v.menu_button_layout(Vector2(w, h), 3, top + 6.0, 64.0, 600.0)
+	CFMenuDraw._draw_big_menu_button(v, rs[0], fac_name, "Conventional force: regular squads and vehicles on combined-arms maps.", "custom_pick_side", CF.Team.US, int(v.game.custom_side) == CF.Team.US)
 	CFMenuDraw._draw_big_menu_button(v, rs[1], "INSURGENT CELL", "Red Cell, Hornet assault squad and irregular fighters.", "custom_pick_side", CF.Team.INS, int(v.game.custom_side) == CF.Team.INS)
+	CFMenuDraw._draw_big_menu_button(v, rs[2], "CHANGE FACTION", "Pick US ARMY, SOVIET ARMED FORCES, PEOPLE'S LIBERATION ARMY or NATO. The AI plays the picked faction when you pick INSURGENT CELL.", "custom_open_faction", null, false)
 	CFMenuDraw._draw_menu_side_card(v, w, h, "SIDE", [
 		"You command the side you pick. The other side is controlled by the AI.",
-		"US Army uses Alpha Squad. On combined-arms maps it also has Warhorse, MRAP, APC and support weapons.",
+		"The conventional force is the faction picked on the faction step. Tap CHANGE FACTION to pick another.",
 		"Insurgent Cell uses Red Cell and Hornet."
+	])
+
+## Faction step: the conventional factions the player can pick. All four fight
+## on team 0; the AI uses the picked faction when the player picks the
+## insurgent side. Halberd is a PMC group inside the Soviet force.
+static func _draw_menu_custom_faction(v, w: float, h: float, top: float) -> void:
+	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 24.0), "CUSTOM GAME  /  PICK FACTION", 18, CFTheme.COL_AMBER)
+	CFMenuDraw._draw_menu_back(v, w, h)
+	var ids: Array = CFFactions.selectable()
+	var descs: Dictionary = {
+		"us_army": "Alpha Squad, mortars and US vehicles on combined-arms maps. The original side, unchanged.",
+		"soviet": "Motor rifle core with tanks and SAMs, plus PMC Halberd contract teams hired inside the same force.",
+		"china": "People's Liberation Army combined arms force with its own vehicles and squads.",
+		"nato": "European NATO force built from European gear only: German, Belgian, Swedish and French kit.",
+	}
+	var rs: Array = v.menu_button_layout(Vector2(w, h), ids.size(), top + 4.0, 56.0, 600.0)
+	var cur: String = String(v.game.get("custom_faction")) if v.game.get("custom_faction") != null else "us_army"
+	for i in range(ids.size()):
+		var fid: String = String(ids[i])
+		var r: Rect2 = rs[i]
+		CFMenuDraw._draw_big_menu_button(v, r, CFFactions.display_name(fid).to_upper(), String(descs.get(fid, "")), "custom_pick_faction", fid, cur == fid)
+		var tex: Texture2D = CFArt.emblem(fid)
+		if tex != null:
+			var sz: float = minf(52.0, r.size.y - 12.0)
+			v.draw_texture_rect(tex, Rect2(r.end.x - sz - 12.0, r.position.y + (r.size.y - sz) * 0.5, sz, sz), false)
+	CFMenuDraw._draw_menu_side_card(v, w, h, "FACTION", [
+		"US ARMY, SOVIET ARMED FORCES, PEOPLE'S LIBERATION ARMY and NATO. One pick for the conventional side.",
+		"You play the picked faction, or the AI plays it against you when you pick INSURGENT CELL.",
+		"PMC Halberd is not a separate faction: its squads are hired inside a Soviet force."
 	])
 
 ## One small pick box: a name line and a short line under it, the whole box a
@@ -339,7 +373,8 @@ static func _draw_menu_custom_difficulty(v, w: float, h: float, top: float) -> v
 	var names: Array = ["EASY", "NORMAL", "HARD"]
 	var subs: Array = ["Slow and forgiving AI.", "Standard AI speed and accuracy.", "Sharp and aggressive AI."]
 	var cur_size: int = CF.normalize_battle_size(int(v.game.custom_battle_size))
-	var summary: String = "%s  ·  %s  ·  %s  ·  %s" % [CFMaps.map_name(String(v.game.custom_map_id)), CFMaps.mode_name(String(v.game.custom_mode)), CFMaps.side_name(int(v.game.custom_side)), CF.battle_size_name(cur_size)]
+	var summary_fac: String = CFFactions.display_name(String(v.game.get("custom_faction"))) if int(v.game.custom_side) == CF.Team.US and v.game.get("custom_faction") != null else CFMaps.side_name(int(v.game.custom_side))
+	var summary: String = "%s  ·  %s  ·  %s  ·  %s" % [CFMaps.map_name(String(v.game.custom_map_id)), CFMaps.mode_name(String(v.game.custom_mode)), summary_fac, CF.battle_size_name(cur_size)]
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - 2.0), summary, 13, CFTheme.COL_MUTED)
 	var lay: Dictionary = CFGameUI.custom_difficulty_layout(Vector2(w, h))
 	var compact: bool = bool(lay["compact"])
@@ -363,7 +398,7 @@ static func _draw_menu_custom_difficulty(v, w: float, h: float, top: float) -> v
 	CFMenuDraw._draw_menu_side_card(v, w, h, "CUSTOM GAME", [
 		"Map: " + CFMaps.map_name(String(v.game.custom_map_id)),
 		"Mode: " + CFMaps.mode_desc(String(v.game.custom_mode)),
-		"Side: " + CFMaps.side_name(int(v.game.custom_side)) + ". Difficulty: " + String(names[clampi(int(v.game.custom_difficulty), 0, 2)]) + ".",
+		"Side: " + (CFFactions.display_name(String(v.game.custom_faction)) if int(v.game.custom_side) == CF.Team.US and v.game.get("custom_faction") != null else CFMaps.side_name(int(v.game.custom_side))) + ". Difficulty: " + String(names[clampi(int(v.game.custom_difficulty), 0, 2)]) + ".",
 		"Battle size: " + CF.battle_size_desc(cur_size),
 		"Next: pick your force. Fixed slots match the battle size. You can save the loadout. The AI uses its normal setup.",
 		"32 vs 32 and 384 vs 384 use any big map: Old District, Twin Valley, Citadel Quarter or Grand Citadel. The Test map is changed to Old District for both."
@@ -425,6 +460,9 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 	var summary: String = "%s  ·  %s  ·  %s  ·  %s" % [CFMaps.map_name(String(v.game.custom_map_id)), CFMaps.mode_name(mode), CFMaps.side_name(side), CF.battle_size_name(bsize)]
 	if ctx == "existing":
 		summary = "EXISTING MODE  ·  TEST MAP  ·  %s  ·  %s  ·  %s" % [CFMaps.mode_name(mode), CF.battle_size_name(bsize), CFMaps.side_name(side)]
+	var load_fac: String = String(v.game._loadout_faction()) if v.game.has_method("_loadout_faction") else ""
+	if CFFactions.is_modern(load_fac):
+		summary = CFFactions.display_name(load_fac).to_upper() + "  ·  " + summary
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(50, top - (1.0 if phone else 3.0)), summary, 15 if phone else (12 if not compact else 11), CFTheme.COL_MUTED)
 	# Force points: what the picks spend and the map's budget, right of the head.
 	var map_id: String = CFMaps.battle_map_id(CFMaps.TEST_ID if ctx == "existing" else String(v.game.custom_map_id), bsize)
@@ -464,7 +502,7 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 			v.draw_rect(card, CFTheme.COL_BORDER, false, 1.0)
 		# Special squad mark from the art set, at 48 in its well, and the row text
 		# moves right by the mark inset. Rows without a special squad keep 0.
-		var mark_inset: float = CFArtHooks.draw_squad_mark(v, card, chosen, side, Vector2(w, h))
+		var mark_inset: float = CFArtHooks.draw_squad_mark(v, card, chosen, side, Vector2(w, h), load_fac)
 		# The scope and gear fitted to this squad, in short words after the squad.
 		var row_picks: Variant = attaches[i] if i < attaches.size() else {}
 		var att_txt: String = CFSquadAttachments.row_text(chosen, row_picks)
@@ -544,7 +582,7 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 		ty = CFTheme.draw_wrapped(v, CFTheme.F_COND_BOLD, " · ".join(unavail), Vector2(dx, ty), 17 if phone_lay else (10 if compact else 12), CFTheme.COL_BAD, body_w, 21.0 if phone_lay else (12.5 if compact else 16.0)) + (6.0 if phone_lay else 3.0)
 	# Squad card readout: men, roles, the launcher and the armour class, read
 	# from the roster this option builds before a match.
-	var card_txt: String = CFSquadCard.card_line(side, sel_id, v.loadout_slot_men(sel_slot), sel_i)
+	var card_txt: String = CFSquadCard.card_line(side, sel_id, v.loadout_slot_men(sel_slot), sel_i, false, load_fac)
 	if ty < detail.end.y - 14.0:
 		ty = CFTheme.draw_wrapped(v, CFTheme.F_COND_BOLD, card_txt, Vector2(dx, ty), 18 if phone_lay else (10 if compact else 12), CFTheme.COL_AMBER, body_w, 23.0 if phone_lay else (12.5 if compact else 16.0)) + (6.0 if phone_lay else 3.0)
 	if ty < detail.end.y - 14.0:

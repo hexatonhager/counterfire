@@ -23,7 +23,8 @@ static func ai_side(w: SimWorld) -> int:
 ## not, so its spend never goes over the budget.
 static func _ai_budget_choices(w: SimWorld) -> Array:
 	var side: int = CF.Team.INS if w.player_side == CF.Team.US else CF.Team.US
-	return CFSquadBudget.ai_choices(CFLoadouts.slots(side, w.mode, w.battle_size), w.squad_budget, CFLoadouts.default_choices(side, w.mode, w.battle_size))
+	var fac: String = w.faction_for_side(side)
+	return CFSquadBudget.ai_choices(CFLoadouts.slots(side, w.mode, w.battle_size, fac), w.squad_budget, CFLoadouts.default_choices(side, w.mode, w.battle_size))
 
 static func _setup(w: SimWorld) -> void:
 	if w.map_id == CFMaps.TEST_ID:
@@ -320,7 +321,12 @@ static func _squad_roster(w: SimWorld, faction_id: String, squad_index: int, cou
 		e["medkits"] = 3 if j == 2 else 0
 		e["engineer"] = j == 5
 		if combined_extra and squad_index == 3:
-			if fac_team == CF.Team.US:
+			if CFFactions.is_modern(faction_id):
+				if j == 3 or j == 7:
+					var slot_k: String = "launcher" if j == 3 else "launcher2"
+					var w_k: String = CFFactions.kit_weapon(faction_id, slot_k)
+					e = {"name": "%s %s" % [String(e["name"]), "II" if j == 7 else ""], "rank": String(e.get("rank", "")), "role": "Anti-Tank Gunner", "weapon": w_k, "faction": faction_id, "actor": CFFactions.actor_id(faction_id, "at"), "leader": false, "medic": false, "engineer": false}
+			elif fac_team == CF.Team.US:
 				if j == 3:
 					e = {"name": "Mira Chen", "rank": "SPC", "role": "ATGM Gunner", "weapon": "atgm", "faction": faction_id, "actor": "psf_at_gunner", "leader": false, "medic": false, "engineer": false}
 				elif j == 7:
@@ -502,6 +508,10 @@ static func clamp_world(w: SimWorld, p: Vector2, margin: float = 20.0) -> Vector
 ## Spawn any Phase 3A vehicle. Extra vehicles share a unit id only for hold-fire
 ## and order flags; the player's tank stays CF.UNIT_WARHORSE.
 static func spawn_vehicle(w: SimWorld, kind: String, team: int, unit_id: int, pos: Vector2, facing: float = 0.0, vehicle_name: String = "") -> CFVehicle:
+	# Modern factions field their own vehicles in place of the US class on the map.
+	var fac: String = w.faction_for_side(team)
+	if CFFactions.is_modern(fac):
+		kind = CFVehicles.faction_kind(kind, fac)
 	var v: CFVehicle = CFVehicle.new()
 	v.id = w.vehicles.size()
 	v.team = team
@@ -514,6 +524,8 @@ static func spawn_vehicle(w: SimWorld, kind: String, team: int, unit_id: int, po
 	v.apply_kind(kind)
 	if vehicle_name != "":
 		v.name = vehicle_name
+	elif CFFactions.is_modern(fac):
+		v.name = CFVehicles.name_for(kind)
 	v.last_seen_us = pos
 	v.last_seen_ins = pos
 	w.vehicles.append(v)

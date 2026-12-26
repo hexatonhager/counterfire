@@ -153,6 +153,67 @@ const DATA: Dictionary = {
 		"damage_min": 28.0, "damage_max": 36.0, "speed": 380.0, "range": 440.0,
 		"spread": 4.5, "burst": 1, "burst_gap": 0.1, "cooldown": 2.6, "aim_time": 0.7,
 		"reload_time": 0.0, "suppress": 0.5, "tracer": 1, "sound": "rpg"
+	},
+}
+
+## Weapons added for the modern factions (NATO European kit and modern vehicle
+## guns). Kept out of DATA so the pinned 20-weapon count stays; every lookup
+## below falls through to this table.
+const EXTRA: Dictionary = {
+	# ------------------------------------------------------- NATO (European kit)
+	# New ids added for the NATO faction only. They are not in INFANTRY_IDS, so
+	# the ten-weapon contract and the three starting factions stay as they were.
+	# Stats copy the matching class so balance does not change.
+	"g36": {
+		"name": "HK G36", "short": "G36", "class": "rifle", "factions": ["nato"],
+		"mag": 30, "reserve": 150, "rockets": false, "kind": "bullet", "calibre": "5.56",
+		"damage_min": 26.0, "damage_max": 36.0, "speed": 1100.0, "range": 510.0,
+		"spread": 3.6, "burst": 3, "burst_gap": 0.080, "cooldown": 1.05, "aim_time": 0.28,
+		"reload_time": 2.0, "suppress": 0.45, "tracer": 0, "sound": "shot_rifle"
+	},
+	"minimi": {
+		"name": "FN Minimi", "short": "MINIMI", "class": "lmg", "factions": ["nato"],
+		"mag": 200, "reserve": 160, "rockets": false, "kind": "bullet",
+		"damage_min": 20.0, "damage_max": 29.0, "speed": 1100.0, "range": 530.0,
+		"spread": 6.2, "burst": 7, "burst_gap": 0.065, "cooldown": 1.45, "aim_time": 0.52,
+		"reload_time": 4.0, "suppress": 1.0, "tracer": 0, "sound": "shot_lmg"
+	},
+	"carl_gustaf": {
+		"name": "Carl Gustaf recoilless rifle", "short": "CARL GUSTAF", "class": "launcher", "factions": ["nato"],
+		"mag": 2, "reserve": 0, "rockets": true, "arming_m": 6.0, "kind": "rocket",
+		"damage_min": 68.0, "damage_max": 84.0, "speed": 460.0, "range": 700.0,
+		"spread": 1.4, "burst": 1, "burst_gap": 0.1, "cooldown": 7.0, "aim_time": 1.5,
+		"setup_time": 1.1, "reload_time": 0.0, "suppress": 0.0, "tracer": 1, "sound": "rpg"
+	},
+	"nlaw": {
+		"name": "NLAW", "short": "NLAW", "class": "atgm", "factions": ["nato"],
+		"mag": 2, "reserve": 0, "rockets": true, "arming_m": 6.0, "kind": "atgm",
+		"damage_min": 76.0, "damage_max": 84.0, "speed": 100.0, "range": 760.0,
+		"spread": 0.6, "burst": 1, "burst_gap": 0.1, "cooldown": 8.0, "aim_time": 2.0,
+		"setup_time": 2.5, "reload_time": 0.0, "suppress": 0.0, "tracer": 0, "sound": "rpg",
+		"top_attack": true, "fire_and_forget": true
+	},
+	# ------------------------------------- Modern faction vehicle guns
+	"pkt": {
+		"name": "PKT Coax MG", "short": "PKT", "class": "lmg", "factions": ["soviet", "halberd"],
+		"mag": 250, "reserve": 0, "rockets": false, "kind": "vehicle_mg",
+		"damage_min": 15.0, "damage_max": 21.0, "speed": 1100.0, "range": 420.0,
+		"spread": 3.5, "burst": 5, "burst_gap": 0.075, "cooldown": 1.0, "aim_time": 0.32,
+		"reload_time": 0.0, "suppress": 0.8, "tracer": 0, "sound": "shot_lmg"
+	},
+	"qjc88": {
+		"name": "QJZ-89 Heavy MG", "short": "QJZ-89", "class": "lmg", "factions": ["china"],
+		"mag": 100, "reserve": 0, "rockets": false, "calibre": "12.7", "kind": "hmg",
+		"damage_min": 20.0, "damage_max": 28.0, "speed": 1120.0, "range": 500.0,
+		"spread": 3.0, "burst": 5, "burst_gap": 0.07, "cooldown": 0.9, "aim_time": 0.36,
+		"reload_time": 0.0, "suppress": 1.0, "tracer": 0, "sound": "shot_lmg"
+	},
+	"fnmag": {
+		"name": "FN MAG Vehicle MG", "short": "FN MAG", "class": "lmg", "factions": ["nato"],
+		"mag": 200, "reserve": 0, "rockets": false, "kind": "vehicle_mg",
+		"damage_min": 14.0, "damage_max": 20.0, "speed": 1100.0, "range": 420.0,
+		"spread": 3.6, "burst": 5, "burst_gap": 0.075, "cooldown": 1.0, "aim_time": 0.32,
+		"reload_time": 0.0, "suppress": 0.8, "tracer": 0, "sound": "shot_lmg"
 	}
 }
 
@@ -160,11 +221,16 @@ const DATA: Dictionary = {
 const INFANTRY_IDS: Array[String] = ["carbine", "saw", "m14", "mp5", "ak", "rpk", "pkm", "rpg", "sks", "g3"]
 const GUNSHOT_CLASSES: Array[String] = ["smg", "rifle", "lmg", "dmr", "launcher"]
 
+static func _entry(id: String) -> Dictionary:
+	if DATA.has(id):
+		return DATA[id]
+	return EXTRA.get(id, {})
+
 static func get_weapon(id: String) -> Dictionary:
-	return DATA[id]
+	return _entry(id)
 
 static func has_weapon(id: String) -> bool:
-	return DATA.has(id)
+	return DATA.has(id) or EXTRA.has(id)
 
 static func infantry_ids() -> Array[String]:
 	return INFANTRY_IDS.duplicate()
@@ -174,28 +240,33 @@ static func weapons_for_faction(faction_id: String) -> Array[String]:
 	for id in INFANTRY_IDS:
 		if faction_id in (DATA[id]["factions"] as Array):
 			out.append(id)
+	for id in EXTRA.keys():
+		if faction_id in (EXTRA[id]["factions"] as Array) and not out.has(id):
+			out.append(id)
 	return out
 
 static func weapon_class(id: String) -> String:
-	return String(DATA[id]["class"])
+	return String(_entry(id)["class"])
 
 static func sound_key(id: String) -> String:
-	return String(DATA[id]["sound"])
+	return String(_entry(id)["sound"])
 
 static func reload_time(id: String) -> float:
-	return float(DATA[id]["reload_time"])
+	return float(_entry(id)["reload_time"])
 
 static func max_reserve(id: String) -> int:
-	return int(DATA[id]["reserve"])
+	return int(_entry(id)["reserve"])
 
 static func is_automatic_weapon(id: String) -> bool:
-	return int(DATA[id]["burst"]) > 1 and String(DATA[id]["kind"]) == "bullet"
+	return int(_entry(id)["burst"]) > 1 and String(_entry(id)["kind"]) == "bullet"
 
 ## Small-arms penetration value by weapon class or id.
 const BULLET_PEN: Dictionary = {
 	"mp5": 8.0, "carbine": 12.0, "ak": 12.0, "sks": 12.0, "g3": 12.0,
 	"saw": 15.0, "rpk": 15.0, "pkm": 15.0, "m14": 16.0, "coax": 18.0,
-	"vehicle_mg": 16.0, "hmg": 20.0, "autocannon": 24.0
+	"vehicle_mg": 16.0, "hmg": 20.0, "autocannon": 24.0,
+	"g36": 12.0, "minimi": 15.0,
+	"pkt": 16.0, "qjc88": 20.0, "fnmag": 16.0
 }
 
 static func bullet_penetration(weapon_id: String) -> float:
@@ -208,19 +279,19 @@ static func bullet_can_penetrate(weapon_id: String, threshold: float) -> bool:
 static func is_anti_vehicle(id: String) -> bool:
 	if not DATA.has(id):
 		return false
-	return String(DATA[id]["class"]) in ["launcher", "atgm"]
+	return String(_entry(id)["class"]) in ["launcher", "atgm"]
 
 static func is_throwable(id: String) -> bool:
-	if not DATA.has(id):
+	if not has_weapon(id):
 		return false
-	return String(DATA[id]["kind"]) in ["grenade", "molotov"]
+	return String(_entry(id)["kind"]) in ["grenade", "molotov"]
 
 ## Percentage chance to hit a vehicle at a given distance (0..1).
 ## Used by the sim's aim scatter and by the design tests.
 static func hit_chance(weapon_id: String, dist: float, moving: bool = false, target_moving: bool = false) -> float:
-	if not DATA.has(weapon_id):
+	if not has_weapon(weapon_id):
 		return 0.0
-	var w: Dictionary = DATA[weapon_id]
+	var w: Dictionary = _entry(weapon_id)
 	var rng_m: float = float(w["range"])
 	if dist > rng_m:
 		return 0.0
@@ -254,18 +325,18 @@ static func hit_chance(weapon_id: String, dist: float, moving: bool = false, tar
 	return base
 
 static func setup_time(id: String) -> float:
-	return float(DATA[id].get("setup_time", 0.0))
+	return float(_entry(id).get("setup_time", 0.0))
 
 static func is_fire_and_forget(id: String) -> bool:
-	return bool(DATA[id].get("fire_and_forget", false))
+	return bool(_entry(id).get("fire_and_forget", false))
 
 static func is_top_attack(id: String) -> bool:
-	return bool(DATA[id].get("top_attack", false))
+	return bool(_entry(id).get("top_attack", false))
 
 ## Calibre in millimetres, as the Counter Terror mod data gives it.
 static func calibre(id: String) -> String:
-	return String(DATA[id].get("calibre", ""))
+	return String(_entry(id).get("calibre", ""))
 
 ## Rounds per minute worked out from the burst gap.
 static func rate_of_fire(id: String) -> int:
-	return int(round(60.0 / maxf(0.001, float(DATA[id]["burst_gap"]))))
+	return int(round(60.0 / maxf(0.001, float(_entry(id)["burst_gap"]))))

@@ -51,6 +51,9 @@ const VEHICLE_ARMOR: Dictionary = {
 	"armored_car": "medium",
 	"technical_mg": "light",
 	"technical_rocket": "light",
+	"t72b3": "tank", "ztz99a": "tank", "leopard2a7": "tank",
+	"tigr": "mrap", "mengshi": "mrap", "dingo": "mrap",
+	"btr82a": "medium", "zbl08": "medium", "amx10rc": "medium",
 }
 
 ## The parsed table, kept once per run.

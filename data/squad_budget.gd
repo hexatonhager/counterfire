@@ -22,6 +22,8 @@ const COST: Dictionary = {
 	"heavy": 12,
 	"special_forces": 11,
 	"suicide_bomber": 3,
+	"halberd_team": 8,
+	"halberd_assault": 8,
 	"leader_rifle": 1,
 	"leader_assault": 1,
 	"leader_marksman": 1,
