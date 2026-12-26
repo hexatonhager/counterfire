@@ -136,7 +136,10 @@ static func _setup_large_map(w: SimWorld) -> void:
 	if w.building == null and w.buildings.size() > 0:
 		w.building = w.buildings[0]
 	var _td1: int = Time.get_ticks_usec()
-	for entry in (md.get("covers", []) as Array):
+	var cover_entries: Array = (md.get("covers", []) as Array)
+	if md.has("props"):
+		cover_entries = CFMapKit.covers_from_props(md.get("props", []) as Array)
+	for entry in cover_entries:
 		var c: Dictionary = (entry as Dictionary).duplicate()
 		c["id"] = w._next_cover_id
 		w._next_cover_id += 1

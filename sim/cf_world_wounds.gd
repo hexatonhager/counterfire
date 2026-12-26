@@ -1089,6 +1089,8 @@ static func _tank_terrain_slow(w: SimWorld, v: CFVehicle) -> float:
 			f = minf(f, CFMines.MINE_SLOW_FACTOR)
 		elif v.has_move_target and v.path_index < v.path.size() and mp.distance_to(v.path[v.path_index]) <= CFMines.MINE_SLOW_RADIUS:
 			f = minf(f, CFMines.MINE_SLOW_FACTOR)
+	if not w.road_rects.is_empty() and w._on_road(v.pos):
+		f *= CFMapKit.ROAD_VEHICLE_MULT
 	return f
 
 ## The tank pushes through a wall: slow, then breaches the wall part at its nose.

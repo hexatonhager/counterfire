@@ -208,6 +208,10 @@ var ai_mines_placed: Array[int] = [0, 0]
 var map_id: String = CFMaps.TEST_ID
 var map_name: String = "TEST MAP"
 var map_subtitle: String = "MANSOUR STREET"
+## Roads that give a speed bonus on this map. Empty while the opt-in is off by
+## default. The final balance pass turns it on with "road_speed": true after the
+## maps are re-pinned.
+var road_rects: Array[Rect2] = []
 var world_w: float = CF.WORLD_W
 var world_h: float = CF.WORLD_H
 var mode: String = "firefight"
@@ -278,6 +282,10 @@ func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: Strin
 	map_subtitle = String(md["subtitle"])
 	world_w = float(md["width"])
 	world_h = float(md["height"])
+	road_rects.clear()
+	if CFMapKit.road_speed_enabled(md):
+		for rr in CFMapKit.road_rects(md):
+			road_rects.append(rr as Rect2)
 	if mission_id != "":
 		var mm: Dictionary = CFMissions.get_mission(mission_id)
 		mission_name = String(mm["name"])
@@ -1449,8 +1457,15 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 # Phase 2: buildings, fires, occupants, dust, collapse, stairs and tank ramming
 # ---------------------------------------------------------------------------
 
+func _on_road(pos: Vector2) -> bool:
+	for rr in road_rects:
+		if rr.has_point(pos):
+			return true
+	return false
+
 func _soldier_terrain_slow(pos: Vector2) -> float:
 	var f: float = 1.0
+	var road_mult: float = CFMapKit.ROAD_INFANTRY_MULT if (not road_rects.is_empty() and _on_road(pos)) else 1.0
 	if battle_size >= CF.SIZE_GRAND and not _occ_grid.is_empty():
 		var bkt: Variant = _occ_grid.get(Vector2i(int(floor(pos.x / OCC_CELL)), int(floor(pos.y / OCC_CELL))))
 		if bkt is Array:
@@ -1484,12 +1499,12 @@ func _soldier_terrain_slow(pos: Vector2) -> float:
 					continue
 				if (c["rect"] as Rect2).grow(2.0).has_point(pos):
 					f = minf(f, 0.72)
-		return f
+		return f * road_mult
 	for c in covers:
 		if String(c["kind"]) == "rubble" and not bool(c["crushed"]):
 			if (c["rect"] as Rect2).grow(2.0).has_point(pos):
 				f = minf(f, 0.72)
-	return f
+	return f * road_mult
 
 func _try_stairs_toggle(s: CFSoldier) -> bool:
 	if s.stairs_order == -1:
