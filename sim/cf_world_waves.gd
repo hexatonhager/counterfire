@@ -123,6 +123,14 @@ static func update(w: SimWorld, _dt: float) -> void:
 	# that the AI commands sends its reserve the same way the INS side does;
 	# only a human player's reserve waits for the WAVE button.
 	var counts: Dictionary = w.living_counts()
+	# Parity door: a reserve that has already landed on one side opens the
+	# other side's door on the next wave tick. Snapshot the landings before
+	# this tick's sends, so a send through the 62 percent door opens the other
+	# side's door on the following tick, not this one.
+	var landed_other: Dictionary = {
+		CF.Team.US: int(w.wave_landed.get(CF.Team.US, 0)) > 0,
+		CF.Team.INS: int(w.wave_landed.get(CF.Team.INS, 0)) > 0
+	}
 	for team in [CF.Team.US, CF.Team.INS]:
 		if int(w.wave_reserve.get(team, 0)) <= 0:
 			continue
@@ -131,6 +139,8 @@ static func update(w: SimWorld, _dt: float) -> void:
 		var field: int = int(counts["us_men"]) if int(team) == CF.Team.US else int(counts["ins_men"])
 		var start: int = int(w.wave_initial.get(int(team), 0))
 		if start > 0 and float(field) <= float(start) * TRIGGER_FRACTION:
+			send(w, int(team))
+		elif bool(landed_other[CF.Team.INS if int(team) == CF.Team.US else CF.Team.US]):
 			send(w, int(team))
 
 ## Send one side's reserve in as new men. Returns how many men entered.
