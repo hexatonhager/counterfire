@@ -65,6 +65,9 @@ const AI_STUCK_WAIT_TICKS: int = 300
 ## again. The longest faction desired range is 240 px, so 300 px is inside the
 ## reach the squad can still fight from without walking away from its ground.
 const HELD_RETASK_RADIUS: float = 300.0
+## Ticks a grand-battle squad may go without contact before it sweeps the
+## ground again instead of standing on it. Ten seconds of battle time.
+const SWEEP_NO_CONTACT_TICKS: int = 600
 
 var seed_value: int = 20261216
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -2534,6 +2537,7 @@ func _ai_update_unit_body(uid: int) -> void:
 		var enemy_c: Vector2 = enemy_sum / float(targets.size())
 		unit["ai_last_seen"] = enemy_c
 		unit["ai_last_seen_time"] = time
+		unit["sweep_contact_tick"] = tick
 		# Machine gun suppression fire on the enemy cluster.
 		if mg != null and float(unit["ai_mg_cd"]) <= 0.0 and float(unit["suppress_timer"]) <= 0.0:
 			var md: float = mg.pos.distance_to(enemy_c)
@@ -2834,6 +2838,66 @@ func _grand_hold_owner_mark(uid: int, team: int) -> void:
 ## The closest live enemy the squad knows about inside HELD_RETASK_RADIUS, or
 ## Vector2.INF. A man counts as known when he is spotted for this team, or when
 ## a squad of this team saw him in the last 8 s.
+## The point a squad with no contact goes to clear: the last enemy position it
+## knows, else the nearest objective its side does not own. A point it has
+## already cleared is skipped, so the squad does not walk to the same spot
+## again. Vector2.INF when there is nothing left to clear.
+func _grand_sweep_target(uid: int, team: int, centroid: Vector2) -> Vector2:
+	var unit: Dictionary = units[uid]
+	var done: Array = unit.get("sweep_done", [])
+	var seen: Vector2 = unit["ai_last_seen"]
+	if seen != Vector2.INF and centroid.distance_to(seen) > 95.0 and not _sweep_done(done, seen):
+		return seen
+	var best: Vector2 = Vector2.INF
+	var best_d: float = 1.0e20
+	for o in objectives:
+		if int(o["owner_team"]) == team:
+			continue
+		var p: Vector2 = o["pos"]
+		if _sweep_done(done, p):
+			continue
+		var d: float = centroid.distance_to(p)
+		if d < best_d:
+			best_d = d
+			best = p
+	return best
+
+## True when this point was already cleared during the current wait.
+func _sweep_done(done: Array, pt: Vector2) -> bool:
+	for d in done:
+		if pt.distance_to(d) < 60.0:
+			return true
+	return false
+
+## Keep the sweep state of one squad and give the point it must clear now, or
+## Vector2.INF when it must stand. Contact ends a sweep at once.
+func _grand_sweep_update(uid: int, team: int, centroid: Vector2, contact: bool) -> Vector2:
+	var unit: Dictionary = units[uid]
+	if not unit.has("sweep_contact_tick"):
+		unit["sweep_contact_tick"] = tick
+	if contact:
+		unit["sweep_contact_tick"] = tick
+		unit.erase("sweep_done")
+		unit.erase("sweep_target")
+		return Vector2.INF
+	if tick - int(unit["sweep_contact_tick"]) < SWEEP_NO_CONTACT_TICKS:
+		return Vector2.INF
+	var cur: Vector2 = unit.get("sweep_target", Vector2.INF)
+	if cur != Vector2.INF:
+		if centroid.distance_to(cur) > 95.0:
+			return cur
+		# This point is cleared. Note it, then take the next one.
+		var done: Array = unit.get("sweep_done", [])
+		done.append(cur)
+		unit["sweep_done"] = done
+	var nxt: Vector2 = _grand_sweep_target(uid, team, centroid)
+	if nxt == Vector2.INF:
+		# Nothing left to clear. Wait a full quiet spell before looking again.
+		unit["sweep_contact_tick"] = tick
+		unit.erase("sweep_done")
+	unit["sweep_target"] = nxt
+	return nxt
+
 func _grand_held_threat(team: int, centroid: Vector2) -> Vector2:
 	var enemy_team: int = 1 - team
 	var best: Vector2 = Vector2.INF
@@ -2887,6 +2951,14 @@ func _ai_grand_firefight(uid: int, team: int, centroid: Vector2) -> void:
 		unit.erase("hold_owner")
 		retasked = true
 	var contact: bool = _unit_has_contact(unit, team)
+	# Sweep. A squad with no contact for SWEEP_NO_CONTACT_TICKS goes and clears
+	# the ground again instead of standing on it: the last enemy position it
+	# knows, then the objectives in its lane rotation, then the enemy's ground.
+	var sweep_pt: Vector2 = _grand_sweep_update(uid, team, centroid, contact)
+	if sweep_pt != Vector2.INF and bool(unit["holding"]):
+		CFWorldOrders.issue_move_order(self, uid, centroid, float(unit["order_facing"]), float(unit["order_frontage"]))
+		unit["ai_order_time"] = -100.0
+		unit.erase("hold_owner")
 	var mission_hold: bool = bool(unit["holding"])
 	var on_objective_leg: bool = bool(unit.get("lane_reached", false))
 	var target: Vector2 = _grand_squad_objective(uid, team) if on_objective_leg else _grand_squad_target(uid, team, centroid)
@@ -2895,6 +2967,9 @@ func _ai_grand_firefight(uid: int, team: int, centroid: Vector2) -> void:
 		if threat != Vector2.INF:
 			target = threat
 			on_objective_leg = true
+	elif sweep_pt != Vector2.INF:
+		target = sweep_pt
+		on_objective_leg = true
 	if target == Vector2.INF:
 		return
 	var dist: float = centroid.distance_to(target)
