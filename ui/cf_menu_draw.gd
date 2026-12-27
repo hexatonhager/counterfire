@@ -43,7 +43,7 @@ static func _draw_menu_backdrop(v, w: float, h: float) -> void:
 		foot_x = 228.0
 	CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(foot_x, h - 26), "v0.11.0  ·  PHASE 8  ·  FORCE SELECTION + SLIM HUD  ·  GODOT 4.8", 13, Color(0.72, 0.69, 0.62, 0.8))
 	# Legacy labels kept in source for earlier menu checks and old-save screenshots.
-	var _legacy_phase7_label: String = "v0.10.0  ·  PHASE 7  ·  GRAND CITADEL  ·  8192 x 8192  ·  32 VS 32"
+	var _legacy_phase7_label: String = "v0.10.0  ·  PHASE 7  ·  GRAND CITADEL  ·  4608 x 4096  ·  32 VS 32"
 	var _legacy_phase6_label: String = "PHASE 6  ·  CITADEL QUARTER  ·  v0.9.0"
 	var _legacy_phase5_label: String = "v0.8.0  ·  PHASE 5"
 	var _legacy_phase_label: String = "v0.7.0  ·  PHASE 4"
@@ -263,7 +263,7 @@ static func _draw_menu_custom_map(v, w: float, h: float, top: float) -> void:
 		["OLD DISTRICT", "A town district at 1920 x 1080 with 8 buildings, 3 objectives and 32 unit spots."],
 		["TWIN VALLEY", "A wide valley at 2560 x 1440 with 10 buildings, 4 objectives and 32 unit spots."],
 		["CITADEL QUARTER", "A dense walled souq quarter at 4096 x 3072 with 25 buildings, 4 objectives, 150+ covers and 32 unit spots."],
-		["GRAND CITADEL", "Four connected quarters at 8192 x 8192 (512 x 512 m): 140 buildings, 8 objectives, 900 covers and 32 unit spots."]
+		["GRAND CITADEL", "Four connected quarters at 4608 x 4096 (288 x 256 m): 64 buildings, 8 objectives, 420 covers and 32 units a side."]
 	])
 
 static func _draw_menu_custom_mode(v, w: float, h: float, top: float) -> void:

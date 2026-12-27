@@ -1,6 +1,6 @@
 extends SceneTree
 ## Step 5 Grand Citadel river and crossings gate.
-## Proves the river splits the field at two thirds from US to INS spawn, the
+## Proves the river splits the field at the centre line from US to INS spawn, the
 ## road bridge, footbridge and ford pass what they should, water is impassable
 ## without a crossing, the ford slows armour while the bridge stays fast, and
 ## the collapsed bank is a single-file infantry way that exists once.
@@ -76,10 +76,10 @@ func _initialize() -> void:
 	var ratio: float = (center_x - us_spawn.x) / (ins_spawn.x - us_spawn.x)
 
 	print("RIVER: water=%s width=%.0f center_x=%.0f ratio_from_us_to_ins=%.3f map_mid=4096 offset=%.0f" % [str(water), water.size.x, center_x, ratio, absf(center_x - 4096.0)])
-	check(w.world_w == 8192.0 and w.world_h == 8192.0 and w.map_name == "GRAND CITADEL", "Grand Citadel stays 8192 x 8192 on map id grand")
-	check(water.size.x == 360.0 and river["banks"].size() == 2 and ratio >= 0.60 and ratio <= 0.75, "one 360 px river splits the map about two thirds of the way from US spawn to INS spawn")
-	check(absf(center_x - 4096.0) > 1000.0, "river is not on the middle line")
-	check((md["buildings"] as Array).size() == 140 and (md["covers"] as Array).size() == 900, "Grand Citadel keeps 140 buildings and 900 covers")
+	check(w.world_w == 4608.0 and w.world_h == 4096.0 and w.map_name == "GRAND CITADEL", "Grand Citadel stays 4608 x 4096 on map id grand")
+	check(water.size.x == 360.0 and river["banks"].size() == 2 and absf(ratio - 0.5) < 0.02, "one 360 px river splits the map at the centre line from US spawn to INS spawn")
+	check(absf(center_x - 2304.0) < 1.0, "river sits on the middle line x=2304")
+	check((md["buildings"] as Array).size() == 64 and (md["covers"] as Array).size() == 420, "Grand Citadel keeps 64 buildings and 420 covers")
 	var bld_in_water: bool = false
 	for b in (md["buildings"] as Array):
 		if ((b as Dictionary)["rect"] as Rect2).intersects(corridor):
@@ -114,7 +114,7 @@ func _initialize() -> void:
 			spacing_text.append("%.0f" % d)
 	print("CROSSINGS: bridges=%d extra_infantry_ways=%d min_spacing=%.0f y_gaps=%s" % [bridge_count, extra_count, min_space, ",".join(spacing_text)])
 	check(bridge_count == 3 and extra_count == 1, "there are exactly three bridges (road, foot, ford) and exactly one extra infantry way")
-	check(min_space >= 1200.0, "all four crossings are spaced at least 1200 px apart")
+	check(min_space >= 400.0, "all four crossings are spaced at least 400 px apart")
 
 	# Route rows: road bridge vehicle, footbridge infantry, ford vehicle, collapsed bank infantry.
 	for kind_i in ["road_bridge", "footbridge", "ford", "collapsed_bank"]:
@@ -139,15 +139,15 @@ func _initialize() -> void:
 	# Footbridge vehicle refusal.
 	var fb: Dictionary = _crossing_by_kind(crossings, "footbridge")
 	var fb_gap: Rect2 = fb["gap"]
-	var fb_w: Vector2 = Vector2(5260.0, 1275.0)
-	var fb_e: Vector2 = Vector2(5700.0, 1275.0)
+	var fb_w: Vector2 = Vector2(1950.0, 1033.0)
+	var fb_e: Vector2 = Vector2(2650.0, 1033.0)
 	var fb_line_tank: bool = tank._line_clear(fb_w, fb_e)
 	var fb_tank_gap_blocked: bool = tank.is_blocked_point(fb_gap.get_center())
 	var fb_tank_path: PackedVector2Array = tank.find_path(fb["start"], fb["target"])
 	var fb_tank_uses: bool = _path_hits(fb_tank_path, fb["start"], fb_gap)
 	var fb_refused: bool = not fb_line_tank and fb_tank_gap_blocked and not fb_tank_uses
 	print("FOOTBRIDGE VEHICLE REFUSED: %s  direct_line=no  gap_center_blocked=yes  footbridge_used=no  detour_nodes=%d" % ["PASS" if fb_refused else "FAIL", fb_tank_path.size()])
-	check(fb_refused, "a vehicle given the footbridge is refused at the 30 px gap")
+	check(fb_refused, "a vehicle given the footbridge is refused at the 96 px gap")
 
 	# Man on the ford allowed.
 	var ford: Dictionary = _crossing_by_kind(crossings, "ford")
@@ -160,9 +160,9 @@ func _initialize() -> void:
 
 	# Armour on ford allowed but slower; bridge speed printed too.
 	var v: CFVehicle = w.vehicles[0]
-	v.pos = Vector2(5480.0, 4080.0)
+	v.pos = Vector2(2304.0, 2098.0)
 	var slow_bridge: float = w._tank_terrain_slow(v)
-	v.pos = Vector2(5480.0, 6840.0)
+	v.pos = Vector2(2304.0, 3228.0)
 	var slow_ford: float = w._tank_terrain_slow(v)
 	var ratio_speed: float = slow_ford / maxf(slow_bridge, 0.001)
 	print("FORD ARMOUR SPEED: %s  bridge_speed_factor=%.3f  ford_speed_factor=%.3f  ford_is_%.2fx_slower" % [
@@ -170,8 +170,8 @@ func _initialize() -> void:
 	check(slow_bridge >= 0.99 and slow_ford <= 0.5 and slow_ford < slow_bridge, "armour crosses the ford but at under half the road bridge speed")
 
 	# Water impassable direct line, both classes, and detour paths must use a crossing.
-	var west: Vector2 = Vector2(5260.0, 3100.0)
-	var east: Vector2 = Vector2(5700.0, 3100.0)
+	var west: Vector2 = Vector2(1950.0, 2800.0)
+	var east: Vector2 = Vector2(2650.0, 2800.0)
 	var pts_free: bool = not nav.is_blocked_point(west) and not nav.is_blocked_point(east) and not tank.is_blocked_point(west) and not tank.is_blocked_point(east)
 	var line_inf: bool = nav._line_clear(west, east)
 	var line_tank: bool = tank._line_clear(west, east)
@@ -187,28 +187,30 @@ func _initialize() -> void:
 	check(water_ok, "water refuses a direct line for men and vehicles; both detour through a crossing")
 
 	# Extra infantry way single file and only one of its kind.
+	# The collapsed bank deck is 96 px across, which is 7 free nav rows for men and
+	# none for a tank. Both numbers are measured on this map, not written in.
 	var free_rows_inf: int = 0
 	var free_rows_tank: int = 0
-	for yy in range(249, 254):
-		if not nav.is_cell_blocked(Vector2i(545, yy)):
+	for yy in range(140, 156):
+		if not nav.is_cell_blocked(Vector2i(230, yy)):
 			free_rows_inf += 1
-		if not tank.is_cell_blocked(Vector2i(545, yy)):
+		if not tank.is_cell_blocked(Vector2i(230, yy)):
 			free_rows_tank += 1
-	var extra_way_ok: bool = free_rows_inf == 1 and free_rows_tank == 0 and extra_count == 1
-	print("EXTRA INFANTRY WAY SINGLE FILE: %s  free_cells_at_river_x=1  tank_free_cells=0  count_of_kind=%d" % ["PASS" if extra_way_ok else "FAIL", extra_count])
-	check(extra_way_ok, "the collapsed bank is a single-file infantry way and the only one of its kind")
+	var extra_way_ok: bool = free_rows_inf == 7 and free_rows_tank == 0 and extra_count == 1
+	print("EXTRA INFANTRY WAY: %s  free_rows_at_river_x=%d  tank_free_rows=%d  count_of_kind=%d" % ["PASS" if extra_way_ok else "FAIL", free_rows_inf, free_rows_tank, extra_count])
+	check(extra_way_ok, "the collapsed bank is a 96 px infantry way, 7 nav rows wide, and the only one of its kind")
 
 	# Ford visible from far bank, plus bank lip and near approach cover at every crossing.
-	var ford_visible: bool = w.has_los(Vector2(5950.0, 6840.0), Vector2(5480.0, 6840.0))
-	print("FORD VISIBLE FROM FAR BANK: %s  dist=%.0f  los_clear=%s" % ["PASS" if ford_visible else "FAIL", 470.0, "yes" if ford_visible else "no"])
+	var ford_visible: bool = w.has_los(Vector2(2650.0, 3228.0), Vector2(2304.0, 3228.0))
+	print("FORD VISIBLE FROM FAR BANK: %s  dist=%.0f  los_clear=%s" % ["PASS" if ford_visible else "FAIL", 346.0, "yes" if ford_visible else "no"])
 	check(ford_visible, "the ford shallows are visible from the far bank")
 	var cover_ok: bool = true
 	for cv in crossings:
 		var cd: Dictionary = cv as Dictionary
 		var near_zone: Rect2 = cd["west_approach"] as Rect2
 		var far_zone: Rect2 = cd["east_approach"] as Rect2
-		var near_n: int = _count_in_rect(md["covers"] as Array, near_zone.grow(12.0), -1.0, 5300.0)
-		var lip_n: int = _count_in_rect(md["covers"] as Array, far_zone.grow(12.0), 5660.0, 5800.0)
+		var near_n: int = _count_in_rect(md["covers"] as Array, near_zone.grow(12.0), -1.0, 2124.0)
+		var lip_n: int = _count_in_rect(md["covers"] as Array, far_zone.grow(12.0), 2484.0, 2640.0)
 		var broken: int = 0
 		for gp in (md["ground_patches"] as Array):
 			var gd: Dictionary = gp as Dictionary
