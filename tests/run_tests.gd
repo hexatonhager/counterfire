@@ -5935,10 +5935,10 @@ func test_phase7_grand_citadel() -> void:
 	var main_src: String = FileAccess.open("res://main.gd", FileAccess.READ).get_as_text()
 	var proj_src: String = FileAccess.open("res://project.godot", FileAccess.READ).get_as_text()
 	var preset_src: String = FileAccess.open("res://export_presets.cfg", FileAccess.READ).get_as_text()
-	check(ui_src.contains("v0.10.0") and ui_src.contains("PHASE 7") and ui_src.contains("GRAND CITADEL") and ui_src.contains("8192") and ui_src.contains("32 VS 32"), "UI shows v0.10.0 Phase 7 and Grand Citadel")
+	check(ui_src.contains("v0.10.0") and ui_src.contains("PHASE 7") and ui_src.contains("GRAND CITADEL") and ui_src.contains("4608") and ui_src.contains("32 VS 32"), "UI shows v0.10.0 Phase 7 and Grand Citadel")
 	check(ui_src.contains("func map_picker_layout") and ui_src.contains("_legacy_phase6_label") and ui_src.contains("GRAND CITADEL\", \"Four connected quarters"), "UI keeps the Phase 6 label and adds the picker grid and Grand Citadel card")
 	check(main_src.contains("phase7_firefight") and main_src.contains("__cfP7") and main_src.contains("_is_huge_map") and main_src.contains("GRAND_ID"), "main controller has Phase 7 shots, live debug data and huge-map zoom limits")
-	check(proj_src.contains("0.11.0") and proj_src.to_lower().contains("phase 8") and proj_src.contains("8192 x 8192"), "project file is version 0.11.0 Phase 8 with the 8192 x 8192 map")
+	check(proj_src.contains("0.11.0") and proj_src.to_lower().contains("phase 8") and proj_src.contains("4608 x 4096"), "project file is version 0.11.0 Phase 8 with the 4608 x 4096 map")
 	check(preset_src.contains("build/Counterfire-v0.23.0.apk") and preset_src.contains("version/code=24") and preset_src.contains("version/name=\"0.23.0\""), "export presets target the v0.23.0 APK with versionCode 24")
 
 ## Phase 8: fixed-slot pre-match force selection, saved loadouts, unchanged AI setup.
