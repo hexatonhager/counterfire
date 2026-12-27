@@ -3964,17 +3964,20 @@ func _team_has_effective_infantry(team: int) -> bool:
 	return false
 
 func _team_surrendered_out(team: int) -> bool:
-	# A side is out when no man can still fight: its only living men are
-	# surrendered or downed.
-	var any_out: bool = false
+	# A side has surrendered only when every man it has left, on the field or
+	# in reserve, is dead, downed or surrendered, and no reserve will still
+	# land. One downed man with no surrender is not a surrender.
+	if CFWorldWaves.held(self, team) > 0:
+		return false
+	var any_surrendered: bool = false
 	for s in soldiers:
 		if s.team != team:
 			continue
-		if s.is_effective():
+		if s.alive and not s.downed and not s.surrendered:
 			return false
-		if s.alive and (s.surrendered or s.downed):
-			any_out = true
-	return any_out
+		if s.alive and s.surrendered:
+			any_surrendered = true
+	return any_surrendered
 
 ## End a battle that has had no damage from either side for the whole wait,
 ## but only while every man on both sides is down, surrendered or otherwise
@@ -3984,6 +3987,10 @@ func _check_no_damage_end() -> bool:
 		if s.is_effective():
 			no_fighters_since_tick = -1
 			return false
+	# A held reserve is still a live side. The battle waits for it to land.
+	if CFWorldWaves.held(self, CF.Team.US) > 0 or CFWorldWaves.held(self, CF.Team.INS) > 0:
+		no_fighters_since_tick = -1
+		return false
 	if no_fighters_since_tick < 0:
 		no_fighters_since_tick = tick
 	var start_tick: int = no_fighters_since_tick
@@ -4032,11 +4039,11 @@ func _check_end_grand() -> void:
 	if _team_surrendered_out(CF.Team.INS):
 		_set_result("us", "Insurgent cells surrendered - the block is clear")
 		return
-	if not _team_has_effective_infantry(CF.Team.US):
+	if not _team_has_effective_infantry(CF.Team.US) and CFWorldWaves.held(self, CF.Team.US) <= 0:
 		_set_result("ins", "US force wiped out")
 		return
 	var counts: Dictionary = living_counts()
-	if not _team_has_effective_infantry(CF.Team.INS):
+	if not _team_has_effective_infantry(CF.Team.INS) and CFWorldWaves.held(self, CF.Team.INS) <= 0:
 		var ins_captured: int = int(stats[CF.Team.INS]["surrendered"])
 		var ins_lost: int = int(stats[CF.Team.INS]["casualties"])
 		if ins_captured > 0 and ins_captured >= ins_lost:
