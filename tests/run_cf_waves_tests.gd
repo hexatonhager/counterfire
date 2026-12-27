@@ -274,8 +274,15 @@ func _init() -> void:
 	check(CFWorldWaves.held(w12, CF.Team.US) == 8 and CFWorldWaves.held(w12, CF.Team.INS) == 8, "both sides wait while neither reserve has landed")
 	var landed_us: int = w12.wave_player_send()
 	check(landed_us == 8, "the US reserve lands", "landed %d" % landed_us)
+	var grace_start12: int = w12.tick
 	w12.step()
-	check(CFWorldWaves.held(w12, CF.Team.INS) == 0, "the INS reserve lands on the next wave tick after the US reserve", "held %d" % CFWorldWaves.held(w12, CF.Team.INS))
+	check(CFWorldWaves.held(w12, CF.Team.INS) == 8, "the INS reserve does not land on the next wave tick after the US reserve", "held %d" % CFWorldWaves.held(w12, CF.Team.INS))
+	var guard12: int = 0
+	while CFWorldWaves.held(w12, CF.Team.INS) > 0 and guard12 < CFWorldWaves.DOOR_GRACE_TICKS + 200:
+		w12.step()
+		guard12 += 1
+	check(w12.tick - grace_start12 == CFWorldWaves.DOOR_GRACE_TICKS, "the INS reserve lands only once the US landing is DOOR_GRACE_TICKS old", "waited %d" % (w12.tick - grace_start12))
+	check(CFWorldWaves.held(w12, CF.Team.INS) == 0, "the INS reserve lands at the end of the grace", "held %d" % CFWorldWaves.held(w12, CF.Team.INS))
 	check(int(w12.wave_landed.get(CF.Team.INS, 0)) == 8, "eight INS men are noted as landed through the parity door", "landed %d" % int(w12.wave_landed.get(CF.Team.INS, 0)))
 
 	# The parity door also follows a reserve that landed on the 62 percent door,
