@@ -1056,6 +1056,26 @@ static func _grand_point_free(ctx: Dictionary, p: Vector2, margin: float) -> boo
 			return false
 	return true
 
+## Keep building walls out of the field army spawn columns on both map edges, so
+## no squad anchor cell starts inside a wall. A wall is grown 4 px and a nav cell
+## is 10 px, so a building must end 4 px before a column cell or start 14 px into it.
+static func _grand_clear_spawn_columns(blds: Array, ww: float) -> void:
+	var rows: int = int(ceil(float(CF.SQUADS_ARMY) / 4.0))
+	var cols: int = int(ceil(float(CF.SQUADS_ARMY) / float(maxi(1, rows))))
+	for i in range(blds.size()):
+		var b: Dictionary = blds[i]
+		var r: Rect2 = b["rect"]
+		for c in range(cols):
+			# The same columns as CFWorldScenario._army_anchor, one edge at a time.
+			for xv in [90.0 + float(c) * 70.0, ww - 90.0 - float(c) * 70.0]:
+				var c0: float = floor(float(xv) / 10.0) * 10.0
+				if r.end.x > c0 - 4.0 and r.position.x < c0 + 14.0:
+					if float(xv) < ww * 0.5:
+						r.position.x = c0 + 14.0
+					else:
+						r.position.x = c0 - 4.0 - r.size.x
+		b["rect"] = r
+
 static func _grand() -> Dictionary:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 101007
@@ -1164,6 +1184,7 @@ static func _grand() -> Dictionary:
 			var tshort: String = "%s %02d" % [String(td[1]), reg_counter]
 			buildings_data.append({"rect": Rect2(bc.x - w * 0.5, bc.y - h * 0.5, w, h), "house_id": String(td[2]), "name": tname, "short": tshort})
 			reg_counter += 1
+	_grand_clear_spawn_columns(buildings_data, 8192.0)
 	var brects: Array = []
 	var doors: Array = []
 	for b0 in buildings_data:
