@@ -107,6 +107,62 @@ static func update_pinned_units(w: SimWorld) -> void:
 		unit["pinned"] = true
 		unit["pin_denied"] = false
 
+## Where a man really stands for one spot. A spot against a wall sits inside the
+## blocked margin the grid keeps round it, so his post can be a cell no man can
+## stand in. The old answer was the centre of the nearest free nav cell, and a
+## cell centre can sit 30 to 49 px from the cover, which leaves the man holding
+## a wall he is not behind. This walks the cover face in 2 px steps and pushes
+## 0 to 14 px outward, taking the nearest free POINT, so he stays on the cover's
+## own side and 15.0 to 29.2 px from the cover face. Nothing free inside that
+## band keeps the old cell centre answer, and the counter records it.
+const STAND_STEP_PX: float = 2.0
+const STAND_PUSH_PX: int = 7
+const STAND_SLIDE_STEPS: int = 30
+const COVER_DIST_MIN: float = 15.0
+const COVER_DIST_MAX: float = 29.2
+
+static func free_stand_point(w: SimWorld, sp: Dictionary) -> Vector2:
+	var post: Vector2 = sp["pos"]
+	if not w.nav_inf.is_blocked_point(post):
+		return post
+	var out_dir: Vector2 = sp.get("out_dir", Vector2.ZERO)
+	if out_dir.length() < 0.01:
+		out_dir = Vector2.RIGHT
+	out_dir = out_dir.normalized()
+	# An interior spot's cover_id names a building object, not a map cover, so
+	# there is no cover face to measure against and the room decides where a man
+	# can stand. Those keep the cell centre answer this fix was not asked about.
+	if bool(sp.get("interior", false)):
+		w.nav_inf.stand_point_fallback += 1
+		return w.nav_inf.nearest_free_world(post)
+	var rect: Rect2 = CFWorldSpots.cover_rect_of(w, int(sp.get("cover_id", -1)))
+	var has_rect: bool = rect.size.x > 0.0 and rect.size.y > 0.0
+	# The push runs along the cover face first, a step at a time, because a point
+	# beside the post on the same face is still behind the same cover at the same
+	# distance, while pushing straight out only walks into the wall margin. Each
+	# lateral step is tried at every small outward step, nearest answer first.
+	var perp: Vector2 = Vector2(-out_dir.y, out_dir.x)
+	for lat_step in range(0, STAND_SLIDE_STEPS + 1):
+		var lat: float = float(lat_step) * STAND_STEP_PX
+		for sgn in [1.0, -1.0]:
+			if lat <= 0.0 and sgn < 0.0:
+				continue
+			for out_step in range(0, STAND_PUSH_PX + 1):
+				var out: float = float(out_step) * STAND_STEP_PX
+				var p: Vector2 = post + perp * (lat * sgn) + out_dir * out
+				if w.nav_inf.is_blocked_point(p):
+					continue
+				if has_rect:
+					var d: float = CFGeo.dist_to_rect(p, rect)
+					if d < COVER_DIST_MIN - 0.01 or d > COVER_DIST_MAX:
+						continue
+				return p
+	# Band only: a wall margin thicker than the band, or a face with no free
+	# ground inside it, keeps the old cell centre answer, and the counter says
+	# how often that happened.
+	w.nav_inf.stand_point_fallback += 1
+	return w.nav_inf.nearest_free_world(post)
+
 static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, facing: float, frontage: float, from_player: bool = false) -> void:
 	if unit_id < 0 or unit_id >= w.units.size():
 		return
@@ -303,8 +359,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 			# it. A spot against a wall sits inside the blocked margin the grid
 			# keeps round every wall, and no man can stand there.
 			if not sp.has("stand"):
-				var spot_pos: Vector2 = sp["pos"]
-				sp["stand"] = spot_pos if not w.nav_inf.is_blocked_point(spot_pos) else w.nav_inf.nearest_free_world(spot_pos)
+				sp["stand"] = CFWorldOrders.free_stand_point(w, sp)
 			var stand: Vector2 = sp["stand"]
 			# A spot that does not take him any closer to the order point than
 			# he already stands is a settle back: on a small squad it is the
@@ -652,7 +707,7 @@ static func prepare_spot_legs(w: SimWorld) -> void:
 		if sp.has("leg") or bool(sp.get("leg_none", false)):
 			continue
 		var spot_pos: Vector2 = sp["pos"]
-		var stand: Vector2 = spot_pos if not w.nav_inf.is_blocked_point(spot_pos) else w.nav_inf.nearest_free_world(spot_pos)
+		var stand: Vector2 = CFWorldOrders.free_stand_point(w, sp)
 		sp["stand"] = stand
 		_prepare_spot_leg(w, sp, stand, w.nav_inf)
 
