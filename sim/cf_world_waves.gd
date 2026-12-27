@@ -23,6 +23,15 @@ const TRIGGER_FRACTION: float = 0.62
 const RESERVE_BACK: float = 150.0
 ## Men of one wave are spread this far apart when they enter.
 const ENTRY_SPREAD: float = 22.0
+## How long the parity door waits after a landing, in ticks (buffy, 3736).
+## Two reserves that land on the same wave tick give one big push instead of
+## two waves, so the other side's door opens only once the landing is this old.
+const DOOR_GRACE_TICKS: int = 600
+
+## The tick each side's reserve last landed on, for the parity door grace. It
+## lives here so the save format does not change; a loaded fight starts the
+## grace afresh.
+static var _landed_tick: Dictionary = {}
 
 ## The armour shelf this battle carries, from the player's loadout.
 static func shelf_option(w: SimWorld) -> String:
@@ -49,6 +58,8 @@ static func setup(w: SimWorld) -> void:
 	w.wave_timed_at = 0.0
 	w.wave_timed_done = false
 	w.wave_landed.clear()
+	for team in [CF.Team.US, CF.Team.INS]:
+		_landed_tick.erase(_tick_key(w, int(team)))
 	if not CFLoadouts.wave_allowed(w.battle_size, w.map_id):
 		return
 	var shelf: String = shelf_option(w)
@@ -124,12 +135,12 @@ static func update(w: SimWorld, _dt: float) -> void:
 	# only a human player's reserve waits for the WAVE button.
 	var counts: Dictionary = w.living_counts()
 	# Parity door: a reserve that has already landed on one side opens the
-	# other side's door on the next wave tick. Snapshot the landings before
-	# this tick's sends, so a send through the 62 percent door opens the other
-	# side's door on the following tick, not this one.
-	var landed_other: Dictionary = {
-		CF.Team.US: int(w.wave_landed.get(CF.Team.US, 0)) > 0,
-		CF.Team.INS: int(w.wave_landed.get(CF.Team.INS, 0)) > 0
+	# other side's door, but only once that landing is DOOR_GRACE_TICKS old.
+	# Snapshot it before this tick's sends, so a send through the 62 percent
+	# door opens the other side's door a later tick, never this one.
+	var door_other: Dictionary = {
+		CF.Team.US: _door_open(w, CF.Team.INS),
+		CF.Team.INS: _door_open(w, CF.Team.US)
 	}
 	for team in [CF.Team.US, CF.Team.INS]:
 		if int(w.wave_reserve.get(team, 0)) <= 0:
@@ -140,7 +151,7 @@ static func update(w: SimWorld, _dt: float) -> void:
 		var start: int = int(w.wave_initial.get(int(team), 0))
 		if start > 0 and float(field) <= float(start) * TRIGGER_FRACTION:
 			send(w, int(team))
-		elif not w.wave_timed and bool(landed_other[CF.Team.INS if int(team) == CF.Team.US else CF.Team.US]):
+		elif not w.wave_timed and bool(door_other[int(team)]):
 			# A timed shelf lands both reserves on the clock and nothing else, so
 			# the parity door never opens a reserve before its own second.
 			send(w, int(team))
@@ -195,6 +206,7 @@ static func send(w: SimWorld, team: int) -> int:
 		w.issue_move_order(int(uid_v), target, facing, 0.88)
 	w.wave_reserve[team] = 0
 	w.wave_landed[team] = int(w.wave_landed.get(team, 0)) + count
+	_landed_tick[_tick_key(w, team)] = w.tick
 	w._emit_event({
 		"type": "wave_landed",
 		"team": "us" if team == CF.Team.US else "ins",
@@ -202,6 +214,21 @@ static func send(w: SimWorld, team: int) -> int:
 		"pos": entry
 	})
 	return count
+
+## The key that keeps one battle's landing tick apart from another's.
+static func _tick_key(w: SimWorld, team: int) -> String:
+	return "%d:%d" % [w.get_instance_id(), team]
+
+## Whether the parity door for this side is open: the other side's reserve has
+## landed and that landing is at least DOOR_GRACE_TICKS old.
+static func _door_open(w: SimWorld, landed_team: int) -> bool:
+	if int(w.wave_landed.get(landed_team, 0)) <= 0:
+		return false
+	var key: String = _tick_key(w, landed_team)
+	if not _landed_tick.has(key):
+		# Landed before this module saw it, as after a load: open at once.
+		return true
+	return w.tick - int(_landed_tick[key]) >= DOOR_GRACE_TICKS
 
 ## How many of a side's men are still held off the map.
 static func held(w: SimWorld, team: int) -> int:
