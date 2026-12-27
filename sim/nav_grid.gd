@@ -415,6 +415,13 @@ var coarse_rows: int = 0
 var coarse_blocked: PackedByteArray = PackedByteArray()
 var coarse_main: PackedByteArray = PackedByteArray()
 var coarse_edge_mask: PackedByteArray = PackedByteArray()
+## Landmass id per coarse cell, from one 4-direction flood over the coarse grid.
+## River water cells are blocked, so that flood cannot cross the river: two
+## cells with the same id are on the same bank, and a route between them never
+## needs a river portal. 0 is a blocked or unlabelled cell, and COARSE_BANK_MAX
+## means "id not known", which falls back to the portal search.
+const COARSE_BANK_MAX: int = 250
+var coarse_bank: PackedByteArray = PackedByteArray()
 const _NDX: Array[int] = [1, -1, 0, 0, 1, 1, -1, -1]
 const _NDY: Array[int] = [0, 0, 1, -1, 1, -1, 1, -1]
 const _NCST: Array[float] = [1.0, 1.0, 1.0, 1.0, 1.41421356, 1.41421356, 1.41421356, 1.41421356]
@@ -445,6 +452,123 @@ func _coarse_flood_from(p_seed: Vector2i) -> void:
 				coarse_main[ni] = 1
 				stack.append(n)
 
+## Label every coarse cell with the bank it stands on. The cells along each
+## river crossing are masked out first, so the flood cannot step over a bridge
+## and call both sides one bank. The flood never hops water either, so equal
+## ids always mean one bank you can reach without a crossing. A blocked cell
+## inside a building then takes the id of the land around it, which is where
+## the men in that building stand.
+func _coarse_label_banks() -> void:
+	var count: int = coarse_cols * coarse_rows
+	coarse_bank.resize(count)
+	coarse_bank.fill(0)
+	var mask: PackedByteArray = PackedByteArray()
+	mask.resize(count)
+	for i in range(count):
+		mask[i] = coarse_blocked[i]
+	for pv in river_portals:
+		var pv_w: Vector2 = pv["west"]
+		var pv_e: Vector2 = pv["east"]
+		var steps: int = maxi(1, int(pv_w.distance_to(pv_e) / 20.0))
+		for si in range(steps + 1):
+			var pt: Vector2 = pv_w.lerp(pv_e, float(si) / float(steps))
+			var pc: Vector2i = _coarse_cell_of(pt)
+			mask[pc.y * coarse_cols + pc.x] = 1
+	var label: int = 1
+	var stack: Array[int] = []
+	for i in range(count):
+		if mask[i] != 0 or coarse_bank[i] != 0:
+			continue
+		if label > COARSE_BANK_MAX:
+			label = COARSE_BANK_MAX
+		coarse_bank[i] = label
+		stack.clear()
+		stack.append(i)
+		while not stack.is_empty():
+			var cur: int = stack.pop_back()
+			var ccy: int = cur / coarse_cols
+			var ccx: int = cur % coarse_cols
+			var cc: Vector2 = _coarse_center(Vector2i(ccx, ccy))
+			for di in range(4):
+				var nx: int = ccx + _NDX[di]
+				var ny: int = ccy + _NDY[di]
+				if nx < 0 or ny < 0 or nx >= coarse_cols or ny >= coarse_rows:
+					continue
+				var ni: int = ny * coarse_cols + nx
+				if mask[ni] != 0 or coarse_bank[ni] != 0:
+					continue
+				if not _line_clear(cc, _coarse_center(Vector2i(nx, ny))):
+					continue
+				coarse_bank[ni] = label
+				stack.append(ni)
+		label += 1
+	# A room, a doorway or a courtyard is a blocked coarse cell inside one bank,
+	# so it takes the id most of its open neighbours carry. Repeat, so a cell
+	# deep inside a big building reaches the land around the building.
+	var changed: bool = true
+	var passes: int = 0
+	while changed and passes < 40:
+		changed = false
+		passes += 1
+		for cy in range(coarse_rows):
+			for cx in range(coarse_cols):
+				var ci: int = cy * coarse_cols + cx
+				if coarse_bank[ci] != 0 or mask[ci] != 0:
+					continue
+				var best_lab: int = 0
+				var best_n: int = 0
+				for di in range(8):
+					var nx3: int = cx + _NDX[di]
+					var ny3: int = cy + _NDY[di]
+					if nx3 < 0 or ny3 < 0 or nx3 >= coarse_cols or ny3 >= coarse_rows:
+						continue
+					var l3: int = coarse_bank[ny3 * coarse_cols + nx3]
+					if l3 <= 0 or l3 >= COARSE_BANK_MAX:
+						continue
+					var n3: int = 0
+					for dj in range(8):
+						var mx: int = cx + _NDX[dj]
+						var my: int = cy + _NDY[dj]
+						if mx < 0 or my < 0 or mx >= coarse_cols or my >= coarse_rows:
+							continue
+						if coarse_bank[my * coarse_cols + mx] == l3:
+							n3 += 1
+					if n3 > best_n:
+						best_n = n3
+						best_lab = l3
+				if best_lab != 0:
+					coarse_bank[ci] = best_lab
+					changed = true
+
+func _coarse_bank_of(p: Vector2) -> int:
+	if coarse_cols <= 0 or coarse_bank.size() != coarse_cols * coarse_rows:
+		return 0
+	var c: Vector2i = _coarse_cell_of(p)
+	var own: int = coarse_bank[c.y * coarse_cols + c.x]
+	if own > 0 and own < COARSE_BANK_MAX:
+		return own
+	for ring in range(1, 5):
+		var best: int = 0
+		var best_d: float = 1.0e20
+		for dy in range(-ring, ring + 1):
+			for dx in range(-ring, ring + 1):
+				if maxi(absi(dx), absi(dy)) != ring:
+					continue
+				var n: Vector2i = Vector2i(c.x + dx, c.y + dy)
+				if n.x < 0 or n.y < 0 or n.x >= coarse_cols or n.y >= coarse_rows:
+					continue
+				var lab: int = coarse_bank[n.y * coarse_cols + n.x]
+				if lab <= 0 or lab >= COARSE_BANK_MAX:
+					continue
+				var nctr: Vector2 = _coarse_center(n)
+				var d: float = p.distance_squared_to(nctr)
+				if d < best_d and _line_clear(p, nctr):
+					best_d = d
+					best = lab
+		if best != 0:
+			return best
+	return 0
+
 func _build_coarse() -> void:
 	coarse_cols = maxi(1, int(ceil(world_w / HUGE_CELL)))
 	coarse_rows = maxi(1, int(ceil(world_h / HUGE_CELL)))
@@ -455,7 +579,12 @@ func _build_coarse() -> void:
 	for cy in range(coarse_rows):
 		for cx in range(coarse_cols):
 			var fc: Vector2i = _cell_of(_coarse_center(Vector2i(cx, cy)))
-			coarse_blocked[cy * coarse_cols + cx] = 1 if blocked[_idx(fc)] != 0 else 0
+			var ci_b: int = cy * coarse_cols + cx
+			coarse_blocked[ci_b] = 1 if blocked[_idx(fc)] != 0 else 0
+			# A wall or cover change can join or split two banks, so drop the
+			# label here and let the portal search cover this area.
+			if coarse_bank.size() == coarse_cols * coarse_rows:
+				coarse_bank[ci_b] = 0
 	var seed: Vector2i = _coarse_cell_of(Vector2(world_w * 0.5, world_h * 0.5))
 	if coarse_blocked[seed.y * coarse_cols + seed.x] != 0:
 		seed = _coarse_nearest_free(seed, 4)
@@ -496,6 +625,7 @@ func _build_coarse() -> void:
 				if _line_clear(cc2, _coarse_center(Vector2i(nx2, ny2))):
 					mask |= (1 << di)
 			coarse_edge_mask[ci] = mask
+	_coarse_label_banks()
 	fast_mode = prev_fast
 
 ## Rebuild the blocked cells and coarse links near a changed wall or cover.
@@ -635,6 +765,11 @@ func _find_path_huge(start: Vector2, end: Vector2) -> PackedVector2Array:
 	if last_found and direct.size() > 0 and direct[direct.size() - 1].distance_to(end) <= 28.0:
 		return direct
 	if river_portals.is_empty():
+		return direct
+	# A man on the same bank as his target never needed a crossing, so every
+	# portal leg below would lose on distance. Answer as if there were none.
+	var start_bank: int = _coarse_bank_of(start)
+	if start_bank != 0 and start_bank == _coarse_bank_of(end):
 		return direct
 	var best: PackedVector2Array = PackedVector2Array()
 	var best_cost: float = 1.0e20
