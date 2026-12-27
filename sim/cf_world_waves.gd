@@ -56,13 +56,15 @@ static func setup(w: SimWorld) -> void:
 		return
 	w.wave_timed = CFLoadouts.wave_timed_for(shelf)
 	w.wave_timed_at = CFLoadouts.wave_timed_at(shelf)
-	var counts: Dictionary = w.living_counts()
-	w.wave_initial[CF.Team.US] = int(counts["us_men"])
-	w.wave_initial[CF.Team.INS] = int(counts["ins_men"])
 	for team in [CF.Team.US, CF.Team.INS]:
 		var squads: int = CFLoadouts.wave_reserve_for(shelf, int(team))
 		if squads > 0:
 			_hold_team(w, int(team), squads)
+	# The opening count is the men on the field after both reserves are held.
+	# Then both sides use the same trigger share of the same field size.
+	var counts: Dictionary = w.living_counts()
+	w.wave_initial[CF.Team.US] = int(counts["us_men"])
+	w.wave_initial[CF.Team.INS] = int(counts["ins_men"])
 
 ## Put the last squads of a side, never the commander's own squad, into the
 ## reserve at the entry point.
@@ -117,14 +119,19 @@ static func update(w: SimWorld, _dt: float) -> void:
 		for team_v in w.wave_reserve.keys():
 			if int(w.wave_reserve.get(team_v, 0)) > 0:
 				send(w, int(team_v))
-	var ai: int = w.ai_team()
-	if int(w.wave_reserve.get(ai, 0)) <= 0:
-		return
+	# Every AI-controlled side sends its reserve on the same rule. A US side
+	# that the AI commands sends its reserve the same way the INS side does;
+	# only a human player's reserve waits for the WAVE button.
 	var counts: Dictionary = w.living_counts()
-	var field: int = int(counts["us_men"]) if ai == CF.Team.US else int(counts["ins_men"])
-	var start: int = int(w.wave_initial.get(ai, 0))
-	if start > 0 and float(field) <= float(start) * TRIGGER_FRACTION:
-		send(w, ai)
+	for team in [CF.Team.US, CF.Team.INS]:
+		if int(w.wave_reserve.get(team, 0)) <= 0:
+			continue
+		if not w.ai_controls_team(int(team)):
+			continue
+		var field: int = int(counts["us_men"]) if int(team) == CF.Team.US else int(counts["ins_men"])
+		var start: int = int(w.wave_initial.get(int(team), 0))
+		if start > 0 and float(field) <= float(start) * TRIGGER_FRACTION:
+			send(w, int(team))
 
 ## Send one side's reserve in as new men. Returns how many men entered.
 static func send(w: SimWorld, team: int) -> int:
