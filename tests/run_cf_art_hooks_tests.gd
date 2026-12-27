@@ -534,6 +534,23 @@ func test_squad_mark_hook() -> void:
 	check(String(CFArtHooks.squad_mark_paths("light_armour", CF.Team.US, 1.5)[0]) == "res://art/cfsquadsheet/marks/light_armour_72.png", "the light armour mark takes the 72 file at the phone 1.5x stretch")
 	check(String(CFArtHooks.squad_mark_paths("light_armour", CF.Team.US, Vector2(1600, 720))[0]) == "res://art/cfsquadsheet/marks/light_armour_72.png", "the light armour mark takes the 72 file on the phone canvas")
 	check(CFArtHooks.load_squad_mark("light_armour", CF.Team.US, 1.5) != null, "the light armour 72 file loads")
+	# The fourteen slot marks: the 72 file is cut for the phone, so 1.5x draws it
+	# 1:1 and 1.0x keeps the 48 file. Never upscale, never the 32 file.
+	for id in ["us_rifle", "us_assault", "us_heavy", "us_recon", "us_at", "ins_rifle", "ins_assault", "ins_heavy", "ins_recon", "ins_at", "leader_rifle", "leader_assault", "leader_heavy", "leader_marksman"]:
+		var side_opt: String = id
+		var team: Variant = CF.Team.US
+		if id.begins_with("ins_"):
+			team = CF.Team.INS
+		if id.begins_with("leader_"):
+			side_opt = id
+			team = CF.Team.US
+		var p15: Array = CFArtHooks.squad_mark_paths(side_opt, team, 1.5)
+		var p10: Array = CFArtHooks.squad_mark_paths(side_opt, team, 1.0)
+		check(String(p15[0]) == "res://art/cfsquadsheet/slots/" + id + "_72.png", "the %s mark takes its 72 file at the phone 1.5x stretch" % id, String(p15[0]))
+		check(String(p10[0]) == "res://art/cfsquadsheet/slots/" + id + "_48.png", "the %s mark keeps its 48 file at 1.0x" % id, String(p10[0]))
+		check(CFArtHooks.load_squad_mark(side_opt, team, 1.5) != null, "the %s 72 file loads" % id)
+	check(String(CFArtHooks.squad_mark_paths("rifle", CF.Team.US, Vector2(1600, 720))[0]) == "res://art/cfsquadsheet/slots/us_rifle_72.png", "a slot mark takes its 72 file on the phone canvas")
+	check(String(CFArtHooks.squad_mark_paths("rifle", CF.Team.US, Vector2(1280, 720))[0]) == "res://art/cfsquadsheet/slots/us_rifle_48.png", "a slot mark keeps its 48 file on the desktop canvas")
 	var all_mark_paths: Array = []
 	for k in CFArtHooks.SQUAD_MARK_ART.keys():
 		all_mark_paths.append_array(CFArtHooks.SQUAD_MARK_ART[k])
