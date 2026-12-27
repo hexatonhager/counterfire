@@ -310,6 +310,47 @@ func _init() -> void:
 	check(CFWorldWaves.held(w14, CF.Team.INS) == 0, "the AI reserve lands on the 62 percent door when the counter never lands", "held %d" % CFWorldWaves.held(w14, CF.Team.INS))
 	check(CFWorldWaves.held(w14, CF.Team.US) == 8, "the player reserve still waits after the AI reserve lands", "held %d" % CFWorldWaves.held(w14, CF.Team.US))
 
+	# 14. A timed shelf never lands a reserve before its own second, even when
+	# the other side's reserve has already landed on the 62 percent door.
+	CFLoadouts.set_wave_plan_override({"us": 1, "ins": 1, "timed": true, "timed_at": 30.0})
+	var w15: SimWorld = _grand(7724, "mrap")
+	w15.us_ai_enabled = true
+	var dropped15: int = 0
+	for s in w15.soldiers:
+		if s.team == CF.Team.INS and not s.wave_held and dropped15 < 14:
+			s.downed = true
+			dropped15 += 1
+	w15.step()
+	check(CFWorldWaves.held(w15, CF.Team.INS) == 0, "the INS reserve lands on its own 62 percent door", "held %d" % CFWorldWaves.held(w15, CF.Team.INS))
+	check(CFWorldWaves.held(w15, CF.Team.US) == 8, "the timed US reserve waits after the INS reserve lands", "held %d" % CFWorldWaves.held(w15, CF.Team.US))
+	var guard15: int = 0
+	while w15.time < 3.0 and guard15 < 400:
+		w15.step()
+		guard15 += 1
+	check(CFWorldWaves.held(w15, CF.Team.US) == 8 and int(w15.wave_landed.get(CF.Team.US, 0)) == 0, "no US man lands early through the parity door", "t %.2f held %d landed %d" % [w15.time, CFWorldWaves.held(w15, CF.Team.US), int(w15.wave_landed.get(CF.Team.US, 0))])
+	while w15.time < 30.6 and guard15 < 4000:
+		w15.step()
+		guard15 += 1
+	check(CFWorldWaves.held(w15, CF.Team.US) == 0 and int(w15.wave_landed.get(CF.Team.US, 0)) == 8, "the US reserve lands on its own second", "t %.2f landed %d" % [w15.time, int(w15.wave_landed.get(CF.Team.US, 0))])
+
+	# 15. A reserve killed while it waits never lands and opens no door for the
+	# other side. It is not a landing of nought men, it is no landing at all.
+	CFLoadouts.set_wave_plan_override({"us": 1, "ins": 0, "timed": false, "timed_at": 0.0})
+	var w16: SimWorld = _grand(7725, "mrap")
+	var killed16: int = 0
+	for s in w16.soldiers:
+		if s.team == CF.Team.US and s.wave_held:
+			s.alive = false
+			killed16 += 1
+	check(killed16 == 8, "eight US men in the reserve are dead", "men %d" % killed16)
+	var landed16: int = CFWorldWaves.send(w16, CF.Team.US)
+	check(landed16 == 0, "a dead reserve lands nobody", "landed %d" % landed16)
+	check(int(w16.wave_landed.get(CF.Team.US, 0)) == 0, "a dead reserve is counted as nothing landed", "landed %d" % int(w16.wave_landed.get(CF.Team.US, 0)))
+	check(CFWorldWaves.held(w16, CF.Team.US) == 0, "a dead reserve stops waiting", "held %d" % CFWorldWaves.held(w16, CF.Team.US))
+	for i in range(4):
+		w16.step()
+	check(CFWorldWaves.held(w16, CF.Team.INS) == 8, "a dead reserve opens no door for the other side", "held %d" % CFWorldWaves.held(w16, CF.Team.INS))
+
 	CFLoadouts.clear_wave_plan_override()
 
 	print("=== RESULT: %d passed, %d failed ===" % [passed, failed])
