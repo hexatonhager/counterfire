@@ -158,6 +158,22 @@ func _draw_large_map(w: RefCounted) -> void:
 		draw_rect(hr, Color(0.10, 0.09, 0.07, 0.55), false, 3.0)
 	for rb in (md.get("ridge_barriers", []) as Array):
 		draw_rect(rb as Rect2, Color(0.20, 0.17, 0.13, 0.85), true)
+	# Crossing approach aprons, drawn under every road so the asphalt runs through them.
+	for cr in (md.get("crossings", []) as Array):
+		var cap0: Dictionary = cr as Dictionary
+		var ckind0: String = String(cap0["kind"])
+		# Approach aprons. Drawn before the roads, so no apron paints over a road band.
+		for ak in ["west_approach", "east_approach"]:
+			var apr: Rect2 = cap0[ak] as Rect2
+			if ckind0 == "collapsed_bank":
+				draw_rect(apr, Color(0.37, 0.31, 0.23, 0.85))
+				draw_rect(apr, Color(0.08, 0.07, 0.05, 0.45), false, 3.0)
+			elif ckind0 == "footbridge":
+				draw_rect(apr, Color(0.27, 0.28, 0.29, 0.85))
+				draw_rect(apr, Color(0.07, 0.07, 0.06, 0.45), false, 3.0)
+			else:
+				draw_rect(apr, Color(0.23, 0.24, 0.26, 0.90))
+				draw_rect(apr, Color(0.06, 0.07, 0.08, 0.50), false, 4.0)
 	# Secondary roads: vertical main street and side lanes under the main road.
 	for er in (md.get("extra_roads", []) as Array):
 		_draw_extra_road(er as Rect2)
@@ -213,18 +229,6 @@ func _draw_large_map(w: RefCounted) -> void:
 		for cr in (md.get("crossings", []) as Array):
 			var cd: Dictionary = cr as Dictionary
 			var ckind: String = String(cd["kind"])
-			# Wide approach aprons on both banks.
-			for ak in ["west_approach", "east_approach"]:
-				var apr: Rect2 = cd[ak] as Rect2
-				if ckind == "collapsed_bank":
-					draw_rect(apr, Color(0.37, 0.31, 0.23, 0.85))
-					draw_rect(apr, Color(0.08, 0.07, 0.05, 0.45), false, 3.0)
-				elif ckind == "footbridge":
-					draw_rect(apr, Color(0.27, 0.28, 0.29, 0.85))
-					draw_rect(apr, Color(0.07, 0.07, 0.06, 0.45), false, 3.0)
-				else:
-					draw_rect(apr, Color(0.23, 0.24, 0.26, 0.90))
-					draw_rect(apr, Color(0.06, 0.07, 0.08, 0.50), false, 4.0)
 			var deck: Rect2 = cd["deck"] as Rect2
 			if ckind == "road_bridge":
 				draw_rect(deck, Color(0.25, 0.27, 0.30, 0.98))
