@@ -220,12 +220,36 @@ static func _make_units(w: SimWorld) -> void:
 	for i in range(n):
 		w.units.append(w._new_unit(i))
 
+## A spawn point the nav grid accepts, walking outward in 2 px steps when the
+## clamped point falls in a blocker cell. A candidate outside the world margin
+## or inside a blocker cell fails, and the next offset on the walk is tried.
+const SPAWN_STEP_PX: float = 2.0
+const SPAWN_WALK_RINGS: int = 24
+
+static func _spawn_free_point(w: SimWorld, p: Vector2, margin: float) -> Vector2:
+	var base: Vector2 = w.clamp_world(p, margin)
+	if w.nav_inf == null or not w.nav_inf.is_blocked_point(base):
+		return base
+	for ring in range(1, SPAWN_WALK_RINGS + 1):
+		var r: float = float(ring) * SPAWN_STEP_PX
+		var steps: int = ring * 2
+		for i in range(steps):
+			var t: float = -r + float(i) * SPAWN_STEP_PX
+			for off in [Vector2(t, -r), Vector2(r, t), Vector2(-t, r), Vector2(-r, -t)]:
+				var q: Vector2 = base + (off as Vector2)
+				if q.x < margin or q.y < margin or q.x > w.world_w - margin or q.y > w.world_h - margin:
+					continue
+				if w.nav_inf.is_blocked_point(q):
+					continue
+				return q
+	return w.clamp_world(w.nav_inf.nearest_free_world(base), margin)
+
 static func _spawn_block_point(w: SimWorld, anchor: Vector2, j: int) -> Vector2:
 	var offs: Array[Vector2] = [
 		Vector2(-24, -14), Vector2(-8, -14), Vector2(8, -14), Vector2(24, -14),
 		Vector2(-24, 14), Vector2(-8, 14), Vector2(8, 14), Vector2(24, 14)
 	]
-	return w.clamp_world(anchor + offs[j % offs.size()], 32.0)
+	return CFWorldScenario._spawn_free_point(w, anchor + offs[j % offs.size()], 32.0)
 
 static func _grand_anchor(w: SimWorld, md: Dictionary, team: int, si: int) -> Vector2:
 	var key_a: String = "us_spawn_anchors" if team == CF.Team.US else "ins_spawn_anchors"
@@ -396,13 +420,13 @@ static func _army_anchor(w: SimWorld, md: Dictionary, team: int, si: int) -> Vec
 	var row: int = si % rows
 	var y: float = 120.0 + (h - 240.0) * (float(row) / float(maxi(1, rows - 1)))
 	var x: float = 90.0 + float(col) * 70.0 if team == CF.Team.US else ww - 90.0 - float(col) * 70.0
-	return Vector2(x, clampf(y, 90.0, h - 90.0))
+	return CFWorldScenario._spawn_free_point(w, Vector2(x, clampf(y, 90.0, h - 90.0)), 32.0)
 
 ## Where one man of a field army squad stands around its anchor: three abreast,
 ## four rows, tight enough to stay one squad on the map.
 static func _army_spawn_point(w: SimWorld, anchor: Vector2, j: int) -> Vector2:
 	var offs: Vector2 = Vector2((float(j % 3) - 1.0) * 26.0, (float(j / 3) - 1.5) * 22.0)
-	return w.clamp_world(anchor + offs, 32.0)
+	return CFWorldScenario._spawn_free_point(w, anchor + offs, 32.0)
 
 ## A field army: 32 squads of up to 12 men a side, the vehicles and the supply
 ## points. Every squad is its own unit, so orders, spotting, morale and the AI
