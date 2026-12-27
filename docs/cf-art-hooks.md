@@ -21,8 +21,8 @@ also falls to the stand-in, so a broken art file never leaves a hole.
 | hook | names tried, in order | size | stand-in when it does not load |
 | --- | --- | --- | --- |
 | civilian chip mark | `res://art/cfcivilhud/civilian_32.png`, `res://art/cfcivilmarker/civilian_32.png` (lost state uses `civilian_lost_32.png` with the same two folders) | 32 | the drawn person shape in `CFCivHud.draw_mark`, red with a cut across the body on the lost state |
-| special forces mark in the deploy picker | `res://art/cfsquadsheet/marks/special_forces_48.png`, `res://art/cfsquadsheet/special_forces_48.png` | 48 in a 56 well | two drawn chevrons in bone `#f2ebd6` |
-| suicide bomber mark in the deploy picker | `res://art/cfsquadsheet/marks/suicide_bomber_48.png`, `res://art/cfsquadsheet/suicide_bomber_48.png` | 48 in a 56 well | a drawn charge block with a fuse line |
+| special forces mark in the deploy picker | `res://art/cfsquadsheet/marks/special_forces_48.png`, then `special_forces_72.png` at 1.5x, `res://art/cfsquadsheet/special_forces_48.png` last | 48 in a 56 well, 72 at 1.5x | two drawn chevrons in bone `#e8f0f6` |
+| suicide bomber mark in the deploy picker | `res://art/cfsquadsheet/marks/suicide_bomber_48.png`, then `suicide_bomber_72.png` at 1.5x, `res://art/cfsquadsheet/suicide_bomber_48.png` last | 48 in a 56 well, 72 at 1.5x | a drawn charge block with a fuse line |
 | mission-fail plate | `res://art/cfcivfailbanner/failbanner_1280_font100_m48.png` then `_m32` at font 1.0, `failbanner_1080_font130_m48.png` then `_m32` at font 1.3 | 880 x 98 at 1.0, 880 x 127 at 1.3 | the same plate drawn in code: fill, 2 px red border, well, drawn lost mark, title and reason line |
 
 The chip mark hook is the one `cf-civ-hud-count` shipped; it already tries the
@@ -75,8 +75,8 @@ Art is not on this branch (it lands through the queue), so the hooks report
 | --- | --- | --- | --- |
 | fail plate | `res://art/cfcivfailbanner/failbanner_1280_font100_m48.png` | no | drawn plate 880 x 98, red border, well, drawn lost mark, title, live reason line |
 | civilian chip mark | `res://art/cfcivilhud/civilian_32.png` | no | drawn person shape, 32, live or lost colour |
-| special forces mark | `res://art/cfsquadsheet/marks/special_forces_48.png` | no | two drawn chevrons in the 56 well, text inset 76 |
-| suicide bomber mark | `res://art/cfsquadsheet/marks/suicide_bomber_48.png` | no | drawn charge block in the 56 well, text inset 76 |
+| special forces mark | `res://art/cfsquadsheet/marks/special_forces_48.png`, `special_forces_72.png` | no | two drawn chevrons in the 56 well, text inset 76 |
+| suicide bomber mark | `res://art/cfsquadsheet/marks/suicide_bomber_48.png`, `suicide_bomber_72.png` | no | drawn charge block in the 56 well, text inset 76 |
 
 Plate placement:
 

@@ -102,20 +102,21 @@ const SAFE_TITLE_SOME: String = "CIVILIANS KEPT"
 
 ## The deploy picker squad marks, keyed by side plus option id for the squad
 ## and leader slots, and by option id for the two special squads and the armour
-## slot. special_forces and suicide_bomber keep their original paths. Each card
-## mark is a 48 canvas px box in a 56 well, which is 72 device px on the 1.5x
-## phone. Every mark that has a 72 px file carries it after the 48 px file, so
-## the 1.5x stretch draws the 72 file 1:1 and the 1.0x stretch keeps the 48 file:
-## never upscale. special_forces and suicide_bomber have no 72 px file yet, so
-## they draw their 48 px file at both stretches. The 32 px files stay on the
-## branch but no hook names them.
+## slot. special_forces and suicide_bomber carry the squad sheet mark first and
+## the old flat path after it. Each card mark is a 48 canvas px box in a 56 well,
+## which is 72 device px on the 1.5x phone. Every mark carries a 72 px file after
+## the 48 px file, so the 1.5x stretch draws the 72 file 1:1 and the 1.0x stretch
+## keeps the 48 file: never upscale. The 32 px files stay on the branch but no
+## hook names them.
 const SQUAD_MARK_ART: Dictionary = {
 	"special_forces": [
 		"res://art/cfsquadsheet/marks/special_forces_48.png",
+		"res://art/cfsquadsheet/marks/special_forces_72.png",
 		"res://art/cfsquadsheet/special_forces_48.png",
 	],
 	"suicide_bomber": [
 		"res://art/cfsquadsheet/marks/suicide_bomber_48.png",
+		"res://art/cfsquadsheet/marks/suicide_bomber_72.png",
 		"res://art/cfsquadsheet/suicide_bomber_48.png",
 	],
 	"us_rifle": [
