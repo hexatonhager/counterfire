@@ -172,10 +172,20 @@ extends SceneTree
 ##   7711: us down 226 -> 206, ins down 297 -> 289, fingerprint 1951803144 -> 1969645233, re-pathed 89 -> 54, pinned squads hold instead of advancing
 ##    992: us down 162 -> 184, ins down 286 -> 295, fingerprint 26384548 -> 1552085005, re-pathed 56 -> 37, pinned squads hold instead of advancing
 ##   4242: us down 224 -> 157, ins down 255 -> 276, fingerprint 1072260980 -> 2052647456, re-pathed 14 -> 36, pinned squads hold instead of advancing
+## Re-pinned on 4041058 for the map batch: map kit, Old District redesign, Citadel
+## compound, Twin Valley step 4 and its pocket fix, Grand Citadel river step 5
+## and the grand spawn-column fix, the spawn blocker guard and the walk-in clamp
+## fix. The pin fights on Old District, so the district redesign and the spawn
+## and movement fixes move every row. Contact reads 14.00 s on all three seeds
+## (the old 13.60 s row was already stale before this batch); the meeting line
+## reads as the sim gives it and is not tuned.
+##   7711: us down 206 -> 257, ins down 289 -> 370, fingerprint 1969645233 -> 825260257, re-pathed 54 -> 31, contact 13.60 -> 14.00
+##    992: us down 184 -> 338, ins down 295 -> 359, fingerprint 1552085005 -> 1287799683, re-pathed 37 -> 34, contact 13.60 -> 14.00
+##   4242: us down 157 -> 334, ins down 276 -> 357, fingerprint 2052647456 -> 1114047762, re-pathed 36 -> 31, contact 13.60 -> 14.00
 const PINNED: Dictionary = {
-	7711: {"us": 206, "ins": 289, "fp": 1969645233, "repathed": 54, "contact": 13.60},
-	992: {"us": 184, "ins": 295, "fp": 1552085005, "repathed": 37, "contact": 13.60},
-	4242: {"us": 157, "ins": 276, "fp": 2052647456, "repathed": 36, "contact": 13.60},
+	7711: {"us": 257, "ins": 370, "fp": 825260257, "repathed": 31, "contact": 14.00},
+	992: {"us": 338, "ins": 359, "fp": 1287799683, "repathed": 34, "contact": 14.00},
+	4242: {"us": 334, "ins": 357, "fp": 1114047762, "repathed": 31, "contact": 14.00},
 }
 
 var checks: int = 0
