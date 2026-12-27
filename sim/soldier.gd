@@ -46,6 +46,10 @@ var bomber_order: Vector2 = Vector2.ZERO
 var defender_objective: int = -1
 var defender_reinforcing: bool = false
 var defender_post: Vector2 = Vector2.ZERO
+var guard_post_id: int = -1
+var guard_post_pos: Vector2 = Vector2.ZERO
+var guard_radius: float = 0.0
+var guard_objective: int = -1
 
 # Ammo and weapon state.
 var ammo_in_mag: int = 30

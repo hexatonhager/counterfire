@@ -47,6 +47,7 @@ const THIN_MULT: Dictionary = {"timber": 1.6, "plaster": 1.6, "corrugated": 1.3,
 
 var rect: Rect2
 var house_id: String = "house_01"
+var plan_id: String = "standard"
 var display_name: String = "AL-SALAM BAKERY"
 var short_name: String = "BAKERY"
 var state: int = CF.BuildingState.INTACT
@@ -89,9 +90,10 @@ var _dirty: bool = true
 var _next_part_id: int = 0
 var _next_object_id: int = 0
 
-func _init(p_rect: Rect2, p_house_id: String = "house_01", p_name: String = "AL-SALAM BAKERY", p_short: String = "BAKERY") -> void:
+func _init(p_rect: Rect2, p_house_id: String = "house_01", p_name: String = "AL-SALAM BAKERY", p_short: String = "BAKERY", p_plan: String = "standard") -> void:
 	rect = p_rect
 	house_id = p_house_id
+	plan_id = p_plan
 	display_name = p_name
 	short_name = p_short
 	_build_layout()
@@ -151,6 +153,13 @@ func _split_spans(a: float, b: float, openings: Array, max_len: float = 66.0) ->
 	return out
 
 func _build_layout() -> void:
+	match plan_id:
+		"street_row_house", "corner_shop_yard", "two_storey_block", "courtyard_house", "command_block":
+			_build_layout_planned(plan_id)
+			return
+	_build_layout_standard()
+
+func _build_layout_standard() -> void:
 	var px: float = rect.position.x
 	var py: float = rect.position.y
 	var w: float = rect.size.x
@@ -320,6 +329,361 @@ func _build_layout() -> void:
 
 	# Large objects / furniture on both floors.
 	_build_objects(px, py, w, h)
+
+func _plan_outer_openings(pid: String, w: float, h: float) -> Dictionary:
+	# Each side gets [o0, o1, "door"/"window"] spans in local axis coordinates.
+	var ops: Dictionary = {WALL_N: [], WALL_E: [], WALL_S: [], WALL_W: []}
+	match pid:
+		"street_row_house":
+			ops[WALL_S] = [[w * 0.18 - 10.0, w * 0.18 + 10.0, "window"], [w * 0.5 - 15.0, w * 0.5 + 15.0, "door"], [w * 0.82 - 10.0, w * 0.82 + 10.0, "window"]]
+			ops[WALL_N] = [[w * 0.18 - 10.0, w * 0.18 + 10.0, "window"], [w * 0.5 - 15.0, w * 0.5 + 15.0, "door"], [w * 0.82 - 10.0, w * 0.82 + 10.0, "window"]]
+			ops[WALL_E] = [[h * 0.35 - 10.0, h * 0.35 + 10.0, "window"], [h * 0.65 - 10.0, h * 0.65 + 10.0, "window"]]
+			ops[WALL_W] = [[h * 0.35 - 10.0, h * 0.35 + 10.0, "window"], [h * 0.65 - 10.0, h * 0.65 + 10.0, "window"]]
+		"corner_shop_yard":
+			ops[WALL_N] = [[w * 0.3 - 15.0, w * 0.3 + 15.0, "door"], [w * 0.72 - 10.0, w * 0.72 + 10.0, "window"]]
+			ops[WALL_S] = [[w * 0.22 - 10.0, w * 0.22 + 10.0, "window"], [w * 0.5 - 15.0, w * 0.5 + 15.0, "door"], [w * 0.78 - 10.0, w * 0.78 + 10.0, "window"]]
+			ops[WALL_E] = [[h * 0.18 - 10.0, h * 0.18 + 10.0, "window"], [h * 0.68 - 15.0, h * 0.68 + 15.0, "door"]]
+			ops[WALL_W] = [[h * 0.25 - 10.0, h * 0.25 + 10.0, "window"], [h * 0.75 - 10.0, h * 0.75 + 10.0, "window"]]
+		"two_storey_block":
+			var hall_x: float = w * 0.48
+			ops[WALL_N] = [[w * 0.17 - 10.0, w * 0.17 + 10.0, "window"], [hall_x - 15.0, hall_x + 15.0, "door"], [w * 0.81 - 10.0, w * 0.81 + 10.0, "window"]]
+			ops[WALL_S] = [[w * 0.17 - 10.0, w * 0.17 + 10.0, "window"], [hall_x - 15.0, hall_x + 15.0, "door"], [w * 0.81 - 10.0, w * 0.81 + 10.0, "window"]]
+			ops[WALL_E] = [[h * 0.25 - 10.0, h * 0.25 + 10.0, "window"], [h * 0.75 - 10.0, h * 0.75 + 10.0, "window"]]
+			ops[WALL_W] = [[h * 0.3 - 10.0, h * 0.3 + 10.0, "window"], [h * 0.7 - 10.0, h * 0.7 + 10.0, "window"]]
+		"courtyard_house":
+			ops[WALL_N] = [[w * 0.5 - 15.0, w * 0.5 + 15.0, "door"], [w * 0.18 - 10.0, w * 0.18 + 10.0, "window"], [w * 0.82 - 10.0, w * 0.82 + 10.0, "window"]]
+			ops[WALL_S] = [[w * 0.5 - 15.0, w * 0.5 + 15.0, "door"], [w * 0.18 - 10.0, w * 0.18 + 10.0, "window"], [w * 0.82 - 10.0, w * 0.82 + 10.0, "window"]]
+			ops[WALL_E] = [[h * 0.5 - 15.0, h * 0.5 + 15.0, "door"], [h * 0.2 - 10.0, h * 0.2 + 10.0, "window"], [h * 0.8 - 10.0, h * 0.8 + 10.0, "window"]]
+			ops[WALL_W] = [[h * 0.2 - 10.0, h * 0.2 + 10.0, "window"], [h * 0.8 - 10.0, h * 0.8 + 10.0, "window"]]
+		"command_block":
+			var cx: float = w * 0.5
+			var cwin_a: float = cx - minf(55.0, w * 0.18)
+			var cwin_b: float = cx + minf(55.0, w * 0.18)
+			var swin_a: float = w * 0.14
+			var swin_b: float = w * 0.86
+			ops[WALL_N] = [[swin_a - 10.0, swin_a + 10.0, "window"], [cwin_a - 10.0, cwin_a + 10.0, "window"], [cx - 16.0, cx + 16.0, "door"], [cwin_b - 10.0, cwin_b + 10.0, "window"], [swin_b - 10.0, swin_b + 10.0, "window"]]
+			ops[WALL_S] = [[swin_a - 10.0, swin_a + 10.0, "window"], [cwin_a - 10.0, cwin_a + 10.0, "window"], [cx - 16.0, cx + 16.0, "door"], [cwin_b - 10.0, cwin_b + 10.0, "window"], [swin_b - 10.0, swin_b + 10.0, "window"]]
+			ops[WALL_E] = [[h * 0.25 - 10.0, h * 0.25 + 10.0, "window"], [h * 0.5 - 15.0, h * 0.5 + 15.0, "door"], [h * 0.75 - 10.0, h * 0.75 + 10.0, "window"]]
+			ops[WALL_W] = [[h * 0.25 - 10.0, h * 0.25 + 10.0, "window"], [h * 0.75 - 10.0, h * 0.75 + 10.0, "window"]]
+	return ops
+
+func _room_id_at(rooms_list: Array, p: Vector2, floor: int = 0) -> int:
+	var best: int = -1
+	var best_d: float = 1.0e9
+	for r in rooms_list:
+		if int(r["floor"]) != floor:
+			continue
+		var rr: Rect2 = r["rect"]
+		if rr.has_point(p):
+			return int(r["id"])
+		var d: float = rr.get_center().distance_squared_to(p)
+		if d < best_d:
+			best_d = d
+			best = int(r["id"])
+	return best
+
+func _wall_rooms_at(wall_rect: Rect2, horizontal: bool, rooms_list: Array, floor: int = 0) -> Array:
+	var mid: Vector2 = wall_rect.get_center()
+	var ra: int = 0
+	var rb: int = 0
+	if horizontal:
+		ra = _room_id_at(rooms_list, mid + Vector2(0.0, -10.0), floor)
+		rb = _room_id_at(rooms_list, mid + Vector2(0.0, 10.0), floor)
+	else:
+		ra = _room_id_at(rooms_list, mid + Vector2(-10.0, 0.0), floor)
+		rb = _room_id_at(rooms_list, mid + Vector2(10.0, 0.0), floor)
+	return [ra, rb]
+
+func _add_planned_wall_h(px: float, py: float, rooms_list: Array, x0: float, x1: float, y: float, thick: float, material: String, door_centers: Array, max_len: float = 68.0) -> void:
+	var ops: Array = []
+	for dc in door_centers:
+		ops.append([float(dc) - 15.0, float(dc) + 15.0, "door"])
+	for sp in _split_spans(x0, x1, ops, max_len):
+		var s0: float = float(sp[0])
+		var s1: float = float(sp[1])
+		var r: Rect2 = Rect2(px + s0, py + y - thick * 0.5, s1 - s0, thick)
+		var rr: Array = _wall_rooms_at(r, true, rooms_list, 0)
+		_wall_part("wall", false, -1, material, r, int(rr[0]), int(rr[1]), 0, 0.55)
+	for dc in door_centers:
+		var dr: Rect2 = Rect2(px + float(dc) - 15.0, py + y - thick * 0.5, 30.0, thick)
+		var rr2: Array = _wall_rooms_at(dr, true, rooms_list, 0)
+		doors.append(_make_inner_door(dr, int(rr2[0]), int(rr2[1])))
+
+func _add_planned_wall_v(px: float, py: float, rooms_list: Array, x: float, y0: float, y1: float, thick: float, material: String, door_centers: Array, max_len: float = 68.0) -> void:
+	var ops: Array = []
+	for dc in door_centers:
+		ops.append([float(dc) - 15.0, float(dc) + 15.0, "door"])
+	for sp in _split_spans(y0, y1, ops, max_len):
+		var s0: float = float(sp[0])
+		var s1: float = float(sp[1])
+		var r: Rect2 = Rect2(px + x - thick * 0.5, py + s0, thick, s1 - s0)
+		var rr: Array = _wall_rooms_at(r, false, rooms_list, 0)
+		_wall_part("wall", false, -1, material, r, int(rr[0]), int(rr[1]), 0, 0.55)
+	for dc in door_centers:
+		var dr: Rect2 = Rect2(px + x - thick * 0.5, py + float(dc) - 15.0, thick, 30.0)
+		var rr2: Array = _wall_rooms_at(dr, false, rooms_list, 0)
+		doors.append(_make_inner_door(dr, int(rr2[0]), int(rr2[1])))
+
+func _build_layout_planned(pid: String) -> void:
+	var px: float = rect.position.x
+	var py: float = rect.position.y
+	var w: float = rect.size.x
+	var h: float = rect.size.y
+	var t: float = CF.BUILDING_WALL
+	var ti: float = 8.0
+	var iw: float = w - 2.0 * t
+	var ih: float = h - 2.0 * t
+	var defs: Array = []
+	var stair_key: String = "stair_hall"
+	var stair_g_ids: Array = []
+	match pid:
+		"street_row_house":
+			var y1: float = t + ih * 0.35
+			var y2: float = t + ih * 0.65
+			defs = [
+				["Back Kitchen", "back_kitchen", Rect2(t, t, iw, y1 - ti * 0.5 - t)],
+				["Stair Hall", "stair_hall", Rect2(t, y1 + ti * 0.5, iw, y2 - ti * 0.5 - (y1 + ti * 0.5))],
+				["Front Room", "front_room", Rect2(t, y2 + ti * 0.5, iw, h - t - (y2 + ti * 0.5))]
+			]
+			stair_key = "stair_hall"
+		"corner_shop_yard":
+			var ys: float = t + ih * 0.40
+			defs = [
+				["Stock Room", "stock_room", Rect2(t, t, iw, ys - ti * 0.5 - t)],
+				["Shop Floor", "shop_floor", Rect2(t, ys + ti * 0.5, iw, h - t - (ys + ti * 0.5))]
+			]
+			stair_key = "stock_room"
+		"two_storey_block":
+			var cx1: float = w * 0.34
+			var cx2: float = w * 0.62
+			var ymid: float = t + ih * 0.5
+			defs = [
+				["West Room", "west_room", Rect2(t, t, cx1 - ti * 0.5 - t, ih)],
+				["Stair Hall", "stair_hall", Rect2(cx1 + ti * 0.5, t, cx2 - ti * 0.5 - (cx1 + ti * 0.5), ih)],
+				["East North Room", "east_north", Rect2(cx2 + ti * 0.5, t, w - t - (cx2 + ti * 0.5), ymid - ti * 0.5 - t)],
+				["East South Room", "east_south", Rect2(cx2 + ti * 0.5, ymid + ti * 0.5, w - t - (cx2 + ti * 0.5), h - t - (ymid + ti * 0.5))]
+			]
+			stair_key = "stair_hall"
+		"courtyard_house":
+			var cx0: float = w * 0.30
+			var cx1b: float = w * 0.70
+			var cy0: float = h * 0.30
+			var cy1: float = h * 0.70
+			defs = [
+				["North Room", "north_room", Rect2(t, t, iw, cy0 - ti * 0.5 - t)],
+				["Courtyard", "courtyard", Rect2(cx0 + ti * 0.5, cy0 + ti * 0.5, cx1b - cx0 - ti, cy1 - cy0 - ti)],
+				["South Room", "south_room", Rect2(t, cy1 + ti * 0.5, iw, h - t - (cy1 + ti * 0.5))],
+				["West Room", "west_room", Rect2(t, cy0 + ti * 0.5, cx0 - ti * 0.5 - t, cy1 - cy0 - ti)],
+				["East Room", "east_room", Rect2(cx1b + ti * 0.5, cy0 + ti * 0.5, w - t - (cx1b + ti * 0.5), cy1 - cy0 - ti)]
+			]
+			stair_key = "west_room"
+		"command_block":
+			var sx: float = minf(64.0, w * 0.24)
+			var xw: float = t + sx
+			var xe: float = w - t - sx
+			var hall_b: float = t + ih * 0.55
+			defs = [
+				["West Stair Well", "west_stair", Rect2(t, t, xw - ti * 0.5 - t, ih)],
+				["Command Hall", "command_hall", Rect2(xw + ti * 0.5, t, xe - ti * 0.5 - (xw + ti * 0.5), hall_b - ti * 0.5 - t)],
+				["Operations Room", "operations", Rect2(xw + ti * 0.5, hall_b + ti * 0.5, xe - ti * 0.5 - (xw + ti * 0.5), h - t - (hall_b + ti * 0.5))],
+				["East Stair Well", "east_stair", Rect2(xe + ti * 0.5, t, w - t - (xe + ti * 0.5), ih)]
+			]
+			stair_key = "west_stair"
+	# Create both floors of rooms first so walls and doors can reference their ids.
+	var ng: int = defs.size()
+	var grounds: Array = []
+	var uppers: Array = []
+	var stair_g_id: int = 0
+	for i in range(ng):
+		var d: Array = defs[i]
+		var rloc: Rect2 = d[2]
+		var rw: Rect2 = Rect2(px + rloc.position.x, py + rloc.position.y, rloc.size.x, rloc.size.y)
+		var key: String = String(d[1])
+		if key == stair_key:
+			stair_g_id = i
+		if key == "west_stair" or key == "east_stair":
+			stair_g_ids.append(i)
+		var floor_mat: String = "concrete"
+		var g: Dictionary = {"id": i, "name": String(d[0]), "key": key, "rect": rw, "floor": 0, "building": -1, "objects": [], "occupants": [], "stair": false}
+		var u: Dictionary = {"id": ng + i, "name": "Upper " + String(d[0]), "key": key, "rect": rw, "floor": 1, "building": -1, "objects": [], "occupants": [], "stair": false}
+		rooms.append(g)
+		grounds.append(g)
+		rooms.append(u)
+		uppers.append(u)
+		var pr: Dictionary = _next_part({"kind": "floor", "outer": false, "wall_side": -1, "material": floor_mat, "hp": 140.0 * (1.25 if key == "courtyard" else 1.0), "max_hp": 140.0 * (1.25 if key == "courtyard" else 1.0), "rect": rw, "room_a": i, "room_b": i, "floor": 0, "breached": false, "broken": false, "pos": rw.position + rw.size * 0.5})
+		if key == "courtyard":
+			pr["material"] = "concrete"
+		var upper_mat: String = "concrete" if pid == "command_block" else "timber"
+		var upper_hp: float = 140.0 if pid == "command_block" else 110.0
+		var pu: Dictionary = _next_part({"kind": "floor", "outer": false, "wall_side": -1, "material": upper_mat, "hp": upper_hp, "max_hp": upper_hp, "rect": rw, "room_a": ng + i, "room_b": ng + i, "floor": 1, "breached": false, "broken": false, "pos": rw.position + rw.size * 0.5})
+		pu["floor"] = 1
+
+	# Outer walls, windows and outer doors.
+	var ops: Dictionary = _plan_outer_openings(pid, w, h)
+	for side in [WALL_N, WALL_E, WALL_S, WALL_W]:
+		var horiz: bool = side == WALL_N or side == WALL_S
+		var a0: float = 0.0
+		var a1: float = w if horiz else h
+		var side_ops: Array = []
+		for op in ops[side]:
+			if float(op[1]) > float(op[0]) + 1.0:
+				side_ops.append([clampf(float(op[0]), 0.0, a1), clampf(float(op[1]), 0.0, a1), String(op[2])])
+		var spans: Array = _split_spans(a0, a1, side_ops, 68.0)
+		var mat: String = "brick"
+		match side:
+			WALL_S: mat = "plaster"
+			WALL_E: mat = "concrete" if house_id == "house_01" else "corrugated"
+			WALL_W: mat = "corrugated" if house_id == "house_02" else "brick"
+			WALL_N: mat = "brick"
+		for si in range(spans.size()):
+			var s0: float = float(spans[si][0])
+			var s1: float = float(spans[si][1])
+			var wp_rect: Rect2
+			var inside_p: Vector2
+			match side:
+				WALL_N: wp_rect = Rect2(px + s0, py, s1 - s0, t)
+				WALL_E: wp_rect = Rect2(px + w - t, py + s0, t, s1 - s0)
+				WALL_S: wp_rect = Rect2(px + s0, py + h - t, s1 - s0, t)
+				WALL_W: wp_rect = Rect2(px, py + s0, t, s1 - s0)
+			match side:
+				WALL_N: inside_p = Vector2(wp_rect.get_center().x, py + t + 4.0)
+				WALL_E: inside_p = Vector2(px + w - t - 4.0, wp_rect.get_center().y)
+				WALL_S: inside_p = Vector2(wp_rect.get_center().x, py + h - t - 4.0)
+				WALL_W: inside_p = Vector2(px + t + 4.0, wp_rect.get_center().y)
+			var r0: int = _room_id_at(rooms, inside_p, 0)
+			var wpart: Dictionary = _wall_part("wall", true, side, mat, wp_rect, r0, -1, 0, 1.0)
+			wpart["building"] = -1
+		for op in side_ops:
+			var o0: float = float(op[0])
+			var o1: float = float(op[1])
+			var kind: String = String(op[2])
+			var orect: Rect2
+			var inside_o: Vector2
+			match side:
+				WALL_N: orect = Rect2(px + o0, py, o1 - o0, t); inside_o = Vector2(px + (o0 + o1) * 0.5, py + t + 4.0)
+				WALL_E: orect = Rect2(px + w - t, py + o0, t, o1 - o0); inside_o = Vector2(px + w - t - 4.0, py + (o0 + o1) * 0.5)
+				WALL_S: orect = Rect2(px + o0, py + h - t, o1 - o0, t); inside_o = Vector2(px + (o0 + o1) * 0.5, py + h - t - 4.0)
+				WALL_W: orect = Rect2(px, py + o0, t, o1 - o0); inside_o = Vector2(px + t + 4.0, py + (o0 + o1) * 0.5)
+			var r_o: int = _room_id_at(rooms, inside_o, 0)
+			if kind == "door":
+				var dd: Dictionary = {"id": _next_part_id, "kind": "door", "outer": true, "wall_side": side, "material": "timber", "hp": 60.0, "max_hp": 60.0, "rect": orect, "room_a": r_o, "room_b": -1, "floor": 0, "breached": false, "broken": false, "pos": orect.position + orect.size * 0.5, "open": true}
+				_next_part_id += 1
+				parts.append(dd)
+				doors.append(dd)
+			else:
+				windows.append(_wall_part("window", true, side, "glass", orect, r_o, -1, 0, 1.0))
+
+	# Interior partitions, stairs and load-bearing core.
+	var stair_r: Rect2 = Rect2(0.0, 0.0, 0.0, 0.0)
+	var core_r: Rect2 = Rect2(0.0, 0.0, 0.0, 0.0)
+	match pid:
+		"street_row_house":
+			var y1b: float = t + ih * 0.35
+			var y2b: float = t + ih * 0.65
+			_add_planned_wall_h(px, py, rooms, t, w - t, y1b, ti, "plaster", [w * 0.5])
+			_add_planned_wall_h(px, py, rooms, t, w - t, y2b, ti, "plaster", [w * 0.5])
+			var hgt: float = maxf(10.0, y2b - y1b - 14.0)
+			stair_r = Rect2(px + w - t - 22.0, py + y1b + 7.0, 16.0, minf(42.0, hgt))
+			core_r = Rect2(px + t + 4.0, py + y1b - 6.0, 12.0, 12.0)
+		"corner_shop_yard":
+			var ysb: float = t + ih * 0.40
+			_add_planned_wall_h(px, py, rooms, t, w - t, ysb, ti, "timber", [w * 0.5], 70.0)
+			var hgt2: float = maxf(10.0, ysb - t - 12.0)
+			stair_r = Rect2(px + w - t - 22.0, py + t + 6.0, 16.0, minf(42.0, hgt2))
+			core_r = Rect2(px + t + 6.0, py + ysb - 4.0, 12.0, 12.0)
+		"two_storey_block":
+			var cx1b: float = w * 0.34
+			var cx2b: float = w * 0.62
+			var ymidb: float = t + ih * 0.5
+			_add_planned_wall_v(px, py, rooms, cx1b, t, h - t, ti, "plaster", [h * 0.5])
+			_add_planned_wall_v(px, py, rooms, cx2b, t, h - t, ti, "plaster", [t + ih * 0.25, t + ih * 0.75])
+			_add_planned_wall_h(px, py, rooms, cx2b, w - t, ymidb, ti, "timber", [])
+			var hall_w: float = (cx2b - ti * 0.5) - (cx1b + ti * 0.5)
+			var st_w: float = minf(16.0, maxf(8.0, hall_w - 4.0))
+			stair_r = Rect2(px + cx1b + ti * 0.5 + 4.0, py + t + 6.0, st_w, minf(42.0, ih - 12.0))
+			core_r = Rect2(px + cx2b - 6.0, py + ymidb - 6.0, 12.0, 12.0)
+		"courtyard_house":
+			var cx0b: float = w * 0.30
+			var cx1c: float = w * 0.70
+			var cy0b: float = h * 0.30
+			var cy1b: float = h * 0.70
+			_add_planned_wall_h(px, py, rooms, cx0b, cx1c, cy0b, ti, "plaster", [w * 0.5], 46.0)
+			_add_planned_wall_h(px, py, rooms, cx0b, cx1c, cy1b, ti, "plaster", [w * 0.5], 46.0)
+			_add_planned_wall_v(px, py, rooms, cx0b, cy0b, cy1b, ti, "plaster", [h * 0.5], 46.0)
+			_add_planned_wall_v(px, py, rooms, cx1c, cy0b, cy1b, ti, "plaster", [h * 0.5], 46.0)
+			var ww: float = maxf(8.0, cx0b - ti * 0.5 - t - 4.0)
+			var st_w2: float = minf(16.0, ww)
+			stair_r = Rect2(px + t + 2.0, py + cy0b + ti * 0.5 + 4.0, st_w2, minf(42.0, (cy1b - cy0b) - ti - 8.0))
+			core_r = Rect2(px + cx1c - 6.0, py + cy1b - 6.0, 12.0, 12.0)
+		"command_block":
+			var cb_sx: float = minf(64.0, w * 0.24)
+			var cb_xw: float = t + cb_sx
+			var cb_xe: float = w - t - cb_sx
+			var cb_hall_b: float = t + ih * 0.55
+			_add_planned_wall_v(px, py, rooms, cb_xw, t, h - t, ti, "concrete", [t + ih * 0.28, t + ih * 0.78])
+			_add_planned_wall_v(px, py, rooms, cb_xe, t, h - t, ti, "concrete", [t + ih * 0.28, t + ih * 0.78])
+			_add_planned_wall_h(px, py, rooms, cb_xw, cb_xe, cb_hall_b, ti, "concrete", [w * 0.5])
+			var wr0: Rect2 = (grounds[int(stair_g_ids[0])] as Dictionary)["rect"]
+			var er0: Rect2 = (grounds[int(stair_g_ids[1])] as Dictionary)["rect"]
+			var cb_st_h: float = minf(46.0, minf(wr0.size.y, er0.size.y) - 24.0)
+			stair_r = Rect2(wr0.position.x + (wr0.size.x - 16.0) * 0.5, wr0.position.y + 10.0, 16.0, cb_st_h)
+			core_r = Rect2(px + cb_xw + 4.0, py + cb_hall_b - 14.0, 12.0, 12.0)
+
+	if pid == "command_block" and stair_g_ids.size() >= 2:
+		var wg_id: int = int(stair_g_ids[0])
+		var eg_id: int = int(stair_g_ids[1])
+		var wr: Rect2 = (grounds[wg_id] as Dictionary)["rect"]
+		var er: Rect2 = (grounds[eg_id] as Dictionary)["rect"]
+		var cb_h: float = minf(46.0, minf(wr.size.y, er.size.y) - 24.0)
+		var w_stair_r: Rect2 = Rect2(wr.position.x + (wr.size.x - 16.0) * 0.5, wr.position.y + 10.0, 16.0, cb_h)
+		var e_stair_r: Rect2 = Rect2(er.position.x + (er.size.x - 16.0) * 0.5, er.position.y + 10.0, 16.0, cb_h)
+		stairs = _next_part({"kind": "stairs", "outer": false, "wall_side": -1, "material": "concrete", "hp": 160.0, "max_hp": 160.0, "rect": w_stair_r, "room_a": wg_id, "room_b": ng + wg_id, "floor": 0, "breached": false, "broken": false, "pos": w_stair_r.position + w_stair_r.size * 0.5})
+		_next_part({"kind": "stairs", "outer": false, "wall_side": -1, "material": "concrete", "hp": 160.0, "max_hp": 160.0, "rect": e_stair_r, "room_a": eg_id, "room_b": ng + eg_id, "floor": 0, "breached": false, "broken": false, "pos": e_stair_r.position + e_stair_r.size * 0.5})
+		(grounds[wg_id] as Dictionary)["stair"] = true
+		(uppers[wg_id] as Dictionary)["stair"] = true
+		(grounds[eg_id] as Dictionary)["stair"] = true
+		(uppers[eg_id] as Dictionary)["stair"] = true
+	else:
+		stairs = _next_part({"kind": "stairs", "outer": false, "wall_side": -1, "material": "timber", "hp": 120.0, "max_hp": 120.0, "rect": stair_r, "room_a": stair_g_id, "room_b": ng + stair_g_id, "floor": 0, "breached": false, "broken": false, "pos": stair_r.position + stair_r.size * 0.5})
+		(grounds[stair_g_id] as Dictionary)["stair"] = true
+		(uppers[stair_g_id] as Dictionary)["stair"] = true
+	core = _wall_part("core", false, -1, "concrete", core_r, stair_g_id, stair_g_id, 0, 1.5)
+	# Roof. The command block has a flat concrete roof; other plans keep corrugated roof.
+	var roof_mat: String = "concrete" if pid == "command_block" else "corrugated"
+	var roof_hp: float = 240.0 if pid == "command_block" else 180.0
+	var roof_part: Dictionary = {"kind": "roof", "outer": true, "wall_side": -1, "material": roof_mat, "hp": roof_hp, "max_hp": roof_hp, "rect": rect.grow(-2.0), "room_a": -1, "room_b": -1, "floor": 2, "breached": false, "broken": false, "pos": rect.position + rect.size * 0.5}
+	if pid == "command_block":
+		roof_part["flat"] = true
+	_next_part(roof_part)
+
+	# One solid furniture piece per room on both floors; courtyard gets a supply stack.
+	for r in rooms:
+		var rr: Rect2 = r["rect"]
+		if rr.size.x < 12.0 or rr.size.y < 12.0:
+			continue
+		var key2: String = String(r["key"])
+		var fl: int = int(r["floor"])
+		var otype: String = "crate_stack"
+		match key2:
+			"back_kitchen": otype = "kitchen_counter"
+			"stock_room": otype = "shelf_wood"
+			"shop_floor": otype = "table_wood"
+			"front_room", "south_room": otype = "sofa"
+			"west_room", "east_room": otype = "bed"
+			"east_north", "east_south", "north_room": otype = "table_wood" if fl == 0 else "bed"
+			"stair_hall", "west_stair", "east_stair": otype = "crate_stack"
+			"command_hall": otype = "table_wood"
+			"operations": otype = "shelf_wood" if fl == 0 else "table_wood"
+			"courtyard": otype = "crate_stack"
+		if fl == 1 and key2 in ["front_room", "south_room", "north_room"]:
+			otype = "bed"
+		var sz: Vector2 = Vector2(minf(34.0, rr.size.x * 0.42), minf(24.0, rr.size.y * 0.42))
+		var off: Vector2 = Vector2(3.0, 3.0)
+		if key2 == "courtyard" or key2 == "west_stair" or key2 == "east_stair":
+			off = Vector2(rr.size.x - sz.x - 4.0, rr.size.y - sz.y - 4.0)
+		elif key2 == "stair_hall" or key2 == "west_room":
+			off = Vector2(3.0, rr.size.y - sz.y - 3.0)
+		_add_object(otype, "timber", rr, off, sz, fl, int(r["id"]), true, 35.0)
 
 func _make_inner_door(dr: Rect2, ra: int, rb: int) -> Dictionary:
 	var d: Dictionary = {"id": _next_part_id, "kind": "door", "outer": false, "wall_side": -1, "material": "timber", "hp": 50.0, "max_hp": 50.0, "rect": dr, "room_a": ra, "room_b": rb, "floor": 0, "breached": false, "broken": false, "pos": dr.position + dr.size * 0.5, "open": true}

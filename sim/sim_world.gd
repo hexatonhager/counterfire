@@ -89,6 +89,8 @@ var buildings: Array = []
 var destruction_test: bool = false
 var covers: Array = []
 var cover_spots: Array = []
+var hills: Array = []
+var ridge_barriers: Array = []
 ## Stored last legs per standing point, so a rebuilt spot keeps its leg.
 var _spot_leg_cache: Dictionary = {}
 var _spots_prepared: bool = false
@@ -219,6 +221,10 @@ var ai_mines_placed: Array[int] = [0, 0]
 var map_id: String = CFMaps.TEST_ID
 var map_name: String = "TEST MAP"
 var map_subtitle: String = "MANSOUR STREET"
+## Roads that give a speed bonus on this map. Empty while the opt-in is off by
+## default. The final balance pass turns it on with "road_speed": true after the
+## maps are re-pinned.
+var road_rects: Array[Rect2] = []
 var world_w: float = CF.WORLD_W
 var world_h: float = CF.WORLD_H
 var mode: String = "firefight"
@@ -285,10 +291,16 @@ func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: Strin
 	player_attachments = CFSquadAttachments.validate_all(CFLoadouts.slots(player_side, mode, battle_size, faction_for_side(player_side)), player_loadout, p_attachments)
 	ai_attachments = CFSquadAttachments.validate_all(CFLoadouts.slots(ai_side(), mode, battle_size, faction_for_side(ai_side())), ai_loadout, [])
 	var md: Dictionary = CFMaps.get_map(map_id)
+	hills = (md.get("hills", []) as Array).duplicate(true)
+	ridge_barriers = (md.get("ridge_barriers", []) as Array).duplicate(true)
 	map_name = String(md["name"])
 	map_subtitle = String(md["subtitle"])
 	world_w = float(md["width"])
 	world_h = float(md["height"])
+	road_rects.clear()
+	if CFMapKit.road_speed_enabled(md):
+		for rr in CFMapKit.road_rects(md):
+			road_rects.append(rr as Rect2)
 	if mission_id != "":
 		var mm: Dictionary = CFMissions.get_mission(mission_id)
 		mission_name = String(mm["name"])
@@ -314,8 +326,8 @@ func _init(p_seed: int = 20261216, p_with_tank: bool = true, p_us_faction: Strin
 # ---------------------------------------------------------------------------
 
 
-func _add_building(b_rect: Rect2, house_id: String, name: String, short: String) -> CFBuilding:
-	return CFWorldScenario._add_building(self, b_rect, house_id, name, short)
+func _add_building(b_rect: Rect2, house_id: String, name: String, short: String, plan: String = "standard") -> CFBuilding:
+	return CFWorldScenario._add_building(self, b_rect, house_id, name, short, plan)
 
 func ai_side() -> int:
 	return CFWorldScenario.ai_side(self)
@@ -1468,8 +1480,15 @@ func _update_soldier_movement(s: CFSoldier, dt: float) -> void:
 # Phase 2: buildings, fires, occupants, dust, collapse, stairs and tank ramming
 # ---------------------------------------------------------------------------
 
+func _on_road(pos: Vector2) -> bool:
+	for rr in road_rects:
+		if rr.has_point(pos):
+			return true
+	return false
+
 func _soldier_terrain_slow(pos: Vector2) -> float:
 	var f: float = 1.0
+	var road_mult: float = CFMapKit.ROAD_INFANTRY_MULT if (not road_rects.is_empty() and _on_road(pos)) else 1.0
 	if battle_size >= CF.SIZE_GRAND and not _occ_grid.is_empty():
 		var bkt: Variant = _occ_grid.get(Vector2i(int(floor(pos.x / OCC_CELL)), int(floor(pos.y / OCC_CELL))))
 		if bkt is Array:
@@ -1503,12 +1522,12 @@ func _soldier_terrain_slow(pos: Vector2) -> float:
 					continue
 				if (c["rect"] as Rect2).grow(2.0).has_point(pos):
 					f = minf(f, 0.72)
-		return f
+		return f * road_mult
 	for c in covers:
 		if String(c["kind"]) == "rubble" and not bool(c["crushed"]):
 			if (c["rect"] as Rect2).grow(2.0).has_point(pos):
 				f = minf(f, 0.72)
-	return f
+	return f * road_mult
 
 func _try_stairs_toggle(s: CFSoldier) -> bool:
 	if s.stairs_order == -1:
@@ -3153,7 +3172,7 @@ func all_objectives_held_by(team: int) -> bool:
 		return false
 	return objectives_held_by(team) == objectives.size()
 
-func _defender_pick_spot(from_pos: Vector2, approach: Vector2, used: Dictionary, objective_idx: int = -1) -> Dictionary:
+func _defender_pick_spot(from_pos: Vector2, approach: Vector2, used: Dictionary, objective_idx: int = -1, post_pos: Vector2 = Vector2.INF, post_radius: float = 0.0, objective_override: int = -1) -> Dictionary:
 	var best: Dictionary = {}
 	var best_score: float = 1.0e20
 	var road: Rect2 = Rect2()
@@ -3206,8 +3225,16 @@ func _defender_pick_spot(from_pos: Vector2, approach: Vector2, used: Dictionary,
 			continue
 		var opos: Vector2 = objectives[oi]["pos"]
 		var d_obj: float = p.distance_to(opos)
-		if d_obj > 250.0:
-			continue
+		if post_radius > 0.0:
+			if objective_override >= 0 and objective_override < objectives.size():
+				oi = objective_override
+				opos = objectives[oi]["pos"]
+				d_obj = p.distance_to(opos)
+			if p.distance_to(post_pos) > post_radius:
+				continue
+		else:
+			if d_obj > 250.0:
+				continue
 		var score: float = absf(d_obj - 95.0) * 0.7 + from_pos.distance_to(p) * 0.15 + p.distance_to(approach) * 0.04
 		if (not grand_fast or p.distance_to(approach) <= 1600.0) and has_los(p, approach):
 			score -= 35.0
@@ -3238,6 +3265,11 @@ func _ai_defender_deploy() -> void:
 	var approach: Vector2 = map_us_hold() if player_side == CF.Team.US else map_ins_hold()
 	var used: Dictionary = {}
 	var grand: bool = battle_size >= CF.SIZE_GRAND
+	var md: Dictionary = CFMaps.get_map(map_id)
+	var guard_posts: Array = md.get("guard_posts", []) as Array
+	var sector_load: Array[int] = []
+	for oi0 in range(objectives.size()):
+		sector_load.append(0)
 	var man_idx: int = 0
 	for uid in range(units.size()):
 		var unit: Dictionary = units[uid]
@@ -3249,7 +3281,35 @@ func _ai_defender_deploy() -> void:
 			if not s.is_effective():
 				continue
 			var pref: int = man_idx % maxi(1, objectives.size()) if grand else -1
-			var spot: Dictionary = _defender_pick_spot(s.pos, approach, used, pref)
+			if grand and not guard_posts.is_empty():
+				# Guard-post maps (Old District, Citadel compound): fill the quiet sectors
+				# first so wall/gate posts do not pull all 32 defenders into one sector.
+				var min_load: int = 1 << 30
+				for oi_l in range(objectives.size()):
+					if sector_load[oi_l] < min_load:
+						min_load = sector_load[oi_l]
+						pref = oi_l
+			var spot: Dictionary = {}
+			var gp_id: int = -1
+			var gp_pos: Vector2 = Vector2.ZERO
+			var gp_rad: float = 0.0
+			var gp_obj: int = -1
+			if man_idx < guard_posts.size():
+				var gp: Dictionary = guard_posts[man_idx] as Dictionary
+				var gpos: Vector2 = gp["pos"]
+				var grad: float = float(gp.get("radius", 120.0))
+				var gobj: int = int(gp.get("objective", -1))
+				if gobj >= 0 and gobj < objectives.size():
+					spot = _defender_pick_spot(s.pos, approach, used, -1, gpos, grad, gobj)
+					if spot.is_empty():
+						spot = _defender_pick_spot(s.pos, approach, used, -1, gpos, grad * 1.6, gobj)
+					if not spot.is_empty():
+						gp_id = int(gp.get("id", man_idx))
+						gp_pos = gpos
+						gp_rad = grad
+						gp_obj = gobj
+			if spot.is_empty():
+				spot = _defender_pick_spot(s.pos, approach, used, pref)
 			if spot.is_empty() and grand:
 				spot = _defender_pick_spot(s.pos, approach, used, -1)
 			if spot.is_empty():
@@ -3260,14 +3320,21 @@ func _ai_defender_deploy() -> void:
 			spot["occupant"] = s.id
 			s.in_cover = true
 			s.facing = (approach - s.pos).angle()
-			s.defender_objective = _nearest_objective_index(s.pos)
+			s.defender_objective = gp_obj if gp_obj >= 0 else _nearest_objective_index(s.pos)
 			s.defender_reinforcing = false
 			s.defender_post = s.pos
+			s.guard_post_id = gp_id
+			s.guard_post_pos = gp_pos
+			s.guard_radius = gp_rad
+			s.guard_objective = gp_obj
 			s.moving = false
 			s.has_move_target = false
 			s.path = PackedVector2Array()
 			s.path_index = 0
 			used[int(spot["id"])] = true
+			var placed_sec: int = _nearest_objective_index(s.pos)
+			if placed_sec >= 0 and placed_sec < sector_load.size():
+				sector_load[placed_sec] = sector_load[placed_sec] + 1
 			defender_deploy_count += 1
 			placed += 1
 			man_idx += 1
@@ -3279,18 +3346,96 @@ func _ai_defender_deploy() -> void:
 			unit["holding"] = true
 			unit["ai_order_time"] = time
 
-## Defense mode: hold posts and face the nearest threat. Reinforcements are handled by _update_defender_ai.
+func _unit_guard_anchor(uid: int) -> Vector2:
+	var unit: Dictionary = units[uid]
+	var sum: Vector2 = Vector2.ZERO
+	var n: int = 0
+	for mid in unit["member_ids"]:
+		var s: CFSoldier = soldiers[int(mid)]
+		if s.is_effective() and s.guard_radius > 0.0:
+			sum += s.guard_post_pos
+			n += 1
+	if n == 0:
+		return Vector2.INF
+	return sum / float(n)
+
+func _unit_guard_radius(uid: int) -> float:
+	var unit: Dictionary = units[uid]
+	var rad: float = 0.0
+	for mid in unit["member_ids"]:
+		var s: CFSoldier = soldiers[int(mid)]
+		if s.is_effective() and s.guard_radius > 0.0:
+			rad = maxf(rad, s.guard_radius)
+	return rad
+
+func _unit_is_reinforcing(uid: int) -> bool:
+	var unit: Dictionary = units[uid]
+	for mid in unit["member_ids"]:
+		var s: CFSoldier = soldiers[int(mid)]
+		if s.is_effective() and s.defender_reinforcing:
+			return true
+	return false
+
+## Defense mode: hold the guard post (or objective cover) and face the nearest
+## threat. A squad steps off its post only for an enemy near that post, or when
+## _update_defender_ai orders it to reinforce another sector.
 func _ai_defender_update(uid: int, targets: Array) -> void:
 	var unit: Dictionary = units[uid]
 	var centroid: Vector2 = unit_effective_centroid(uid)
-	var face: float = float(unit["order_facing"])
+	var approach: Vector2 = map_us_hold() if player_side == CF.Team.US else map_ins_hold()
+	var face: float = (approach - centroid).angle()
+	var nearest: CFSoldier = null
+	var nearest_d: float = 1.0e20
 	if targets.size() > 0:
 		var sum: Vector2 = Vector2.ZERO
 		for e in targets:
-			sum += (e as CFSoldier).pos
+			var es: CFSoldier = e as CFSoldier
+			sum += es.pos
+			var d_es: float = es.pos.distance_to(centroid)
+			if d_es < nearest_d:
+				nearest_d = d_es
+				nearest = es
 		face = (sum / float(targets.size()) - centroid).angle()
-	else:
-		var approach: Vector2 = map_us_hold() if player_side == CF.Team.US else map_ins_hold()
+	var gcenter: Vector2 = _unit_guard_anchor(uid)
+	if gcenter != Vector2.INF and not _unit_is_reinforcing(uid):
+		var grad: float = _unit_guard_radius(uid)
+		var threat_near: bool = false
+		var threat: CFSoldier = null
+		var threat_d: float = 1.0e20
+		if targets.size() > 0:
+			for e in targets:
+				var es2: CFSoldier = e as CFSoldier
+				var dg: float = es2.pos.distance_to(gcenter)
+				if dg <= grad * 1.6 and dg < threat_d:
+					threat_d = dg
+					threat = es2
+					threat_near = true
+		if threat_near and threat != null:
+			if float(unit["ai_think"]) <= 0.0:
+				if centroid.distance_to(threat.pos) > 58.0:
+					var dir: Vector2 = (threat.pos - gcenter)
+					if dir.length() < 1.0:
+						dir = (threat.pos - centroid)
+					var step: float = minf(gcenter.distance_to(threat.pos) * 0.55, grad * 0.85)
+					var pt: Vector2 = clamp_world(gcenter + dir.normalized() * step, 36.0)
+					if nav_inf.is_blocked_point(pt):
+						pt = clamp_world(nav_inf.nearest_free_world(pt), 32.0)
+					_ai_move(uid, pt, (threat.pos - pt).angle(), 1.0 if unit_effective_count(uid) >= 5 else 0.9)
+				else:
+					var f2: float = (threat.pos - centroid).angle()
+					if absf(CF.angle_diff(f2, float(unit["order_facing"]))) > 0.35:
+						_ai_move(uid, CFWorldOrders.hold_pos(unit, centroid), f2, float(unit["order_frontage"]))
+						unit["holding"] = true
+				unit["ai_think"] = 0.9
+			unit["ai_order_time"] = time
+			return
+		if centroid.distance_to(gcenter) > 42.0:
+			if float(unit["ai_think"]) <= 0.0:
+				_ai_move(uid, gcenter, (approach - gcenter).angle(), float(unit["order_frontage"]))
+				unit["ai_think"] = 1.1
+				unit["ai_order_time"] = time
+			return
+	if targets.size() == 0:
 		face = (approach - centroid).angle()
 	unit["holding"] = true
 	unit["has_order"] = true
@@ -3373,6 +3518,10 @@ func _update_defender_ai(dt: float) -> void:
 		s.defender_reinforcing = true
 		s.defender_objective = hot
 		s.defender_post = spot["pos"]
+		s.guard_post_id = -1
+		s.guard_post_pos = spot["pos"]
+		s.guard_radius = 140.0
+		s.guard_objective = hot
 		s.move_target = spot["pos"]
 		s.has_move_target = true
 		s.path = nav_inf.find_path(s.pos, spot["pos"])
