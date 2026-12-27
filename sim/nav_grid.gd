@@ -219,6 +219,35 @@ func nearest_free_cell(c: Vector2i, max_ring: int = 12) -> Vector2i:
 func nearest_free_world(p: Vector2) -> Vector2:
 	return _center(nearest_free_cell(_cell_of(p)))
 
+## Nearest free cell centre to p whose centre stays inside the world margin a
+## moving man is clamped to. A cell centre outside that margin is pulled into
+## the margin on the first move step and can land in a blocked cell.
+func nearest_free_world_inside(p: Vector2, margin: float) -> Vector2:
+	var c: Vector2i = _cell_of(p)
+	c = Vector2i(clampi(c.x, 0, cols - 1), clampi(c.y, 0, rows - 1))
+	for ring in range(0, 24):
+		var best: Vector2i = Vector2i(-1, -1)
+		var best_d: float = 999999.0
+		for dy in range(-ring, ring + 1):
+			for dx in range(-ring, ring + 1):
+				if maxi(absi(dx), absi(dy)) != ring:
+					continue
+				var n: Vector2i = Vector2i(c.x + dx, c.y + dy)
+				if n.x < 0 or n.y < 0 or n.x >= cols or n.y >= rows:
+					continue
+				if blocked[_idx(n)] != 0:
+					continue
+				var ctr: Vector2 = _center(n)
+				if ctr.x < margin or ctr.y < margin or ctr.x > world_w - margin or ctr.y > world_h - margin:
+					continue
+				var d: float = float(dx * dx + dy * dy)
+				if d < best_d:
+					best_d = d
+					best = n
+		if best.x >= 0:
+			return _center(best)
+	return nearest_free_world(p)
+
 ## True when a man can walk the straight line from a to b.
 ## A man standing inside a blocked cell cannot start a walk at all. The line
 ## test below begins at the cell he stands in and never judges it, so a search

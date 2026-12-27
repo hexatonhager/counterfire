@@ -120,6 +120,11 @@ const STAND_PUSH_PX: int = 7
 const STAND_SLIDE_STEPS: int = 30
 const COVER_DIST_MIN: float = 15.0
 const COVER_DIST_MAX: float = 29.2
+## The world margin a moving man is clamped to in _resolve_soldier_position.
+## A stand point outside it is pulled inside the margin on the first step, and
+## near an edge that pulled point can sit in a blocked cell, so no stand point
+## is taken outside this margin.
+const STAND_WORLD_MARGIN: float = 14.0
 
 static func free_stand_point(w: SimWorld, sp: Dictionary) -> Vector2:
 	var post: Vector2 = sp["pos"]
@@ -152,6 +157,8 @@ static func free_stand_point(w: SimWorld, sp: Dictionary) -> Vector2:
 				var p: Vector2 = post + perp * (lat * sgn) + out_dir * out
 				if w.nav_inf.is_blocked_point(p):
 					continue
+				if p.x < STAND_WORLD_MARGIN or p.y < STAND_WORLD_MARGIN or p.x > w.world_w - STAND_WORLD_MARGIN or p.y > w.world_h - STAND_WORLD_MARGIN:
+					continue
 				if has_rect:
 					var d: float = CFGeo.dist_to_rect(p, rect)
 					if d < COVER_DIST_MIN - 0.01 or d > COVER_DIST_MAX:
@@ -161,7 +168,7 @@ static func free_stand_point(w: SimWorld, sp: Dictionary) -> Vector2:
 	# ground inside it, keeps the old cell centre answer, and the counter says
 	# how often that happened.
 	w.nav_inf.stand_point_fallback += 1
-	return w.nav_inf.nearest_free_world(post)
+	return w.nav_inf.nearest_free_world_inside(post, STAND_WORLD_MARGIN)
 
 static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, facing: float, frontage: float, from_player: bool = false) -> void:
 	if unit_id < 0 or unit_id >= w.units.size():
