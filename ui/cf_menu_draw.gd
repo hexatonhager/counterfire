@@ -263,7 +263,7 @@ static func _draw_menu_custom_map(v, w: float, h: float, top: float) -> void:
 		["OLD DISTRICT", "A town district at 1920 x 1080 with 8 buildings, 3 objectives and 32 unit spots."],
 		["TWIN VALLEY", "A wide valley at 2560 x 1440 with 10 buildings, 4 objectives and 32 unit spots."],
 		["CITADEL QUARTER", "A dense walled souq quarter at 4096 x 3072 with 25 buildings, 4 objectives, 150+ covers and 32 unit spots."],
-		["GRAND CITADEL", "Four connected quarters at 4608 x 4096 (288 x 256 m): 64 buildings, 8 objectives, 420 covers and 32 unit spots."]
+		["GRAND CITADEL", "Four connected quarters at 4608 x 4096 (288 x 256 m): 64 buildings, 8 objectives, 420 covers and 32 units a side."]
 	])
 
 static func _draw_menu_custom_mode(v, w: float, h: float, top: float) -> void:
