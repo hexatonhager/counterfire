@@ -103,8 +103,11 @@ const SAFE_TITLE_SOME: String = "CIVILIANS KEPT"
 ## The deploy picker squad marks, keyed by side plus option id for the squad
 ## and leader slots, and by option id for the two special squads and the armour
 ## slot. special_forces and suicide_bomber keep their original paths. Each card
-## mark is a 48 canvas px box in a 56 well. The mrap list carries its 72 px file
-## for the phone 1.5x stretch after the 48 px file; the 32 px files stay on the
+## mark is a 48 canvas px box in a 56 well, which is 72 device px on the 1.5x
+## phone. Every mark that has a 72 px file carries it after the 48 px file, so
+## the 1.5x stretch draws the 72 file 1:1 and the 1.0x stretch keeps the 48 file:
+## never upscale. special_forces and suicide_bomber have no 72 px file yet, so
+## they draw their 48 px file at both stretches. The 32 px files stay on the
 ## branch but no hook names them.
 const SQUAD_MARK_ART: Dictionary = {
 	"special_forces": [
@@ -115,20 +118,62 @@ const SQUAD_MARK_ART: Dictionary = {
 		"res://art/cfsquadsheet/marks/suicide_bomber_48.png",
 		"res://art/cfsquadsheet/suicide_bomber_48.png",
 	],
-	"us_rifle": ["res://art/cfsquadsheet/slots/us_rifle_48.png"],
-	"us_assault": ["res://art/cfsquadsheet/slots/us_assault_48.png"],
-	"us_heavy": ["res://art/cfsquadsheet/slots/us_heavy_48.png"],
-	"us_recon": ["res://art/cfsquadsheet/slots/us_recon_48.png"],
-	"us_at": ["res://art/cfsquadsheet/slots/us_at_48.png"],
-	"ins_rifle": ["res://art/cfsquadsheet/slots/ins_rifle_48.png"],
-	"ins_assault": ["res://art/cfsquadsheet/slots/ins_assault_48.png"],
-	"ins_heavy": ["res://art/cfsquadsheet/slots/ins_heavy_48.png"],
-	"ins_recon": ["res://art/cfsquadsheet/slots/ins_recon_48.png"],
-	"ins_at": ["res://art/cfsquadsheet/slots/ins_at_48.png"],
-	"leader_rifle": ["res://art/cfsquadsheet/slots/leader_rifle_48.png"],
-	"leader_assault": ["res://art/cfsquadsheet/slots/leader_assault_48.png"],
-	"leader_heavy": ["res://art/cfsquadsheet/slots/leader_heavy_48.png"],
-	"leader_marksman": ["res://art/cfsquadsheet/slots/leader_marksman_48.png"],
+	"us_rifle": [
+		"res://art/cfsquadsheet/slots/us_rifle_48.png",
+		"res://art/cfsquadsheet/slots/us_rifle_72.png",
+	],
+	"us_assault": [
+		"res://art/cfsquadsheet/slots/us_assault_48.png",
+		"res://art/cfsquadsheet/slots/us_assault_72.png",
+	],
+	"us_heavy": [
+		"res://art/cfsquadsheet/slots/us_heavy_48.png",
+		"res://art/cfsquadsheet/slots/us_heavy_72.png",
+	],
+	"us_recon": [
+		"res://art/cfsquadsheet/slots/us_recon_48.png",
+		"res://art/cfsquadsheet/slots/us_recon_72.png",
+	],
+	"us_at": [
+		"res://art/cfsquadsheet/slots/us_at_48.png",
+		"res://art/cfsquadsheet/slots/us_at_72.png",
+	],
+	"ins_rifle": [
+		"res://art/cfsquadsheet/slots/ins_rifle_48.png",
+		"res://art/cfsquadsheet/slots/ins_rifle_72.png",
+	],
+	"ins_assault": [
+		"res://art/cfsquadsheet/slots/ins_assault_48.png",
+		"res://art/cfsquadsheet/slots/ins_assault_72.png",
+	],
+	"ins_heavy": [
+		"res://art/cfsquadsheet/slots/ins_heavy_48.png",
+		"res://art/cfsquadsheet/slots/ins_heavy_72.png",
+	],
+	"ins_recon": [
+		"res://art/cfsquadsheet/slots/ins_recon_48.png",
+		"res://art/cfsquadsheet/slots/ins_recon_72.png",
+	],
+	"ins_at": [
+		"res://art/cfsquadsheet/slots/ins_at_48.png",
+		"res://art/cfsquadsheet/slots/ins_at_72.png",
+	],
+	"leader_rifle": [
+		"res://art/cfsquadsheet/slots/leader_rifle_48.png",
+		"res://art/cfsquadsheet/slots/leader_rifle_72.png",
+	],
+	"leader_assault": [
+		"res://art/cfsquadsheet/slots/leader_assault_48.png",
+		"res://art/cfsquadsheet/slots/leader_assault_72.png",
+	],
+	"leader_heavy": [
+		"res://art/cfsquadsheet/slots/leader_heavy_48.png",
+		"res://art/cfsquadsheet/slots/leader_heavy_72.png",
+	],
+	"leader_marksman": [
+		"res://art/cfsquadsheet/slots/leader_marksman_48.png",
+		"res://art/cfsquadsheet/slots/leader_marksman_72.png",
+	],
 	"mrap": [
 		"res://art/cfsquadsheet/marks/mrap_48.png",
 		"res://art/cfsquadsheet/marks/mrap_72.png",
