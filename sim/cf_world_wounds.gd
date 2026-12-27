@@ -443,7 +443,9 @@ static func _check_surrenders(w: SimWorld) -> void:
 		var should: bool = false
 		if not leader_eff and avg_m <= thr and avg_s >= need_sup:
 			should = true
-		elif avg_m <= thr * 0.45:
+		elif avg_m <= thr * 0.45 and avg_s >= need_sup:
+			# Low morale alone is not enough: the squad must also be under
+			# surrender-level suppression before it breaks.
 			should = true
 		elif eff == 1 and not leader_eff and avg_m <= thr + 10.0 and avg_s >= need_sup - 8.0:
 			should = true
