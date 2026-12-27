@@ -1096,6 +1096,10 @@ static func _tank_terrain_slow(w: SimWorld, v: CFVehicle) -> float:
 			var hd: Dictionary = hv as Dictionary
 			if (hd["rect"] as Rect2).has_point(v.pos):
 				f = minf(f, float(hd.get("vehicle_slow", 1.0)))
+	if not w.ford_rects.is_empty():
+		for fr in w.ford_rects:
+			if (fr as Rect2).has_point(v.pos):
+				f = minf(f, 0.40)
 	return f
 
 ## The tank pushes through a wall: slow, then breaches the wall part at its nose.

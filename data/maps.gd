@@ -63,7 +63,7 @@ static func map_desc(id: String) -> String:
 		CITADEL_ID:
 			return "A walled old quarter at 4096 x 3072: mosque, school, souq, depot, houses, courtyards, trees and rubble."
 		GRAND_ID:
-			return "A full city at 8192 x 8192 (512 x 512 m at 16 px/m): four quarters, 140 enterable buildings, 8 objectives, roads, courtyards, markets, trees and 900 covers."
+			return "A full city at 8192 x 8192 (512 x 512 m at 16 px/m): four quarters, 140 enterable buildings, 8 objectives, roads, courtyards, markets, trees and 900 covers. A river splits the city two thirds of the way east, with a road bridge, a footbridge, a ford and one collapsed bank."
 	return "The original 1280 x 720 street block. Bakery, market, four buildings and 26 covers. Kept exactly as it is."
 
 static func map_size_text(id: String) -> String:
@@ -975,6 +975,11 @@ static func _grand_try_cover(ctx: Dictionary, kind: String, cx: float, cy: float
 	for road in (ctx["roads"] as Array):
 		if r.grow(2.0).intersects(road as Rect2):
 			return false
+	if ctx.has("river_zone") and r.grow(2.0).intersects(ctx["river_zone"] as Rect2):
+		return false
+	for nz in (ctx.get("no_cover_zones", []) as Array):
+		if r.intersects(nz as Rect2):
+			return false
 	if _grand_grid_rect_hit(ctx["bgrid"], ctx["brects"], r.grow(30.0)):
 		return false
 	if _grand_grid_point_hit(ctx["dgrid"], ctx["doors"], r.grow(14.0)):
@@ -1047,6 +1052,11 @@ static func _grand_point_free(ctx: Dictionary, p: Vector2, margin: float) -> boo
 	for road in (ctx["roads"] as Array):
 		if (road as Rect2).grow(12.0).has_point(p):
 			return false
+	if ctx.has("river_zone") and (ctx["river_zone"] as Rect2).grow(20.0).has_point(p):
+		return false
+	for nz in (ctx.get("no_cover_zones", []) as Array):
+		if (nz as Rect2).grow(10.0).has_point(p):
+			return false
 	if _grand_grid_rect_hit(ctx["bgrid"], ctx["brects"], Rect2(p - Vector2(margin, margin), Vector2(margin * 2.0, margin * 2.0))):
 		return false
 	if _grand_grid_rect_hit(ctx["grid"], ctx["crects"], Rect2(p - Vector2(margin, margin), Vector2(margin * 2.0, margin * 2.0))):
@@ -1067,6 +1077,36 @@ static func _grand() -> Dictionary:
 	var roads: Array = [main_road]
 	for er in extra_roads:
 		roads.append(er)
+	# Step 5 river and crossings. The river centre is x=5480, 68.3% of the way
+	# from the US spawn (x=200) to the INS spawn (x=7992): roughly two thirds.
+	# Water x5300..5660 (360 px wide), banks 60 px each side x5240..5720.
+	var river_water_rect: Rect2 = Rect2(5300.0, 0.0, 360.0, 8192.0)
+	var river_bank_w: Rect2 = Rect2(5240.0, 0.0, 60.0, 8192.0)
+	var river_bank_e: Rect2 = Rect2(5660.0, 0.0, 60.0, 8192.0)
+	var river_corridor: Rect2 = Rect2(5240.0, 0.0, 480.0, 8192.0)
+	var river_approaches: Array = [
+		Rect2(4780.0, 3920.0, 520.0, 320.0), Rect2(5660.0, 3920.0, 540.0, 320.0),
+		Rect2(4800.0, 1210.0, 500.0, 140.0), Rect2(5660.0, 1210.0, 500.0, 140.0),
+		Rect2(4760.0, 6680.0, 540.0, 320.0), Rect2(5660.0, 6680.0, 540.0, 320.0),
+		Rect2(4800.0, 2450.0, 500.0, 130.0), Rect2(5660.0, 2450.0, 500.0, 130.0)
+	]
+	var river_lanes: Array = [
+		Rect2(4780.0, 1210.0, 1400.0, 140.0), Rect2(4780.0, 2450.0, 1400.0, 130.0),
+		Rect2(4780.0, 3920.0, 1400.0, 320.0), Rect2(4760.0, 6680.0, 1420.0, 320.0)
+	]
+	var crossing_defs: Array = [
+		{"id": "footbridge", "name": "NORTH FOOTBRIDGE", "kind": "footbridge", "gap": Rect2(5300.0, 1260.0, 360.0, 30.0), "width": 30.0, "deck": Rect2(5240.0, 1260.0, 480.0, 30.0), "start": Vector2(5050.0, 1275.0), "target": Vector2(5950.0, 1275.0), "west_approach": Rect2(4800.0, 1210.0, 500.0, 140.0), "east_approach": Rect2(5660.0, 1210.0, 500.0, 140.0), "vehicle": false, "infantry": true, "vehicle_slow": 1.0},
+		{"id": "collapsed_bank", "name": "NORTH COLLAPSED BANK", "kind": "collapsed_bank", "gap": Rect2(5300.0, 2500.0, 360.0, 30.0), "width": 30.0, "deck": Rect2(5240.0, 2500.0, 480.0, 30.0), "start": Vector2(5050.0, 2515.0), "target": Vector2(5950.0, 2515.0), "west_approach": Rect2(4800.0, 2450.0, 500.0, 130.0), "east_approach": Rect2(5660.0, 2450.0, 500.0, 130.0), "vehicle": false, "infantry": true, "vehicle_slow": 1.0},
+		{"id": "road_bridge", "name": "MAIN ROAD BRIDGE", "kind": "road_bridge", "gap": Rect2(5300.0, 4000.0, 360.0, 160.0), "width": 160.0, "deck": Rect2(5240.0, 4000.0, 480.0, 160.0), "start": Vector2(5050.0, 4080.0), "target": Vector2(5950.0, 4080.0), "west_approach": Rect2(4780.0, 3920.0, 520.0, 320.0), "east_approach": Rect2(5660.0, 3920.0, 540.0, 320.0), "vehicle": true, "infantry": true, "vehicle_slow": 1.0},
+		{"id": "ford", "name": "SOUTH FORD", "kind": "ford", "gap": Rect2(5300.0, 6760.0, 360.0, 160.0), "width": 160.0, "deck": Rect2(5240.0, 6760.0, 480.0, 160.0), "start": Vector2(5050.0, 6840.0), "target": Vector2(5950.0, 6840.0), "west_approach": Rect2(4760.0, 6680.0, 540.0, 320.0), "east_approach": Rect2(5660.0, 6680.0, 540.0, 320.0), "vehicle": true, "infantry": true, "vehicle_slow": 0.40}
+	]
+	var river_nav_inf: Array = [
+		Rect2(5300.0, 0.0, 360.0, 1260.0), Rect2(5300.0, 1290.0, 360.0, 1210.0), Rect2(5300.0, 2530.0, 360.0, 1470.0),
+		Rect2(5300.0, 4160.0, 360.0, 2600.0), Rect2(5300.0, 6920.0, 360.0, 1272.0)
+	]
+	var river_nav_tank: Array = [
+		Rect2(5300.0, 0.0, 360.0, 4000.0), Rect2(5300.0, 4160.0, 360.0, 2600.0), Rect2(5300.0, 6920.0, 360.0, 1272.0)
+	]
 	var col_x: Array = [250.0, 1360.0, 4200.0, 6920.0]
 	var col_w: Array = [930.0, 2600.0, 2560.0, 1020.0]
 	var row_y: Array = [190.0, 1360.0, 4200.0, 6920.0]
@@ -1080,8 +1120,8 @@ static func _grand() -> Dictionary:
 	]
 	var landmark_defs: Dictionary = {
 		"1,1,5": {"name": "GRAND MOSQUE", "short": "MOSQUE", "house": "mosque", "w": 470.0, "h": 300.0, "style": "mosque"},
-		"1,2,5": {"name": "GRAND BAZAAR HALL", "short": "BAZAAR", "house": "warehouse", "w": 500.0, "h": 300.0, "style": "bazaar"},
-		"2,2,5": {"name": "DEPOT WAREHOUSE", "short": "DEPOT", "house": "warehouse", "w": 500.0, "h": 310.0, "style": "depot"},
+		"1,2,4": {"name": "GRAND BAZAAR HALL", "short": "BAZAAR", "house": "warehouse", "w": 500.0, "h": 300.0, "style": "bazaar"},
+		"2,2,4": {"name": "DEPOT WAREHOUSE", "short": "DEPOT", "house": "warehouse", "w": 500.0, "h": 310.0, "style": "depot"},
 		"1,0,3": {"name": "CITADEL GATEHOUSE", "short": "GATE", "house": "police_post", "w": 410.0, "h": 260.0, "style": "gate"},
 		"1,3,2": {"name": "BAZAAR CLINIC", "short": "CLINIC", "house": "clinic", "w": 430.0, "h": 275.0, "style": "clinic"},
 		"2,3,5": {"name": "RIVERSIDE STATION", "short": "STATION", "house": "police_post", "w": 440.0, "h": 285.0, "style": "station"},
@@ -1193,15 +1233,126 @@ static func _grand() -> Dictionary:
 	var obj_pos: Array = []
 	for o in objectives:
 		obj_pos.append((o as Dictionary)["pos"])
+	# Step 5: keep buildings out of the river, its banks, the approaches and lanes.
+	var kept_buildings: Array = []
+	for b0 in buildings_data:
+		var r0: Rect2 = (b0 as Dictionary)["rect"]
+		var wet: bool = r0.intersects(river_corridor)
+		if not wet:
+			for ar0 in river_lanes:
+				if r0.intersects(ar0 as Rect2):
+					wet = true
+					break
+		if not wet:
+			kept_buildings.append(b0)
+	buildings_data = kept_buildings
+	# Fill back to 140 buildings in free city gaps with compact river-row houses.
+	var rep_rects: Array = []
+	for b1 in buildings_data:
+		rep_rects.append((b1 as Dictionary)["rect"])
+	var rep_sizes: Array = [Vector2(210.0, 140.0), Vector2(180.0, 120.0), Vector2(150.0, 104.0), Vector2(126.0, 90.0), Vector2(108.0, 78.0)]
+	var rep_house: Array = ["house_01", "house_02", "house_03", "corner_shop"]
+	var rep_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rep_rng.seed = 515051
+	var rep_attempts: int = 0
+	var rep_counter: int = 1
+	while buildings_data.size() < 140 and rep_attempts < 60000:
+		rep_attempts += 1
+		var rsz: Vector2 = rep_sizes[rep_attempts % rep_sizes.size()]
+		var rcx: float = rep_rng.randf_range(300.0, 7892.0)
+		var rcy: float = rep_rng.randf_range(130.0, 8060.0)
+		var cand: Rect2 = Rect2(rcx - rsz.x * 0.5, rcy - rsz.y * 0.5, rsz.x, rsz.y)
+		if cand.position.x < 260.0 or cand.position.y < 90.0 or cand.end.x > 7932.0 or cand.end.y > 8100.0:
+			continue
+		if cand.grow(10.0).intersects(river_corridor):
+			continue
+		var rep_blocked: bool = false
+		for ar1 in river_lanes:
+			if cand.grow(8.0).intersects(ar1 as Rect2):
+				rep_blocked = true
+				break
+		if not rep_blocked:
+			for ar2 in river_approaches:
+				if cand.grow(8.0).intersects(ar2 as Rect2):
+					rep_blocked = true
+					break
+		if not rep_blocked:
+			for rd in roads:
+				if cand.grow(8.0).intersects(rd as Rect2):
+					rep_blocked = true
+					break
+		if not rep_blocked:
+			for oldr in rep_rects:
+				if cand.grow(22.0).intersects(oldr as Rect2):
+					rep_blocked = true
+					break
+		if not rep_blocked:
+			for sp in spawn_pts:
+				if cand.grow(40.0).has_point(sp as Vector2):
+					rep_blocked = true
+					break
+		if not rep_blocked:
+			for lm_c in landmark_centers.values():
+				if cand.grow(16.0).has_point(lm_c as Vector2):
+					rep_blocked = true
+					break
+		if rep_blocked:
+			continue
+		buildings_data.append({"rect": cand, "house_id": String(rep_house[rep_counter % rep_house.size()]), "name": "RIVER ROW HOUSE %02d" % rep_counter, "short": "HOUSE"})
+		rep_rects.append(cand)
+		rep_counter += 1
+	brects.clear()
+	doors.clear()
+	for b2 in buildings_data:
+		var br2: Rect2 = (b2 as Dictionary)["rect"]
+		brects.append(br2)
+		doors.append(Vector2(br2.position.x + br2.size.x * 0.5, br2.position.y))
+		doors.append(Vector2(br2.position.x + br2.size.x * 0.5, br2.end.y))
 	var covers: Array = []
 	var ctx: Dictionary = {
 		"covers": covers, "crects": [], "brects": brects, "roads": roads, "spawns": spawn_pts,
-		"obj_pos": obj_pos, "doors": doors, "limit": 900, "grid": {}, "bgrid": {}, "dgrid": {}
+		"obj_pos": obj_pos, "doors": doors, "limit": 900, "grid": {}, "bgrid": {}, "dgrid": {},
+		"river_zone": river_corridor, "no_cover_zones": river_approaches
 	}
 	for bi in range(brects.size()):
 		_grand_grid_add(ctx["bgrid"], bi, brects[bi] as Rect2)
 	for di in range(doors.size()):
 		_grand_grid_add_point(ctx["dgrid"], di, doors[di] as Vector2)
+	# Step 5 curated crossing covers: near (west) approach form-up cover and far
+	# (east) bank lip cover at every crossing, with broken-ground rubble.
+	var curated_covers: Array = [
+		_cover("sandbags", 4860, 3940, 100, 24, true, false),
+		_cover("barrier", 4860, 4200, 90, 20, true, false),
+		_cover("crates", 5000, 3942, 48, 44, false, true, true, false),
+		_cover("sandbags", 5690, 3955, 100, 24, true, false),
+		_cover("barrier", 5690, 4185, 90, 20, true, false),
+		_cover("rubble", 5820, 4190, 110, 55, true, false, true, false),
+		_cover("sandbags", 4880, 1222, 100, 24, true, false),
+		_cover("barrier", 4880, 1310, 90, 20, true, false),
+		_cover("crates", 5020, 1300, 48, 44, false, true, true, false),
+		_cover("sandbags", 5690, 1222, 100, 24, true, false),
+		_cover("barrier", 5690, 1310, 90, 20, true, false),
+		_cover("rubble", 5820, 1300, 110, 55, true, false, true, false),
+		_cover("sandbags", 4860, 6700, 100, 24, true, false),
+		_cover("barrier", 4860, 6960, 90, 20, true, false),
+		_cover("crates", 5000, 6702, 48, 44, false, true, true, false),
+		_cover("sandbags", 5690, 6715, 100, 24, true, false),
+		_cover("barrier", 5690, 6945, 90, 20, true, false),
+		_cover("rubble", 5820, 6950, 110, 55, true, false, true, false),
+		_cover("sandbags", 4880, 2462, 100, 24, true, false),
+		_cover("barrier", 4880, 2550, 90, 20, true, false),
+		_cover("crates", 5020, 2536, 48, 44, false, true, true, false),
+		_cover("sandbags", 5690, 2462, 100, 24, true, false),
+		_cover("barrier", 5690, 2550, 90, 20, true, false),
+		_cover("rubble", 5820, 2536, 110, 55, true, false, true, false)
+	]
+	for cc in curated_covers:
+		var ccd: Dictionary = cc as Dictionary
+		var cidx: int = covers.size()
+		covers.append(ccd)
+		var ccr: Rect2 = ccd["rect"] as Rect2
+		(ctx["crects"] as Array).append(ccr)
+		_grand_grid_add(ctx["grid"], cidx, ccr)
 	# Curated landmark covers and the open Garden Park.
 	for f in features:
 		var fd: Dictionary = f
@@ -1276,7 +1427,7 @@ static func _grand() -> Dictionary:
 	# Fill the remaining courtyards and gaps to 900 covers.
 	var scatter_kinds: Array = ["tree", "planter", "crates", "drums", "barrier", "sandbags", "dumpster", "car", "low_wall", "fence", "stall", "rubble", "container"]
 	var attempts: int = 0
-	while covers.size() < 900 and attempts < 12000:
+	while covers.size() < 900 and attempts < 30000:
 		attempts += 1
 		var skind: String = String(scatter_kinds[(attempts * 7 + rng.randi_range(0, 4)) % scatter_kinds.size()])
 		var sx: float = rng.randf_range(276.0, 7910.0)
@@ -1305,6 +1456,11 @@ static func _grand() -> Dictionary:
 			continue
 		var sr: Rect2 = sk["rect"]
 		patches.append({"kind": String(skip_kinds[si % skip_kinds.size()]), "rect": sr.grow(-36.0)})
+	# Broken ground on the far (east) side of every crossing and the near form-up aprons.
+	for brp in [Rect2(5720, 3900, 520, 380), Rect2(5720, 1190, 500, 200), Rect2(5720, 6660, 520, 380), Rect2(5720, 2430, 500, 190)]:
+		patches.append({"kind": "dirt", "rect": brp as Rect2})
+	for nrp in [Rect2(4780, 3900, 520, 380), Rect2(4800, 1190, 500, 200), Rect2(4760, 6660, 540, 380), Rect2(4800, 2430, 500, 190)]:
+		patches.append({"kind": "sand", "rect": nrp as Rect2})
 	# Decorative palms and trees: guaranteed roadside rows plus open courtyard spots.
 	var palm_points: Array = []
 	var tree_points: Array = []
@@ -1372,7 +1528,7 @@ static func _grand() -> Dictionary:
 		{"sheet": "traffic_controls", "key": "signpost", "pos": Vector2(6960.0, 1200.0), "scale": 0.5, "rot": 0.0},
 		{"sheet": "street_furniture", "key": "bus_stop", "pos": Vector2(1700.0, 3950.0), "scale": 0.5, "rot": 0.0},
 		{"sheet": "street_furniture", "key": "bus_stop", "pos": Vector2(6420.0, 4220.0), "scale": 0.5, "rot": 0.0},
-		{"sheet": "traffic_controls", "key": "antenna_mast", "pos": Vector2(5460.0, 1220.0), "scale": 0.45, "rot": 0.0},
+		{"sheet": "traffic_controls", "key": "antenna_mast", "pos": Vector2(4740.0, 1160.0), "scale": 0.45, "rot": 0.0},
 		{"sheet": "traffic_controls", "key": "sat_dish_pole", "pos": Vector2(3100.0, 1220.0), "scale": 0.45, "rot": 0.0},
 		{"sheet": "traffic_controls", "key": "traffic_light_intact", "pos": Vector2(3985.0, 3985.0), "scale": 0.5, "rot": 0.0},
 		{"sheet": "traffic_controls", "key": "traffic_light_damaged", "pos": Vector2(4185.0, 4185.0), "scale": 0.5, "rot": 0.0},
@@ -1394,7 +1550,13 @@ static func _grand() -> Dictionary:
 		{"text": "SOUTH ROAD", "pos": Vector2(1560.0, 6778.0)},
 		{"text": "WEST ROAD", "pos": Vector2(1218.0, 2960.0)},
 		{"text": "EAST ROAD", "pos": Vector2(6778.0, 2960.0)},
-		{"text": "CITADEL GATE", "pos": Vector2(3520.0, 3910.0)}
+		{"text": "CITADEL GATE", "pos": Vector2(3520.0, 3910.0)},
+		{"text": "US NEAR BANK", "pos": Vector2(5480.0, 5600.0)},
+		{"text": "MAIN ROAD BRIDGE", "pos": Vector2(5480.0, 3910.0)},
+		{"text": "NORTH FOOTBRIDGE", "pos": Vector2(5480.0, 1160.0)},
+		{"text": "SOUTH FORD", "pos": Vector2(5480.0, 7040.0)},
+		{"text": "COLLAPSED BANK", "pos": Vector2(5480.0, 2390.0)},
+		{"text": "INS FAR BANK", "pos": Vector2(6600.0, 5600.0)}
 	]
 	return {
 		"id": GRAND_ID, "name": "GRAND CITADEL", "subtitle": "FOUR QUARTERS",
@@ -1422,5 +1584,9 @@ static func _grand() -> Dictionary:
 		"ins_mortar_pos": [Vector2(8102.0, 7990.0), Vector2(8080.0, 8002.0), Vector2(8102.0, 8014.0)],
 		"hornet_pos": Vector2(7600.0, 4080.0), "fo_pos": Vector2(170.0, 7840.0),
 		"palms": palms, "trees": trees, "env_props": env_props,
-		"sector_labels": sector_labels, "ground_patches": patches
+		"sector_labels": sector_labels, "ground_patches": patches,
+		"river": {"center_x": 5480.0, "water": river_water_rect, "banks": [river_bank_w, river_bank_e], "corridor": river_corridor, "approaches": river_approaches},
+		"crossings": crossing_defs,
+		"river_nav_inf": river_nav_inf, "river_nav_tank": river_nav_tank,
+		"ford_rects": [Rect2(5240.0, 6760.0, 480.0, 160.0)]
 	}
