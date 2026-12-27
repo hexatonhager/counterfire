@@ -493,6 +493,10 @@ static func _draw_debrief(v, w: float, h: float) -> void:
 	# The result word sits in the top bar of the frame.
 	var bar_text: Color = Color("#1b1410") if won else (CFTheme.COL_BAD if state == "civ_fail" else CFTheme.COL_TEXT)
 	CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(panel.position.x + pad, panel.position.y + float(lay["bar_h"]) * 0.16), String(d["result"]), 20 if compact else 26, bar_text)
+	# The three medals of the rank_medals atlas in the band, beside the win-fail
+	# badge: the same row, lit and dim, that the after-action report draws.
+	var band: Rect2 = Rect2(panel.position.x + 12.0, panel.position.y + 10.0, panel.size.x - 24.0, float(lay["bar_h"]))
+	CFEndcard.draw_stars(v, band, int(d.get("stars", 0)), bar_text, CFEndcard.badge_width(band, card))
 	# Mission name and the side.
 	var title_y: float = lay["title_y"]
 	CFTheme.text(v, CFTheme.F_COND_BOLD, Vector2(panel.position.x + pad, title_y), String(d["title"]), 17 if compact else 22, Color(0.96, 0.93, 0.85))

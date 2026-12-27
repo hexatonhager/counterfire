@@ -22,6 +22,18 @@ const BTN_HOVER: String = "endcard_button_hover_9slice_256x72.png"
 const BTN2: String = "endcard_button_secondary_9slice_256x72.png"
 const BTN2_HOVER: String = "endcard_button_secondary_hover_9slice_256x72.png"
 
+## The three medal marks of the rank_medals atlas, in the order the
+## after-action report draws them. An earned medal draws at full strength, an
+## unearned one dim, the same rule the report's star row uses.
+const STAR_MARKS: Array[String] = ["bronze_star", "silver_cross", "valor_shield"]
+const STAR_SHEET: String = "rank_medals"
+## 21.3 canvas px is 32 device px on a 2400 x 1080 phone at the 1.5 stretch, so
+## the 64 px atlas cell draws at 0.5x: never an upscale. Same size as the
+## roster medal.
+const STAR_PX: float = 21.3
+const STAR_GAP: float = 4.0
+const STAR_DIM: float = 0.34
+
 ## 9-slice borders, as art/cf-endcard-manifest.json lists them.
 const M_PANEL: float = 40.0
 const M_BAND: float = 28.0
@@ -109,6 +121,35 @@ static func draw_card(ci: CanvasItem, panel: Rect2, lay: Dictionary, won: bool, 
 	var well: Rect2 = Rect2(panel.position.x + pad - 6.0, float(lay["reason_y"]) - 6.0, panel.size.x - pad * 2.0 + 12.0, reason_step * 2.0 + 12.0)
 	draw_nine(ci, REASON, well, M_REASON)
 	return true
+
+
+## The three medals, right to left from the right end of the band, so the row
+## sits inside the bar next to the win-fail badge. badge_w is the badge the
+## card drew at the far end of the band, 0 when no card was drawn. tint is the
+## colour of the result word, dark on the win band and light on the fail band.
+## Returns how many medals were drawn, 0 when the atlas is missing.
+static func draw_stars(ci, band: Rect2, stars: int, tint: Color, badge_w: float) -> int:
+	if band.size.y < STAR_PX + 4.0:
+		return 0
+	var x: float = band.end.x - 12.0 - (badge_w + 8.0 if badge_w > 0.0 else 0.0)
+	var y: float = band.position.y + band.size.y * 0.5
+	var n: int = 0
+	for i in range(STAR_MARKS.size()):
+		var c: Color = tint
+		c.a = tint.a * (1.0 if i < stars else STAR_DIM)
+		var cx: float = x - STAR_PX * 0.5
+		if ci._icon(STAR_SHEET, STAR_MARKS[i], Vector2(cx, y), STAR_PX, c):
+			n += 1
+		x = cx - STAR_PX * 0.5 - STAR_GAP
+	return n
+
+## The width of the badge the card draws at the right end of the band, 0 when
+## no card is drawn.
+static func badge_width(band: Rect2, card: bool) -> float:
+	if not card:
+		return 0.0
+	var badge: int = 64
+	return minf(float(badge), band.size.y - 8.0)
 
 
 ## The reason line's left inset, so it clears the well's muted bar.

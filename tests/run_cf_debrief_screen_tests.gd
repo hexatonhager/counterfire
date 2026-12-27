@@ -181,6 +181,73 @@ func test_art_hooks() -> void:
 	check(main_src.contains("screen = \"debrief\""), "the controller opens the debrief at the end of a battle")
 	check(main_src.contains("CFDebrief.next_mission_id("), "CONTINUE reads the next mission from the debrief table")
 
+## A probe canvas that records each medal draw, so the test reads the row the
+## card lays out without a renderer.
+class MedalProbe extends Node2D:
+	var keys: Array = []
+	var centers: Array = []
+	var alphas: Array = []
+	var sizes: Array = []
+	var sheets: Array = []
+
+	func _icon(sheet_id: String, key: String, center: Vector2, size: float, tint: Color) -> bool:
+		sheets.append(sheet_id)
+		keys.append(key)
+		centers.append(center)
+		alphas.append(tint.a)
+		sizes.append(size)
+		return true
+
+## The rank medals on the end screen: the three marks of the rank_medals atlas,
+## the star count of the battle from the sim, and the row laid out in the band.
+func test_end_medals() -> void:
+	check(CFEndcard.STAR_MARKS.size() == 3, "three medals on the end screen", str(CFEndcard.STAR_MARKS.size()))
+	check(CFEndcard.STAR_MARKS[0] == "bronze_star" and CFEndcard.STAR_MARKS[1] == "silver_cross" and CFEndcard.STAR_MARKS[2] == "valor_shield", "the row is bronze star, silver cross, valor shield", str(CFEndcard.STAR_MARKS))
+	check(CFEndcard.STAR_SHEET == "rank_medals", "the medals come from the rank_medals atlas", CFEndcard.STAR_SHEET)
+	for k in CFEndcard.STAR_MARKS:
+		check(not CFArt.ui_icon("rank_medals", k).is_empty(), "the atlas carries the %s medal" % k, k)
+	check(is_equal_approx(CFEndcard.STAR_PX, 21.3), "the medal is 21.3 canvas px", str(CFEndcard.STAR_PX))
+	check(is_equal_approx(CFEndcard.STAR_PX * 1.5, 31.95), "21.3 canvas is 32 device px at the 1.5 phone stretch", str(CFEndcard.STAR_PX * 1.5))
+	check(CFEndcard.STAR_PX <= 64.0, "21.3 px off a 64 px cell is a downscale, never an upscale", str(CFEndcard.STAR_PX))
+	# The star count is the sim's own count, a loss earns none.
+	var win: SimWorld = _world("first_contact")
+	win._set_result("us", "Insurgent cell killed or captured - the block is clear")
+	check(CFDebrief.stars(win) == win.compute_stars(), "the debrief reads the star count from the sim", str(CFDebrief.stars(win)))
+	check(int(CFDebrief.build(win)["stars"]) == win.compute_stars(), "the debrief dictionary carries the stars", str(CFDebrief.build(win)["stars"]))
+	var lost: SimWorld = _world("hold_the_line")
+	lost._set_result("ins", "Defenders lost all objectives")
+	check(CFDebrief.stars(lost) == 0, "a lost battle earns no stars", str(CFDebrief.stars(lost)))
+	check(CFDebrief.stars(null) == 0, "no world reads as no stars")
+	# The row: three medals, right to left, the earned ones lit.
+	var probe: MedalProbe = MedalProbe.new()
+	var band: Rect2 = Rect2(0.0, 0.0, 456.0, 33.0)
+	var tint: Color = Color("#1b1410")
+	var n: int = CFEndcard.draw_stars(probe, band, 2, tint, 0.0)
+	check(n == 3 and probe.keys.size() == 3, "all three medals draw", str(n))
+	check(probe.keys == ["bronze_star", "silver_cross", "valor_shield"], "the medals draw in row order right to left", str(probe.keys))
+	check(is_equal_approx(float(probe.alphas[0]), 1.0) and is_equal_approx(float(probe.alphas[1]), 1.0), "two earned stars read lit", str(probe.alphas))
+	check(is_equal_approx(float(probe.alphas[2]), CFEndcard.STAR_DIM), "the unearned medal reads dim", str(probe.alphas[2]))
+	check(is_equal_approx(float(probe.sizes[0]), CFEndcard.STAR_PX), "the medal draws at the 21.3 canvas size", str(probe.sizes[0]))
+	for i in range(probe.centers.size()):
+		var c: Vector2 = probe.centers[i]
+		check(is_equal_approx(c.y, band.size.y * 0.5), "medal %d sits on the band's centre line" % i, str(c.y))
+		check(c.x - CFEndcard.STAR_PX * 0.5 >= band.position.x and c.x + CFEndcard.STAR_PX * 0.5 <= band.end.x, "medal %d stays inside the band" % i, str(c.x))
+	var gap: float = (float(probe.centers[0].x) - float(probe.centers[1].x)) - CFEndcard.STAR_PX
+	check(is_equal_approx(gap, CFEndcard.STAR_GAP), "the medals keep the 4 px gap", str(gap))
+	# The win-fail badge keeps its room at the right end.
+	var probe2: MedalProbe = MedalProbe.new()
+	var badge: float = CFEndcard.badge_width(band, true)
+	check(is_equal_approx(badge, 25.0), "the compact badge is 25 canvas in a 33 canvas band", str(badge))
+	CFEndcard.draw_stars(probe2, band, 3, tint, badge)
+	check(float(probe2.centers[0].x) + CFEndcard.STAR_PX * 0.5 <= band.end.x - badge - 8.0, "the medals clear the badge", str(probe2.centers[0].x))
+	check(not CFEndcard.draw_stars(probe2, Rect2(0.0, 0.0, 456.0, 20.0), 3, tint, 0.0) > 0, "a band too short for a medal draws none")
+	check(is_equal_approx(CFEndcard.badge_width(band, false), 0.0), "no card means no badge room")
+	# The screen calls the row with the result word's colour, so it reads on the band.
+	var ui_src: String = CFUiSource.text()
+	check(ui_src.contains("CFEndcard.draw_stars("), "the end screen draws the medal row")
+	check(ui_src.contains("CFEndcard.badge_width("), "the end screen keeps the badge room")
+	check(ui_src.contains("int(d.get(\"stars\", 0))"), "the end screen reads the star count from the debrief")
+
 ## Reach the debrief from a campaign mission and from a custom game, with the
 ## two words doing their work. An existing mode keeps the report.
 func test_flow() -> void:
@@ -258,6 +325,7 @@ func _init() -> void:
 	test_next_mission()
 	test_layout()
 	test_art_hooks()
+	test_end_medals()
 	test_flow()
 	print("CHECKS: %d FAILURES: %d" % [checks, fails])
 	quit(0 if fails == 0 else 1)

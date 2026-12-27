@@ -29,6 +29,28 @@ side of it: the debrief screen now draws that card instead of the plain plate.
 
 Set either on the screen before a pad run to compare, no code change needed.
 
+## Medal row
+
+The end card had no medal row, while the after-action report that a custom game
+gets draws the three marks of the `art/ui/icons/rank_medals` atlas. The card now
+draws that same row, so a campaign mission and a custom game end on the same
+reading:
+
+- `CFEndcard.STAR_MARKS`: `bronze_star`, `silver_cross`, `valor_shield`, the
+  report's order.
+- `CFEndcard.draw_stars(ci, band, stars, tint, badge_w)`: three medals, right to
+  left, from the right end of the band, clearing the win-fail badge by
+  `badge_w + 8`. An earned medal draws solid, an unearned one at alpha 0.34,
+  the report's rule. Returns how many drew, 0 when the atlas is missing.
+- The tint is the result word's colour: dark `#1b1410` on the amber win band,
+  the fail colour on the red band, so one medal file reads on both.
+- Size 21.3 canvas px, the roster medal's size. On a 2400 x 1080 phone at the
+  1.5 stretch that is 32 device px, and the 64 px atlas cell draws at 0.5x, so
+  the phone never upscales it. A band shorter than a medal draws none.
+- The count comes from `CFDebrief.stars(world)`, which reads
+  `world.compute_stars()`: the same number the report shows, 0 on a loss, 0 to
+  3 on a win. The debrief dictionary carries it as `stars`.
+
 ## Pay row
 
 The set has a pay row, but this game's debrief has no pay number: `CFDebrief`
