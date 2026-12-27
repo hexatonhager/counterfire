@@ -61,6 +61,10 @@ const RESUPPLY_MAG_FRACTION: float = 0.5
 const NO_DAMAGE_END_TICKS: int = 1200
 ## AI drops a move target that gives no damage and no cell change for this long.
 const AI_STUCK_WAIT_TICKS: int = 300
+## How close a known live enemy has to be for a held squad to take the ground
+## again. The longest faction desired range is 240 px, so 300 px is inside the
+## reach the squad can still fight from without walking away from its ground.
+const HELD_RETASK_RADIUS: float = 300.0
 
 var seed_value: int = 20261216
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -2787,6 +2791,74 @@ func _grand_squad_objective(uid: int, team: int) -> Vector2:
 	var off_y: float = (slot_i - 1.5) * 42.0
 	return clamp_world(Vector2(base.x, base.y + off_y), 40.0)
 
+## True when a squad on hold must move again: the objective it holds has
+## changed hands, or a live enemy it knows about stands within
+## HELD_RETASK_RADIUS. The objective owner is read when the squad takes the
+## ground, so a squad that holds ground keeps holding it while the same side
+## owns the ground.
+func _grand_held_retask(uid: int, team: int, centroid: Vector2) -> bool:
+	var unit: Dictionary = units[uid]
+	if not objectives.is_empty():
+		var n: int = objectives.size()
+		var squads: Array[int] = team_squad_ids(team)
+		var sidx: int = squads.find(uid)
+		if sidx < 0:
+			sidx = 0
+		var oi: int = sidx % n
+		var owner: int = int(objectives[oi]["owner_team"])
+		if not unit.has("hold_owner") or int(unit.get("hold_obj", -1)) != oi:
+			unit["hold_owner"] = owner
+			unit["hold_obj"] = oi
+		elif owner != int(unit["hold_owner"]):
+			unit["hold_owner"] = owner
+			return true
+	if _grand_held_threat(team, centroid) != Vector2.INF:
+		return true
+	return false
+
+## Read the owner of the objective this squad holds, so a later change of hands
+## is seen. Called when the squad takes the ground, and again on the first check
+## of a hold the squad was given some other way.
+func _grand_hold_owner_mark(uid: int, team: int) -> void:
+	if objectives.is_empty():
+		return
+	var unit: Dictionary = units[uid]
+	var n: int = objectives.size()
+	var sidx: int = team_squad_ids(team).find(uid)
+	if sidx < 0:
+		sidx = 0
+	var oi: int = sidx % n
+	unit["hold_obj"] = oi
+	unit["hold_owner"] = int(objectives[oi]["owner_team"])
+
+## The closest live enemy the squad knows about inside HELD_RETASK_RADIUS, or
+## Vector2.INF. A man counts as known when he is spotted for this team, or when
+## a squad of this team saw him in the last 8 s.
+func _grand_held_threat(team: int, centroid: Vector2) -> Vector2:
+	var enemy_team: int = 1 - team
+	var best: Vector2 = Vector2.INF
+	var best_d: float = HELD_RETASK_RADIUS
+	for e in soldiers:
+		if not e.is_effective() or e.team != enemy_team:
+			continue
+		if e.spot_timer(team) <= 0.001:
+			continue
+		var d: float = centroid.distance_to(e.pos)
+		if d <= best_d:
+			best_d = d
+			best = e.pos
+	if best != Vector2.INF:
+		return best
+	for uid in team_squad_ids(team):
+		var seen: Vector2 = units[uid]["ai_last_seen"]
+		if seen == Vector2.INF or time - float(units[uid]["ai_last_seen_time"]) >= 8.0:
+			continue
+		var d2: float = centroid.distance_to(seen)
+		if d2 <= best_d:
+			best_d = d2
+			best = seen
+	return best
+
 ## Firefight AI for 32 vs 32: every squad advances toward its assigned sector,
 ## using cover bounds when possible and a free-world step when the path is blocked.
 func _ai_grand_firefight(uid: int, team: int, centroid: Vector2) -> void:
@@ -2806,10 +2878,23 @@ func _ai_grand_firefight(uid: int, team: int, centroid: Vector2) -> void:
 		var since_lane: float = time - float(unit.get("lane_time", -100.0))
 		if moved_px < 240.0 and since_lane < 4.0 and time - float(unit["ai_order_time"]) < 8.0:
 			return
+	var retasked: bool = false
+	if bool(unit["holding"]) and _grand_held_retask(uid, team, centroid):
+		# The squad takes the ground again: a plain move order to its own lane
+		# clears the hold, and the next bound goes at the threat it can see.
+		CFWorldOrders.issue_move_order(self, uid, centroid, float(unit["order_facing"]), float(unit["order_frontage"]))
+		unit["ai_order_time"] = -100.0
+		unit.erase("hold_owner")
+		retasked = true
 	var contact: bool = _unit_has_contact(unit, team)
 	var mission_hold: bool = bool(unit["holding"])
 	var on_objective_leg: bool = bool(unit.get("lane_reached", false))
 	var target: Vector2 = _grand_squad_objective(uid, team) if on_objective_leg else _grand_squad_target(uid, team, centroid)
+	if retasked:
+		var threat: Vector2 = _grand_held_threat(team, centroid)
+		if threat != Vector2.INF:
+			target = threat
+			on_objective_leg = true
 	if target == Vector2.INF:
 		return
 	var dist: float = centroid.distance_to(target)
@@ -2827,10 +2912,11 @@ func _ai_grand_firefight(uid: int, team: int, centroid: Vector2) -> void:
 			dist = centroid.distance_to(target)
 			unit["lane_from"] = centroid
 			unit["lane_time"] = time
-		if (on_objective_leg or contact or mission_hold) and dist <= 95.0:
+		if (on_objective_leg or contact or mission_hold) and dist <= 95.0 and not retasked:
 			if not bool(unit["holding"]):
 				issue_hold_order(uid)
 				unit["ai_order_time"] = time
+				_grand_hold_owner_mark(uid, team)
 			return
 	var used: Array = unit.get("lane_used", [])
 	var adv: Vector2 = _ai_choose_advance_target(uid, target, centroid, used if (on_objective_leg and not contact) else [])
