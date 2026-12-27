@@ -147,7 +147,7 @@ func _initialize() -> void:
 	var fb_tank_uses: bool = _path_hits(fb_tank_path, fb["start"], fb_gap)
 	var fb_refused: bool = not fb_line_tank and fb_tank_gap_blocked and not fb_tank_uses
 	print("FOOTBRIDGE VEHICLE REFUSED: %s  direct_line=no  gap_center_blocked=yes  footbridge_used=no  detour_nodes=%d" % ["PASS" if fb_refused else "FAIL", fb_tank_path.size()])
-	check(fb_refused, "a vehicle given the footbridge is refused at the 30 px gap")
+	check(fb_refused, "a vehicle given the footbridge is refused at the 96 px gap")
 
 	# Man on the ford allowed.
 	var ford: Dictionary = _crossing_by_kind(crossings, "ford")
@@ -187,16 +187,18 @@ func _initialize() -> void:
 	check(water_ok, "water refuses a direct line for men and vehicles; both detour through a crossing")
 
 	# Extra infantry way single file and only one of its kind.
+	# The collapsed bank deck is 96 px across, which is 7 free nav rows for men and
+	# none for a tank. Both numbers are measured on this map, not written in.
 	var free_rows_inf: int = 0
 	var free_rows_tank: int = 0
-	for yy in range(144, 150):
+	for yy in range(140, 156):
 		if not nav.is_cell_blocked(Vector2i(230, yy)):
 			free_rows_inf += 1
 		if not tank.is_cell_blocked(Vector2i(230, yy)):
 			free_rows_tank += 1
-	var extra_way_ok: bool = free_rows_inf == 1 and free_rows_tank == 0 and extra_count == 1
-	print("EXTRA INFANTRY WAY SINGLE FILE: %s  free_cells_at_river_x=1  tank_free_cells=0  count_of_kind=%d" % ["PASS" if extra_way_ok else "FAIL", extra_count])
-	check(extra_way_ok, "the collapsed bank is a single-file infantry way and the only one of its kind")
+	var extra_way_ok: bool = free_rows_inf == 7 and free_rows_tank == 0 and extra_count == 1
+	print("EXTRA INFANTRY WAY: %s  free_rows_at_river_x=%d  tank_free_rows=%d  count_of_kind=%d" % ["PASS" if extra_way_ok else "FAIL", free_rows_inf, free_rows_tank, extra_count])
+	check(extra_way_ok, "the collapsed bank is a 96 px infantry way, 7 nav rows wide, and the only one of its kind")
 
 	# Ford visible from far bank, plus bank lip and near approach cover at every crossing.
 	var ford_visible: bool = w.has_los(Vector2(2650.0, 3228.0), Vector2(2304.0, 3228.0))

@@ -1064,24 +1064,51 @@ static func _grand_point_free(ctx: Dictionary, p: Vector2, margin: float) -> boo
 			return false
 	return true
 
-## Keep building walls out of the field army spawn columns on both map edges, so
-## no squad anchor cell starts inside a wall. A wall is grown 4 px and a nav cell
-## is 10 px, so a building must end 4 px before a column cell or start 14 px into it.
-static func _grand_clear_spawn_columns(blds: Array, ww: float) -> void:
+## Every field army spawn column line keeps a 96 px clear lane (48 px each side of
+## the line), so no building wall stands in the lane a squad forms up in. The lane
+## is 6 m at 16 px/m, wider than the 32 px spawn block it holds.
+const SPAWN_LANE: float = 96.0
+
+## The four US and four INS column x values, from CFWorldScenario._army_anchor.
+static func _grand_column_x(ww: float) -> Array:
 	var rows: int = int(ceil(float(CF.SQUADS_ARMY) / 4.0))
 	var cols: int = int(ceil(float(CF.SQUADS_ARMY) / float(maxi(1, rows))))
+	var out: Array = []
+	for c in range(cols):
+		out.append(90.0 + float(c) * 70.0)
+		out.append(ww - 90.0 - float(c) * 70.0)
+	return out
+
+## The raw field army anchors before any snap, 32 a side.
+static func _grand_army_anchors(ww: float, hh: float) -> Array:
+	var rows: int = int(ceil(float(CF.SQUADS_ARMY) / 4.0))
+	var cols: int = int(ceil(float(CF.SQUADS_ARMY) / float(maxi(1, rows))))
+	var out: Array = []
+	for c in range(cols):
+		for r0 in range(rows):
+			var y: float = 120.0 + (hh - 240.0) * (float(r0) / float(maxi(1, rows - 1)))
+			out.append(Vector2(90.0 + float(c) * 70.0, clampf(y, 90.0, hh - 90.0)))
+			out.append(Vector2(ww - 90.0 - float(c) * 70.0, clampf(y, 90.0, hh - 90.0)))
+	return out
+
+## Move every building clear of the spawn column lanes and open the raw anchor
+## cells. US lanes push a building east, INS lanes push it west, so no building
+## crosses the map to clear a lane.
+static func _grand_clear_spawn_columns(blds: Array, ww: float) -> void:
+	var lanes: Array = _grand_column_x(ww)
 	for i in range(blds.size()):
 		var b: Dictionary = blds[i]
 		var r: Rect2 = b["rect"]
-		for c in range(cols):
-			# The same columns as CFWorldScenario._army_anchor, one edge at a time.
-			for xv in [90.0 + float(c) * 70.0, ww - 90.0 - float(c) * 70.0]:
-				var c0: float = floor(float(xv) / 10.0) * 10.0
-				if r.end.x > c0 - 4.0 and r.position.x < c0 + 14.0:
-					if float(xv) < ww * 0.5:
-						r.position.x = c0 + 14.0
-					else:
-						r.position.x = c0 - 4.0 - r.size.x
+		for xv0 in lanes:
+			var xv: float = float(xv0)
+			var lane0: float = xv - SPAWN_LANE * 0.5
+			var lane1: float = xv + SPAWN_LANE * 0.5
+			if r.end.x <= lane0 or r.position.x >= lane1:
+				continue
+			if xv < ww * 0.5:
+				r.position.x = lane1
+			else:
+				r.position.x = lane0 - r.size.x
 		b["rect"] = r
 
 static func _grand() -> Dictionary:
@@ -1117,13 +1144,15 @@ static func _grand() -> Dictionary:
 		Rect2(1604.0, 1938.0, 1400.0, 320.0), Rect2(1584.0, 3068.0, 1420.0, 320.0)
 	]
 	var crossing_defs: Array = [
-		{"id": "footbridge", "name": "NORTH FOOTBRIDGE", "kind": "footbridge", "gap": Rect2(2124.0, 1018.0, 360.0, 30.0), "width": 30.0, "deck": Rect2(2064.0, 1018.0, 480.0, 30.0), "start": Vector2(1874.0, 1033.0), "target": Vector2(2774.0, 1033.0), "west_approach": Rect2(1624.0, 968.0, 500.0, 140.0), "east_approach": Rect2(2484.0, 968.0, 500.0, 140.0), "vehicle": false, "infantry": true, "vehicle_slow": 1.0},
-		{"id": "collapsed_bank", "name": "NORTH COLLAPSED BANK", "kind": "collapsed_bank", "gap": Rect2(2124.0, 1460.0, 360.0, 30.0), "width": 30.0, "deck": Rect2(2064.0, 1460.0, 480.0, 30.0), "start": Vector2(1874.0, 1475.0), "target": Vector2(2774.0, 1475.0), "west_approach": Rect2(1624.0, 1410.0, 500.0, 130.0), "east_approach": Rect2(2484.0, 1410.0, 500.0, 130.0), "vehicle": false, "infantry": true, "vehicle_slow": 1.0},
+		{"id": "footbridge", "name": "NORTH FOOTBRIDGE", "kind": "footbridge", "gap": Rect2(2124.0, 985.0, 360.0, 96.0), "width": 96.0, "deck": Rect2(2064.0, 985.0, 480.0, 96.0), "start": Vector2(1874.0, 1033.0), "target": Vector2(2774.0, 1033.0), "west_approach": Rect2(1624.0, 968.0, 500.0, 140.0), "east_approach": Rect2(2484.0, 968.0, 500.0, 140.0), "vehicle": false, "infantry": true, "vehicle_slow": 1.0},
+		{"id": "collapsed_bank", "name": "NORTH COLLAPSED BANK", "kind": "collapsed_bank", "gap": Rect2(2124.0, 1427.0, 360.0, 96.0), "width": 96.0, "deck": Rect2(2064.0, 1427.0, 480.0, 96.0), "start": Vector2(1874.0, 1475.0), "target": Vector2(2774.0, 1475.0), "west_approach": Rect2(1624.0, 1410.0, 500.0, 130.0), "east_approach": Rect2(2484.0, 1410.0, 500.0, 130.0), "vehicle": false, "infantry": true, "vehicle_slow": 1.0},
 		{"id": "road_bridge", "name": "MAIN ROAD BRIDGE", "kind": "road_bridge", "gap": Rect2(2124.0, 2018.0, 360.0, 160.0), "width": 160.0, "deck": Rect2(2064.0, 2018.0, 480.0, 160.0), "start": Vector2(1874.0, 2098.0), "target": Vector2(2774.0, 2098.0), "west_approach": Rect2(1604.0, 1938.0, 520.0, 320.0), "east_approach": Rect2(2484.0, 1938.0, 540.0, 320.0), "vehicle": true, "infantry": true, "vehicle_slow": 1.0},
 		{"id": "ford", "name": "SOUTH FORD", "kind": "ford", "gap": Rect2(2124.0, 3148.0, 360.0, 160.0), "width": 160.0, "deck": Rect2(2064.0, 3148.0, 480.0, 160.0), "start": Vector2(1874.0, 3228.0), "target": Vector2(2774.0, 3228.0), "west_approach": Rect2(1584.0, 3068.0, 540.0, 320.0), "east_approach": Rect2(2484.0, 3068.0, 540.0, 320.0), "vehicle": true, "infantry": true, "vehicle_slow": 0.40}
 	]
+	# Water bands for men: open at the 96 px footbridge (y 985..1081) and at the
+	# 96 px collapsed bank (y 1427..1523).
 	var river_nav_inf: Array = [
-		Rect2(2124.0, 0.0, 360.0, 1018.0), Rect2(2124.0, 1048.0, 360.0, 412.0), Rect2(2124.0, 1490.0, 360.0, 528.0),
+		Rect2(2124.0, 0.0, 360.0, 985.0), Rect2(2124.0, 1081.0, 360.0, 346.0), Rect2(2124.0, 1523.0, 360.0, 495.0),
 		Rect2(2124.0, 2178.0, 360.0, 970.0), Rect2(2124.0, 3308.0, 360.0, 788.0)
 	]
 	var river_nav_tank: Array = [
@@ -1231,7 +1260,6 @@ static func _grand() -> Dictionary:
 			var tshort: String = "%s %02d" % [String(td[1]), reg_counter]
 			buildings_data.append({"rect": Rect2(bc.x - w * 0.5, bc.y - h * 0.5, w, h), "house_id": String(td[2]), "name": tname, "short": tshort})
 			reg_counter += 1
-	_grand_clear_spawn_columns(buildings_data, ww)
 	var brects: Array = []
 	var doors: Array = []
 	for b0 in buildings_data:
@@ -1320,6 +1348,12 @@ static func _grand() -> Dictionary:
 					rep_blocked = true
 					break
 		if not rep_blocked:
+			for xv1 in _grand_column_x(ww):
+				var lane1: Rect2 = Rect2(float(xv1) - SPAWN_LANE * 0.5, 0.0, SPAWN_LANE, hh)
+				if cand.grow(8.0).intersects(lane1):
+					rep_blocked = true
+					break
+		if not rep_blocked:
 			for lm_c in landmark_centers.values():
 				if cand.grow(16.0).has_point(lm_c as Vector2):
 					rep_blocked = true
@@ -1329,6 +1363,7 @@ static func _grand() -> Dictionary:
 		buildings_data.append({"rect": cand, "house_id": String(rep_house[rep_counter % rep_house.size()]), "name": "RIVER ROW HOUSE %02d" % rep_counter, "short": "HOUSE"})
 		rep_rects.append(cand)
 		rep_counter += 1
+	_grand_clear_spawn_columns(buildings_data, ww)
 	brects.clear()
 	doors.clear()
 	for b2 in buildings_data:
@@ -1337,10 +1372,16 @@ static func _grand() -> Dictionary:
 		doors.append(Vector2(br2.position.x + br2.size.x * 0.5, br2.position.y))
 		doors.append(Vector2(br2.position.x + br2.size.x * 0.5, br2.end.y))
 	var covers: Array = []
+	# The 64 raw field army anchors keep a clear 96 px pocket, so no cover blocks
+	# the cell a squad anchor lands in before the snap.
+	var anchor_pockets: Array = []
+	for ap in _grand_army_anchors(ww, hh):
+		var av: Vector2 = ap as Vector2
+		anchor_pockets.append(Rect2(av.x - SPAWN_LANE * 0.5, av.y - SPAWN_LANE * 0.5, SPAWN_LANE, SPAWN_LANE))
 	var ctx: Dictionary = {
 		"covers": covers, "crects": [], "brects": brects, "roads": roads, "spawns": spawn_pts,
 		"obj_pos": obj_pos, "doors": doors, "limit": 420, "grid": {}, "bgrid": {}, "dgrid": {},
-		"river_zone": river_corridor, "no_cover_zones": river_approaches
+		"river_zone": river_corridor, "no_cover_zones": river_approaches + anchor_pockets
 	}
 	for bi in range(brects.size()):
 		_grand_grid_add(ctx["bgrid"], bi, brects[bi] as Rect2)

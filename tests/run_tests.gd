@@ -5730,7 +5730,11 @@ func test_phase7_grand_citadel() -> void:
 	check(path.size() > 0 and w.nav_inf.last_found and path[path.size() - 1].distance_to(p_to) < 90.0, "infantry pathfinding crosses Grand Citadel", str(path.size()))
 	var doors_try: int = 0
 	var doors_ok: int = 0
-	for bi in range(0, w.buildings.size(), 20):
+	# Walk the first six enterable buildings in index order, so the sample is the
+	# same on every build instead of depending on which stride hits one.
+	for bi in range(w.buildings.size()):
+		if doors_try >= 6:
+			break
 		var b: CFBuilding = w.buildings[bi]
 		if b.doors.is_empty():
 			continue
