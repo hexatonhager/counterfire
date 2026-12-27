@@ -164,7 +164,10 @@ func _draw_large_map(w: RefCounted) -> void:
 		var ckind0: String = String(cap0["kind"])
 		# Approach aprons. Drawn before the roads, so no apron paints over a road band.
 		for ak in ["west_approach", "east_approach"]:
-			var apr: Rect2 = cap0[ak] as Rect2
+			# Clipped at the bank edge so the sand bank and its lip line run whole.
+			var apr: Rect2 = _clip_apron(cap0[ak] as Rect2, _river_corridor(md))
+			if apr.size.x < 1.0:
+				continue
 			if ckind0 == "collapsed_bank":
 				draw_rect(apr, Color(0.37, 0.31, 0.23, 0.85))
 				draw_rect(apr, Color(0.08, 0.07, 0.05, 0.45), false, 3.0)
@@ -198,6 +201,9 @@ func _draw_large_map(w: RefCounted) -> void:
 	for i in range(9):
 		var dx: float = ww * (0.10 + 0.10 * float(i)) + 26.0 * float(i % 3)
 		var dy: float = road.position.y + 40.0 + 44.0 * float((i * 2) % 3)
+		# No decal is painted inside the river corridor: the water covers it.
+		if _in_river(md, Vector2(dx, dy)):
+			continue
 		match i % 4:
 			0:
 				_decal_rect("crater", "artillery_crater", Vector2(dx, dy), Vector2(96, 96), float(i) * 0.4, Color(1, 1, 1, 0.86))
@@ -281,22 +287,28 @@ func _draw_large_map(w: RefCounted) -> void:
 	for ep in (md.get("env_props", []) as Array):
 		var e: Dictionary = ep
 		_draw_env_rot(String(e.get("sheet", "")), String(e.get("key", "")), e["pos"], float(e.get("scale", 0.5)), float(e.get("rot", 0.0)))
-	# Faint sector names on the ground so each area reads at a glance.
-	for sl in (md.get("sector_labels", []) as Array):
-		var sd: Dictionary = sl
-		var spos: Vector2 = sd["pos"]
-		CFTheme.text(self, CFTheme.F_COND_BOLD, spos, String(sd["text"]), 28, Color(0.88, 0.82, 0.66, 0.20))
+	# Sector names draw on their own layer above the buildings (view/label_layer.gd).
 	# Street props along the road.
 	var prop_x: float = 180.0
 	var pi: int = 0
+	var cor: Rect2 = _river_corridor(md)
 	while prop_x < ww - 120.0:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		_draw_env("street_furniture", "street_lamp_lit", Vector2(prop_x, road.position.y - 8.0), 0.5)
-		_draw_env("street_furniture", "street_lamp_lit", Vector2(prop_x + 160.0, road.end.y + 12.0), 0.5)
+		# Street props skip the river corridor, so no lamp, light or tire stands in water.
+		var lamp_n: Vector2 = Vector2(prop_x, road.position.y - 8.0)
+		if not cor.has_point(lamp_n):
+			_draw_env("street_furniture", "street_lamp_lit", lamp_n, 0.5)
+		var lamp_s: Vector2 = Vector2(prop_x + 160.0, road.end.y + 12.0)
+		if not cor.has_point(lamp_s):
+			_draw_env("street_furniture", "street_lamp_lit", lamp_s, 0.5)
 		if pi % 2 == 0:
-			_draw_env("traffic_controls", "traffic_light_intact" if pi % 4 == 0 else "traffic_light_damaged", Vector2(prop_x - 40.0, road.position.y - 4.0), 0.5)
+			var light: Vector2 = Vector2(prop_x - 40.0, road.position.y - 4.0)
+			if not cor.has_point(light):
+				_draw_env("traffic_controls", "traffic_light_intact" if pi % 4 == 0 else "traffic_light_damaged", light, 0.5)
 		if pi % 3 == 1:
-			_draw_env("street_clutter", "trash_bags" if pi % 2 == 0 else "tire", Vector2(prop_x + 60.0, road.position.y - 10.0), 0.5)
+			var clutter: Vector2 = Vector2(prop_x + 60.0, road.position.y - 10.0)
+			if not cor.has_point(clutter):
+				_draw_env("street_clutter", "trash_bags" if pi % 2 == 0 else "tire", clutter, 0.5)
 		prop_x += 280.0
 		pi += 1
 	# Ground wash and border vignette sized to the map.
@@ -339,6 +351,37 @@ func _tile_crop(tex: Texture2D, dst: Rect2, tint: Color = Color.WHITE) -> void:
 			var ox: float = fposmod(float(tx) * 53.0 + float(ty) * 31.0, maxf(1.0, tw - rw))
 			var oy: float = fposmod(float(ty) * 67.0, maxf(1.0, th - rh))
 			draw_texture_rect_region(tex, Rect2(x, y, w, h), Rect2(ox, oy, rw, rh), tint)
+
+## The river corridor: the water rect plus both banks, side by side. Empty when
+## the map has no river.
+func _river_corridor(md: Dictionary) -> Rect2:
+	var rv: Dictionary = md.get("river", {}) as Dictionary
+	if rv.is_empty():
+		return Rect2()
+	var wr: Rect2 = rv["water"] as Rect2
+	var x0: float = wr.position.x
+	var x1: float = wr.end.x
+	for bk in (rv.get("banks", []) as Array):
+		var br: Rect2 = bk as Rect2
+		x0 = minf(x0, br.position.x)
+		x1 = maxf(x1, br.end.x)
+	return Rect2(x0, wr.position.y, x1 - x0, wr.size.y)
+
+## True when a point sits inside the river corridor, water or bank.
+func _in_river(md: Dictionary, p: Vector2) -> bool:
+	return _river_corridor(md).has_point(p)
+
+## Pull an apron back to the bank edge, so it never paints over the sand bank.
+func _clip_apron(apr: Rect2, cor: Rect2) -> Rect2:
+	if cor.size.x <= 0.0:
+		return apr
+	if apr.position.x < cor.position.x and apr.end.x > cor.position.x:
+		return Rect2(apr.position, Vector2(cor.position.x - apr.position.x, apr.size.y))
+	if apr.position.x < cor.end.x and apr.end.x > cor.end.x:
+		return Rect2(Vector2(cor.end.x, apr.position.y), Vector2(apr.end.x - cor.end.x, apr.size.y))
+	if apr.position.x >= cor.position.x and apr.end.x <= cor.end.x:
+		return Rect2()
+	return apr
 
 ## Both banks: sand ground from the tile library, a lip on the outer edge and a
 ## silt edge on the water side.
