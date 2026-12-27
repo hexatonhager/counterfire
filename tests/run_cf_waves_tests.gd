@@ -261,6 +261,55 @@ func _init() -> void:
 	check(w11._team_surrendered_out(CF.Team.US), "once the reserve has landed and quit, the side is out")
 	w11._check_end_grand()
 	check(w11.result == "ins" and w11.result_reason.contains("US force surrendered"), "the side is named only after the reserve lands and quits", "%s / %s" % [w11.result, w11.result_reason])
+	# 13. Parity door: a side whose reserve has landed makes the other side land
+	# its own reserve on the next wave tick, even while its field is still
+	# above the 62 percent door. A side whose counter never lands still waits
+	# on the 62 percent door.
+	CFLoadouts.set_wave_plan_override({"us": 1, "ins": 1, "timed": false, "timed_at": 0.0})
+	var w12: SimWorld = _grand(7721, "mrap")
+	w12.us_ai_enabled = true
+	check(CFWorldWaves.held(w12, CF.Team.US) == 8 and CFWorldWaves.held(w12, CF.Team.INS) == 8, "parity setup holds a squad on both sides", "us %d ins %d" % [CFWorldWaves.held(w12, CF.Team.US), CFWorldWaves.held(w12, CF.Team.INS)])
+	for i in range(4):
+		w12.step()
+	check(CFWorldWaves.held(w12, CF.Team.US) == 8 and CFWorldWaves.held(w12, CF.Team.INS) == 8, "both sides wait while neither reserve has landed")
+	var landed_us: int = w12.wave_player_send()
+	check(landed_us == 8, "the US reserve lands", "landed %d" % landed_us)
+	w12.step()
+	check(CFWorldWaves.held(w12, CF.Team.INS) == 0, "the INS reserve lands on the next wave tick after the US reserve", "held %d" % CFWorldWaves.held(w12, CF.Team.INS))
+	check(int(w12.wave_landed.get(CF.Team.INS, 0)) == 8, "eight INS men are noted as landed through the parity door", "landed %d" % int(w12.wave_landed.get(CF.Team.INS, 0)))
+
+	# The parity door also follows a reserve that landed on the 62 percent door,
+	# on the next tick and not the same one.
+	var w13: SimWorld = _grand(7722, "mrap")
+	w13.us_ai_enabled = true
+	var dropped13: int = 0
+	for s in w13.soldiers:
+		if s.team == CF.Team.INS and not s.wave_held and dropped13 < 14:
+			s.downed = true
+			dropped13 += 1
+	w13.step()
+	check(CFWorldWaves.held(w13, CF.Team.INS) == 0, "the INS reserve lands on the 62 percent door", "held %d" % CFWorldWaves.held(w13, CF.Team.INS))
+	check(CFWorldWaves.held(w13, CF.Team.US) == 8, "the US reserve waits one tick after the INS reserve lands", "held %d" % CFWorldWaves.held(w13, CF.Team.US))
+	w13.step()
+	check(CFWorldWaves.held(w13, CF.Team.US) == 0, "the US reserve lands on the next wave tick through the parity door", "held %d" % CFWorldWaves.held(w13, CF.Team.US))
+	check(int(w13.wave_landed.get(CF.Team.US, 0)) == 8, "eight US men are noted as landed through the parity door", "landed %d" % int(w13.wave_landed.get(CF.Team.US, 0)))
+
+	# A side whose counter never lands still waits on the 62 percent door.
+	CFLoadouts.set_wave_plan_override({"us": 1, "ins": 0, "timed": false, "timed_at": 0.0})
+	var w14: SimWorld = _grand(7723, "mrap")
+	for i in range(200):
+		w14.step()
+	check(CFWorldWaves.held(w14, CF.Team.US) == 8, "the player's reserve still waits for the WAVE button", "held %d" % CFWorldWaves.held(w14, CF.Team.US))
+	check(CFWorldWaves.held(w14, CF.Team.INS) == 8, "the AI reserve waits on the 62 percent door while the US counter never lands", "held %d" % CFWorldWaves.held(w14, CF.Team.INS))
+	var dropped14: int = 0
+	for s in w14.soldiers:
+		if s.team == CF.Team.INS and not s.wave_held and dropped14 < 14:
+			s.downed = true
+			dropped14 += 1
+	w14.step()
+	check(CFWorldWaves.held(w14, CF.Team.INS) == 0, "the AI reserve lands on the 62 percent door when the counter never lands", "held %d" % CFWorldWaves.held(w14, CF.Team.INS))
+	check(CFWorldWaves.held(w14, CF.Team.US) == 8, "the player reserve still waits after the AI reserve lands", "held %d" % CFWorldWaves.held(w14, CF.Team.US))
+
 	CFLoadouts.clear_wave_plan_override()
 
 	print("=== RESULT: %d passed, %d failed ===" % [passed, failed])
