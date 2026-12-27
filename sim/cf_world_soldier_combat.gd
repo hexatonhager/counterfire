@@ -661,9 +661,11 @@ static func _down_soldier(w: SimWorld, s: CFSoldier, _attacker_soldier_id: int, 
 	var team: int = s.team
 	w.stats[team]["wounded"] += 1
 	w.wounded_count += 1
+	# The shock stays inside the squad. A loss in one squad must not drain the
+	# morale of the neighbouring squads packed beside it.
 	for o in w.soldiers:
-		if o.is_effective() and o.team == team and o.id != s.id:
-			if s.is_leader and o.unit_id == s.unit_id:
+		if o.is_effective() and o.team == team and o.id != s.id and o.unit_id == s.unit_id:
+			if s.is_leader:
 				o.morale = clampf(o.morale - 16.0, 0.0, 100.0)
 			elif o.pos.distance_to(s.pos) <= 170.0:
 				o.morale = clampf(o.morale - 5.0, 0.0, 100.0)
@@ -723,9 +725,11 @@ static func _kill_soldier(w: SimWorld, s: CFSoldier, attacker_soldier_id: int, a
 		w.vehicles[attacker_vehicle_id].kills += 1
 	w._release_soldier_cover(s)
 	# Other men react to a death beside them.
+	# The shock stays inside the squad. A loss in one squad must not drain the
+	# morale of the neighbouring squads packed beside it.
 	for o in w.soldiers:
-		if o.is_effective() and o.team == s.team and o.id != s.id:
-			if s.is_leader and o.unit_id == s.unit_id:
+		if o.is_effective() and o.team == s.team and o.id != s.id and o.unit_id == s.unit_id:
+			if s.is_leader:
 				o.morale = clampf(o.morale - 14.0, 0.0, 100.0)
 			elif o.pos.distance_to(s.pos) <= 170.0:
 				o.morale = clampf(o.morale - 8.0, 0.0, 100.0)
