@@ -1147,16 +1147,16 @@ static func _grand() -> Dictionary:
 		{"id": "footbridge", "name": "NORTH FOOTBRIDGE", "kind": "footbridge", "gap": Rect2(2124.0, 985.0, 360.0, 96.0), "width": 96.0, "deck": Rect2(2064.0, 985.0, 480.0, 96.0), "start": Vector2(1874.0, 1033.0), "target": Vector2(2774.0, 1033.0), "west_approach": Rect2(1624.0, 968.0, 500.0, 140.0), "east_approach": Rect2(2484.0, 968.0, 500.0, 140.0), "vehicle": false, "infantry": true, "vehicle_slow": 1.0},
 		{"id": "collapsed_bank", "name": "NORTH COLLAPSED BANK", "kind": "collapsed_bank", "gap": Rect2(2124.0, 1427.0, 360.0, 96.0), "width": 96.0, "deck": Rect2(2064.0, 1427.0, 480.0, 96.0), "start": Vector2(1874.0, 1475.0), "target": Vector2(2774.0, 1475.0), "west_approach": Rect2(1624.0, 1410.0, 500.0, 130.0), "east_approach": Rect2(2484.0, 1410.0, 500.0, 130.0), "vehicle": false, "infantry": true, "vehicle_slow": 1.0},
 		{"id": "road_bridge", "name": "MAIN ROAD BRIDGE", "kind": "road_bridge", "gap": Rect2(2124.0, 2018.0, 360.0, 160.0), "width": 160.0, "deck": Rect2(2064.0, 2018.0, 480.0, 160.0), "start": Vector2(1874.0, 2098.0), "target": Vector2(2774.0, 2098.0), "west_approach": Rect2(1604.0, 1938.0, 520.0, 320.0), "east_approach": Rect2(2484.0, 1938.0, 540.0, 320.0), "vehicle": true, "infantry": true, "vehicle_slow": 1.0},
-		{"id": "ford", "name": "SOUTH FORD", "kind": "ford", "gap": Rect2(2124.0, 3148.0, 360.0, 160.0), "width": 160.0, "deck": Rect2(2064.0, 3148.0, 480.0, 160.0), "start": Vector2(1874.0, 3228.0), "target": Vector2(2774.0, 3228.0), "west_approach": Rect2(1584.0, 3068.0, 540.0, 320.0), "east_approach": Rect2(2484.0, 3068.0, 540.0, 320.0), "vehicle": true, "infantry": true, "vehicle_slow": 0.40}
+		{"id": "ford", "name": "SOUTH FORD", "kind": "ford", "gap": Rect2(2124.0, 3180.0, 360.0, 96.0), "width": 96.0, "deck": Rect2(2064.0, 3180.0, 480.0, 96.0), "start": Vector2(1874.0, 3228.0), "target": Vector2(2774.0, 3228.0), "west_approach": Rect2(1584.0, 3068.0, 540.0, 320.0), "east_approach": Rect2(2484.0, 3068.0, 540.0, 320.0), "vehicle": true, "infantry": true, "vehicle_slow": 0.40}
 	]
 	# Water bands for men: open at the 96 px footbridge (y 985..1081) and at the
 	# 96 px collapsed bank (y 1427..1523).
 	var river_nav_inf: Array = [
 		Rect2(2124.0, 0.0, 360.0, 985.0), Rect2(2124.0, 1081.0, 360.0, 346.0), Rect2(2124.0, 1523.0, 360.0, 495.0),
-		Rect2(2124.0, 2178.0, 360.0, 970.0), Rect2(2124.0, 3308.0, 360.0, 788.0)
+		Rect2(2124.0, 2178.0, 360.0, 1002.0), Rect2(2124.0, 3276.0, 360.0, 820.0)
 	]
 	var river_nav_tank: Array = [
-		Rect2(2124.0, 0.0, 360.0, 2018.0), Rect2(2124.0, 2178.0, 360.0, 970.0), Rect2(2124.0, 3308.0, 360.0, 788.0)
+		Rect2(2124.0, 0.0, 360.0, 2018.0), Rect2(2124.0, 2178.0, 360.0, 1002.0), Rect2(2124.0, 3276.0, 360.0, 820.0)
 	]
 	# Quarter grid: columns 630 / 1180 / 1180 / 620 with the roads in the gaps,
 	# rows 700 / 900 / 900 / 620. Cells stay wide enough for real buildings.
@@ -1654,5 +1654,5 @@ static func _grand() -> Dictionary:
 		"river": {"center_x": 2304.0, "water": river_water_rect, "banks": [river_bank_w, river_bank_e], "corridor": river_corridor, "approaches": river_approaches},
 		"crossings": crossing_defs,
 		"river_nav_inf": river_nav_inf, "river_nav_tank": river_nav_tank,
-		"ford_rects": [Rect2(2064.0, 3148.0, 480.0, 160.0)]
+		"ford_rects": [Rect2(2064.0, 3180.0, 480.0, 96.0)]
 	}
