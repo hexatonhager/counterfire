@@ -38,7 +38,7 @@ static func entry_point(w: SimWorld, team: int) -> Vector2:
 	var away: Vector2 = home - centre
 	if away.length() < 1.0:
 		away = Vector2.LEFT if team == CF.Team.US else Vector2.RIGHT
-	return w.clamp_world(home + away.normalized() * RESERVE_BACK, 24.0)
+	return CFWorldWounds._clamp_soldier_world(w, home + away.normalized() * RESERVE_BACK, 24.0)
 
 ## Hold the shelf's reserve back at the start of a battle. Called once, after the
 ## forces are spawned.
@@ -149,7 +149,7 @@ static func send(w: SimWorld, team: int) -> int:
 				continue
 			s.wave_held = false
 			var side: Vector2 = Vector2(0.0, (float(here) - 1.5) * ENTRY_SPREAD)
-			s.pos = w.clamp_world(entry + side, 24.0)
+			s.pos = CFWorldWounds._clamp_soldier_world(w, entry + side, 24.0)
 			s.move_target = target
 			s.has_move_target = true
 			s.path = w.nav_inf.find_path(s.pos, target) if w.nav_inf != null else PackedVector2Array()

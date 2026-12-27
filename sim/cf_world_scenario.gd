@@ -245,7 +245,7 @@ static func _spawn_free_point(w: SimWorld, p: Vector2, margin: float) -> Vector2
 				if w.nav_inf.is_blocked_point(q):
 					continue
 				return q
-	return w.clamp_world(w.nav_inf.nearest_free_world(base), margin)
+	return w.nav_inf.nearest_free_world_inside(base, margin)
 
 static func _spawn_block_point(w: SimWorld, anchor: Vector2, j: int) -> Vector2:
 	var offs: Array[Vector2] = [

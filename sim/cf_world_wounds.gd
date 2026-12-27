@@ -555,8 +555,19 @@ static func _ensure_move_cache(w: SimWorld) -> void:
 				(w._move_cover_grid[gc] as Array).append(c)
 	w._move_cache_count = n_cov
 
+## Clamp a man to the world margin. When the clamp actually moves him into a
+## blocker cell, put him on the nearest free point inside the same margin, so
+## the edge clamp cannot pin a free man inside a cover band.
+static func _clamp_soldier_world(w: SimWorld, pos: Vector2, margin: float) -> Vector2:
+	var clamped: Vector2 = w.clamp_world(pos, margin)
+	if clamped == pos:
+		return clamped
+	if w.nav_inf != null and w.nav_inf.is_blocked_point(clamped):
+		return w.nav_inf.nearest_free_world_inside(clamped, margin)
+	return clamped
+
 static func _resolve_soldier_position(w: SimWorld, pos: Vector2, s: CFSoldier) -> Vector2:
-	pos = w.clamp_world(pos, 14.0)
+	pos = CFWorldWounds._clamp_soldier_world(w, pos, 14.0)
 	if w.battle_size >= CF.SIZE_GRAND:
 		if w._move_cache_count != w.covers.size() or w._move_cover_grid.is_empty():
 			CFWorldWounds._ensure_move_cache(w)
@@ -618,7 +629,7 @@ static func _resolve_soldier_position(w: SimWorld, pos: Vector2, s: CFSoldier) -
 				pos = v.pos + Vector2(min_d, 0)
 			else:
 				pos = v.pos + d / dl * min_d
-	return w.clamp_world(pos, 14.0)
+	return CFWorldWounds._clamp_soldier_world(w, pos, 14.0)
 
 static func _refresh_all_cover_and_stance(w: SimWorld, dt: float) -> void:
 	for s in w.soldiers:
