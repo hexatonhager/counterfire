@@ -205,15 +205,11 @@ func _draw_large_map(w: RefCounted) -> void:
 	# Step 5 river, banks, crossing approaches and crossing decks.
 	var rv: Dictionary = md.get("river", {}) as Dictionary
 	if not rv.is_empty():
-		for bk in (rv.get("banks", []) as Array):
-			draw_rect(bk as Rect2, Color(0.40, 0.34, 0.22, 0.95))
 		var wr: Rect2 = rv["water"] as Rect2
-		draw_rect(wr, Color(0.09, 0.23, 0.31, 0.97))
-		var wy: float = wr.position.y + 46.0
-		while wy < wr.end.y:
-			draw_line(Vector2(wr.position.x + 14.0, wy), Vector2(wr.position.x + wr.size.x * 0.36, wy + 8.0), Color(0.42, 0.66, 0.74, 0.24), 2.0)
-			draw_line(Vector2(wr.position.x + wr.size.x * 0.58, wy + 18.0), Vector2(wr.end.x - 14.0, wy + 18.0), Color(0.42, 0.66, 0.74, 0.20), 2.0)
-			wy += 104.0
+		_river_banks(rv.get("banks", []) as Array, wr)
+		_river_water(wr)
+		_river_shore(wr)
+		_river_ends(wr)
 		for cr in (md.get("crossings", []) as Array):
 			var cd: Dictionary = cr as Dictionary
 			var ckind: String = String(cd["kind"])
@@ -306,6 +302,103 @@ func _draw_large_map(w: RefCounted) -> void:
 	draw_rect(Rect2(0, wh - 42.0, ww, 42.0), edge)
 	draw_rect(Rect2(0, 0, 42.0, wh), edge)
 	draw_rect(Rect2(ww - 42.0, 0, 42.0, wh), edge)
+
+# ---------------------------------------------------------------------------
+# River art. The water, both banks and both ends are drawn from the terrain
+# library (the water tile is registered as terrain_tile "water") instead of
+# flat fills, so the river reads as ground and not as a cut canal.
+# ---------------------------------------------------------------------------
+
+const RIVER_CELL: float = 128.0
+
+## Tiles one terrain tile over dst at 128 world px a cell, cropping the source
+## region at the right and bottom edges so nothing spills outside dst.
+func _tile_crop(tex: Texture2D, dst: Rect2, tint: Color = Color.WHITE) -> void:
+	if tex == null:
+		return
+	var tw: float = float(tex.get_width())
+	var th: float = float(tex.get_height())
+	var cols: int = int(ceil(dst.size.x / RIVER_CELL))
+	var rows: int = int(ceil(dst.size.y / RIVER_CELL))
+	for ty in range(rows):
+		var y: float = dst.position.y + float(ty) * RIVER_CELL
+		var h: float = minf(RIVER_CELL, dst.end.y - y)
+		if h < 0.5:
+			continue
+		for tx in range(cols):
+			var x: float = dst.position.x + float(tx) * RIVER_CELL
+			var w: float = minf(RIVER_CELL, dst.end.x - x)
+			if w < 0.5:
+				continue
+			var rw: float = w / RIVER_CELL * tw
+			var rh: float = h / RIVER_CELL * th
+			var ox: float = fposmod(float(tx) * 53.0 + float(ty) * 31.0, maxf(1.0, tw - rw))
+			var oy: float = fposmod(float(ty) * 67.0, maxf(1.0, th - rh))
+			draw_texture_rect_region(tex, Rect2(x, y, w, h), Rect2(ox, oy, rw, rh), tint)
+
+## Both banks: sand ground from the tile library, a lip on the outer edge and a
+## silt edge on the water side.
+func _river_banks(banks: Array, wr: Rect2) -> void:
+	var sand: Texture2D = CFArt.terrain_tile("sand")
+	for bk in banks:
+		var br: Rect2 = bk as Rect2
+		draw_rect(br, Color(0.36, 0.31, 0.20, 0.98))
+		_tile_crop(sand, br, Color(0.66, 0.62, 0.52, 1.0))
+		var west: bool = br.position.x + br.size.x * 0.5 < wr.position.x + wr.size.x * 0.5
+		var outer: float = br.position.x if west else br.end.x
+		var inner: float = br.end.x if west else br.position.x
+		# Lip: a shadow line on the paving side and a light top on the bank.
+		draw_line(Vector2(outer, br.position.y), Vector2(outer, br.end.y), Color(0.14, 0.11, 0.07, 0.80), 3.0)
+		draw_line(Vector2(outer + (5.0 if west else -5.0), br.position.y), Vector2(outer + (5.0 if west else -5.0), br.end.y), Color(0.62, 0.57, 0.44, 0.35), 2.0)
+		# Silt edge where the bank meets the water.
+		draw_line(Vector2(inner, br.position.y), Vector2(inner, br.end.y), Color(0.12, 0.10, 0.07, 0.55), 2.0)
+
+## The river fill: the water tile, a depth wash and a lighter shallow edge.
+func _river_water(wr: Rect2) -> void:
+	draw_rect(wr, Color(0.09, 0.23, 0.31, 1.0))
+	var tex: Texture2D = CFArt.terrain_tile("water")
+	if tex == null:
+		return
+	_tile_crop(tex, wr, Color(0.86, 0.95, 1.0, 1.0))
+	# Deep channel in the middle, shallow water near both banks.
+	draw_rect(wr.grow(-70.0), Color(0.04, 0.15, 0.21, 0.30))
+	draw_rect(Rect2(wr.position.x, wr.position.y, 22.0, wr.size.y), Color(0.55, 0.78, 0.76, 0.10))
+	draw_rect(Rect2(wr.end.x - 22.0, wr.position.y, 22.0, wr.size.y), Color(0.55, 0.78, 0.76, 0.10))
+
+## Wet edge, waterline and short foam strokes along both shores.
+func _river_shore(wr: Rect2) -> void:
+	var wet: float = 16.0
+	draw_rect(Rect2(wr.position.x - wet, wr.position.y, wet, wr.size.y), Color(0.30, 0.26, 0.18, 0.78))
+	draw_rect(Rect2(wr.end.x, wr.position.y, wet, wr.size.y), Color(0.30, 0.26, 0.18, 0.78))
+	draw_rect(Rect2(wr.position.x, wr.position.y, 4.0, wr.size.y), Color(0.05, 0.13, 0.15, 0.50))
+	draw_rect(Rect2(wr.end.x - 4.0, wr.position.y, 4.0, wr.size.y), Color(0.05, 0.13, 0.15, 0.50))
+	draw_line(Vector2(wr.position.x + 2.0, wr.position.y), Vector2(wr.position.x + 2.0, wr.end.y), Color(0.62, 0.80, 0.82, 0.30), 2.0)
+	draw_line(Vector2(wr.end.x - 2.0, wr.position.y), Vector2(wr.end.x - 2.0, wr.end.y), Color(0.62, 0.80, 0.82, 0.24), 2.0)
+	var y: float = wr.position.y + 24.0
+	var i: int = 0
+	while y < wr.end.y - 12.0:
+		var l1: float = 26.0 + float((i * 37) % 34)
+		draw_line(Vector2(wr.position.x + 8.0, y), Vector2(wr.position.x + 8.0 + l1, y + 3.0), Color(0.66, 0.84, 0.86, 0.26), 2.0)
+		var l2: float = 22.0 + float((i * 53) % 30)
+		draw_line(Vector2(wr.end.x - 10.0 - l2, y + 47.0), Vector2(wr.end.x - 10.0, y + 44.0), Color(0.66, 0.84, 0.86, 0.22), 2.0)
+		y += 128.0
+		i += 1
+
+## Both ends: a bank band across the water with a stone lip and a shadow, so
+## the river closes at the map border instead of cutting off square.
+func _river_ends(wr: Rect2) -> void:
+	var sand: Texture2D = CFArt.terrain_tile("sand")
+	var depth: float = 44.0
+	for top in [true, false]:
+		var band: Rect2 = Rect2(wr.position.x, wr.position.y, wr.size.x, depth) if top else Rect2(wr.position.x, wr.end.y - depth, wr.size.x, depth)
+		draw_rect(band, Color(0.36, 0.31, 0.20, 0.98))
+		_tile_crop(sand, band, Color(0.66, 0.62, 0.52, 1.0))
+		var lip_y: float = band.end.y if top else band.position.y
+		draw_line(Vector2(band.position.x, lip_y), Vector2(band.end.x, lip_y), Color(0.16, 0.13, 0.09, 0.85), 4.0)
+		for s in range(6):
+			var a: float = 0.24 - 0.035 * float(s)
+			var yy: float = (lip_y + 4.0 + float(s) * 6.0) if top else (lip_y - 3.0 - float(s) * 6.0)
+			draw_line(Vector2(band.position.x, yy), Vector2(band.end.x, yy), Color(0.03, 0.09, 0.11, a), 7.0)
 
 # ---------------------------------------------------------------------------
 # Fallback ground (used only when the terrain tiles are missing)
