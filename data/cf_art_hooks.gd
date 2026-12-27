@@ -161,6 +161,20 @@ const FACTION_MARK_ART: Dictionary = {
 	"nato_at": ["res://art/cfsquadmarks_factions/nato_at_48.png", "res://art/cfsquadmarks_factions/nato_at_32.png"],
 }
 
+## The colour code for the six factions, applied as a modulate on the faction
+## mark. The mark ink is one flat white now, so the tint comes out exactly this
+## hex and not a product: white ink under a multiply tint is the tint itself.
+## us_army and insurgent read their marks out of SQUAD_MARK_ART, which stays
+## amber, so their two rows are the code the record keeps for them.
+const FACTION_MARK_TINT: Dictionary = {
+	"us_army": "#f0b64a",
+	"nato": "#9ed36a",
+	"soviet": "#e2603c",
+	"china": "#4fd6b0",
+	"halberd": "#8fb0e8",
+	"insurgent": "#d8d4c8",
+}
+
 ## Rocket FX sheets by hook name. gameplay-dev matched launcher speeds to the
 ## original, so rockets are faster and some steer; each effect is found by name
 ## here and the view draws it with CFArt.fx_frame().
@@ -459,6 +473,17 @@ static func faction_mark_paths(faction_key: String, stretch: Variant = 1.0) -> A
 static func load_faction_mark(faction_key: String, stretch: Variant = 1.0) -> Texture2D:
 	return load_texture(faction_mark_paths(faction_key, stretch))
 
+## The draw colour for one mark key: the faction's own hex for the seventeen
+## faction marks, and plain white for every other mark, which keeps the amber
+## ink of SQUAD_MARK_ART as it was drawn.
+static func faction_mark_tint(key: String) -> Color:
+	if not FACTION_MARK_ART.has(key):
+		return Color.WHITE
+	var fac: String = "halberd"
+	if not key.begins_with("halberd_"):
+		fac = String({"sov": "soviet", "pla": "china", "nato": "nato"}.get(String(key).split("_")[0], ""))
+	return Color(String(FACTION_MARK_TINT.get(fac, "#ffffff")))
+
 static func is_squad_mark(option_id: String, side: Variant = -1, faction_id: String = "") -> bool:
 	return squad_mark_key(option_id, side, faction_id) != ""
 
@@ -481,7 +506,7 @@ static func draw_squad_mark(ci: CanvasItem, row: Rect2, option_id: String, side:
 	var tex: Texture2D = load_squad_mark(option_id, side, vp, faction_id)
 	var mark_r: Rect2 = Rect2(well_r.position + Vector2(MARK_WELL_PAD, MARK_WELL_PAD), Vector2(MARK_PX, MARK_PX))
 	if tex != null:
-		ci.draw_texture_rect(tex, mark_r, false)
+		ci.draw_texture_rect(tex, mark_r, false, faction_mark_tint(key))
 	else:
 		_draw_squad_stand_in(ci, mark_r, key)
 	return MARK_TEXT_INSET
