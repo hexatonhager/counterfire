@@ -717,24 +717,24 @@ static func _valley() -> Dictionary:
 		{"name": "SADDLE", "kind": "saddle", "rect": Rect2(860, 700, 180, 160), "height": 0.30, "blocks_sight": false, "vehicle_slow": 1.0}
 	]
 	var barriers: Array = [
-		Rect2(0, 400, 560, 40), Rect2(590, 400, 570, 40), Rect2(1260, 400, 840, 40), Rect2(2130, 400, 430, 40),
-		Rect2(0, 1000, 820, 40), Rect2(850, 1000, 930, 40), Rect2(1880, 1000, 680, 40)
+		Rect2(340, 400, 220, 40), Rect2(590, 400, 570, 40), Rect2(1260, 400, 840, 40), Rect2(2130, 400, 430, 40),
+		Rect2(340, 1000, 480, 40), Rect2(850, 1000, 930, 40), Rect2(1880, 1000, 680, 40)
 	]
 	var covers: Array = [
 		# US start pocket on the high west shelf: 4 covers, open to the east.
-		_cover("low_wall", 40, 500, 20, 160, true, false, true, false),
-		_cover("sandbags", 80, 440, 100, 24, true, false),
-		_cover("crates", 280, 590, 48, 44, false, true, true, false),
-		_cover("crates", 260, 460, 48, 44, false, true, true, false),
+		_cover("low_wall", 30, 500, 20, 160, true, false, true, false),
+		_cover("sandbags", 80, 380, 100, 24, true, false),
+		_cover("crates", 260, 860, 48, 44, false, true, true, false),
+		_cover("crates", 260, 510, 48, 44, false, true, true, false),
 		# INS start pocket low in the east valley: 8 covers, open to the west.
 		_cover("low_wall", 2510, 805, 18, 160, true, false, true, false),
 		_cover("sandbags", 2330, 650, 100, 24, true, false),
-		_cover("sandbags", 2320, 950, 100, 24, true, false),
-		_cover("crates", 2260, 810, 48, 44, false, true, true, false),
+		_cover("sandbags", 2220, 875, 100, 24, true, false),
+		_cover("crates", 2260, 820, 48, 44, false, true, true, false),
 		_cover("crates", 2260, 910, 48, 44, false, true, true, false),
 		_cover("drums", 2180, 810, 58, 34, true, false),
-		_cover("barrier", 2450, 970, 90, 20, true, false),
-		_cover("barrier", 2200, 970, 90, 20, true, false),
+		_cover("barrier", 2450, 940, 90, 20, true, false),
+		_cover("barrier", 2200, 940, 90, 20, true, false),
 		# Saddle dip: a few rocks and shoulder cover, road kept clear.
 		_cover("rubble", 840, 600, 70, 46, false, true, true, false),
 		_cover("rubble", 960, 590, 80, 48, false, true, true, false),
@@ -760,7 +760,7 @@ static func _valley() -> Dictionary:
 		# East farmhouse dip near the low spawn.
 		_cover("sandbags", 2020, 480, 100, 24, true, false),
 		_cover("crates", 2310, 520, 48, 44, false, true, true, false),
-		_cover("rubble", 2310, 610, 70, 46, false, true, true, false),
+		_cover("rubble", 2310, 572, 70, 46, false, true, true, false),
 		# Saddle house yard.
 		_cover("crates", 1090, 900, 48, 44, false, true, true, false),
 		_cover("barrier", 1200, 980, 90, 20, true, false),
@@ -812,7 +812,7 @@ static func _valley() -> Dictionary:
 			{"rect": Rect2(2060, 500, 240, 160), "house_id": "house_01", "name": "EAST FARMHOUSE", "short": "FARMHOUSE"},
 			{"rect": Rect2(1320, 130, 280, 160), "house_id": "apartment_block", "name": "NORTH RIDGE APARTMENTS", "short": "APARTMENTS"},
 			{"rect": Rect2(330, 150, 240, 160), "house_id": "house_01", "name": "NORTH FARMHOUSE", "short": "FARMHOUSE"},
-			{"rect": Rect2(2130, 140, 240, 160), "house_id": "clinic", "name": "NORTH CLINIC", "short": "CLINIC"},
+			{"rect": Rect2(2130, 140, 240, 140), "house_id": "clinic", "name": "NORTH CLINIC", "short": "CLINIC"},
 			{"rect": Rect2(1010, 1100, 260, 170), "house_id": "house_01", "name": "SOUTH FARMHOUSE", "short": "FARMHOUSE"},
 			{"rect": Rect2(1960, 1120, 280, 160), "house_id": "apartment_block", "name": "SOUTH LOOKOUT", "short": "LOOKOUT"},
 			{"rect": Rect2(280, 1120, 240, 160), "house_id": "corner_shop", "name": "SOUTH-WEST SHOP", "short": "SHOP"}
