@@ -212,6 +212,7 @@ class MedalProbe extends Node2D:
 	var alphas: Array = []
 	var sizes: Array = []
 	var sheets: Array = []
+	var inks: Array = []
 
 	func _icon(sheet_id: String, key: String, center: Vector2, size: float, tint: Color) -> bool:
 		sheets.append(sheet_id)
@@ -219,6 +220,7 @@ class MedalProbe extends Node2D:
 		centers.append(center)
 		alphas.append(tint.a)
 		sizes.append(size)
+		inks.append(tint)
 		return true
 
 ## The rank medals on the end screen: the three marks of the rank_medals atlas,
@@ -251,6 +253,11 @@ func test_end_medals() -> void:
 	check(is_equal_approx(float(probe.alphas[0]), 1.0) and is_equal_approx(float(probe.alphas[1]), 1.0), "two earned stars read lit", str(probe.alphas))
 	check(is_equal_approx(float(probe.alphas[2]), CFEndcard.STAR_DIM), "the unearned medal reads dim", str(probe.alphas[2]))
 	check(is_equal_approx(float(probe.sizes[0]), CFEndcard.STAR_PX), "the medal draws at the 21.3 canvas size", str(probe.sizes[0]))
+	# The art draws at white whatever the result word is, so the metal is not crushed.
+	check(CFEndcard.STAR_INK == Color(1.0, 1.0, 1.0), "the medal ink is white", str(CFEndcard.STAR_INK))
+	for i in range(probe.inks.size()):
+		var ink: Color = probe.inks[i]
+		check(ink.r == 1.0 and ink.g == 1.0 and ink.b == 1.0, "medal %d draws white and not the dark word tint" % i, str(ink))
 	for i in range(probe.centers.size()):
 		var c: Vector2 = probe.centers[i]
 		check(is_equal_approx(c.y, band.size.y * 0.5), "medal %d sits on the band's centre line" % i, str(c.y))
@@ -265,7 +272,8 @@ func test_end_medals() -> void:
 	check(float(probe2.centers[0].x) + CFEndcard.STAR_PX * 0.5 <= band.end.x - badge - 8.0, "the medals clear the badge", str(probe2.centers[0].x))
 	check(not CFEndcard.draw_stars(probe2, Rect2(0.0, 0.0, 456.0, 20.0), 3, tint, 0.0) > 0, "a band too short for a medal draws none")
 	check(is_equal_approx(CFEndcard.badge_width(band, false), 0.0), "no card means no badge room")
-	# The screen calls the row with the result word's colour, so it reads on the band.
+	# The screen calls the row with the result word's colour, but only its alpha
+	# reaches the art, so the white medal reads the same on a win and a fail band.
 	var ui_src: String = CFUiSource.text()
 	check(ui_src.contains("CFEndcard.draw_stars("), "the end screen draws the medal row")
 	check(ui_src.contains("CFEndcard.badge_width("), "the end screen keeps the badge room")

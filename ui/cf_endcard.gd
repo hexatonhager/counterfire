@@ -33,6 +33,9 @@ const STAR_SHEET: String = "rank_medals"
 const STAR_PX: float = 21.3
 const STAR_GAP: float = 4.0
 const STAR_DIM: float = 0.34
+## The medals draw at white, so the atlas metal reads on the win band and on
+## the fail band the same way.
+const STAR_INK: Color = Color(1.0, 1.0, 1.0)
 
 ## 9-slice borders, as art/cf-endcard-manifest.json lists them.
 const M_PANEL: float = 40.0
@@ -125,8 +128,10 @@ static func draw_card(ci: CanvasItem, panel: Rect2, lay: Dictionary, won: bool, 
 
 ## The three medals, right to left from the right end of the band, so the row
 ## sits inside the bar next to the win-fail badge. badge_w is the badge the
-## card drew at the far end of the band, 0 when no card was drawn. tint is the
-## colour of the result word, dark on the win band and light on the fail band.
+## card drew at the far end of the band, 0 when no card was drawn. tint gives
+## the row's alpha only: the medal art draws at white, because the atlas cells
+## are the metal itself and the result word's dark tint crushed them to near
+## black on a win band. The lit and dim step stays on the alpha.
 ## Returns how many medals were drawn, 0 when the atlas is missing.
 static func draw_stars(ci, band: Rect2, stars: int, tint: Color, badge_w: float) -> int:
 	if band.size.y < STAR_PX + 4.0:
@@ -135,7 +140,7 @@ static func draw_stars(ci, band: Rect2, stars: int, tint: Color, badge_w: float)
 	var y: float = band.position.y + band.size.y * 0.5
 	var n: int = 0
 	for i in range(STAR_MARKS.size()):
-		var c: Color = tint
+		var c: Color = STAR_INK
 		c.a = tint.a * (1.0 if i < stars else STAR_DIM)
 		var cx: float = x - STAR_PX * 0.5
 		if ci._icon(STAR_SHEET, STAR_MARKS[i], Vector2(cx, y), STAR_PX, c):
