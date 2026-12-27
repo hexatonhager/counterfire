@@ -45,6 +45,9 @@ func test_one_order_one_search() -> void:
 	var w: SimWorld = SimWorld.new(992, true, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "", CF.SIZE_SKIRMISH, loadout)
 	w.us_ai_enabled = false
 	w.nav_inf.find_calls = 0
+	w.nav_inf.last_leg_log.clear()
+	w.nav_inf.last_leg_searches = 0
+	w.nav_inf.last_leg_fails = 0
 	w.issue_move_order(CF.UNIT_ALPHA, Vector2(640.0, 560.0), 0.0, 1.0)
 	var calls: int = w.nav_inf.find_calls
 	print("  one squad move order on Old District cost %d full grid searches" % calls)
@@ -120,7 +123,7 @@ func test_cut_at_nearest_point() -> void:
 	var loadout: Array = CFLoadouts.default_choices(CF.Team.US, "firefight", CF.SIZE_SKIRMISH)
 	var w: SimWorld = SimWorld.new(992, true, "us_army", "insurgents", false, false, 1, CFMaps.DISTRICT_ID, "firefight", CF.Team.US, "", CF.SIZE_SKIRMISH, loadout)
 	var nav: CFNavGrid = w.nav_inf
-	var route: PackedVector2Array = nav.find_path(Vector2(600.0, 560.0), Vector2(900.0, 300.0))
+	var route: PackedVector2Array = nav.find_path(Vector2(700.0, 700.0), Vector2(900.0, 300.0))
 	_check(route.size() > 3, "the test route has more than three points (%d)" % route.size())
 	var cuts: int = 0
 	var worse: int = 0
