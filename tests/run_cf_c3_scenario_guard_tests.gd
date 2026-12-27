@@ -21,19 +21,23 @@ const SEED: int = 20261216
 ## last-leg change moved the 8 attack and firefight hashes from h921130 to
 ## h814413, because ordered men now stop on the cell at their spot. Defense
 ## hashes did not move.
+## Re-pinned again on cf-next f62f486 for buffy 3889: 78f829c free_stand_point
+## moved two INS men on unit 2 (man 7 to 843,449 and man 10 to 841,349), so the
+## 8 attack and firefight hashes went from h814413 to h908850. Counts and the
+## tick 0 read are the same. Defense hashes did not move.
 const EXPECTED: Array = [
 	"first_contact defense n4 s12 o2 d6 h83094",
-	"first_contact attack n4 s12 o2 d0 h814413",
-	"first_contact firefight n4 s12 o2 d0 h814413",
+	"first_contact attack n4 s12 o2 d0 h908850",
+	"first_contact firefight n4 s12 o2 d0 h908850",
 	"hold_the_line defense n4 s12 o2 d6 h83094",
-	"hold_the_line attack n4 s12 o2 d0 h814413",
-	"hold_the_line firefight n4 s12 o2 d0 h814413",
+	"hold_the_line attack n4 s12 o2 d0 h908850",
+	"hold_the_line firefight n4 s12 o2 d0 h908850",
 	"valley_push defense n4 s12 o2 d6 h83094",
-	"valley_push attack n4 s12 o2 d0 h814413",
-	"valley_push firefight n4 s12 o2 d0 h814413",
+	"valley_push attack n4 s12 o2 d0 h908850",
+	"valley_push firefight n4 s12 o2 d0 h908850",
 	"valley_ambush defense n4 s12 o2 d6 h83094",
-	"valley_ambush attack n4 s12 o2 d0 h814413",
-	"valley_ambush firefight n4 s12 o2 d0 h814413",
+	"valley_ambush attack n4 s12 o2 d0 h908850",
+	"valley_ambush firefight n4 s12 o2 d0 h908850",
 ]
 
 func check(cond: bool, name: String, detail: String = "") -> void:
