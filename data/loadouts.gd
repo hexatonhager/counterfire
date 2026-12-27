@@ -855,13 +855,22 @@ static func clear_wave_plan_override() -> void:
 	wave_plan_override = {}
 
 ## The wave plan for one armour shelf. An unknown or empty shelf carries none.
+## A shelf always holds the same number of squads on both sides, so neither
+## side can start a 32 a side fight with half the men.
 static func wave_shelf_plan(option_id: String) -> Dictionary:
+	var plan: Dictionary
 	if not wave_plan_override.is_empty():
-		return wave_plan_override.duplicate(true)
-	var canon: String = canonical_armour(option_id)
-	if WAVE_SHELF_PLAN.has(canon):
-		return (WAVE_SHELF_PLAN[canon] as Dictionary).duplicate(true)
-	return WAVE_SHELF_OFF.duplicate(true)
+		plan = wave_plan_override.duplicate(true)
+	else:
+		var canon: String = canonical_armour(option_id)
+		if WAVE_SHELF_PLAN.has(canon):
+			plan = (WAVE_SHELF_PLAN[canon] as Dictionary).duplicate(true)
+		else:
+			plan = WAVE_SHELF_OFF.duplicate(true)
+	var count: int = maxi(int(plan.get("us", 0)), int(plan.get("ins", 0)))
+	plan["us"] = count
+	plan["ins"] = count
+	return plan
 
 ## Squads a side holds back at this shelf. 0 means no reserve and no waves.
 static func wave_reserve_for(option_id: String, team: int) -> int:
