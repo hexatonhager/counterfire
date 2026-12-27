@@ -551,6 +551,17 @@ func test_squad_mark_hook() -> void:
 		check(CFArtHooks.load_squad_mark(side_opt, team, 1.5) != null, "the %s 72 file loads" % id)
 	check(String(CFArtHooks.squad_mark_paths("rifle", CF.Team.US, Vector2(1600, 720))[0]) == "res://art/cfsquadsheet/slots/us_rifle_72.png", "a slot mark takes its 72 file on the phone canvas")
 	check(String(CFArtHooks.squad_mark_paths("rifle", CF.Team.US, Vector2(1280, 720))[0]) == "res://art/cfsquadsheet/slots/us_rifle_48.png", "a slot mark keeps its 48 file on the desktop canvas")
+	# The two special squads: the same rule as the fourteen slot marks, cut from
+	# their own accepted geometry. The old flat 48 path stays last in each entry.
+	for id in ["special_forces", "suicide_bomber"]:
+		var s15: Array = CFArtHooks.squad_mark_paths(id, -1, 1.5)
+		var s10: Array = CFArtHooks.squad_mark_paths(id, -1, 1.0)
+		check(String(s15[0]) == "res://art/cfsquadsheet/marks/" + id + "_72.png", "the %s mark takes its 72 file at the phone 1.5x stretch" % id, String(s15[0]))
+		check(String(s10[0]) == "res://art/cfsquadsheet/marks/" + id + "_48.png", "the %s mark keeps its 48 file at 1.0x" % id, String(s10[0]))
+		check(String(s10[2]) == "res://art/cfsquadsheet/" + id + "_48.png", "the %s mark keeps its old flat path last" % id, String(s10[2]))
+		check(CFArtHooks.load_squad_mark(id, -1, 1.5) != null, "the %s 72 file loads" % id)
+	check(String(CFArtHooks.squad_mark_paths("special_forces", -1, Vector2(1600, 720))[0]) == "res://art/cfsquadsheet/marks/special_forces_72.png", "the special forces mark takes its 72 file on the phone canvas")
+	check(String(CFArtHooks.squad_mark_paths("suicide_bomber", -1, Vector2(1280, 720))[0]) == "res://art/cfsquadsheet/marks/suicide_bomber_48.png", "the suicide bomber mark keeps its 48 file on the desktop canvas")
 	var all_mark_paths: Array = []
 	for k in CFArtHooks.SQUAD_MARK_ART.keys():
 		all_mark_paths.append_array(CFArtHooks.SQUAD_MARK_ART[k])
