@@ -140,7 +140,9 @@ static func update(w: SimWorld, _dt: float) -> void:
 		var start: int = int(w.wave_initial.get(int(team), 0))
 		if start > 0 and float(field) <= float(start) * TRIGGER_FRACTION:
 			send(w, int(team))
-		elif bool(landed_other[CF.Team.INS if int(team) == CF.Team.US else CF.Team.US]):
+		elif not w.wave_timed and bool(landed_other[CF.Team.INS if int(team) == CF.Team.US else CF.Team.US]):
+			# A timed shelf lands both reserves on the clock and nothing else, so
+			# the parity door never opens a reserve before its own second.
 			send(w, int(team))
 
 ## Send one side's reserve in as new men. Returns how many men entered.
@@ -163,6 +165,11 @@ static func send(w: SimWorld, team: int) -> int:
 		for mid in unit["member_ids"]:
 			var s: CFSoldier = w.soldiers[int(mid)]
 			if not s.wave_held:
+				continue
+			if not s.alive:
+				# A dead man is not a reserve: he never lands, never counts, and
+				# never opens the other side's parity door.
+				s.wave_held = false
 				continue
 			s.wave_held = false
 			var side: Vector2 = Vector2(0.0, (float(here) - 1.5) * ENTRY_SPREAD)
