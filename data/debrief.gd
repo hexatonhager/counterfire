@@ -158,6 +158,16 @@ static func stat_rows(world: RefCounted, rows: Array) -> Array:
 	out.append(stat_row("objectives_met", "%d OF %d" % [objectives_met(rows), rows.size()]))
 	return out
 
+## The star count of the battle, 0 to 3, on the same rule the after-action
+## report and the sim use: a lost battle earns none, a win earns one to three
+## from the men lost. Read only, the sim works it out.
+static func stars(world: RefCounted) -> int:
+	if world == null:
+		return 0
+	if not world.has_method("compute_stars"):
+		return 0
+	return clampi(int(world.compute_stars()), 0, 3)
+
 ## The rating line. The budget code gives no rating numbers, so the debrief
 ## keeps to the four stat lines and this reads empty until one exists.
 static func rating_line(_world: RefCounted) -> String:
@@ -191,6 +201,7 @@ static func build(world: RefCounted) -> Dictionary:
 		"won": won,
 		"reason": reason_line(world),
 		"state": panel_state(won, civ_failed),
+		"stars": stars(world),
 		"rows": rows,
 		"stats": stat_rows(world, rows),
 		"rating": rating_line(world),

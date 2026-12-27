@@ -89,13 +89,14 @@ panel and inside the canvas.
 
 ## Tests
 
-`tests/run_cf_debrief_screen_tests.gd` runs 117 checks: a won and a lost
+`tests/run_cf_debrief_screen_tests.gd` runs 149 checks: a won and a lost
 campaign mission, the reason line and its fallback, the objective rows and the
 objectives met count, the four stat lines and their sources, the civilian and
 time shapes, the next mission walk, the layout at 1280 x 720 and 1080 x 608
-with nine rows, the art hooks with the plain fallback, and the flow from a
-campaign mission and from a custom game, with `CONTINUE`, `BACK` and the
-existing mode that keeps the report.
+with nine rows, the art hooks with the plain fallback, the rank medal row of
+the band (three marks, the sim's star count, the size, the gaps and the badge
+room), and the flow from a campaign mission and from a custom game, with
+`CONTINUE`, `BACK` and the existing mode that keeps the report.
 
 The main suite was updated for the one mission flow check that expected the
 report after a won mission. It runs 1455 checks.
