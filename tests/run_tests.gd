@@ -5656,27 +5656,27 @@ func test_phase5_source_checks() -> void:
 	var proj_src: String = FileAccess.open("res://project.godot", FileAccess.READ).get_as_text()
 	check(proj_src.contains("0.11.0") and proj_src.to_lower().contains("phase 8"), "project file is version 0.11.0 Phase 8")
 
-## Phase 7: Grand Citadel, the 8192 x 8192 (512 x 512 m) dense four-quarter city.
+## Phase 7: Grand Citadel, the 4608 x 4096 (288 x 256 m) dense four-quarter city.
 func test_phase7_grand_citadel() -> void:
 	var ids: Array = CFMaps.all_ids()
 	check(ids.has(CFMaps.GRAND_ID) and CFMaps.has_map(CFMaps.GRAND_ID) and CFMaps.map_name(CFMaps.GRAND_ID) == "GRAND CITADEL" and CFMaps.map_subtitle(CFMaps.GRAND_ID) == "FOUR QUARTERS", "map table includes Grand Citadel")
 	var md: Dictionary = CFMaps.get_map(CFMaps.GRAND_ID)
 	var md_c: Dictionary = CFMaps.get_map(CFMaps.CITADEL_ID)
-	check(float(md["width"]) == 8192.0 and float(md["height"]) == 8192.0 and int(md["capacity"]) == 32 and bool(md["big"]), "Grand Citadel is 8192 x 8192 with 32 unit spots")
-	check(float(md["width"]) / 16.0 == 512.0 and float(md["height"]) / 16.0 == 512.0, "Grand Citadel reaches the original 512 x 512 m scale at 16 px/m")
-	check(float(md["width"]) * float(md["height"]) > 5.0 * float(md_c["width"]) * float(md_c["height"]) and float(md["width"]) * float(md["height"]) == 4.0 * 4096.0 * 4096.0, "Grand Citadel has 5.33x Citadel Quarter pixels and 4x the original built-in 4096 x 4096 px map")
+	check(float(md["width"]) == 4608.0 and float(md["height"]) == 4096.0 and int(md["capacity"]) == 32 and bool(md["big"]), "Grand Citadel is 4608 x 4096 with 32 unit spots")
+	check(float(md["width"]) / 16.0 == 288.0 and float(md["height"]) / 16.0 == 256.0, "Grand Citadel measures 288 x 256 m at 16 px/m")
+	check(float(md["width"]) * float(md["height"]) > 1.4 * float(md_c["width"]) * float(md_c["height"]) and float(md["width"]) * float(md["height"]) == 4608.0 * 4096.0, "Grand Citadel has 1.5x Citadel Quarter pixels on a 4608 x 4096 px map")
 	var blds: Array = md["buildings"]
 	var cvs: Array = md["covers"]
-	check(blds.size() == 140, "Grand Citadel has 140 buildings", str(blds.size()))
-	check(cvs.size() == 900, "Grand Citadel has 900 cover pieces", str(cvs.size()))
+	check(blds.size() == 64, "Grand Citadel has 64 buildings", str(blds.size()))
+	check(cvs.size() == 420, "Grand Citadel has 420 cover pieces", str(cvs.size()))
 	check((md["objectives"] as Array).size() == 8 and (md["us_spawn_points"] as Array).size() == 32 and (md["ins_spawn_points"] as Array).size() == 32, "Grand Citadel has 8 objectives and 32 spawn points per side")
-	check((md["extra_roads"] as Array).size() == 5 and (md["ground_patches"] as Array).size() >= 15 and (md["trees"] as Array).size() >= 40 and (md["env_props"] as Array).size() >= 12 and (md["sector_labels"] as Array).size() >= 9, "Grand Citadel has 5 extra roads, 19 ground patches, 52 trees, 18 props and 9 sector labels")
+	check((md["extra_roads"] as Array).size() == 5 and (md["ground_patches"] as Array).size() >= 15 and (md["trees"] as Array).size() >= 30 and (md["env_props"] as Array).size() >= 12 and (md["sector_labels"] as Array).size() >= 9, "Grand Citadel has 5 extra roads, 31 ground patches, 37 trees, 18 props and 15 sector labels")
 	var kind_set: Dictionary = {}
 	for c in cvs:
 		kind_set[String((c as Dictionary)["kind"])] = true
 	for need in ["low_wall", "fence", "container", "tree", "stall", "rubble", "sandbags", "barrier", "crates", "drums", "planter", "car", "dumpster"]:
 		check(kind_set.has(need), "Grand Citadel uses cover kind: " + need)
-	check(String(md.get("desc", "")).contains("512 x 512 m") and String(md.get("desc", "")).contains("140"), "Grand Citadel map text states its real-world scale, buildings and covers")
+	check(String(md.get("desc", "")).contains("288 x 256 m") and String(md.get("desc", "")).contains("64"), "Grand Citadel map text states its real-world scale, buildings and covers")
 	# No building on a road; spawn spots and vehicle/supply spots stay clear.
 	var roads: Array = [md["road_rect"]] + (md["extra_roads"] as Array)
 	var road_ok: bool = true
@@ -5690,7 +5690,7 @@ func test_phase7_grand_citadel() -> void:
 	for side_key in ["us_spawn_points", "ins_spawn_points"]:
 		for p0 in (md[side_key] as Array):
 			var p: Vector2 = p0
-			if p.x < 12.0 or p.x > 8180.0 or p.y < 12.0 or p.y > 8180.0:
+			if p.x < 12.0 or p.x > 4588.0 or p.y < 12.0 or p.y > 4076.0:
 				spawn_ok = false
 			for b0 in blds:
 				if ((b0 as Dictionary)["rect"] as Rect2).grow(4.0).has_point(p):
@@ -5711,7 +5711,7 @@ func test_phase7_grand_citadel() -> void:
 					spots_ok = false
 	for sk in ["us_supply", "ins_supply"]:
 		var sp: Vector2 = md[sk]
-		if sp.x < 20.0 or sp.x > 8172.0 or sp.y < 20.0 or sp.y > 8172.0:
+		if sp.x < 20.0 or sp.x > 4588.0 or sp.y < 20.0 or sp.y > 4076.0:
 			spots_ok = false
 		for b0 in blds:
 			if ((b0 as Dictionary)["rect"] as Rect2).grow(20.0).has_point(sp):
@@ -5720,10 +5720,10 @@ func test_phase7_grand_citadel() -> void:
 	# World load: full city, nav grids, door paths, cross-map path, LOS and occupancy.
 	var w: SimWorld = SimWorld.new(9700, true, "us_army", "insurgents", false, false, 1, CFMaps.GRAND_ID, "firefight", CF.Team.US, "", CF.SIZE_GRAND)
 	w.ai_enabled = false
-	check(w.world_w == 8192.0 and w.world_h == 8192.0 and w.map_id == CFMaps.GRAND_ID and w.map_name == "GRAND CITADEL", "Grand Citadel world loads at 8192 x 8192")
-	check(w.buildings.size() == 140 and w.covers.size() == 900 and w.objectives.size() == 8, "Grand Citadel world builds all 140 buildings, 900 covers and 8 objectives", "b=%d c=%d o=%d" % [w.buildings.size(), w.covers.size(), w.objectives.size()])
-	check(w.cover_spots.size() >= 14000, "Grand Citadel builds its dense cover spot map", str(w.cover_spots.size()))
-	check(w.nav_inf.cols == 820 and w.nav_inf.rows == 820 and w.nav_tank.cols == 820 and w.nav_tank.rows == 820, "Grand Citadel nav grid is 820 x 820")
+	check(w.world_w == 4608.0 and w.world_h == 4096.0 and w.map_id == CFMaps.GRAND_ID and w.map_name == "GRAND CITADEL", "Grand Citadel world loads at 4608 x 4096")
+	check(w.buildings.size() == 64 and w.covers.size() == 420 and w.objectives.size() == 8, "Grand Citadel world builds all 64 buildings, 420 covers and 8 objectives", "b=%d c=%d o=%d" % [w.buildings.size(), w.covers.size(), w.objectives.size()])
+	check(w.cover_spots.size() >= 4900, "Grand Citadel builds its cover spot map", str(w.cover_spots.size()))
+	check(w.nav_inf.cols == 461 and w.nav_inf.rows == 410 and w.nav_tank.cols == 461 and w.nav_tank.rows == 410, "Grand Citadel nav grid is 461 x 410")
 	var p_from: Vector2 = (md["us_spawn_points"] as Array)[0]
 	var p_to: Vector2 = w.objectives[3]["pos"]
 	var path: PackedVector2Array = w.nav_inf.find_path(p_from, p_to)
@@ -5753,7 +5753,7 @@ func test_phase7_grand_citadel() -> void:
 	var b0: CFBuilding = w.buildings[0]
 	var ctr: Vector2 = b0.rect.position + b0.rect.size * 0.5
 	var los_wall: bool = w.has_los(Vector2(ctr.x - b0.rect.size.x * 0.5 - 12.0, ctr.y), Vector2(ctr.x + b0.rect.size.x * 0.5 + 12.0, ctr.y))
-	var los_road: bool = w.has_los(Vector2(4000.0, 4080.0), Vector2(5000.0, 4080.0))
+	var los_road: bool = w.has_los(Vector2(1600.0, 2098.0), Vector2(3000.0, 2098.0))
 	check(not los_wall and los_road, "Grand Citadel line of sight is blocked by walls and clear along the main road")
 	var in_sp: Dictionary = {}
 	for sp in w.cover_spots:
@@ -5815,10 +5815,10 @@ func test_phase7_grand_citadel() -> void:
 				var wl7: SimWorld = SimWorld.new(9731, false, "us_army", "insurgents", false, false, 1, CFMaps.GRAND_ID, "defense", CF.Team.US, "", CF.SIZE_GRAND)
 				wl7.ai_enabled = false
 				var loaded7: bool = wl7.load_state(st7)
-				save_ok = loaded7 and wl7.map_id == CFMaps.GRAND_ID and wl7.world_w == 8192.0 and wl7.world_h == 8192.0 and wl7.battle_size == 32 and wl7.objectives.size() == 8 and wl7.buildings.size() == 140
+				save_ok = loaded7 and wl7.map_id == CFMaps.GRAND_ID and wl7.world_w == 4608.0 and wl7.world_h == 4096.0 and wl7.battle_size == 32 and wl7.objectives.size() == 8 and wl7.buildings.size() == 64
 				save_detail = "loaded=%s map=%s w=%d o=%d b=%d" % [str(loaded7), wl7.map_id, int(wl7.world_w), wl7.objectives.size(), wl7.buildings.size()]
 	check(mode_ok, "Grand Citadel runs 32 vs 32 in Firefight, Attack and Defense for both sides with AI and 8 vehicles", mode_detail)
-	check(save_ok, "Grand Citadel 32 vs 32 save loads with map, size, 8 objectives and 140 buildings", save_detail)
+	check(save_ok, "Grand Citadel 32 vs 32 save loads with map, size, 8 objectives and 64 buildings", save_detail)
 	var sorted_t: Array[int] = times_all.duplicate()
 	sorted_t.sort()
 	var sum_t: int = 0
@@ -5872,13 +5872,13 @@ func test_phase7_grand_citadel() -> void:
 		m.cam_center = Vector2(99999.0, 99999.0)
 		m._clamp_camera()
 		var brc: Vector2 = m.cam_center
-		if brc.x + half_f.x > 8192.5 or brc.y + half_f.y > 8192.5:
+		if brc.x + half_f.x > 4608.5 or brc.y + half_f.y > 4096.5:
 			cam_ok = false
 		m.zoom = mz
-		m.cam_center = Vector2(4096.0, 4096.0)
+		m.cam_center = Vector2(2304.0, 2048.0)
 		m._clamp_camera()
 		var half_m: Vector2 = res / (2.0 * mz)
-		if m.cam_center.x - half_m.x < -0.5 or m.cam_center.x + half_m.x > 8192.5:
+		if m.cam_center.x - half_m.x < -0.5 or m.cam_center.x + half_m.x > 4608.5:
 			cam_ok = false
 		m._zoom_at(res * 0.5, 0.01)
 		if absf(m.zoom - mz) > 0.001:
@@ -5888,7 +5888,7 @@ func test_phase7_grand_citadel() -> void:
 			cam_ok = false
 		# Two-finger pinch out and back in on the pan gesture path.
 		m.zoom = fz
-		m.cam_center = Vector2(4096.0, 4096.0)
+		m.cam_center = Vector2(2304.0, 2048.0)
 		m._clamp_camera()
 		m.pointers.clear()
 		m.pointers[1] = {"kind": "pan", "start": Vector2(300, 195), "last": Vector2(300, 195), "moved": true}
@@ -5925,7 +5925,7 @@ func test_phase7_grand_citadel() -> void:
 		if m.cam_center == before_jump or m.cam_center.x - hc.x < -0.5 or m.cam_center.y - hc.y < -0.5:
 			cam_ok = false
 		m._jump_from_minimap(mm, mm.end - Vector2(8, 8))
-		if m.cam_center.x + hc.x > 8192.5 or m.cam_center.y + hc.y > 8192.5:
+		if m.cam_center.x + hc.x > 4608.5 or m.cam_center.y + hc.y > 4096.5:
 			cam_ok = false
 		cam_detail += "%s fit=%.2f min=%.2f " % [str(res), fz, mz]
 	check(cam_ok, "Grand Citadel camera limit, pinch zoom and minimap jump work at desktop and phone sizes", cam_detail)
