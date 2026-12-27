@@ -26,7 +26,7 @@ const ENTRY_SPREAD: float = 22.0
 ## How long the parity door waits after a landing, in ticks (buffy, 3736).
 ## Two reserves that land on the same wave tick give one big push instead of
 ## two waves, so the other side's door opens only once the landing is this old.
-const DOOR_GRACE_TICKS: int = 300
+const DOOR_GRACE_TICKS: int = 180
 
 ## The tick each side's reserve last landed on, for the parity door grace. It
 ## lives here so the save format does not change; a loaded fight starts the
