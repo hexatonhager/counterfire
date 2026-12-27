@@ -182,10 +182,19 @@ extends SceneTree
 ##   7711: us down 206 -> 257, ins down 289 -> 370, fingerprint 1969645233 -> 825260257, re-pathed 54 -> 31, contact 13.60 -> 14.00
 ##    992: us down 184 -> 338, ins down 295 -> 359, fingerprint 1552085005 -> 1287799683, re-pathed 37 -> 34, contact 13.60 -> 14.00
 ##   4242: us down 157 -> 334, ins down 276 -> 357, fingerprint 2052647456 -> 1114047762, re-pathed 36 -> 31, contact 13.60 -> 14.00
+## Re-pinned on 99abe98 for freebuff/cf-morale: casualty morale shock stays in
+## its own squad, the morale-only break rule also needs surrender-level
+## suppression, the wave reserve fields the same number of squads on both sides
+## and the surrender end rule needs the whole side out. The pin fights at 384 a
+## side, which holds no wave reserve. Contact stays 14.00 s on all three seeds;
+## these rows are the measured values and are not tuned.
+##   7711: us down 257 -> 254, ins down 370 -> 360, fingerprint 825260257 -> 1319815931, re-pathed 31 -> 62
+##    992: us down 338 -> 300, ins down 359 -> 370, fingerprint 1287799683 -> 1632245091, re-pathed 34 -> 56
+##   4242: us down 334 -> 252, ins down 357 -> 377, fingerprint 1114047762 -> 1899076890, re-pathed 31 -> 57
 const PINNED: Dictionary = {
-	7711: {"us": 257, "ins": 370, "fp": 825260257, "repathed": 31, "contact": 14.00},
-	992: {"us": 338, "ins": 359, "fp": 1287799683, "repathed": 34, "contact": 14.00},
-	4242: {"us": 334, "ins": 357, "fp": 1114047762, "repathed": 31, "contact": 14.00},
+	7711: {"us": 254, "ins": 360, "fp": 1319815931, "repathed": 62, "contact": 14.00},
+	992: {"us": 300, "ins": 370, "fp": 1632245091, "repathed": 56, "contact": 14.00},
+	4242: {"us": 252, "ins": 377, "fp": 1899076890, "repathed": 57, "contact": 14.00},
 }
 
 var checks: int = 0
