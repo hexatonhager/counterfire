@@ -39,7 +39,8 @@ after-action report and is not a budget rating.
 
 The mission name, the side, the result, the reason and the objectives come from
 `world.mission_name`, `world.player_side`, `world.player_won()`,
-`world.result_reason` and `world.objectives` (the `owner_team` of each one).
+`world.result_reason` and `world.objectives` (each point held by
+`world.objective_held_by`, by presence alone).
 
 ## The two words
 

@@ -21,6 +21,28 @@ func _main_ui(m: Node, action: String, data: Variant = null) -> void:
 func _world(mission_id: String, map_id: String = "test", mode: String = "firefight", side: int = 0) -> SimWorld:
 	return SimWorld.new(20261216, false, "us_army", "insurgents", false, false, 1, map_id, mode, side, mission_id, CF.SIZE_SKIRMISH, [], [])
 
+## The debrief reads who holds a point by presence, not the owner_team flag.
+## Put one able man of the given side inside each radius, moving the other side
+## out first so the point is not contested.
+func _hold_objectives(w: SimWorld, owners: Array) -> void:
+	for o in w.objectives:
+		var op: Vector2 = o["pos"]
+		var rr: float = float(o["radius"])
+		for s in w.soldiers:
+			if s.is_effective() and s.pos.distance_to(op) <= rr:
+				s.pos = w.clamp_world(op + Vector2(0.0, -(rr + 80.0)), 26.0)
+	var next_by_team: Dictionary = {}
+	for i in range(w.objectives.size()):
+		var team: int = int(owners[i])
+		var men: Array = []
+		for s in w.soldiers:
+			if s.is_effective() and s.team == team:
+				men.append(s)
+		var k: int = int(next_by_team.get(team, 0))
+		if k < men.size():
+			(men[k] as CFSoldier).pos = (w.objectives[i] as Dictionary)["pos"]
+		next_by_team[team] = k + 1
+
 ## A won campaign mission reads its words from the mission state.
 func test_campaign_win() -> void:
 	var w: SimWorld = _world("first_contact")
@@ -77,13 +99,14 @@ func test_campaign_failed() -> void:
 	check(String(w6.result) == "us", "the won test battle ends for the player")
 	check(CFDebrief.reason_line(w6) == "Mission complete.", "a won battle with no reason keeps one plain line", CFDebrief.reason_line(w6))
 
-## Objective rows and the objectives met count follow the owner of each
-## objective, and the civilians line follows the civilian total.
+## Objective rows and the objectives met count follow who holds each objective
+## on the ground, and the civilians line follows the civilian total.
 func test_rows_and_stats() -> void:
 	var w: SimWorld = _world("", "district", "defense", 0)
 	check(w.objectives.size() == 3, "Old District has three objectives")
 	for i in range(w.objectives.size()):
 		w.objectives[i]["owner_team"] = 0 if i < 2 else 1
+	_hold_objectives(w, [0, 0, 1])
 	w._set_result("ins", "US force wiped out")
 	var d: Dictionary = CFDebrief.build(w)
 	var rows: Array = d["rows"]
