@@ -184,6 +184,7 @@ func _initialize() -> void:
 		man5.being_aided_by = -1
 		man5.bleed_timer = w5.BLEED_TIME
 		man5.bleed_total = w5.BLEED_TIME
+		medic5.drag_tried_id = man5.id
 		check(w5._reach_over_low_wall(medic5, man5), "a medic reaches a man across a low wall", "d %.1f" % medic5.pos.distance_to(man5.pos))
 		var far_man: Vector2 = man5.pos
 		man5.pos = far_man + Vector2(0.0, -6.0)
@@ -197,6 +198,39 @@ func _initialize() -> void:
 				break
 		check(patched_across, "the man past the low wall is patched over it", "downed=%s" % str(man5.downed))
 		check(medic5.pos.distance_to(man5.pos) > w5.REVIVE_RANGE, "the patch over the wall is not arm's length", "d %.1f" % medic5.pos.distance_to(man5.pos))
+
+	# 6. The drag path stays covered: a man down in the open with no cover is
+	# picked up, and the drag-tried mark the wall case sets holds the pick up off.
+	var w6: SimWorld = _world()
+	var pair6: Array = _pair(w6, 22.0)
+	var medic6: CFSoldier = pair6[0]
+	var man6: CFSoldier = pair6[1]
+	check(not CFWorldDrag._man_has_cover(w6, man6), "a man down in the open has no cover", str(man6.pos))
+	var grabbed: bool = false
+	for i in range(60):
+		w6.step()
+		if medic6.dragging_id == man6.id and man6.being_dragged_by == medic6.id:
+			grabbed = true
+			break
+	check(grabbed, "a man down in the open with no cover is dragged", "drag=%d aid=%d" % [man6.being_dragged_by, medic6.aiding_target_id])
+	if grabbed:
+		var grab_pos: Vector2 = man6.pos
+		for i in range(180):
+			w6.step()
+		check(man6.pos.distance_to(grab_pos) > 0.5, "the dragged man moves off the spot he fell on", "moved %.1f m" % man6.pos.distance_to(grab_pos))
+
+	var w7: SimWorld = _world()
+	var pair7: Array = _pair(w7, 22.0)
+	var medic7: CFSoldier = pair7[0]
+	var man7: CFSoldier = pair7[1]
+	medic7.drag_tried_id = man7.id
+	var held_off: bool = true
+	for i in range(60):
+		w7.step()
+		if medic7.dragging_id != -1:
+			held_off = false
+			break
+	check(held_off, "a man marked drag-tried is not picked up", str(medic7.dragging_id))
 
 	print("=== RESULT: %d passed, %d failed ===" % [passed, failed])
 	if failed > 0:
