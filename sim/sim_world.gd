@@ -2446,6 +2446,8 @@ func _ai_hold_dead_target(unit_id: int) -> void:
 	unit["has_order"] = true
 	unit["order_pos"] = unit_effective_centroid(unit_id)
 	unit["ai_order_time"] = time
+	unit["ai_progress_tick"] = tick
+	unit["ai_cell_sig"] = -1
 	for mid in unit["member_ids"]:
 		var s: CFSoldier = soldiers[mid]
 		if s.is_effective():
@@ -2757,6 +2759,34 @@ func _grand_squad_target(uid: int, team: int, centroid: Vector2) -> Vector2:
 				best = e.pos
 	return best
 
+## True while the squad has a spotted enemy or recent contact.
+func _unit_has_contact(unit: Dictionary, team: int) -> bool:
+	if (unit["ai_last_seen"] as Vector2) != Vector2.INF and time - float(unit["ai_last_seen_time"]) < 8.0:
+		return true
+	if CFBodyAlarm.is_alert(time, float(unit["body_alert_until"])):
+		return true
+	for e in soldiers:
+		if e.is_effective() and e.team != team and e.spot_timer(team) > 0.001:
+			return true
+	return false
+
+## The objective a squad moves on to after it reaches its lane point.
+func _grand_squad_objective(uid: int, team: int) -> Vector2:
+	if objectives.is_empty():
+		return Vector2.INF
+	var squads: Array[int] = team_squad_ids(team)
+	var sidx: int = squads.find(uid)
+	if sidx < 0:
+		sidx = 0
+	var n: int = objectives.size()
+	var o: Dictionary = objectives[sidx % n]
+	var base: Vector2 = o["pos"]
+	var slot_i: float = float(sidx)
+	if squads.size() > n:
+		slot_i = float(sidx / n)
+	var off_y: float = (slot_i - 1.5) * 42.0
+	return clamp_world(Vector2(base.x, base.y + off_y), 40.0)
+
 ## Firefight AI for 32 vs 32: every squad advances toward its assigned sector,
 ## using cover bounds when possible and a free-world step when the path is blocked.
 func _ai_grand_firefight(uid: int, team: int, centroid: Vector2) -> void:
@@ -2776,38 +2806,70 @@ func _ai_grand_firefight(uid: int, team: int, centroid: Vector2) -> void:
 		var since_lane: float = time - float(unit.get("lane_time", -100.0))
 		if moved_px < 240.0 and since_lane < 4.0 and time - float(unit["ai_order_time"]) < 8.0:
 			return
-	var target: Vector2 = _grand_squad_target(uid, team, centroid)
+	var contact: bool = _unit_has_contact(unit, team)
+	var mission_hold: bool = bool(unit["holding"])
+	var on_objective_leg: bool = bool(unit.get("lane_reached", false))
+	var target: Vector2 = _grand_squad_objective(uid, team) if on_objective_leg else _grand_squad_target(uid, team, centroid)
+	if target == Vector2.INF:
+		return
 	var dist: float = centroid.distance_to(target)
 	unit["lane_from"] = centroid
 	unit["lane_time"] = time
 	if dist <= 95.0:
-		if not bool(unit["holding"]):
-			issue_hold_order(uid)
-			unit["ai_order_time"] = time
-		return
-	var adv: Vector2 = _ai_choose_advance_target(uid, target, centroid)
+		if not on_objective_leg and not contact and not mission_hold:
+			# Reached the lane point with no contact and no hold order: go on
+			# to the objective instead of holding the lane.
+			unit["lane_reached"] = true
+			on_objective_leg = true
+			target = _grand_squad_objective(uid, team)
+			if target == Vector2.INF:
+				return
+			dist = centroid.distance_to(target)
+			unit["lane_from"] = centroid
+			unit["lane_time"] = time
+		if (on_objective_leg or contact or mission_hold) and dist <= 95.0:
+			if not bool(unit["holding"]):
+				issue_hold_order(uid)
+				unit["ai_order_time"] = time
+			return
+	var used: Array = unit.get("lane_used", [])
+	var adv: Vector2 = _ai_choose_advance_target(uid, target, centroid, used if (on_objective_leg and not contact) else [])
 	if adv != Vector2.INF and centroid.distance_to(adv) >= 55.0:
+		if on_objective_leg and not contact:
+			used.append(adv)
+			unit["lane_used"] = used
 		_ai_move(uid, adv, (target - adv).angle(), 1.0 if unit_effective_count(uid) >= 5 else 0.9)
 		return
-	if dist > 80.0:
+	if on_objective_leg and not contact:
+		# The cover spots in the 165 to 360 px band are used up, or the squad
+		# is already at the point: take the next step to the objective
+		# instead of picking another nearby cover spot.
 		var dir: Vector2 = (target - centroid).normalized()
-		var step: float = minf(300.0, dist - 60.0)
+		var step: float = minf(300.0, dist)
 		var pt: Vector2 = clamp_world(centroid + dir * step, 40.0)
 		if nav_inf.is_blocked_point(pt):
 			pt = clamp_world(nav_inf.nearest_free_world(pt), 32.0)
 		_ai_move(uid, pt, (target - pt).angle(), 1.0 if unit_effective_count(uid) >= 5 else 0.9)
+		return
+	if dist > 80.0:
+		var dir2: Vector2 = (target - centroid).normalized()
+		var step2: float = minf(300.0, dist - 60.0)
+		var pt2: Vector2 = clamp_world(centroid + dir2 * step2, 40.0)
+		if nav_inf.is_blocked_point(pt2):
+			pt2 = clamp_world(nav_inf.nearest_free_world(pt2), 32.0)
+		_ai_move(uid, pt2, (target - pt2).angle(), 1.0 if unit_effective_count(uid) >= 5 else 0.9)
 
 ## Pick a cover spot near the enemy that is good for the squad's next bound.
-func _ai_choose_advance_target(unit_id: int, enemy_pos: Vector2, centroid: Vector2) -> Vector2:
+func _ai_choose_advance_target(unit_id: int, enemy_pos: Vector2, centroid: Vector2, skip_points: Array = []) -> Vector2:
 	var _t: int = Time.get_ticks_usec()
-	var _r: Vector2 = _ai_choose_advance_target_grand(unit_id, enemy_pos, centroid) if battle_size >= CF.SIZE_GRAND else _ai_choose_advance_target_small(unit_id, enemy_pos, centroid)
+	var _r: Vector2 = _ai_choose_advance_target_grand(unit_id, enemy_pos, centroid, skip_points) if battle_size >= CF.SIZE_GRAND else _ai_choose_advance_target_small(unit_id, enemy_pos, centroid)
 	if step_prof_on:
 		ai_sub_add("_ai_choose_advance_target", Time.get_ticks_usec() - _t)
 	return _r
 
 ## Grand-battle cover pick: only inspect spots in the 430 px grid box around
 ## the squad, then apply the same score and cover rules.
-func _ai_choose_advance_target_grand(unit_id: int, enemy_pos: Vector2, centroid: Vector2) -> Vector2:
+func _ai_choose_advance_target_grand(unit_id: int, enemy_pos: Vector2, centroid: Vector2, skip_points: Array = []) -> Vector2:
 	var fac: Dictionary = CFFactions.get_faction(String(units[unit_id]["faction"]))
 	var ideal: float = float(fac["desired_range"])
 	var c0: Vector2i = _spot_cell(centroid - Vector2(430.0, 430.0))
@@ -2825,6 +2887,13 @@ func _ai_choose_advance_target_grand(unit_id: int, enemy_pos: Vector2, centroid:
 				var p: Vector2 = sp["pos"]
 				var d_self: float = centroid.distance_to(p)
 				if d_self > 430.0 or d_self < 42.0:
+					continue
+				var spot_used: bool = false
+				for up in skip_points:
+					if p.distance_to(up) < 8.0:
+						spot_used = true
+						break
+				if spot_used:
 					continue
 				var d_enemy: float = p.distance_to(enemy_pos)
 				if d_enemy < 165.0 or d_enemy > 360.0:
