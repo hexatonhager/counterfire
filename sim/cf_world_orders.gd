@@ -163,7 +163,7 @@ static func issue_move_order(w: SimWorld, unit_id: int, target_pos: Vector2, fac
 	var slots: Array[Vector2] = []
 	for i in range(n):
 		var offset: float = (float(i) - float(n - 1) * 0.5) * spacing
-		slots.append(target_pos + perp * offset)
+		slots.append(w.clamp_world(target_pos + perp * offset, 26.0))
 	# Candidate cover spots near the formation (the squad stays on its current floor).
 	var unit_floor: int = 0
 	for mid in unit["member_ids"]:
