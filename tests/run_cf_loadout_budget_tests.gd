@@ -2,6 +2,9 @@ extends SceneTree
 ## Checks the squad point budget on the pre-match picker: the cost of each squad
 ## kind, the budget each map gives, the grey out, the refused pick, the start
 ## guard and the AI side. No battle is run here: the budget is picker numbers.
+##
+## Bomber cost moved from 3 to 4 to match data/special_squads.gd:70, buffy call
+## 2026-12-27, base cf-next 8e67cde. Rows 40, 46 and 116 moved with it.
 
 var fails: int = 0
 var checks: int = 0
@@ -32,18 +35,18 @@ func test_every_option_has_a_cost() -> void:
 					check(CFSquadBudget.has_cost(oid), "option %s has a price" % oid)
 					check(CFSquadBudget.cost_for(oid) > 0, "option %s costs more than 0" % oid)
 
-## The job's costs: rifle 4, special forces 11, bomber 3, heavy 12, and the
+## The job's costs: rifle 4, special forces 11, bomber 4, heavy 12, and the
 ## armour slot at 7 for one MRAP and 8 for one scout armoured car.
 func test_cost_table() -> void:
 	check(CFSquadBudget.cost_for("rifle") == 4, "rifle squad costs 4", str(CFSquadBudget.cost_for("rifle")))
 	check(CFSquadBudget.cost_for("special_forces") == 11, "special forces cost 11")
-	check(CFSquadBudget.cost_for("suicide_bomber") == 3, "bomber team costs 3")
+	check(CFSquadBudget.cost_for("suicide_bomber") == 4, "bomber team costs 4")
 	check(CFSquadBudget.cost_for("heavy") == 12, "heavy weapons squad costs 12")
 	check(CFSquadBudget.cost_for("mrap") == 7, "one MRAP costs 7")
 	check(CFSquadBudget.cost_for("light_armour") == 8, "one light armour costs 8")
 	check(CFSquadBudget.cost_for("armored") == 7, "an old saved armour group prices as the one MRAP it loads as")
 	check(CFSquadBudget.cost_for("special_forces") > CFSquadBudget.cost_for("rifle"), "special forces cost more than a rifle squad")
-	check(CFSquadBudget.cost_for("suicide_bomber") < CFSquadBudget.cost_for("rifle"), "a bomber team costs less than a rifle squad")
+	check(CFSquadBudget.cost_for("suicide_bomber") == CFSquadBudget.cost_for("rifle"), "bomber and rifle squads cost the same")
 	check(CFSquadBudget.cost_for("no_such_kind") == CFSquadBudget.FALLBACK_COST, "a kind with no price costs a rifle squad")
 
 ## One budget per map, the Test map at 24, and CFFactions reads the same table.
@@ -97,7 +100,7 @@ func test_fixed_slot_floor() -> void:
 	check(CFSquadBudget.cost_for("rifle") == 4, "one 12 man rifle slot costs 4 points", str(CFSquadBudget.cost_for("rifle")))
 	# 32 of the 33 slots take a rifle squad; the 33rd is the armour slot, whose
 	# cheapest kind is light armour at 7. The cheapest force that fills all 33
-	# slots is 32 bomber squads at 3 points and light armour at 7, which is 103.
+	# slots is 32 bomber squads at 4 points and light armour at 7, which is 135.
 	var rifle_slots: int = 0
 	var cheapest: int = 0
 	for sd in us_slots:
@@ -113,7 +116,7 @@ func test_fixed_slot_floor() -> void:
 		cheapest += cheapest_slot
 	check(rifle_slots == 32, "32 of the 33 US field army slots take a rifle squad", str(rifle_slots))
 	check(rifle_slots * 4 == 128, "those 32 rifle slots cost 128 points", str(rifle_slots * 4))
-	check(cheapest == 103, "the cheapest force that fills all 33 slots costs 103", str(cheapest))
+	check(cheapest == 135, "the cheapest force that fills all 33 slots costs 135", str(cheapest))
 	check(CFSquadBudget.cost_for("mrap") == 7, "the armour slot's cheapest kind costs 7")
 	check(CFSquadBudget.fixed_slot_floor(CF.SIZE_ARMY) == 135, "the field army default force costs 135", str(CFSquadBudget.fixed_slot_floor(CF.SIZE_ARMY)))
 	check(CFSquadBudget.battle_budget(CFMaps.GRAND_ID, CF.SIZE_ARMY) == 384, "Grand Citadel at a field army pays 384", str(CFSquadBudget.battle_budget(CFMaps.GRAND_ID, CF.SIZE_ARMY)))

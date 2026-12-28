@@ -6,9 +6,9 @@ extends RefCounted
 ## spend fits the budget.
 ##
 ## The yardstick is the rifle squad at 4 points. Special forces and heavy
-## weapons cost more, a bomber team costs less, and the armour options cost the
-## most. Every number here is a picker number: nothing in the simulation reads
-## it, and no man, gun or vehicle changes.
+## weapons cost more, a bomber team costs the same as a rifle squad, and the
+## armour options cost the most. Every number here is a picker number: nothing
+## in the simulation reads it, and no man, gun or vehicle changes.
 ##
 ## The budget itself lives in CFFactions.MAP_BUDGET, one point total per map, so
 ## a mission uses the budget of the map it fights on. The Test map starts at 24.
@@ -21,7 +21,7 @@ const COST: Dictionary = {
 	"at": 7,
 	"heavy": 12,
 	"special_forces": 11,
-	"suicide_bomber": 3,
+	"suicide_bomber": 4,
 	"halberd_team": 8,
 	"halberd_assault": 8,
 	"leader_rifle": 1,

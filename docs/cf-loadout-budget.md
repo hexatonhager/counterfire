@@ -14,7 +14,7 @@ pay for, and holds the START button off until the force fits.
 | Anti-tank / RPG cell | 7 |
 | Heavy weapons squad | 12 |
 | Special forces | 11 |
-| Suicide bomber team | 3 |
+| Suicide bomber team | 4 |
 | Duel leader, any kind | 1 |
 | Light armour (tank only) | 7 |
 | MRAP pair (tank and MRAP) | 9 |
