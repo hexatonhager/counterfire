@@ -185,6 +185,25 @@ const SQUAD_MARK_ART: Dictionary = {
 	],
 }
 
+## The two accepted squad badges, cut down once from the 512 px masters on
+## release art-preview-cf-badges512 (sheet cf_squad_badges512.png). The picker
+## draws a mark at 48 canvas px in its 56 well, which is 72 device px on the
+## 1.5x phone, so each badge ships as a 48 and a 72 file and never upscales.
+## Both files keep the master's alpha orange, #FF9E38, so the white tint draws
+## it as it was drawn. These are the drawn mark for a special squad: a badge on
+## the picker row and beside the roster readout. SQUAD_MARK_ART stays as the
+## fallback, so a branch without the badge files still draws a mark.
+const SQUAD_BADGE_ART: Dictionary = {
+	"special_forces": [
+		"res://art/cfsquadbadges/special_forces_48.png",
+		"res://art/cfsquadbadges/special_forces_72.png",
+	],
+	"suicide_bomber": [
+		"res://art/cfsquadbadges/suicide_bomber_48.png",
+		"res://art/cfsquadbadges/suicide_bomber_72.png",
+	],
+}
+
 ## Modern faction squad marks (soviet, halberd, china, nato), kept out of the
 ## pinned SQUAD_MARK_ART table. 48 px first, 32 px second.
 const FACTION_MARK_ART: Dictionary = {
@@ -536,6 +555,24 @@ static func is_squad_mark(option_id: String, side: Variant = -1, faction_id: Str
 static func load_squad_mark(option_id: String, side: Variant = -1, stretch: Variant = 1.0, faction_id: String = "") -> Texture2D:
 	return load_texture(squad_mark_paths(option_id, side, stretch, faction_id))
 
+## True when this squad has an accepted badge. Only the two special squads do.
+static func has_squad_badge(option_id: String, side: Variant = -1, faction_id: String = "") -> bool:
+	return SQUAD_BADGE_ART.has(squad_mark_key(option_id, side, faction_id))
+
+## The badge files for one squad key at a stretch: the 72 px file first at the
+## 1.5x phone stretch, the 48 px file first at 1.0x. Never upscale.
+static func squad_badge_paths(option_id: String, stretch: Variant = 1.0, side: Variant = -1, faction_id: String = "") -> Array:
+	var key: String = squad_mark_key(option_id, side, faction_id)
+	if key == "":
+		return []
+	return _mark_paths_for_stretch(SQUAD_BADGE_ART.get(key, []), _stretch_value(stretch))
+
+## The badge for one squad key, or null when this squad has none. This is the
+## mark the picker draws: the badge when it is on the branch, the old squad sheet
+## mark after it, and the drawn stand-in when neither is.
+static func load_squad_badge(option_id: String, side: Variant = -1, stretch: Variant = 1.0, faction_id: String = "") -> Texture2D:
+	return load_texture(squad_badge_paths(option_id, stretch, side, faction_id))
+
 ## Draw the mark and its well at the left of a picker row. Returns the x inset
 ## that the row text moves right by: the well plus a gap, or 0 when this option
 ## has no mark. vp is the canvas size, so the mrap mark takes its 72 px file on
@@ -549,13 +586,31 @@ static func draw_squad_mark(ci: CanvasItem, row: Rect2, option_id: String, side:
 		return 0.0
 	var well_r: Rect2 = Rect2(row.position.x + 10.0, row.position.y + (row.size.y - well) * 0.5, well, well)
 	ci.draw_rect(well_r, MARK_WELL)
-	var tex: Texture2D = load_squad_mark(option_id, side, vp, faction_id)
+	var tex: Texture2D = load_squad_badge(option_id, side, vp, faction_id)
+	if tex == null:
+		tex = load_squad_mark(option_id, side, vp, faction_id)
 	var mark_r: Rect2 = Rect2(well_r.position + Vector2(MARK_WELL_PAD, MARK_WELL_PAD), Vector2(MARK_PX, MARK_PX))
 	if tex != null:
 		ci.draw_texture_rect(tex, mark_r, false, faction_mark_tint(key))
 	else:
 		_draw_squad_stand_in(ci, mark_r, key)
 	return MARK_TEXT_INSET
+
+## The badge beside the roster readout line, drawn at 48 canvas px in its 56
+## well at the left of the line. Returns the x inset the readout text moves right
+## by: the well plus a gap, or 0 when this squad has no badge.
+const READOUT_BADGE_GAP: float = 10.0
+
+static func draw_readout_badge(ci: CanvasItem, at: Vector2, option_id: String, side: Variant = -1, vp: Variant = 1.0, faction_id: String = "") -> float:
+	var tex: Texture2D = load_squad_badge(option_id, side, vp, faction_id)
+	if tex == null:
+		return 0.0
+	var well: float = MARK_PX + 2.0 * MARK_WELL_PAD
+	var well_r: Rect2 = Rect2(at, Vector2(well, well))
+	ci.draw_rect(well_r, MARK_WELL)
+	var mark_r: Rect2 = Rect2(well_r.position + Vector2(MARK_WELL_PAD, MARK_WELL_PAD), Vector2(MARK_PX, MARK_PX))
+	ci.draw_texture_rect(tex, mark_r, false, Color.WHITE)
+	return well + READOUT_BADGE_GAP
 
 ## Drawn stand-in for a missing squad mark: two chevrons for the special forces
 ## and a charge block with a fuse line for the suicide bomber.
@@ -1254,6 +1309,8 @@ static func hook_report(vp: Vector2 = Vector2(1280, 720)) -> Array:
 	out.append({"hook": "civilian chip mark", "name": CFCivHud.first_path(CFCivHud.mark_paths(CFCivHud.STATE_LIVE)), "loaded": CFCivHud.load_mark(CFCivHud.STATE_LIVE) != null})
 	for id in SQUAD_MARK_ART.keys():
 		out.append({"hook": "squad mark " + String(id), "name": first_path(SQUAD_MARK_ART[id]), "loaded": load_squad_mark(String(id)) != null})
+	for id in SQUAD_BADGE_ART.keys():
+		out.append({"hook": "squad badge " + String(id), "name": first_path(SQUAD_BADGE_ART[id]), "loaded": load_squad_badge(String(id)) != null})
 	# The seventeen modern faction marks have no drawn stand-in: a missing one
 	# falls to the chevron, so the report must name each one and fail on it.
 	for id in FACTION_MARK_ART.keys():

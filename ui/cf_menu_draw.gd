@@ -584,7 +584,16 @@ static func _draw_menu_custom_loadout(v, w: float, h: float, top: float) -> void
 	# from the roster this option builds before a match.
 	var card_txt: String = CFSquadCard.card_line(side, sel_id, v.loadout_slot_men(sel_slot), sel_i, false, load_fac)
 	if ty < detail.end.y - 14.0:
-		ty = CFTheme.draw_wrapped(v, CFTheme.F_COND_BOLD, card_txt, Vector2(dx, ty), 18 if phone_lay else (10 if compact else 12), CFTheme.COL_AMBER, body_w, 23.0 if phone_lay else (12.5 if compact else 16.0)) + (6.0 if phone_lay else 3.0)
+		# A special squad carries its accepted badge at the left of the readout,
+		# in the same 56 well as the picker row, and the readout moves right of
+		# it. A squad with no badge keeps the full width.
+		var ro_inset: float = 0.0
+		var ro_top: float = ty
+		if CFArtHooks.has_squad_badge(sel_id, side, load_fac):
+			ro_inset = CFArtHooks.draw_readout_badge(v, Vector2(dx, ty), sel_id, side, Vector2(w, h), load_fac)
+		var ro_end: float = CFTheme.draw_wrapped(v, CFTheme.F_COND_BOLD, card_txt, Vector2(dx + ro_inset, ty), 18 if phone_lay else (10 if compact else 12), CFTheme.COL_AMBER, body_w - ro_inset, 23.0 if phone_lay else (12.5 if compact else 16.0))
+		ty = maxf(ro_end, ro_top + 58.0) if ro_inset > 0.0 else ro_end
+		ty += 6.0 if phone_lay else 3.0
 	if ty < detail.end.y - 14.0:
 		ty = CFTheme.draw_wrapped(v, CFTheme.F_COND_SEMI, "UNITS:  " + String(sel_op.get("roles", "")), Vector2(dx, ty), 18 if phone_lay else (10 if compact else 12), Color(0.86, 0.74, 0.5), body_w, 23.0 if phone_lay else (12.5 if compact else 16.0)) + 6.0
 	# Scopes and gear: the picks this squad carries, and how to open them.
