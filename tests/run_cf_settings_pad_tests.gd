@@ -83,6 +83,36 @@ func _initialize() -> void:
 	check(ui_src.contains("{\"id\": \"keys\", \"label\": \"KEYS\"}"), "the sheet has a KEYS tab")
 	# The old audio rows are still there.
 	check(ui_src.contains("\"toggle_sound\"") and ui_src.contains("\"vol_up\"") and ui_src.contains("\"settings_reset\""), "the audio page keeps its rows")
+	# The swap line: a rebind that takes a held button says where the old button
+	# went, a rebind onto a free button says nothing, and a key press clears it.
+	var defs: Dictionary = CFControls.defaults()
+	check(CFControls.swap_note(defs, CFControls.rebind(defs, "confirm", JOY_BUTTON_DPAD_UP), "confirm") == "CONFIRM ON D-PAD UP  \u00b7  MOVE UP TOOK A", "the swap line names the new button and the action that took the old one", CFControls.swap_note(defs, CFControls.rebind(defs, "confirm", JOY_BUTTON_DPAD_UP), "confirm"))
+	check(CFControls.swap_note(defs, CFControls.rebind(defs, "confirm", JOY_BUTTON_X), "confirm") == "", "a free button leaves no swap line")
+	check(CFControls.swap_note(defs, defs, "confirm") == "", "an unchanged layout leaves no swap line")
+	check(CFControls.swap_note(defs, CFControls.rebind(defs, "confirm", JOY_BUTTON_X), "nope") == "", "an action the game does not list leaves no swap line")
+	check(CFControls.swap_note(defs, CFControls.rebind(defs, "close", JOY_BUTTON_B), "close") == "", "a swap between two actions on the same button says nothing")
+	m.settings.pad_bindings = CFControls.defaults()
+	_main_ui(m, "settings_pad_open")
+	check(String(m.pad_swap_note) == "", "opening the pad page starts with no swap line", String(m.pad_swap_note))
+	_main_ui(m, "pad_rebind", "confirm")
+	m._unhandled_input(_pad(JOY_BUTTON_X))
+	check(String(m.pad_swap_note) == "", "binding onto a free button leaves no swap line", String(m.pad_swap_note))
+	_main_ui(m, "pad_rebind", "confirm")
+	m._unhandled_input(_pad(JOY_BUTTON_DPAD_UP))
+	check(String(m.pad_swap_note) == "CONFIRM ON D-PAD UP  \u00b7  MOVE UP TOOK X", "the pad press leaves the swap line on the page", String(m.pad_swap_note))
+	check(CFControls.button_for(m.settings.pad_bindings, "up") == JOY_BUTTON_X, "the line matches the layout the press made", CFControls.button_name(CFControls.button_for(m.settings.pad_bindings, "up")))
+	var any_key: InputEventKey = InputEventKey.new()
+	any_key.keycode = KEY_W
+	any_key.pressed = true
+	m._unhandled_key_input(any_key)
+	check(String(m.pad_swap_note) == "", "the next key press clears the swap line", String(m.pad_swap_note))
+	_main_ui(m, "pad_rebind", "confirm")
+	m._unhandled_input(_pad(JOY_BUTTON_DPAD_DOWN))
+	_main_ui(m, "settings_pad_open")
+	check(String(m.pad_swap_note) == "", "reopening the pad page clears the swap line", String(m.pad_swap_note))
+	_main_ui(m, "pad_reset")
+	check(m.settings.pad_bindings == CFControls.defaults(), "RESET PAD still returns the defaults after a swap")
+	check(ui_src.contains("pad_swap_note") and ui_src.contains("COL_AMBER"), "the pad page draws the swap line")
 	print("CHECKS: %d FAILURES: %d" % [passed, failed])
 	if failed > 0:
 		print("FAILED: ", failures)
