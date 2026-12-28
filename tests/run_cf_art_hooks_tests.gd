@@ -73,8 +73,16 @@ func test_hook_names() -> void:
 	check(CFArtHooks.SQUAD_MARK_ART.has("us_at") and CFArtHooks.SQUAD_MARK_ART.has("ins_heavy") and CFArtHooks.SQUAD_MARK_ART.has("mrap"), "the at, heavy and mrap marks are in the same table")
 	check(CFArtHooks.SQUAD_MARK_ART["mrap"][0] == "res://art/cfsquadsheet/marks/mrap_48.png", "the mrap mark tries the 48 file at 1.0x")
 	check(CFArtHooks.SQUAD_MARK_ART["mrap"][1] == "res://art/cfsquadsheet/marks/mrap_72.png", "the mrap mark carries the 72 file for 1.5x")
+	# The accepted badges are their own named hook: 48 first, then 72, both cut
+	# from the 512 master so neither is ever upscaled.
+	for id in ["special_forces", "suicide_bomber"]:
+		check(CFArtHooks.SQUAD_BADGE_ART.has(id), "the %s badge is a named hook" % id)
+		check(String(CFArtHooks.SQUAD_BADGE_ART[id][0]) == "res://art/cfsquadbadges/" + id + "_48.png", "the %s badge tries its 48 file first" % id, String(CFArtHooks.SQUAD_BADGE_ART[id][0]))
+		check(String(CFArtHooks.SQUAD_BADGE_ART[id][1]) == "res://art/cfsquadbadges/" + id + "_72.png", "the %s badge carries its 72 file for 1.5x" % id, String(CFArtHooks.SQUAD_BADGE_ART[id][1]))
+	check(CFArtHooks.has_squad_badge("special_forces") and CFArtHooks.has_squad_badge("suicide_bomber"), "both special squads read a badge")
+	check(not CFArtHooks.has_squad_badge("mrap") and not CFArtHooks.has_squad_badge("rifle", CF.Team.US), "a slot squad reads no badge")
 	var report: Array = CFArtHooks.hook_report()
-	check(report.size() == 165, "the report lists both plates, the chip mark, the eighteen squad marks, the seventeen faction marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons, the four fight effects, the fifteen budget strips, the three budget icons, the twenty seven attachment sheets, the nineteen briefing sheets and the nineteen debrief sheets", str(report.size()))
+	check(report.size() == 167, "the report lists both plates, the chip mark, the eighteen squad marks, the two squad badges, the seventeen faction marks, the seven rocket fx sheets, the seven wounded aid sheets, the seven special squad sheets, the seven civilian sheets, the seven status icons, the five order icons, the four fight effects, the fifteen budget strips, the three budget icons, the twenty seven attachment sheets, the nineteen briefing sheets and the nineteen debrief sheets", str(report.size()))
 	for row in report:
 		check(String((row as Dictionary)["name"]).begins_with("res://"), "the report names the art each hook tries: " + String((row as Dictionary)["hook"]))
 
@@ -562,6 +570,25 @@ func test_squad_mark_hook() -> void:
 		check(CFArtHooks.load_squad_mark(id, -1, 1.5) != null, "the %s 72 file loads" % id)
 	check(String(CFArtHooks.squad_mark_paths("special_forces", -1, Vector2(1600, 720))[0]) == "res://art/cfsquadsheet/marks/special_forces_72.png", "the special forces mark takes its 72 file on the phone canvas")
 	check(String(CFArtHooks.squad_mark_paths("suicide_bomber", -1, Vector2(1280, 720))[0]) == "res://art/cfsquadsheet/marks/suicide_bomber_48.png", "the suicide bomber mark keeps its 48 file on the desktop canvas")
+	# The accepted badges are the drawn mark for the two special squads: 48 at
+	# the 1.0x canvas, 72 at the phone 1.5x canvas, never upscaled.
+	for id in ["special_forces", "suicide_bomber"]:
+		var b10: Array = CFArtHooks.squad_badge_paths(id, 1.0)
+		var b15: Array = CFArtHooks.squad_badge_paths(id, 1.5)
+		check(String(b10[0]) == "res://art/cfsquadbadges/" + id + "_48.png", "the %s badge keeps its 48 file at 1.0x" % id, String(b10[0]))
+		check(String(b15[0]) == "res://art/cfsquadbadges/" + id + "_72.png", "the %s badge takes its 72 file at the phone 1.5x stretch" % id, String(b15[0]))
+		check(CFArtHooks.load_squad_badge(id, -1, 1.0) != null, "the %s 48 badge loads" % id)
+		var b72: Texture2D = CFArtHooks.load_squad_badge(id, -1, 1.5)
+		check(b72 != null and b72.get_width() == 72 and b72.get_height() == 72, "the %s phone badge is 72 by 72" % id)
+		check(not String(b10[0]).contains("_32.png") and not String(b15[0]).contains("_32.png"), "the %s badge names no 32 px file" % id)
+	check(CFArtHooks.squad_badge_paths("rifle", 1.0, CF.Team.US).is_empty(), "a slot mark resolves no badge")
+	check(String(CFArtHooks.squad_badge_paths("special_forces", Vector2(1600, 720))[0]).ends_with("special_forces_72.png"), "the phone canvas gives the special forces badge its 72 file")
+	check(String(CFArtHooks.squad_badge_paths("suicide_bomber", Vector2(1280, 720))[0]).ends_with("suicide_bomber_48.png"), "the desktop canvas keeps the suicide bomber badge on its 48 file")
+	# The readout badge: the same 56 well and a gap, and no inset at all for a
+	# squad that carries no badge.
+	check(CFArtHooks.draw_readout_badge(ci, Vector2(10, 10), "special_forces") == 66.0, "the readout badge well plus a gap moves the readout right", str(CFArtHooks.draw_readout_badge(ci, Vector2(10, 10), "special_forces")))
+	check(CFArtHooks.draw_readout_badge(ci, Vector2(10, 10), "suicide_bomber", -1, Vector2(1600, 720)) == 66.0, "the readout badge takes the phone art at 1.5x")
+	check(CFArtHooks.draw_readout_badge(ci, Vector2(10, 10), "rifle_squad") == 0.0, "a squad with no badge leaves the readout at full width")
 	var all_mark_paths: Array = []
 	for k in CFArtHooks.SQUAD_MARK_ART.keys():
 		all_mark_paths.append_array(CFArtHooks.SQUAD_MARK_ART[k])
@@ -682,10 +709,13 @@ func test_all_art_removed() -> void:
 	check(_hide_art("art/cfcivfailbanner"), "plate art moved aside for the all-gone probe")
 	check(_hide_art("art/cfsquadsheet"), "squad art moved aside for the all-gone probe")
 	check(_hide_art("art/cfcivilhud"), "chip art moved aside for the all-gone probe")
+	check(_hide_art("art/cfsquadbadges"), "badge art moved aside for the all-gone probe")
 	check(CFArtHooks.load_texture(CFArtHooks.FAIL_PLATE_ART[1.0]) == null, "no plate art: the drawn plate runs")
 	check(CFCivHud.load_mark(CFCivHud.STATE_LOST) == null, "no chip mark art: the drawn mark runs")
 	check(CFArtHooks.load_squad_mark("special_forces") == null and CFArtHooks.load_squad_mark("suicide_bomber") == null, "no squad marks: the drawn marks run")
+	check(CFArtHooks.load_squad_badge("special_forces") == null and CFArtHooks.load_squad_badge("suicide_bomber") == null, "no badge art: no badge loads")
 	var ci: Control = Control.new()
+	check(CFArtHooks.draw_readout_badge(ci, Vector2(10, 10), "special_forces") == 0.0, "no badge art: the readout keeps its full width")
 	var plate_out: Dictionary = CFArtHooks.draw_fail_plate(ci, Vector2(1080, 608), 4, 2)
 	check(String(plate_out["drew"]) == "drawn", "with all three art sets gone the plate falls back to the drawn one")
 	check(CFArtHooks.draw_squad_mark(ci, Rect2(46, 100, 589, 82), "special_forces") == 76.0, "with all three art sets gone the squad row still reserves the mark slot")
@@ -695,6 +725,8 @@ func test_all_art_removed() -> void:
 	check(_show_art("art/cfcivfailbanner"), "plate art restored after the all-gone probe")
 	check(_show_art("art/cfsquadsheet"), "squad art restored after the all-gone probe")
 	check(_show_art("art/cfcivilhud"), "chip art restored after the all-gone probe")
+	check(_show_art("art/cfsquadbadges"), "badge art restored after the all-gone probe")
+	check(CFArtHooks.load_squad_badge("special_forces") != null, "the special forces badge loads again after the all-gone probe")
 
 # --- the UI calls the hooks -------------------------------------------------
 
