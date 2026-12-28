@@ -1,7 +1,8 @@
 extends Node2D
 ## Sector names. They used to be drawn by the ground layer, so every roof hid a
-## district name. They now have their own layer, added after the building layer,
-## so a name reads above the roofs it sits on.
+## district name. They now have their own layer, added after the building and
+## cover layers, so a name reads above the roofs and above the cover props it
+## sits on. Units still draw above the names.
 
 var world: RefCounted = null
 var _drawn_map: String = ""
@@ -19,7 +20,7 @@ func refresh(world_ref: RefCounted) -> void:
 		queue_redraw()
 
 const LABEL_PX: int = 28
-const LABEL_INK: Color = Color(0.88, 0.82, 0.66, 0.20)
+const LABEL_INK: Color = Color(0.88, 0.82, 0.66, 0.30)
 
 ## The names this map draws. A map that names its sectors in the map table uses
 ## those. A map with none falls back to the objectives the player already sees on

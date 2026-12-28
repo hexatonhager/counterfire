@@ -21,13 +21,13 @@ func _ready() -> void:
 	building_layer = BuildingLayer.new()
 	building_layer.name = "BuildingLayer"
 	add_child(building_layer)
-	# Sector names ride above the roofs, under the cover and the units.
-	label_layer = LabelLayer.new()
-	label_layer.name = "LabelLayer"
-	add_child(label_layer)
 	cover_layer = CoverLayer.new()
 	cover_layer.name = "CoverLayer"
 	add_child(cover_layer)
+	# Sector names ride above the roofs and above the cover props, under the units.
+	label_layer = LabelLayer.new()
+	label_layer.name = "LabelLayer"
+	add_child(label_layer)
 	dynamic_layer = DynamicLayer.new()
 	dynamic_layer.name = "DynamicLayer"
 	add_child(dynamic_layer)
