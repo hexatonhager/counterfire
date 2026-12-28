@@ -43,7 +43,8 @@ Probe: `SIZE_GRAND` world, 32 a side, both sides on AI, `no_end` set, 4 vehicles
 warmup ticks, 400 measured ticks, seeds 9510, 9520, 9530 and 9540 on district, valley,
 citadel and grand. Values are ms per tick, run 1 / run 2.
 
-| map | mean | p95 | worst |\n| --- | --- | --- | --- |
+| map | mean | p95 | worst |
+| --- | --- | --- | --- |
 | district | 1.951 / 1.815 | 2.852 / 2.711 | 7.502 / 7.431 |
 | valley | 1.496 / 1.421 | 2.109 / 2.022 | 7.779 / 7.846 |
 | citadel | 1.875 / 1.844 | 2.521 / 2.722 | 10.175 / 10.193 |
