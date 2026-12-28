@@ -165,6 +165,23 @@ static func rebind(bindings: Dictionary, action: String, button: int) -> Diction
 	out[action] = button
 	return out
 
+## The one short line a swap puts on the settings page: the button this action
+## holds now and the action that took the button it gave up, so a player who
+## rebinds sees where the button they lost went. Empty when the rebind put the
+## action on a button no other action held, since nothing moved.
+static func swap_note(before: Dictionary, after: Dictionary, action: String) -> String:
+	if not action_ids().has(action):
+		return ""
+	var now: int = int(after.get(action, -1))
+	var was: int = int(before.get(action, -1))
+	if now == was or now < 0 or was < 0:
+		return ""
+	for a in ACTIONS:
+		var id: String = String((a as Dictionary)["id"])
+		if id != action and int(before.get(id, -1)) == now and int(after.get(id, -1)) == was:
+			return "%s ON %s  \u00b7  %s TOOK %s" % [label(action), button_name(now), label(id), button_name(was)]
+	return ""
+
 ## The next button in BUTTONS after the one the action sits on, so one settings
 ## row can cycle the whole list and wrap.
 static func next_button(bindings: Dictionary, action: String, dir: int) -> int:

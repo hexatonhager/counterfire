@@ -190,9 +190,14 @@ static func _draw_settings_pad(v, f: Dictionary) -> void:
 	var st: CFGameSettings = v.game.settings
 	var area: Rect2 = f["content"]
 	var awaiting: String = String(v.game.pad_awaiting)
+	var note: String = String(v.game.pad_swap_note)
+	# One line under the rows says where a swapped button went. The rows give up
+	# that strip while the line is up, so no row ever sits under the words.
+	var note_h: float = 22.0 if note != "" else 0.0
+	var grid_area: Rect2 = Rect2(area.position, Vector2(area.size.x, area.size.y - note_h))
 	var bindings: Dictionary = CFControls.clean(st.pad_bindings)
 	var rows: Array = CFControls.rows(bindings)
-	var g: Dictionary = v.settings_grid(rows.size(), area, 46.0, 40.0, 6.0)
+	var g: Dictionary = v.settings_grid(rows.size(), grid_area, 46.0, 40.0, 6.0)
 	var row_h: float = float(g["row_h"])
 	var col_w: float = float(g["col_w"])
 	var per_col: int = int(g["per_col"])
@@ -211,6 +216,8 @@ static func _draw_settings_pad(v, f: Dictionary) -> void:
 		var label: String = "PRESS A BUTTON" if waiting else String(rd["button_name"])
 		CFScreenDraw._draw_toggle(v, Rect2(rx + col_w - 6.0 - tw, ry + (row_h - 32.0) * 0.5, tw, 32.0), label, waiting, "pad_rebind")
 		v._hits[v._hits.size() - 1]["data"] = id
+	if note_h > 0.0:
+		CFTheme.text(v, CFTheme.F_COND_SEMI, Vector2(area.position.x, area.end.y - note_h + 1.0), note, 17, CFTheme.COL_AMBER)
 
 ## The KEYBOARD tab: one row per desktop action with the key it holds now. A row
 ## that waits for a key says so and the next key press binds it in main.gd.

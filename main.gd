@@ -25,6 +25,9 @@ func settings_page() -> String:
 ## next pad button to be pressed.
 var settings_pad_page: bool = false
 var pad_awaiting: String = ""
+## The one line a swap leaves on the pad page: the new button for the action
+## and the action that took its old button. Cleared on the next key press.
+var pad_swap_note: String = ""
 ## The KEYBOARD page of the settings sheet, and the action that waits for the
 ## next key to be pressed.
 var settings_keys_page: bool = false
@@ -1490,6 +1493,7 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			settings_keys_page = false
 			settings_mission_page = false
 			pad_awaiting = ""
+			pad_swap_note = ""
 			key_awaiting = ""
 			play_ui_sound()
 		"settings_tab":
@@ -1498,6 +1502,7 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			settings_keys_page = tab == "keys"
 			settings_mission_page = tab == "mission"
 			pad_awaiting = ""
+			pad_swap_note = ""
 			key_awaiting = ""
 			play_ui_sound()
 		"settings_pad_open":
@@ -1505,6 +1510,7 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			settings_keys_page = false
 			settings_mission_page = false
 			pad_awaiting = ""
+			pad_swap_note = ""
 			key_awaiting = ""
 			play_ui_sound()
 		"settings_pad_back":
@@ -1512,21 +1518,25 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			settings_keys_page = false
 			settings_mission_page = false
 			pad_awaiting = ""
+			pad_swap_note = ""
 			key_awaiting = ""
 			play_ui_sound()
 		"pad_rebind":
 			pad_awaiting = String(data) if data != null else ""
+			pad_swap_note = ""
 			key_awaiting = ""
 			play_ui_sound()
 		"pad_reset":
 			settings.pad_bindings = CFControls.defaults()
 			settings.save_to()
 			pad_awaiting = ""
+			pad_swap_note = ""
 			play_ui_sound("ui_confirm")
 		"settings_keys_open":
 			settings_pad_page = true
 			settings_keys_page = true
 			pad_awaiting = ""
+			pad_swap_note = ""
 			key_awaiting = ""
 			play_ui_sound()
 		"settings_keys_back":
@@ -1536,6 +1546,7 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 		"key_rebind":
 			key_awaiting = String(data) if data != null else ""
 			pad_awaiting = ""
+			pad_swap_note = ""
 			play_ui_sound()
 		"key_reset":
 			settings.key_bindings = CFControls.key_defaults()
@@ -1548,6 +1559,7 @@ func _handle_ui(hit: Dictionary, pos: Vector2) -> void:
 			settings_keys_page = false
 			settings_mission_page = false
 			pad_awaiting = ""
+			pad_swap_note = ""
 			key_awaiting = ""
 			play_ui_sound()
 		"toggle_sound":
@@ -2049,7 +2061,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	# a tap anywhere else cancels, so a player is never stuck on the page.
 	if pad_awaiting != "":
 		if event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed:
-			settings.pad_bindings = CFControls.rebind(settings.pad_bindings, pad_awaiting, (event as InputEventJoypadButton).button_index)
+			var before: Dictionary = settings.pad_bindings
+			var button: int = (event as InputEventJoypadButton).button_index
+			settings.pad_bindings = CFControls.rebind(settings.pad_bindings, pad_awaiting, button)
+			pad_swap_note = CFControls.swap_note(before, settings.pad_bindings, pad_awaiting)
 			settings.save_to()
 			pad_awaiting = ""
 			play_ui_sound("ui_confirm")
@@ -2058,6 +2073,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).keycode == KEY_ESCAPE:
 			pad_awaiting = ""
+			pad_swap_note = ""
 			if get_viewport() != null:
 				get_viewport().set_input_as_handled()
 			return
@@ -2257,6 +2273,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	sound.unlocked = true
+	# The swap line stays until the next key press, so a player who rebinds with
+	# the pad still sees where the button went while they read the page.
+	pad_swap_note = ""
 	var key: int = event.keycode
 	if key == KEY_F3 and debug_switches_allowed():
 		show_perf = not show_perf
