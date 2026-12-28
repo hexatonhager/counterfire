@@ -51,10 +51,14 @@ func load_from(path: String = "") -> void:
 		return
 	if _read_file(save_path + BAK_SUFFIX):
 		return
-	reset_to_defaults()
+	# Both files are bad: go back to the plain defaults, but keep the campaign
+	# progress and the saved loadouts already in memory, so one broken file
+	# cannot wipe what the player has done.
+	reset_plain_defaults()
 
-## Plain settings, as a new game starts with them.
-func reset_to_defaults() -> void:
+## Plain settings and the default controls, as a new game starts with them.
+## Campaign progress and saved loadouts stay as they are.
+func reset_plain_defaults() -> void:
 	sound_enabled = true
 	radio_enabled = true
 	volume = 0.8
@@ -63,11 +67,16 @@ func reset_to_defaults() -> void:
 	destruction_test = false
 	support_battle = false
 	ai_difficulty = 1
+	pad_bindings = CFControls.defaults()
+	key_bindings = CFControls.key_defaults()
+
+## Plain settings, as a new game starts with them. This also clears the
+## campaign progress and the saved loadouts.
+func reset_to_defaults() -> void:
+	reset_plain_defaults()
 	completed_missions.clear()
 	saved_loadouts.clear()
 	map_loadouts.clear()
-	pad_bindings = CFControls.defaults()
-	key_bindings = CFControls.key_defaults()
 
 ## Read one file into this object. False when the file is missing or bad.
 func _read_file(path: String) -> bool:
