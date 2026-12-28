@@ -29,6 +29,38 @@ Measured alone on cf-next `d5575d4`, one suite at a time, 3 runs plus one full
 The 8.0 ms average line is the 60 Hz frame budget of 16.66 ms cut in half, so the
 game code sits at about a fifth of the line at 32 a side on the heaviest map.
 
+## The order tick at 32 a side
+
+A profile on cf-next `8daa1db` found the order tick at about 10 ms on citadel at 32 a
+side. That is one tick, not a frame budget row, so it was read as a whole frame before
+anyone touched the code.
+
+Headless Godot reports no process time inside a frame loop, `Performance.TIME_PROCESS`
+reads 0. So the read took one clock sample around the whole tick and stopped at the
+next frame, twice back to back, on the same box.
+
+Probe: `SIZE_GRAND` world, 32 a side, both sides on AI, `no_end` set, 4 vehicles, 12
+warmup ticks, 400 measured ticks, seeds 9510, 9520, 9530 and 9540 on district, valley,
+citadel and grand. Values are ms per tick, run 1 / run 2.
+
+| map | mean | p95 | worst |\n| --- | --- | --- | --- |
+| district | 1.951 / 1.815 | 2.852 / 2.711 | 7.502 / 7.431 |
+| valley | 1.496 / 1.421 | 2.109 / 2.022 | 7.779 / 7.846 |
+| citadel | 1.875 / 1.844 | 2.521 / 2.722 | 10.175 / 10.193 |
+| grand | 1.582 / 1.444 | 2.614 / 2.211 | 8.256 / 8.316 |
+
+The order tick fires on 16 to 17 of the 400 ticks. At the worst frame it is 5.1 ms on
+district, 6.5 on valley, 8.4 on citadel and 7.1 on grand, so the peak frame is mostly
+the order tick and the rest of the tick fits beside it.
+
+Count of ticks over the 60 Hz frame of 16.66 ms: 0 on every map, both runs. Count over
+33.3 ms: 0 on every map, both runs.
+
+Plain answer: at 32 a side a player does not drop a frame from the order tick. The
+worst frame is 10.2 ms on citadel, and the frame budget row only reads over when the
+box carries other suites. The order tick stays as it is, and the large scale frame row
+is closed as machine load. Do not repeat this read for the same head.
+
 ## The rule
 
 `run_tests` runs alone. Never start it beside another suite, a bot pass, an import
