@@ -47,7 +47,7 @@ slots plus the armour slot. A rifle squad fits the 32 squad slots, so 32 rifle
 squads cost 128. The 33rd slot is the armour slot, with no rifle option, and its
 cheapest kind, light armour, costs 7. The default force is 32 rifle squads plus
 the armoured column at 14, which is 142. The cheapest force that fills all 33
-slots is 103: 32 suicide bomber squads at 3 points and light armour at 7. So 142
+slots is 135: 32 suicide bomber squads at 4 points and light armour at 7. So 142
 is the lowest budget that keeps the fixed slots legal, and 384 pays it with room
 for a heavier force.
 
