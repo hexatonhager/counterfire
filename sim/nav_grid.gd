@@ -104,6 +104,12 @@ var last_found: bool = false
 ## Paths found here, kept by start cell and end cell. Dropped whole on any grid change.
 var path_cache: Dictionary = {}
 var path_cache_hits: int = 0
+## Trips that failed to route, under the same key as path_cache. A trip that
+## failed on this grid fails again, so the second ask costs no search. Each
+## entry keeps the cells the failed search expanded, so the second ask charges
+## the tick cell budget the same as the first and the battle does not move.
+var path_fail: Dictionary = {}
+var path_fail_hits: int = 0
 ## Crossings open to this class on a river map. The 100 px coarse guide grid
 ## cannot see a 30 px gap by its cell centres, so long routes between the two
 ## banks are joined through these portal points on the fine grid.
@@ -117,6 +123,8 @@ var last_tail_us: int = 0
 func build(world: RefCounted, p_for_tank: bool) -> void:
 	path_cache.clear()
 	path_cache_hits = 0
+	path_fail.clear()
+	path_fail_hits = 0
 	river_portals.clear()
 	for_tank = p_for_tank
 	var ww_v: Variant = world.get("world_w")
@@ -506,6 +514,7 @@ func update_region(world: RefCounted, region: Rect2, p_for_tank: bool) -> void:
 		return
 	# Any change of a blocked cell makes every kept path suspect.
 	path_cache.clear()
+	path_fail.clear()
 	var grow: float = 16.0 if p_for_tank else 7.0
 	var clear: Rect2 = region.grow(42.0).intersection(Rect2(0.0, 0.0, world_w, world_h))
 	if not clear.has_area():
@@ -791,8 +800,11 @@ func _find_path_huge_direct(start: Vector2, end: Vector2) -> PackedVector2Array:
 
 ## Returns waypoints after start, ending at end (or the nearest free point to the goal).
 ## A found path is kept under the start cell and the end cell, so a squad that
-## asks for the same trip again does not search the grid again. The cache is
-## dropped whole when any blocked cell changes.
+## asks for the same trip again does not search the grid again. A trip that
+## found nothing is kept the same way: the second ask returns empty without a
+## search, and charges the cells the failed search would have scanned, so the
+## tick budget and the battle stay exactly as they were. Both caches are dropped
+## whole when any blocked cell changes.
 ## from_cap is true only for a search that starts a fresh squad order, so only
 ## that search takes from the order cap of searches per tick. The cell budget is
 ## different: every search spends it, fresh or correction, because a correction
@@ -831,6 +843,18 @@ func find_path(start: Vector2, end: Vector2, from_cap: bool = false) -> PackedVe
 			last_found = true
 			return hit
 		path_cache.erase(key)
+	var fail_cells: int = int(path_fail.get(key, -1))
+	if fail_cells >= 0:
+		# Same trip, same grid. The search is skipped, and the cells it would
+		# have scanned are charged anyway, so the budget left this tick is the
+		# same as it would have been.
+		path_fail_hits += 1
+		last_found = false
+		last_expanded = fail_cells
+		if budget_on:
+			cells_spent += fail_cells
+			cells_left -= fail_cells
+		return PackedVector2Array()
 	var found: PackedVector2Array = PackedVector2Array()
 	if fast_mode and cols >= 600:
 		found = _find_path_huge(start, end)
@@ -845,6 +869,10 @@ func find_path(start: Vector2, end: Vector2, from_cap: bool = false) -> PackedVe
 		if path_cache.size() >= PATH_CACHE_MAX:
 			path_cache.clear()
 		path_cache[key] = found
+	elif not last_found:
+		if path_fail.size() >= PATH_CACHE_MAX:
+			path_fail.clear()
+		path_fail[key] = last_expanded
 	return found
 
 ## A cached path is only used when the man can still walk to its first point
