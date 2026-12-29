@@ -104,6 +104,11 @@ var last_found: bool = false
 ## Paths found here, kept by start cell and end cell. Dropped whole on any grid change.
 var path_cache: Dictionary = {}
 var path_cache_hits: int = 0
+## Start and end cell pairs whose search ran out of expansions without a route.
+## A search reads only the two cells, so the same pair on the same grid always
+## answers empty again; the expansions it spent are replayed into the budget so
+## the tick behaves exactly as before. Dropped whole with the path cache.
+var fail_cache: Dictionary = {}
 ## Crossings open to this class on a river map. The 100 px coarse guide grid
 ## cannot see a 30 px gap by its cell centres, so long routes between the two
 ## banks are joined through these portal points on the fine grid.
@@ -117,6 +122,7 @@ var last_tail_us: int = 0
 func build(world: RefCounted, p_for_tank: bool) -> void:
 	path_cache.clear()
 	path_cache_hits = 0
+	fail_cache.clear()
 	river_portals.clear()
 	for_tank = p_for_tank
 	var ww_v: Variant = world.get("world_w")
@@ -506,6 +512,7 @@ func update_region(world: RefCounted, region: Rect2, p_for_tank: bool) -> void:
 		return
 	# Any change of a blocked cell makes every kept path suspect.
 	path_cache.clear()
+	fail_cache.clear()
 	var grow: float = 16.0 if p_for_tank else 7.0
 	var clear: Rect2 = region.grow(42.0).intersection(Rect2(0.0, 0.0, world_w, world_h))
 	if not clear.has_area():
@@ -831,6 +838,14 @@ func find_path(start: Vector2, end: Vector2, from_cap: bool = false) -> PackedVe
 			last_found = true
 			return hit
 		path_cache.erase(key)
+	var fail_exp: int = int(fail_cache.get(key, -1))
+	if fail_exp >= 0:
+		last_found = false
+		last_expanded = fail_exp
+		if budget_on:
+			cells_spent += last_expanded
+			cells_left -= last_expanded
+		return PackedVector2Array()
 	var found: PackedVector2Array = PackedVector2Array()
 	if fast_mode and cols >= 600:
 		found = _find_path_huge(start, end)
@@ -838,6 +853,10 @@ func find_path(start: Vector2, end: Vector2, from_cap: bool = false) -> PackedVe
 		var hweight_now: float = fast_weight if fast_mode else 1.0
 		var guard_now: int = fast_guard if fast_mode else maxi(30000, cols * rows * 2)
 		found = _astar_fine(start, end, hweight_now, guard_now)
+	if found.size() == 0:
+		if fail_cache.size() >= PATH_CACHE_MAX:
+			fail_cache.clear()
+		fail_cache[key] = last_expanded
 	if budget_on:
 		cells_spent += last_expanded
 		cells_left -= last_expanded
