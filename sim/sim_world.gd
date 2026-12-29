@@ -984,7 +984,11 @@ func step() -> void:
 	# the same trade the grand battle already makes for movement. No other size
 	# changes, so every pinned battle still steps exactly as it did.
 	var army: bool = battle_size >= CF.SIZE_ARMY
-	var _army_dt: float = dt * 2.0 if army else dt
+	# A grand battle runs wounds and weapons on half the men a tick with double
+	# dt, the same trade movement already makes at that size. A field army is
+	# grand and larger, so it keeps the same path.
+	var _half: bool = battle_size >= CF.SIZE_GRAND
+	var _half_dt: float = dt * 2.0 if _half else dt
 	_cache_phase_units(false)
 	for s in soldiers:
 		if s.alive:
@@ -1016,18 +1020,18 @@ func step() -> void:
 	_cache_phase_units(true)
 	for s in soldiers:
 		if s.alive:
-			if army and ((s.id + tick) & 1) != 0:
+			if _half and ((s.id + tick) & 1) != 0:
 				continue
-			_update_soldier_status(s, _army_dt)
+			_update_soldier_status(s, _half_dt)
 	_update_supply_points(dt)
 	if step_prof_on:
 		sp_mark("soldier_status")
 	# 6. Weapons.
 	for s in soldiers:
 		if s.alive:
-			if army and ((s.id + tick) & 1) != 0:
+			if _half and ((s.id + tick) & 1) != 0:
 				continue
-			_update_soldier_combat(s, _army_dt)
+			_update_soldier_combat(s, _half_dt)
 	for v in vehicles:
 		_update_vehicle_combat(v, dt)
 	if step_prof_on:
