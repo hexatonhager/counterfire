@@ -1501,7 +1501,7 @@ func _on_road(pos: Vector2) -> bool:
 func _soldier_terrain_slow(pos: Vector2) -> float:
 	var f: float = 1.0
 	var road_mult: float = CFMapKit.ROAD_INFANTRY_MULT if (not road_rects.is_empty() and _on_road(pos)) else 1.0
-	if battle_size >= CF.SIZE_GRAND and not _occ_grid.is_empty():
+	if map_id == CFMaps.GRAND_ID and battle_size >= CF.SIZE_GRAND and not _occ_grid.is_empty():
 		var bkt: Variant = _occ_grid.get(Vector2i(int(floor(pos.x / OCC_CELL)), int(floor(pos.y / OCC_CELL))))
 		if bkt is Array:
 			for bi in (bkt as Array):
@@ -1699,8 +1699,21 @@ func _refresh_building_occupancy_grand() -> void:
 		var rec2: Array = acc[bi_k]
 		(buildings[bi2] as CFBuilding).set_occupancy(int(rec2[0]), int(rec2[1]), rec2[2])
 
+## The occupancy grid is built once, on the first occupancy refresh, on the two
+## maps that use it. Buildings are only added during scenario setup, so the grid
+## cannot go stale inside a battle. Grand builds it during spot generation and
+## this finds it already there.
+func _occ_grid_ready() -> bool:
+	if _occ_grid.is_empty():
+		if map_id != CFMaps.GRAND_ID and map_id != CFMaps.DISTRICT_ID:
+			return false
+		if buildings.is_empty():
+			return false
+		_build_occ_grid()
+	return not _occ_grid.is_empty()
+
 func _refresh_building_occupancy() -> void:
-	if map_id == CFMaps.GRAND_ID and not _occ_grid.is_empty():
+	if _occ_grid_ready():
 		_refresh_building_occupancy_grand()
 		return
 	var nb: int = buildings.size()
@@ -1716,7 +1729,7 @@ func _refresh_building_occupancy() -> void:
 		c0[bi] = 0
 		c1[bi] = 0
 		rd[bi] = null
-	var grand_fast: bool = map_id == CFMaps.GRAND_ID and not _occ_grid.is_empty()
+	var grand_fast: bool = _occ_grid_ready()
 	for s in soldiers:
 		if not s.alive:
 			continue
