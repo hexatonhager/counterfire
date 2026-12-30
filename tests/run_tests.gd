@@ -5943,7 +5943,7 @@ func test_phase7_grand_citadel() -> void:
 	check(ui_src.contains("func map_picker_layout") and ui_src.contains("_legacy_phase6_label") and ui_src.contains("GRAND CITADEL\", \"Four connected quarters"), "UI keeps the Phase 6 label and adds the picker grid and Grand Citadel card")
 	check(main_src.contains("phase7_firefight") and main_src.contains("__cfP7") and main_src.contains("_is_huge_map") and main_src.contains("GRAND_ID"), "main controller has Phase 7 shots, live debug data and huge-map zoom limits")
 	check(proj_src.contains("0.11.0") and proj_src.to_lower().contains("phase 8") and proj_src.contains("4608 x 4096"), "project file is version 0.11.0 Phase 8 with the 4608 x 4096 map")
-	check(preset_src.contains("build/Counterfire-v0.23.0.apk") and preset_src.contains("version/code=24") and preset_src.contains("version/name=\"0.23.0\""), "export presets target the v0.23.0 APK with versionCode 24")
+	check(preset_src.contains("build/Counterfire-v0.33.0-debug.apk") and preset_src.contains("version/code=39") and preset_src.contains("version/name=\"0.33.0\""), "export presets target the v0.33.0 debug APK with versionCode 39")
 
 ## Phase 8: fixed-slot pre-match force selection, saved loadouts, unchanged AI setup.
 ## The picker screen Jameson had in his hand: a field army on Grand Citadel.
