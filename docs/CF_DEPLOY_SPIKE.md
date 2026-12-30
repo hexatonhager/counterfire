@@ -84,9 +84,12 @@ route and then a route for every man of the squad. At ARMY the search gate and t
 budget are both turned off (`_open_gate`, `sim/cf_world_orders.gd:1059-1077`), so all of
 that route work lands on one tick: 41 ms of the 48 to 50 ms tick.
 
-`serve_man_orders` (`sim/cf_world_orders.gd:1108`) is the second half. A man whose route
-search found nothing waits (`_pend_man`) and is searched again after `PENDING_RETRY_TICKS`
-(60 ticks). The retry tail is the 25 ms army tick and the 15.5 ms tick at 64 units.
+`serve_pending_man_orders` (`sim/cf_world_orders.gd:1108`) was read as the second half. A man
+whose route search found nothing waits (`_pend_man`) and is searched again after
+`PENDING_RETRY_TICKS` (60 ticks), so the retry tail was read as the 25 ms army tick and the
+15.5 ms tick at 64 units. The read on cd5e0eb below does not support that split on this head:
+the serve function costs 2.2 ms over 240 army ticks, and the 40 ms tick is the order phase
+itself.
 
 ## Can it be fixed without moving results
 
@@ -105,6 +108,41 @@ does the same work and spends nothing. Neither is written and neither is measure
 caution for the next reader: the code comment says the ARMY spike is not search driven, and
 it cites a cells census. My number is a time share of the phase, not cells spent, so that
 comment should be read again before it is relied on.
+
+## Read again on cd5e0eb: the 40 ms stays
+
+Measured on cd5e0eb, Godot 4.7.2, district, seed 7711, 768 men, both sides on AI, 30 Hz, 240
+ticks, two runs back to back. Run means 10.49 and 12.52 ms, worst ticks 49.99 and 53.28 ms,
+both at tick 166, and 2 ticks over 33.3 ms in each run.
+
+Tick 166, the worst tick:
+
+| Timer | ms |
+| --- | --- |
+| `order/total` | 40.81 |
+| `order/men_loop` | 35.78 |
+| `order/shared_path` | 4.67 |
+| `order/cover_scan` | 0.32 |
+| AI unit update | 1.69 |
+
+That tick does 13 full map searches, 13,999 cells, 36.14 ms of route work (expand 33.31,
+reset 0.36, string pull 2.47), 2.58 us a cell. All 13 found a route and five share goal cell
+143,81. Tick 32 is the same shape: 38.94 ms order, 4.54 ms shared path, 13 searches, 14,439
+cells, 36.57 ms, and 6 of those hit `fast_guard` 1800 and failed after 10,800 cells. Run
+totals over 240 ticks: order 341.6, `men_loop` 267.2, shared path 51.7, cover scan 20.2, AI
+unit 101.8, serve 2.2 ms.
+
+The cost is 13 searches of the whole district grid inside one 33.3 ms frame, at ARMY, where
+the gate is off by design. A reachability pass was measured too: 192 x 108 grid, 5 regions,
+15 to 16 ms. The 240 ticks had 11 failed searches, 50.4 ms in all, and only 2 of them were
+cross region, 9.3 ms, so refusing a cross region search would save 9.3 ms and cost a pass of
+about 15 ms.
+
+Three fixes were put to buffy and all three are dropped, because each one moves battle
+results: turning the gate on at ARMY, using a smaller guard at ARMY, and a goal rooted
+search that can walk a man a different way. So the 40 ms at ARMY stays as it is. The one fix
+left that does not move results is a constant factor rewrite of the search with an identical
+expansion order. It is not written, not measured, and it needs buffy's go first.
 
 ## Files
 
